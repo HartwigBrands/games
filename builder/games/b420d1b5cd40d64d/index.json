@@ -48,7 +48,7 @@
    "action": "Run around to find food.",
    "extra": "",
    "created": "2026-12-11T22:50:00Z",
-   "updated": "2026-12-11T22:50:00Z",
+   "updated": "2026-12-11T23:30:00Z",
    "versions": [
     {
      "n": 1,
@@ -56,8 +56,17 @@
      "file": "gmxjj1d2zgvcj8-v1.html",
      "request": "",
      "notes": "Squatch Snack Dash is ready, bing bong Masters! Sasquatch is starving: run around the woods to grab 5 snacks before the hunger bar runs out. Rangers patrol with flashlights, so stay out of their light and duck into bushes to hide. Clear 3 nights to win. Next you could ask for more snacks, a sneak button or a ranger boss.",
-     "rating": null,
+     "rating": 4,
      "built": "2026-12-11T22:50:00Z"
+    },
+    {
+     "n": 2,
+     "rid": "rmxjl69okn69sa",
+     "file": "gmxjj1d2zgvcj8-v2.html",
+     "request": "Better graphics And have hiding spots",
+     "notes": "Snack Dash v2 is out, bing bong Masters! The campground is now really dark at night, with a moon, fireflies, a glowing campfire and rangers' flashlight beams cutting through. There are 10 hiding spots now: bushes, hollow logs, tall grass and a cave. When you're hidden, only Sasquatch's eyes peek out, and a chasing ranger loses you and shows a '?'. Hiding spots flash green when you've been spotted. Next you could ask for a sneak button or a bear friend.",
+     "rating": null,
+     "built": "2026-12-11T23:30:00Z"
     }
    ]
   }
@@ -133,6 +142,34 @@
    "sessions": 0,
    "device": "iPhone",
    "result": "built v3"
+  },
+  {
+   "at": "2026-12-11T23:30:00Z",
+   "sid": "6728390493223301647",
+   "kind": "change",
+   "game": "gmxjj1d2zgvcj8",
+   "base": "1",
+   "request": "Better graphics And have hiding spots",
+   "rating": "4",
+   "play_min": 4.1,
+   "app_min": 6.6,
+   "sessions": 0,
+   "device": "iPhone",
+   "result": "built v2"
+  },
+  {
+   "at": "2026-12-11T23:30:00Z",
+   "sid": "6728393763229936346",
+   "kind": "checkin",
+   "game": "gmxj8xztzp6mnm",
+   "base": "3",
+   "request": "",
+   "rating": "",
+   "play_min": 4.9,
+   "app_min": 5.4,
+   "sessions": 0,
+   "device": "iPhone",
+   "result": "checkin"
   }
  ]
 }
