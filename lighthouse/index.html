@@ -97,7 +97,7 @@ const ISLE=[
 const COASTS=['Gull Point','Seal Rock','Amber Cove','Northwind Isle','Fogbank Reach','Coral Shoal','Whale Sound','Starfall Bay'];
 const MILES=[10,25,50,100,250,500,1000,2500,5000,10000,25000,50000,100000];
 const KEY='lhk-save-v1';
-const fresh=()=>({coins:20,earned:0,up:{},isle:{},charts:0,coast:0,last:Date.now(),pz:null,streak:0,bestStreak:0,lastSolved:'',guided:0,bestChain:0,bestConvoy:0,aimedOnce:false});
+const fresh=()=>({windEnd:0,coins:20,earned:0,up:{},isle:{},charts:0,coast:0,last:Date.now(),pz:null,streak:0,bestStreak:0,lastSolved:'',guided:0,bestChain:0,bestConvoy:0,aimedOnce:false});
 let S=fresh();window.__S=()=>S;window.__save=()=>{try{save()}catch(e){}};
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)S=Object.assign(fresh(),s)}catch(e){}
 let tab='light',dirty=true,chain=0;
@@ -108,8 +108,9 @@ const mile=l=>l>=100?8:l>=50?4:l>=25?2:1;
 const isleMult=()=>ISLE.reduce((a,b)=>a*(S.isle[b.id]?b.mult:1),1);
 const milesDone=()=>MILES.filter(m=>S.guided>=m).length;
 const nextMileG=()=>MILES.find(m=>m>S.guided)||null;
-const perMin=()=>8+2*L('lamp')+Math.min(12,Math.floor(S.guided/40));
-const value=()=>5*(1+L('lens'))*mile(L('lens'))*isleMult()*(1+.1*S.charts)*(1+.1*milesDone());
+const windOn=()=>Date.now()<S.windEnd;
+const perMin=()=>(8+2*L('lamp')+Math.min(12,Math.floor(S.guided/40)))*(windOn()?3:1);
+const value=()=>5*(1+L('lens'))*mile(L('lens'))*isleMult()*chartMult(S.charts)*(1+.1*milesDone());
 const chainMult=()=>1+Math.min(chain,20)*.05;
 const rate=()=>perMin()/60*value()*.6;
 const cost=u=>u.cost*Math.pow(u.g,L(u.id));
@@ -120,7 +121,17 @@ function save(){S.last=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S)
 function gain(n){S.coins+=n;S.earned+=n}
 
 /* light geometry: lamp at LX,LY; the beam is a cone that follows the player's finger */
-const LX=300,LY=43,HALF=10,RX=150,GAP0=191,GAP1=213;
+const LX=300,LY=43,HALF=10;let RX=150,GAP0=191,GAP1=213;
+/* each coast has its own look, reef and a new kind of ship */
+const THEMES=[
+ {sky:['#0b1d33','#3b4a6b','#d98a5f'],sea:['#145466','#0a2633'],rock:'#1c2a33',sand:'#e8cf9b',ground:'#6b5a45',rx:150,gap:[191,213]},
+ {sky:['#10162e','#4a3b6b','#e07a8f'],sea:['#1d4a6e','#0b1f38'],rock:'#2e3440',sand:'#ddd6c8',ground:'#5b5e66',rx:130,gap:[200,221]},
+ {sky:['#2a1405','#8a4a1a','#ffb347'],sea:['#1f5a5a','#0c2a2a'],rock:'#3a2414',sand:'#f2c27a',ground:'#8a5a32',rx:170,gap:[182,203]},
+ {sky:['#06121f','#2a4a6a','#a8d8f0'],sea:['#2a6a8a','#0a2a3a'],rock:'#55667a',sand:'#eef4f8',ground:'#9aa8b4',rx:140,gap:[196,216]}];
+const theme=()=>THEMES[S.coast%THEMES.length];
+const NEWS=['','Gold merchant ships now sail here. They pay 5x, and 10x when guided.','Amber light: the gap sits higher here, and gold ships come more often.','Ice floes: a narrow channel and more gold ships. Your best coast yet.'];
+const goldChance=()=>S.coast<1?0:Math.min(.3,.08+.05*S.coast);
+const chartMult=c=>1+.25*c;
 let aim=200,aimT=200,lastInput=-1e9;
 const ang=(x,y)=>Math.atan2(y-LY,x-LX)*180/Math.PI;
 const adiff=(a,b)=>{let d=((a-b)%360+540)%360-180;return Math.abs(d)};
@@ -129,17 +140,17 @@ const adiff=(a,b)=>{let d=((a-b)%360+540)%360-180;return Math.abs(d)};
 let ships=[],due=0;
 function band(y0,y1){const w=y=>10+(y-60)*.074;return `<path d="M${LX-w(y0)} ${y0} L${LX+w(y0)} ${y0} L${LX+w(y1)} ${y1} L${LX-w(y1)} ${y1} Z" fill="#d9443a"/><path d="M${LX+w(y0)*.35} ${y0} L${LX+w(y0)} ${y0} L${LX+w(y1)} ${y1} L${LX+w(y1)*.35} ${y1} Z" fill="#000" opacity=".12"/>`}
 function scene(){
- const I=S.isle;
+ const I=S.isle,T=theme();RX=T.rx;GAP0=T.gap[0];GAP1=T.gap[1];
  const stars=Array.from({length:22},(_,i)=>`<circle class="twinkle" style="animation-delay:${(i%6)*.7}s" cx="${(i*53)%400}" cy="${(i*29)%70+4}" r="${i%3?1:1.5}" fill="#fff"/>`).join('');
- $('svg').innerHTML=`<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1d33"/><stop offset=".7" stop-color="#3b4a6b"/><stop offset="1" stop-color="#d98a5f"/></linearGradient><linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#145466"/><stop offset="1" stop-color="#0a2633"/></linearGradient><linearGradient id="bg" gradientUnits="userSpaceOnUse" x1="${LX}" y1="0" x2="${LX+420}" y2="0"><stop offset="0" stop-color="#fff4c2" stop-opacity=".8"/><stop offset=".5" stop-color="#ffe28a" stop-opacity=".35"/><stop offset="1" stop-color="#ffe28a" stop-opacity="0"/></linearGradient><linearGradient id="tower" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d9dde0"/><stop offset=".35" stop-color="#ffffff"/><stop offset="1" stop-color="#a9b1b8"/></linearGradient><linearGradient id="glass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff8d6"/><stop offset="1" stop-color="#ffcf5a"/></linearGradient><radialGradient id="halo"><stop offset="0" stop-color="#fff6c9" stop-opacity=".95"/><stop offset="1" stop-color="#ffe28a" stop-opacity="0"/></radialGradient><linearGradient id="hull" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".25"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></linearGradient></defs>
+ $('svg').innerHTML=`<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${T.sky[0]}"/><stop offset=".7" stop-color="${T.sky[1]}"/><stop offset="1" stop-color="${T.sky[2]}"/></linearGradient><linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${T.sea[0]}"/><stop offset="1" stop-color="${T.sea[1]}"/></linearGradient><linearGradient id="bg" gradientUnits="userSpaceOnUse" x1="${LX}" y1="0" x2="${LX+420}" y2="0"><stop offset="0" stop-color="#fff4c2" stop-opacity=".8"/><stop offset=".5" stop-color="#ffe28a" stop-opacity=".35"/><stop offset="1" stop-color="#ffe28a" stop-opacity="0"/></linearGradient><linearGradient id="tower" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d9dde0"/><stop offset=".35" stop-color="#ffffff"/><stop offset="1" stop-color="#a9b1b8"/></linearGradient><linearGradient id="glass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff8d6"/><stop offset="1" stop-color="#ffcf5a"/></linearGradient><radialGradient id="halo"><stop offset="0" stop-color="#fff6c9" stop-opacity=".95"/><stop offset="1" stop-color="#ffe28a" stop-opacity="0"/></radialGradient><linearGradient id="hull" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".25"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></linearGradient></defs>
  <rect width="400" height="140" fill="url(#sky)"/>${stars}<circle cx="70" cy="40" r="11" fill="#f4f1e6" opacity=".85"/>
  <path d="M0 132 L40 118 L80 128 L120 112 L160 126 L190 132 Z" fill="#23324a"/>
  <rect y="130" width="400" height="110" fill="url(#sea)"/>
  <g class="wave" opacity=".35">${Array.from({length:9},(_,i)=>`<path d="M${i*48} ${150+(i%3)*24} q12 -5 24 0 t24 0" stroke="#bfe6ea" fill="none" stroke-width="1.3"/>`).join('')}</g>
- <g id="reef"><path d="M${RX-14} ${GAP0} L${RX-10} 170 L${RX-3} 160 L${RX+4} 166 L${RX+9} 154 L${RX+15} 172 L${RX+12} ${GAP0} Z" fill="#1c2a33"/><path d="M${RX-12} 240 L${RX-10} ${GAP1+8} L${RX-2} ${GAP1} L${RX+6} ${GAP1+6} L${RX+13} ${GAP1+2} L${RX+16} 240 Z" fill="#1c2a33"/><path d="M${RX-3} 160 L${RX+4} 166 L${RX+9} 154" stroke="#4a6573" fill="none"/><path d="M${RX-2} ${GAP1} L${RX+6} ${GAP1+6}" stroke="#4a6573" fill="none"/><path d="M${RX-18} ${GAP0+1} q8 -4 16 0 q8 -4 16 0 M${RX-18} 240 q8 -4 16 0 q8 -4 16 0 M${RX-18} ${GAP1+3} q8 -4 16 0 q8 -4 16 0" stroke="#e6f4f5" stroke-opacity=".7" fill="none"/><path d="M${RX+22} ${GAP0+2} v${GAP1-GAP0-4}" stroke="#ffe28a" stroke-opacity=".5" stroke-dasharray="3 4"/><circle cx="${RX+22}" cy="${GAP0-2}" r="2.5" fill="#3fd07a"/><circle cx="${RX+22}" cy="${GAP1+2}" r="2.5" fill="#e0503f"/></g>
- <g id="ships"></g>
+ <g id="reef"><path d="M${RX-14} ${GAP0} L${RX-10} 170 L${RX-3} 160 L${RX+4} 166 L${RX+9} 154 L${RX+15} 172 L${RX+12} ${GAP0} Z" fill="${T.rock}"/><path d="M${RX-12} 240 L${RX-10} ${GAP1+8} L${RX-2} ${GAP1} L${RX+6} ${GAP1+6} L${RX+13} ${GAP1+2} L${RX+16} 240 Z" fill="${T.rock}"/><path d="M${RX-3} 160 L${RX+4} 166 L${RX+9} 154" stroke="#4a6573" fill="none"/><path d="M${RX-2} ${GAP1} L${RX+6} ${GAP1+6}" stroke="#4a6573" fill="none"/><path d="M${RX-18} ${GAP0+1} q8 -4 16 0 q8 -4 16 0 M${RX-18} 240 q8 -4 16 0 q8 -4 16 0 M${RX-18} ${GAP1+3} q8 -4 16 0 q8 -4 16 0" stroke="#e6f4f5" stroke-opacity=".7" fill="none"/><path d="M${RX+22} ${GAP0+2} v${GAP1-GAP0-4}" stroke="#ffe28a" stroke-opacity=".5" stroke-dasharray="3 4"/><circle cx="${RX+22}" cy="${GAP0-2}" r="2.5" fill="#3fd07a"/><circle cx="${RX+22}" cy="${GAP1+2}" r="2.5" fill="#e0503f"/></g>
+ ${S.coast%4===1?`<g><ellipse cx="${RX+2}" cy="158" rx="7" ry="3.5" fill="#8a8f99"/><circle cx="${RX+8}" cy="155" r="2.6" fill="#8a8f99"/></g>`:''}${S.coast%4===3?[[40,170],[90,228],[200,180]].map(([x,y])=>`<path d="M${x} ${y} l14 -3 l10 3 l-6 3 h-14 z" fill="#e8f2f8" opacity=".85"/>`).join(''):''}<g id="ships"></g>
  ${I.second?`<g><rect x="34" y="104" width="10" height="34" fill="#f4f1e6"/><rect x="34" y="114" width="10" height="5" fill="#e0503f"/><rect x="32" y="98" width="14" height="7" fill="#ffe28a"/><path d="M31 98 L39 90 L47 98 Z" fill="#e0503f"/></g>`:''}
- <path d="M228 240 L236 170 Q300 150 380 168 L400 176 L400 240 Z" fill="#6b5a45"/><path d="M236 176 Q300 158 380 172 L392 182 Q300 170 240 186 Z" fill="#e8cf9b"/>
+ <path d="M228 240 L236 170 Q300 150 380 168 L400 176 L400 240 Z" fill="${T.ground}"/><path d="M236 176 Q300 158 380 172 L392 182 Q300 170 240 186 Z" fill="${T.sand}"/>
  <ellipse cx="${LX+6}" cy="169" rx="30" ry="5" fill="#000" opacity=".25"/><path d="M${LX-10} 60 L${LX+10} 60 L${LX+18} 168 L${LX-18} 168 Z" fill="url(#tower)"/>${band(74,90)}${band(118,134)}<rect x="${LX-5}" y="150" width="10" height="18" rx="5" fill="#26313d"/><rect x="${LX-2.5}" y="100" width="5" height="9" rx="2.5" fill="#26313d"/><rect x="${LX-3}" y="140" width="6" height="2" fill="#26313d" opacity=".6"/><circle cx="${LX}" cy="${LY}" r="34" fill="url(#halo)" class="twinkle"/><path d="M${LX-17} 57 h34 l-3 4 h-28 z" fill="#26313d"/><rect x="${LX-17}" y="50" width="34" height="1.6" rx=".8" fill="#26313d"/>${[-15,-10,-5,0,5,10,15].map(d=>`<rect x="${LX+d-.6}" y="50" width="1.2" height="7" fill="#26313d"/>`).join('')}<rect x="${LX-11}" y="30" width="22" height="20" rx="2" fill="url(#glass)"/><circle cx="${LX}" cy="${LY}" r="6" fill="#fff"/><circle cx="${LX}" cy="${LY}" r="10" fill="#fff6c9" opacity=".5"/><path d="M${LX-11} 30 h22 M${LX-11} 50 h22 M${LX-4} 30 v20 M${LX+4} 30 v20" stroke="#26313d" stroke-width="1.4"/><rect x="${LX-11}" y="30" width="22" height="20" rx="2" fill="none" stroke="#26313d" stroke-width="2"/><path d="M${LX-14} 30 Q${LX} 12 ${LX+14} 30 Z" fill="#26313d"/><path d="M${LX-14} 30 Q${LX-6} 18 ${LX} 16 L${LX} 30 Z" fill="#fff" opacity=".08"/><rect x="${LX-.7}" y="6" width="1.4" height="10" fill="#26313d"/><circle cx="${LX}" cy="6" r="1.8" fill="#26313d"/>
  ${I.cottage?`<g><rect x="326" y="150" width="34" height="22" fill="#cfd8d6"/><path d="M322 152 L343 136 L364 152 Z" fill="#7a3b31"/><rect x="340" y="160" width="7" height="12" fill="#5a3a26"/><rect x="330" y="156" width="7" height="6" fill="#ffe28a"/></g>`:''}
  ${I.apprentice?`<g><circle cx="276" cy="168" r="3" fill="#f3c9a4"/><rect x="273" y="171" width="6" height="9" rx="2" fill="#3c78c9"/><rect x="272" y="164" width="8" height="2" fill="#2b2b2b"/></g>`:''}
@@ -177,8 +188,17 @@ function renderPanel(){
   P.querySelectorAll('.cell').forEach(b=>b.onclick=()=>tapCell(+b.dataset.i));
   if($('reset'))$('reset').onclick=()=>{S.pz.cells=makePuzzle(today());S.pz.moves=0;renderPanel()};
  }else{
-  P.innerHTML=`<div class="card"><h2>Sail to ${COASTS[(S.coast+1)%COASTS.length]}</h2><p class="sub">Hand this light to a new keeper and start fresh on a wilder coast. You keep your sea charts: each one adds 10% to all thanks, forever. Your ships guided, milestones and puzzle streak come with you.</p><p>You have <b style="color:var(--beam)">${S.charts} charts</b> (+${S.charts*10}%).<br>Sailing now earns <b style="color:var(--beam)" id="cn"></b>.</p><p class="sub" id="chint"></p><button class="big" id="sail">Sail to the new coast</button><button class="ghost" id="wipe">Start over from scratch</button></div>`;
-  $('sail').onclick=()=>{const n=chartsFor();if(n<1)return;const keep={charts:S.charts+n,coast:S.coast+1,streak:S.streak,bestStreak:S.bestStreak,lastSolved:S.lastSolved,pz:S.pz,guided:S.guided,bestChain:S.bestChain,bestConvoy:S.bestConvoy,aimedOnce:true};S=Object.assign(fresh(),keep);ships=[];save();scene();tab='light';setTab()};
+  const nx=COASTS[(S.coast+1)%COASTS.length];
+  P.innerHTML=`<div class="card"><h2>Sail to ${nx}</h2><p class="sub">Move to a new coast with everything that makes you stronger. Sea charts boost all thanks forever, and each new coast brings a new look and a new kind of ship.</p>
+  <div style="text-align:center;margin:12px 0"><div class="sub">All thanks forever</div><div class="coins" style="font-size:40px">x${chartMult(S.charts).toFixed(2)} <span style="color:var(--soft);font-size:24px">→</span> <span id="cm"></span></div></div>
+  <p class="sub" style="margin:0"><b style="color:var(--ink)">You keep:</b> sea charts, your Brighter lamp level, Bigger oil store, Apprentice keeper, ships guided and goals, best chain and convoy, puzzle streak.<br><b style="color:var(--ink)">You get:</b> a head start of <span id="hs"></span> thanks, 60 seconds of Fair Winds (3x ships), and ${S.coast+1<THEMES.length?'a new coast feature':'a fresh coast'}.<br><b style="color:var(--ink)">Starts fresh:</b> lens and the other island buildings, which you'll rebuild fast with the boost.</p>
+  <p class="sub" id="chint"></p><button class="big" id="sail">Sail to ${nx}</button><button class="ghost" id="wipe">Start over from scratch</button></div>`;
+  $('sail').onclick=()=>{const n=chartsFor();if(n<1)return;const head=Math.max(200,rate()*600);const old=chartMult(S.charts);
+   const keep={charts:S.charts+n,coast:S.coast+1,streak:S.streak,bestStreak:S.bestStreak,lastSolved:S.lastSolved,pz:S.pz,guided:S.guided,bestChain:S.bestChain,bestConvoy:S.bestConvoy,aimedOnce:true,
+    up:{lamp:L('lamp'),oil:L('oil')},isle:S.isle.apprentice?{apprentice:1}:{},coins:head,windEnd:Date.now()+60000};
+   S=Object.assign(fresh(),keep);ships=[];chain=0;save();scene();tab='light';setTab();
+   const news=NEWS[S.coast%NEWS.length]||'A wilder coast with richer ships.';
+   dlg(`<div class="sub">Welcome to</div><h2 style="margin:0;font-size:28px">${COASTS[S.coast%COASTS.length]}</h2><div class="coins" style="font-size:44px;margin:12px 0 2px">x${chartMult(S.charts).toFixed(2)}</div><div class="sub">all thanks, forever (was x${old.toFixed(2)})</div><p style="margin:12px 0 0">${news}</p><p class="sub">Head start: ${fmt(head)} thanks. Fair Winds: 3x ships for 60 seconds.</p><button class="big" id="go">Light the lamp</button>`);$('go').onclick=()=>$('dlg').close()};
   $('wipe').onclick=()=>{dlg(`<h2 style="margin:0">Start over?</h2><p class="sub">This erases all progress, charts and your streak.</p><button class="big" id="y" style="background:var(--red);color:#fff">Erase everything</button><button class="ghost" id="n">Keep playing</button>`);$('y').onclick=()=>{S=fresh();ships=[];save();$('dlg').close();scene();tab='light';setTab()};$('n').onclick=()=>$('dlg').close()};
  }
  dirty=false;update();
@@ -186,14 +206,14 @@ function renderPanel(){
 function update(){
  $('coins').textContent=fmt(S.coins);$('rate').textContent=fmt(rate()*60)+' a minute, more when you guide';
  $('chain').textContent=chain>1?'Chain '+chain+' (x'+chainMult().toFixed(2)+')':'';
- $('charts').textContent=S.charts?S.charts+' sea charts':'';
+ $('charts').textContent=windOn()?'Fair Winds '+Math.ceil((S.windEnd-Date.now())/1000)+'s':S.charts?'x'+chartMult(S.charts).toFixed(2)+' charts':'';
  $('coast').textContent=COASTS[S.coast%COASTS.length]+(S.coast>=COASTS.length?' '+(Math.floor(S.coast/COASTS.length)+1):'');
  const nm=nextMileG(),prev=MILES.filter(m=>m<=S.guided).pop()||0;
  $('goal').innerHTML=`<div class="top"><span><b>${fmt(S.guided)}</b> ships guided</span><span class="sub">${nm?'Next goal: '+fmt(nm)+' for +10% thanks':'Every goal reached'}</span></div><div class="bar"><i style="width:${nm?((S.guided-prev)/(nm-prev)*100):100}%"></i></div><div class="sub">Goals reached ${milesDone()} of ${MILES.length} (+${milesDone()*10}%) · Best chain ${S.bestChain} · Best convoy ${S.bestConvoy||0} · Best puzzle streak ${S.bestStreak} days</div>`;
  const pd=S.lastSolved!==today();$('ptab').innerHTML='Puzzle'+(pd?'<span class="dot" aria-label="new"></span>':'');
  if(tab==='light')UP.forEach(u=>{const b=$('u-'+u.id);if(!b)return;const mx=u.max&&L(u.id)>=u.max;const c=cost(u);b.disabled=mx||c>S.coins;b.innerHTML=mx?'Full':'Upgrade<small>'+fmt(c)+'</small>'});
  if(tab==='island')ISLE.forEach(x=>{const b=$('i-'+x.id);if(!b)return;const own=S.isle[x.id];b.disabled=own||S.coins<x.cost;b.innerHTML=own?'Built':'Build<small>'+fmt(x.cost)+'</small>'});
- if(tab==='coast'&&$('cn')){const n=chartsFor();$('cn').textContent=n+' chart'+(n===1?'':'s');$('sail').disabled=n<1;$('chint').textContent='Next chart at '+fmt(Math.pow(n+1,2)*1e5)+' earned on this coast ('+fmt(S.earned)+' so far).'}
+ if(tab==='coast'&&$('cm')){const n=chartsFor();$('cm').textContent='x'+chartMult(S.charts+n).toFixed(2);$('hs').textContent=fmt(Math.max(200,rate()*600));$('sail').disabled=n<1;$('chint').textContent='Next chart at '+fmt(Math.pow(n+1,2)*1e5)+' earned on this coast ('+fmt(S.earned)+' so far).'}
 }
 function setTab(){document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===tab));renderPanel()}
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;setTab()});
@@ -217,7 +237,7 @@ function offline(){const secs=Math.min((Date.now()-S.last)/1000,awayCap());if(se
 const SPEED=()=>(1+Math.min(S.guided,600)/600*.7)*30;
 function arrive(s){
  const py=(s.y/240*100)-14;
- if(s.lit){chain++;S.bestChain=Math.max(S.bestChain,chain);const before=milesDone();S.guided++;const n=s.v*3*chainMult();gain(n);pop('Guided +'+fmt(n),52,py);
+ if(s.lit){chain++;S.bestChain=Math.max(S.bestChain,chain);const before=milesDone();S.guided++;const n=s.v*(s.gold?2:3)*chainMult();gain(n);pop((s.gold?'Gold ship +':'Guided +')+fmt(n),52,py,s.gold?'big':'');
   if(milesDone()>before){pop(fmt(S.guided)+' ships guided! +10% thanks',18,30,'big');save()}}
  else{gain(s.v);pop('+'+fmt(s.v),52,py,'dim')}
 }
@@ -229,7 +249,7 @@ const SC=['#b23a2e','#2d5f9e','#2a7d58','#a8791f','#6b4a9a','#5a6b78'];
 let lastT=performance.now(),acc=0;
 function loop(now){const dt=Math.min((now-lastT)/1000,.1);lastT=now;
  due+=perMin()/60*dt;
- while(due>=1){due--;if(ships.length<16)ships.push({x:-30,y:166+Math.random()*68,c:SC[Math.floor(Math.random()*SC.length)],v:value(),lit:false,past:false});else gain(value()*.5)}
+ while(due>=1){due--;if(ships.length<16){const g=Math.random()<goldChance();ships.push({x:-30,y:166+Math.random()*68,c:g?'#d9a93a':SC[Math.floor(Math.random()*SC.length)],v:value()*(g?5:1),gold:g,lit:false,past:false})}else gain(value()*.5)}
  const ar=aim*Math.PI/180,dx=Math.cos(ar),dy=Math.sin(ar);
  ships.forEach(s=>{
   if(s.sink){s.sink+=dt;return}
@@ -255,6 +275,6 @@ offline();scene();setTab();requestAnimationFrame(loop);
 }
 </script>
 <a href="https://form.jotform.com/263439363302051" target="_blank" rel="noopener" style="position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:9999;font:600 13px system-ui,sans-serif;color:#fff;background:#16403e;border:1px solid #3fd0c9;border-radius:20px;padding:10px 14px;text-decoration:none;box-shadow:0 2px 8px #0006">Send feedback</a>
-<script src="../updates.js" data-version="4" data-save="lhk-save-v1"></script><script src="../track.js"></script>
+<script src="../updates.js" data-version="5" data-save="lhk-save-v1"></script><script src="../track.js"></script>
 </body>
 </html>

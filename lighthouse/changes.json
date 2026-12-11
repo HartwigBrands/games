@@ -1,6 +1,17 @@
 {
-  "version": 4,
+  "version": 5,
   "log": [
+    {
+      "v": 5,
+      "title": "New coasts feel like a reward",
+      "date": "2026-12-11",
+      "items": [
+        "From Erik's third note: sailing to a new coast no longer feels like a wipe. Before you sail, you see exactly what you keep and the big boost you get, like x1.50 on all thanks forever.",
+        "Sea charts are worth more: each one adds 25% to all thanks, forever.",
+        "You keep your Brighter lamp, Bigger oil store and Apprentice keeper, start with a head start of about 10 minutes of thanks, and get 60 seconds of Fair Winds (3x ships).",
+        "Every coast has its own colors, reef and gap. Seal Rock adds gold merchant ships that pay 5x, or 10x when guided."
+      ]
+    },
     {
       "v": 4,
       "title": "Herd the ships",
