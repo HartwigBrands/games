@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>HB Admin</title><meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#07070b"><link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="HB Admin"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+:root{--bg:#07070b;--panel:#11111a;--line:#24243a;--txt:#e8e8f2;--dim:#8a8aa8;--acc:#7dff9b;--acc2:#ffd166;--bad:#ff6b81;--blue:#6bc5ff;--mono:ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.45 system-ui,sans-serif}
+header{position:sticky;top:0;z-index:5;background:#07070bf0;backdrop-filter:blur(6px);border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top)) 14px 0}
+.top{display:flex;align-items:center;gap:10px;max-width:1000px;margin:0 auto}
+h1{font:700 20px var(--mono);color:var(--acc);margin:0;flex:1}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--dim);display:inline-block;margin-right:6px}.dot.on{background:var(--acc);box-shadow:0 0 8px var(--acc);animation:pulse 2s infinite}.dot.err{background:var(--bad)}
+@keyframes pulse{50%{opacity:.4}}
+#ago{font:12px var(--mono);color:var(--dim)}
+nav{display:flex;gap:4px;max-width:1000px;margin:8px auto 0;overflow-x:auto}
+nav button{flex:1;background:none;border:0;border-bottom:3px solid transparent;color:var(--dim);font:600 14px system-ui,sans-serif;padding:8px 6px;cursor:pointer;white-space:nowrap}
+nav button.on{color:var(--txt);border-color:var(--acc)}nav .n{background:var(--bad);color:#fff;border-radius:9px;font-size:11px;padding:0 6px;margin-left:4px}
+main{max-width:1000px;margin:0 auto;padding:12px 14px 60px}
+section{display:none}section.on{display:block}
+h2{font:700 15px var(--mono);color:var(--acc2);margin:18px 0 8px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}.tile b{display:block;font:700 22px var(--mono)}.tile span{color:var(--dim);font-size:12px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 10px}
+.chips button{background:var(--panel);border:1px solid var(--line);color:var(--dim);border-radius:16px;padding:5px 12px;font:600 13px system-ui,sans-serif;cursor:pointer}.chips button.on{color:var(--bg);background:var(--acc);border-color:var(--acc)}
+.feed{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.ev{padding:9px 12px;border-bottom:1px solid #1a1a2a;display:flex;gap:10px}.ev:last-child{border:0}
+.ev.fresh{animation:fresh 4s ease-out}@keyframes fresh{from{background:#7dff9b22}}
+.ev .ic{font-size:20px;line-height:1.2}.ev .b{flex:1;min-width:0}.ev .h{font-weight:600}.ev .d{color:var(--dim);font-size:13px;overflow-wrap:anywhere}
+.ev time{font:12px var(--mono);color:var(--dim);white-space:nowrap}
+.tag{font:11px var(--mono);border-radius:6px;padding:1px 6px;background:#1d1d30;margin-left:4px}.tag.wait{color:var(--acc2)}.tag.done{color:var(--acc)}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}
+.dim{color:var(--dim);font-size:13px}
+a{color:var(--blue)}
+button.act{background:none;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:7px 12px;font:600 13px system-ui,sans-serif;cursor:pointer}
+button.go{background:var(--acc);color:var(--bg);border:0;border-radius:10px;padding:10px 16px;font:700 15px system-ui,sans-serif;cursor:pointer}
+button.ok{border-color:var(--acc);color:var(--acc)}button:disabled{opacity:.4;cursor:default}
+input,select{width:100%;background:#0b0b12;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:10px;font:15px var(--mono)}
+label{display:block;color:var(--dim);font-size:12px;margin:10px 0 4px}
+.cd{font:700 28px var(--mono);color:var(--acc2)}
+.games{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+.games a{display:flex;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px;color:var(--txt);text-decoration:none}
+.games img{width:44px;height:44px;border-radius:10px}.games b{display:block}.games span{color:var(--dim);font-size:12px}
+.warn{background:#2a1a10;border:1px solid #5a3a1a;border-radius:12px;padding:12px;margin-bottom:10px}
+</style></head><body>
+<header><div class="top"><h1>HB Admin</h1><span><span class="dot" id="dot"></span><span id="ago">starting</span></span><button class="act" id="refresh" title="Check now">↻</button></div>
+<nav id="nav"><button data-s="live" class="on">Live<span class="n" id="newN" hidden></span></button><button data-s="shop">Build shop<span class="n" id="waitN" hidden></span></button><button data-s="games">Games</button><button data-s="setup">Setup</button></nav></header>
+<main>
+<section id="live" class="on">
+<div class="warn" id="needKey" hidden><b>One step to go live:</b> add your Jotform API key in <a href="#" data-go="setup">Setup</a>. Until then you only see site pushes and finished builds.</div>
+<div class="tiles" id="tiles"></div>
+<div class="chips" id="chips"><button data-f="all" class="on">All</button><button data-f="play">Plays</button><button data-f="feedback">Feedback</button><button data-f="build">Builds</button><button data-f="idea">Ideas</button><button data-f="push">Pushes</button></div>
+<div class="feed" id="feed"></div>
+</section>
+<section id="shop">
+<div class="tiles"><div class="tile"><b id="sWait">0</b><span>waiting to build</span></div><div class="tile"><b class="cd" id="sCd">--:--</b><span id="sNext">next build run</span></div><div class="tile"><b id="sToday">0</b><span>builds pushed today</span></div></div>
+<h2>Waiting in the build shop</h2><div class="feed" id="waitList"></div>
+<h2>Ideas and app changes to approve</h2><div class="box"><p class="dim" style="margin:0 0 8px" id="apHelp"></p><div id="apList"></div></div>
+<h2>Recent builds pushed live</h2><div class="feed" id="builtList"></div>
+<p class="dim">Full player and game history, play-test any version, and "Change the app itself": <a href="/builder/admin.html">Game Builder dashboard</a>.</p>
+</section>
+<section id="games"><h2>Live versions</h2><div class="games" id="gameList"></div>
+<h2>Pushes to the live site</h2><div class="feed" id="pushList"></div></section>
+<section id="setup">
+<h2>Jotform key (makes it live)</h2><div class="box">
+<p class="dim" style="margin:0">Plays, feedback and Game Builder requests land in your Jotform account the moment they happen. With your API key this app reads them every 30 seconds. The key stays on this device only; it is never sent anywhere except Jotform.</p>
+<p class="dim">Get it: <a href="https://www.jotform.com/myaccount/api" target="_blank" rel="noopener">jotform.com/myaccount/api</a> → Create New Key → set it to <b>Read Access</b> → copy it here. Do this once on each device.</p>
+<label for="key">Jotform API key</label><input id="key" type="password" autocomplete="off" spellcheck="false" placeholder="paste key">
+<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="go" id="saveKey">Save and test</button><button class="act" id="clearKey">Remove key from this device</button></div>
+<p class="dim" id="keyMsg"></p></div>
+<h2>Alerts</h2><div class="box">
+<p class="dim" style="margin:0 0 8px">Get a notification and a buzz when something new comes in while this app is open (or minimized on your computer).</p>
+<button class="act ok" id="notif">Turn on alerts</button> <span class="dim" id="notifMsg"></span>
+<label><input type="checkbox" id="alPlay" style="width:auto"> Also alert for every play session (can be a lot)</label></div>
+<h2>Team (for approvals)</h2><div class="box">
+<label for="who">I am</label><select id="who"><option>Gary</option><option>Erik</option></select>
+<label for="code">Team code (same one as the dashboard; this device remembers it)</label><input id="code" autocomplete="off" style="text-transform:uppercase"> <span class="dim" id="codeMsg"></span>
+<p class="dim">No code yet? Set one on the <a href="/builder/admin.html">dashboard</a> first.</p></div>
+<h2>Install</h2><div class="box"><p class="dim" style="margin:0 0 8px" id="instHelp">Install this as its own app on your phone and your computer.</p><button class="go" id="inst" hidden>Install HB Admin</button></div>
+<h2>Usage</h2><div class="box"><p class="dim" style="margin:0" id="usage">Jotform free plan allows 1,000 API reads a day. The app reads every 30 seconds while open and slows down if the day's reads run low.</p></div>
+</section>
+</main>
+<script>
+'use strict';
+var $=function(id){return document.getElementById(id)};
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}}
+var FB='263445001970048',FP='263440850989065',FF='263439363302051';
+var RUN={at:24,day:[9,24,39,54],dayFrom:7,dayTo:22}; /* Game Builder checks: :24 every hour, plus every 15 min 7am-10pm ET (Gary, 2026-12-11). Change here if the schedule changes. */
+var GAMES=[['scrap-rocket','Scrap Rocket'],['night-market','Night Market Tycoon'],['deep-root','Deep Root'],['lighthouse','Lighthouse Keeper'],['builder','Game Builder']];
+var EV={},PROCESSED={},APPCH=[],TEAM={},VERS={},FIRST={jf:true,gh:true,ver:true},LAST_OK=0,LIMIT=null,FILTER='all',UNSEEN=0,BUILT_TODAY=0;
+
+/* Jotform times are in US Eastern; convert to real time */
+function nyTime(s){var m=/^(\d+)-(\d+)-(\d+) (\d+):(\d+):(\d+)/.exec(s||'');if(!m)return Date.now();
+  var g=Date.UTC(+m[1],+m[2]-1,+m[3],+m[4],+m[5],+m[6]);
+  try{var p={};new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',hourCycle:'h23',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',second:'numeric'}).formatToParts(new Date(g)).forEach(function(x){p[x.type]=+x.value});
+    var asNY=Date.UTC(p.year,p.month-1,p.day,p.hour%24,p.minute,p.second);return g+(g-asNY)}catch(e){return g+5*3600e3}}
+function ago(t){var s=Math.round((Date.now()-t)/1000);if(s<60)return'just now';if(s<3600)return Math.round(s/60)+' min ago';
+  var d=new Date(t),today=new Date().toDateString()===d.toDateString();return(today?'':d.toLocaleDateString([],{month:'short',day:'numeric'})+' ')+d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}
+function A(r,q){var a=r.answers&&r.answers[q];if(!a)return'';var v=a.prettyFormat||a.answer;if(v&&typeof v==='object')v=Object.keys(v).map(function(k){return v[k]}).join(' ');return String(v==null?'':v).trim()}
+function cut(s,n){s=String(s||'');return s.length>n?s.slice(0,n-1)+'…':s}
+
+function fromJot(r){var f=r.form_id,t=nyTime(r.created_at),e={id:'j'+r.id,sid:r.id,t:t};
+  if(f===FP){var g=A(r,'2'),gn=(GAMES.find(function(x){return x[0]===g})||[0,g||'hub'])[1];
+    e.type='play';e.ic='🎮';e.h=gn+' · '+(A(r,'7')||'?')+' min on '+(A(r,'3')||'?');
+    e.d=[A(r,'5')&&('pilot '+A(r,'5')),A(r,'8')&&('best '+A(r,'8')),A(r,'9'),A(r,'10'),A(r,'13')&&('v'+A(r,'13'))].filter(Boolean).join(' · ');return e}
+  if(f===FB){var k=A(r,'4'),nick=A(r,'3')||'?',req=A(r,'9');e.rid=A(r,'2');e.kind=k;
+    if(/^TEST/i.test(k))return null;
+    if(k==='new'){e.type='build';e.ic='🆕';e.h=nick+' wants a new game';e.d=[A(r,'7'),A(r,'10')&&('hero: '+A(r,'10')),A(r,'11')&&('does: '+A(r,'11')),A(r,'8')].filter(Boolean).join(' · ')}
+    else if(k==='change'){e.type='build';e.ic='🔧';e.h=nick+' asked for a change'+(A(r,'6')?' to v'+A(r,'6'):'');e.d=req+(A(r,'12')?' · rated '+'★'.repeat(+A(r,'12')||0):'')}
+    else if(k==='checkin'){e.type='play';e.ic='👋';e.h=nick+' checked in to Game Builder';e.d=[A(r,'13')&&(A(r,'13')+' min playing'),A(r,'14')&&(A(r,'14')+' min in app'),A(r,'16')].filter(Boolean).join(' · ')}
+    else if(k==='suggest'){e.type='idea';e.ic='💡';e.h=nick+' has an idea for Game Builder';e.d=req}
+    else if(k==='app'){e.type='idea';e.ic='🛠️';e.h=nick+' asked for an app change ('+A(r,'7')+')';e.d=req}
+    else if(k==='approve'||k==='reject'){e.type='idea';e.ic=k==='approve'?'✅':'🚫';e.h=nick+(k==='approve'?' approved':' rejected')+' an idea';e.d=''}
+    else if(k==='teamset'){e.type='idea';e.ic='🔑';e.h=nick+' set a team code';e.d=''}
+    else{e.type='build';e.ic='📨';e.h=nick+' sent '+k;e.d=req}
+    e.wait=k!=='checkin'&&!PROCESSED[r.id];return e}
+  var parts=[];Object.keys(r.answers||{}).sort(function(a,b){return(+r.answers[a].order||0)-(+r.answers[b].order||0)}).forEach(function(q){var a=r.answers[q];if(!a||/head|button|text$/.test(a.type||''))return;var v=A(r,q);if(v)parts.push((a.text?a.text+': ':'')+v)});
+  e.type='feedback';e.ic=f===FF?'💬':'📝';e.h=f===FF?'New feedback':'New form entry';e.d=cut(parts.join(' · '),600);return e}
+
+function add(e,isNew){if(!e)return;var had=EV[e.id];EV[e.id]=e;if(!had&&isNew){e.fresh=Date.now();notify(e)}}
+
+/* --- Jotform (live) --- */
+function key(){return ls('hba-key')||''}
+function pollJot(){var k=key();$('needKey').hidden=!!k;if(!k)return Promise.resolve();
+  return fetch('https://api.jotform.com/user/submissions?apiKey='+encodeURIComponent(k)+'&limit=60&orderby=created_at',{cache:'no-store'})
+  .then(function(r){return r.json()}).then(function(j){
+    if(j.responseCode!==200)throw new Error(j.message||('Jotform said '+j.responseCode));
+    LIMIT=j['limit-left'];(j.content||[]).forEach(function(r){add(fromJot(r),!FIRST.jf)});FIRST.jf=false;LAST_OK=Date.now();setDot('on')})
+  .catch(function(err){setDot('err');$('ago').textContent='Jotform: '+cut(err.message,40)})}
+
+/* --- builder files on the site (processed list, approvals queue, team hashes) --- */
+function j(u){return fetch(u+(u.indexOf('?')<0?'?':'&')+'_='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).catch(function(){return null})}
+function pollSite(){return Promise.all([j('/builder/games/processed.json'),j('/builder/app-changes.json'),j('/builder/team.json')]).then(function(x){
+  PROCESSED={};((x[0]&&x[0].processed)||[]).forEach(function(id){PROCESSED[id]=1});
+  Object.keys(EV).forEach(function(id){var e=EV[id];if(e.sid&&e.wait&&PROCESSED[e.sid]){e.wait=false;e.done=true}});
+  APPCH=(x[1]&&x[1].changes)||[];TEAM=(x[2]&&x[2].members)||{};})}
+
+/* --- GitHub pushes + game versions --- */
+function pollGit(){return fetch('https://api.github.com/repos/HartwigBrands/games/commits?per_page=30',{cache:'no-store'}).then(function(r){return r.ok?r.json():[]}).then(function(cs){
+  BUILT_TODAY=0;(cs||[]).forEach(function(c){var msg=(c.commit.message||'').split('\n')[0],t=Date.parse(c.commit.committer.date),gb=/^Game Builder:/.test(msg);
+    if(gb&&new Date(t).toDateString()===new Date().toDateString())BUILT_TODAY++;
+    add({id:'g'+c.sha,t:t,type:'push',gb:gb,ic:gb?'🏗️':'🚀',h:gb?'Game Builder update live':'Pushed to the live site',d:msg,url:c.html_url},!FIRST.gh)});FIRST.gh=false}).catch(function(){})}
+function pollVers(){return Promise.all(GAMES.map(function(g){return j('/'+g[0]+'/changes.json').then(function(c){if(!c)return;var old=VERS[g[0]];VERS[g[0]]=c;
+  if(old&&old.version!==c.version){var l=(c.log||[])[0]||{};add({id:'v'+g[0]+c.version,t:Date.now(),type:'push',ic:'⬆️',h:g[1]+' v'+c.version+' is live',d:l.title||''},true)}})}))}
+
+/* --- alerts --- */
+function notify(e){if(e.type==='play'&&!$('alPlay').checked)return;
+  if(document.hidden||$('live').className.indexOf('on')<0){UNSEEN++;badge()}
+  try{if(navigator.vibrate)navigator.vibrate(120)}catch(x){}
+  if(ls('hba-notif')==='1'&&window.Notification&&Notification.permission==='granted'&&document.hidden){
+    var o={body:cut(e.d,140),icon:'/admin/icon-192.png',badge:'/admin/icon-192.png',tag:e.id};
+    if(navigator.serviceWorker&&navigator.serviceWorker.ready)navigator.serviceWorker.ready.then(function(r){r.showNotification(e.ic+' '+e.h,o)}).catch(function(){try{new Notification(e.ic+' '+e.h,o)}catch(x){}});
+    else try{new Notification(e.ic+' '+e.h,o)}catch(x){}}}
+function badge(){$('newN').hidden=!UNSEEN;$('newN').textContent=UNSEEN;try{if(UNSEEN&&navigator.setAppBadge)navigator.setAppBadge(UNSEEN);else if(navigator.clearAppBadge)navigator.clearAppBadge()}catch(e){}}
+function seen(){if(!document.hidden&&$('live').className.indexOf('on')>=0){UNSEEN=0;badge()}}
+
+/* --- render --- */
+function setDot(s){$('dot').className='dot '+s}
+function list(){return Object.keys(EV).map(function(k){return EV[k]}).sort(function(a,b){return b.t-a.t})}
+function row(e){var tg=e.wait?'<span class="tag wait">waiting to build</span>':e.done&&e.sid?'<span class="tag done">picked up</span>':'';
+  var h=e.url?'<a href="'+esc(e.url)+'" target="_blank" rel="noopener">'+esc(e.h)+'</a>':esc(e.h);
+  return'<div class="ev'+(e.fresh&&Date.now()-e.fresh<5000?' fresh':'')+'"><div class="ic">'+e.ic+'</div><div class="b"><div class="h">'+h+tg+'</div>'+(e.d?'<div class="d">'+esc(cut(e.d,400))+'</div>':'')+'</div><time>'+esc(ago(e.t))+'</time></div>'}
+function etHour(d){try{return +new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',hourCycle:'h23',hour:'numeric'}).format(d)%24}catch(e){return(d.getUTCHours()+19)%24}}
+function isRun(d){var m=d.getMinutes(),h=etHour(d);return m===RUN.at||(h>=RUN.dayFrom&&h<RUN.dayTo&&RUN.day.indexOf(m)>=0)}
+function nextRun(){var t=new Date();t.setSeconds(0,0);for(var i=1;i<=120;i++){var d=new Date(t.getTime()+i*60000);if(isRun(d))return d}return new Date(t.getTime()+3600000)}
+function render(){var L=list(),dayAgo=Date.now()-864e5,today=L.filter(function(e){return e.t>dayAgo});
+  var T={play:0,feedback:0,build:0,idea:0,mins:0};today.forEach(function(e){if(e.type==='play'&&e.id.indexOf('j')===0)T.play++;if(T[e.type]!=null&&e.type!=='play')T[e.type]++});
+  var waiting=L.filter(function(e){return e.wait});
+  $('tiles').innerHTML=[[T.play,'plays (24h)'],[T.feedback,'feedback (24h)'],[T.build,'build requests (24h)'],[T.idea,'ideas (24h)'],[waiting.length,'waiting to build']].map(function(x){return'<div class="tile"><b>'+x[0]+'</b><span>'+x[1]+'</span></div>'}).join('');
+  var F=L.filter(function(e){return FILTER==='all'||e.type===FILTER});
+  $('feed').innerHTML=F.slice(0,150).map(row).join('')||'<div class="ev dim">Nothing yet. New activity shows up here within about 30 seconds.</div>';
+  $('waitN').hidden=!waiting.length;$('waitN').textContent=waiting.length;$('sWait').textContent=waiting.length;$('sToday').textContent=BUILT_TODAY;
+  $('waitList').innerHTML=waiting.map(row).join('')||'<div class="ev dim">Nothing waiting. '+(key()?'':'(Add your Jotform key in Setup to see requests the moment they arrive.)')+'</div>';
+  $('builtList').innerHTML=L.filter(function(e){return e.gb}).slice(0,15).map(row).join('')||'<div class="ev dim">No builds in the last 30 pushes.</div>';
+  $('pushList').innerHTML=L.filter(function(e){return e.type==='push'}).slice(0,30).map(row).join('');
+  $('gameList').innerHTML=GAMES.map(function(g){var c=VERS[g[0]]||{},l=(c.log||[])[0]||{};return'<a href="/'+g[0]+'/" target="_blank" rel="noopener"><img src="/'+g[0]+'/icon-180.png" alt=""><div><b>'+esc(g[1])+' <span class="tag done">v'+esc(c.version||'?')+'</span></b><span>'+esc(l.title||'')+(l.date?' · '+esc(l.date):'')+'</span></div></a>'}).join('');
+  renderApprovals(L);
+  if(LAST_OK)$('ago').textContent='live · '+Math.round((Date.now()-LAST_OK)/1000)+'s';else if(!key())$('ago').textContent='not live yet';
+  if(LIMIT!=null)$('usage').textContent='Jotform API reads left today: '+LIMIT+' of 1,000 (free plan). The app reads every '+(interval()/1000)+' seconds while open and slows down when reads run low.';
+}
+setInterval(function(){var n=nextRun(),s=Math.max(0,Math.round((n-Date.now())/1000));$('sCd').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');$('sNext').textContent='next build run, '+n.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});if(LAST_OK)$('ago').textContent='live · '+Math.round((Date.now()-LAST_OK)/1000)+'s'},1000);
+
+/* --- approvals (same team code + form as the dashboard) --- */
+function sha(t){return crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)).then(function(b){return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,'0')}).join('')})}
+var CODE_OK=false;
+function checkCode(){var c=$('code').value.trim().toUpperCase(),w=$('who').value,h=TEAM[w]||'';ls('hba-who',w);
+  if(!c||!h){CODE_OK=false;$('codeMsg').textContent=h?'':'No code set for '+w+' yet.';render();return}
+  sha('hb-team:'+c).then(function(x){CODE_OK=x===h;$('codeMsg').textContent=CODE_OK?'✓ code OK':'✗ not the code for '+w;if(CODE_OK)ls('gb-teamcode',c);render()})}
+function decided(){try{return JSON.parse(ls('gb-decided')||'{}')}catch(e){return{}}}
+function renderApprovals(L){var dd=decided(),items=[],seen={};
+  APPCH.filter(function(c){return c.status==='pending'}).forEach(function(c){seen[c.rid]=1;items.push({rid:c.rid,by:c.by,req:c.request,t:Date.parse(c.at)||0})});
+  L.filter(function(e){return e.kind==='suggest'&&e.wait&&e.rid&&!seen[e.rid]}).forEach(function(e){items.push({rid:e.rid,by:e.h.split(' has')[0],req:e.d,t:e.t,live:1})});
+  $('apHelp').textContent=CODE_OK?'Approve or reject; the builder acts on it at the next build run.':'Player ideas for Game Builder itself. To approve here, enter your team code in Setup.';
+  $('apList').innerHTML=items.map(function(c){var d=dd[c.rid];return'<div class="ev"><div class="ic">💡</div><div class="b"><div class="h">'+esc(c.by)+(c.live?' <span class="tag wait">just in</span>':'')+'</div><div class="d">'+esc(c.req)+'</div></div>'+
+    (d?'<span class="tag wait">'+esc(d)+' sent</span>':'<div><button class="act ok qa" data-r="'+esc(c.rid)+'" data-d="approve"'+(CODE_OK?'':' disabled')+'>Approve</button> <button class="act qa" data-r="'+esc(c.rid)+'" data-d="reject"'+(CODE_OK?'':' disabled')+'>Reject</button></div>')+'</div>'}).join('')||'<p class="dim" style="margin:0">No ideas waiting.</p>';
+  document.querySelectorAll('#apList .qa').forEach(function(b){b.onclick=function(){if(!CODE_OK)return;var r=b.getAttribute('data-r'),dec=b.getAttribute('data-d');
+    var f=new FormData(),v={q2_textbox0:'d'+Date.now().toString(36),q3_textbox1:$('who').value,q4_textbox2:dec,q6_textbox4:r,q8_textarea6:$('code').value.trim().toUpperCase(),q9_textarea7:dec==='approve'?'Approved':'Rejected',q16_textbox14:'admin app',q17_textbox15:'admin1'};
+    f.append('formID',FB);f.append('simple_spc',FB+'-'+FB);Object.keys(v).forEach(function(k){f.append(k,v[k])});
+    var ok=false;try{ok=navigator.sendBeacon('https://submit.jotform.com/submit/'+FB,f)}catch(e){}if(!ok)fetch('https://submit.jotform.com/submit/'+FB,{method:'POST',body:f,mode:'no-cors'}).catch(function(){});
+    var x=decided();x[r]=dec==='approve'?'Approval':'Rejection';ls('gb-decided',JSON.stringify(x));render()}})}
+
+/* --- loop --- */
+function interval(){if(LIMIT!=null&&LIMIT<100)return 300000;if(LIMIT!=null&&LIMIT<300)return 120000;return document.hidden?60000:30000}
+var lastGit=0,timer=null;
+function tick(){clearTimeout(timer);var slow=Date.now()-lastGit>120000;if(slow)lastGit=Date.now();
+  pollSite().then(function(){return Promise.all([pollJot(),slow?pollGit():0,slow?pollVers():0])}).then(function(){if(!key()&&!LAST_OK){LAST_OK=0;setDot('')}render()}).catch(render)
+  .then(function(){timer=setTimeout(tick,interval())})}
+document.addEventListener('visibilitychange',function(){if(!document.hidden){seen();tick()}});
+
+/* --- UI --- */
+function show(s){document.querySelectorAll('nav button').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-s')===s)});document.querySelectorAll('section').forEach(function(x){x.classList.toggle('on',x.id===s)});ls('hba-tab',s);seen();scrollTo(0,0)}
+document.querySelectorAll('nav button').forEach(function(b){b.onclick=function(){show(b.getAttribute('data-s'))}});
+document.querySelectorAll('[data-go]').forEach(function(a){a.onclick=function(ev){ev.preventDefault();show(a.getAttribute('data-go'))}});
+document.querySelectorAll('#chips button').forEach(function(b){b.onclick=function(){FILTER=b.getAttribute('data-f');document.querySelectorAll('#chips button').forEach(function(x){x.classList.toggle('on',x===b)});render()}});
+$('refresh').onclick=function(){lastGit=0;tick()};
+$('key').value=key();
+$('saveKey').onclick=function(){var k=$('key').value.trim();if(!/^[A-Za-z0-9]{20,64}$/.test(k)){$('keyMsg').textContent='That doesn\'t look like a Jotform API key (letters and numbers, about 32 long).';return}
+  ls('hba-key',k);$('keyMsg').textContent='Testing…';FIRST.jf=true;pollJot().then(function(){$('keyMsg').textContent=LAST_OK?'✓ Live. Reads left today: '+LIMIT:'Didn\'t work: '+$('ago').textContent+'. Check the key and that it has Read access.';render()})};
+$('clearKey').onclick=function(){ls('hba-key',null);$('key').value='';LAST_OK=0;setDot('');$('keyMsg').textContent='Removed from this device.';render()};
+function notifState(){if(!window.Notification){$('notifMsg').textContent='This browser can\'t show alerts; you still get the buzz and badge.';$('notif').hidden=true;return}
+  $('notifMsg').textContent=Notification.permission==='granted'&&ls('hba-notif')==='1'?'✓ Alerts on':Notification.permission==='denied'?'Blocked in browser settings.':'';$('notif').textContent=ls('hba-notif')==='1'?'Turn off alerts':'Turn on alerts'}
+$('notif').onclick=function(){if(ls('hba-notif')==='1'){ls('hba-notif','0');notifState();return}Notification.requestPermission().then(function(p){if(p==='granted')ls('hba-notif','1');notifState()})};
+$('alPlay').checked=ls('hba-alplay')==='1';$('alPlay').onchange=function(){ls('hba-alplay',$('alPlay').checked?'1':'0')};
+$('who').value=ls('hba-who')||'Gary';$('code').value=ls('gb-teamcode')||'';$('who').onchange=checkCode;$('code').oninput=checkCode;
+/* install */
+if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(function(){});
+var deferred=null,ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
+var standalone=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone;
+if(standalone)$('instHelp').textContent='✓ Running as an installed app.';else if(ios)$('instHelp').textContent='iPhone: tap Share, then Add to Home Screen. (Add your Jotform key again inside the installed app.)';
+else $('instHelp').textContent='Use the Install button, or your browser menu → Install app / Apps → Install this site as an app.';
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;$('inst').hidden=false});
+$('inst').onclick=function(){if(deferred){deferred.prompt();deferred=null;$('inst').hidden=true}};
+notifState();
+show(ls('hba-tab')||'live');
+pollSite().then(checkCode);tick();
+</script><script src="/updates.js" data-version="1"></script></body></html>
