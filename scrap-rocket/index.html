@@ -164,7 +164,7 @@ const prog=d=>Math.max(0,Math.min(1,Math.log10(Math.max(1,d))/Math.log10(MARS)))
 function renderTrack(){const b=S.best,pc=Math.round(prog(b)*100);
  const ticks=MS.filter(m=>m[0]>1&&m[0]<MARS).map(m=>`<div class="tick" style="left:${prog(m[0])*100}%" title="${m[1]}"></div>`).join('');
  const nxt=MS.find(m=>m[0]>b);
- $('track').innerHTML=`<div class="lbl"><span>Mission: <b>Earth to Mars</b></span><span>Test flights: <b>${S.launches}</b></span></div><div class="tbar"><div class="earth"></div><div class="fill" style="width:${pc}%"></div>${ticks}<div class="me" style="left:${pc}%"></div><div class="mars"></div></div><div class="lbl"><span>Best test: <b>${km(b)}</b> (${b>=MARS?'MARS REACHED!':pc+'% of the way'})</span><span></span></div><div class="goal">${goalText()}</div>`}
+ $('track').innerHTML=`<div class="lbl"><span>Mission: <b>Earth to Mars</b></span><span>Test flights: <b>${S.launches}</b></span></div><div class="tbar"><div class="earth"></div><div class="fill" style="width:${pc}%"></div>${ticks}<div class="me" style="left:${pc}%"></div><div class="mars"></div></div><div class="lbl"><span>Best test: <b>${km(b)}</b> (${b>=MARS?'MARS REACHED!':pc+'% of the way'})${S.allBest>b?` · All-time: <b>${km(S.allBest)}</b>`:''}${rushOn()?` · <b style="color:var(--gold)">2× SPONSOR RUSH ${Math.ceil((S.rush-Date.now())/1000)}s</b>`:''}</span><span></span></div><div class="goal">${goalText()}</div>`}
 function goalText(){if(S.tut<6&&!S.launches)return '<b>Goal:</b> follow the yellow arrow to build your first rocket and launch it.';
  const nxt=MS.find(m=>m[0]>S.best);if(!nxt)return '<b>Goal:</b> you made it past Mars. Start a New program for Blueprints!';
  if(S.dmg&&S.dmg.pad>=50)return '<b>Goal:</b> repair the launch pad, then fly again.';
@@ -192,13 +192,13 @@ const SITES=[
 ];
 const site=()=>SITES[Math.min(S.site||0,SITES.length-1)];
 const siteBonus=x=>[x.fuel?`+${Math.round(x.fuel*100)}% fuel`:'',x.str?`+${x.str} hull`:'',x.deb?`${Math.round(x.deb*100)}% less debris`:'',x.pad?`${Math.round(x.pad*100)}% less pad damage`:'',x.pay?`+${Math.round(x.pay*100)}% payouts`:''].filter(Boolean).join(' · ')||'No bonuses yet';
-const bpMult=()=>1+0.1*S.bp;
+const BPV=.25;const bpMult=()=>1+BPV*S.bp;const rushOn=()=>(S.rush||0)>Date.now();const rushMult=()=>rushOn()?2:1;
 const msReached=()=>MS.filter(m=>S.best>=m[0]).length;
-const income=()=>(1+S.up.crane*1.5)*Math.pow(1.08,S.up.crane)*Math.pow(1.25,msReached())*bpMult();
+const income=()=>(1+S.up.crane*1.5)*Math.pow(1.08,S.up.crane)*Math.pow(1.25,msReached())*bpMult()*rushMult();
 const imbal=()=>{const v=['e','f','n'].map(k=>S.slots[k]||0);return Math.max(...v)-Math.min(...v)};
 const balMult=()=>Math.max(.5,1-0.1*Math.max(0,imbal()-2));
 const baseDist=()=>{const{e,f,n}=S.slots;if(!e||!f||!n)return 0;return Math.max(.25,Math.min(1,fuelRatio()))*balMult()*2*Math.pow(3,e-1)*Math.pow(2,f-1)*Math.pow(1.5,n-1)*bpMult()*(1-S.dmg.e/200)};
-const payout=d=>Math.ceil(8*Math.sqrt(d)*Math.pow(1.25,S.up.pad)*bpMult()*(1+.15*S.crew.rec)*(1+site().pay));
+const payout=d=>Math.ceil(8*Math.sqrt(d)*Math.pow(1.25,S.up.pad)*bpMult()*(1+.15*S.crew.rec)*(1+site().pay)*rushMult());
 const fuelCap=()=>5*Math.pow(2,(S.slots.f||1)-1)*(1+.25*S.crew.fuel+site().fuel)*(1-S.dmg.f/100);
 const fuelNeed=()=>6*Math.pow(2,(S.slots.e||1)-1);
 const fuelRatio=()=>fuelCap()/fuelNeed();
@@ -215,6 +215,7 @@ const CREW=[
 ];
 const partCost=()=>Math.ceil(10*Math.pow(2,S.up.grade)*Math.pow(1.07,S.buys));
 const autoEvery=()=>S.up.auto?Math.max(2,24/S.up.auto):0;
+function nextProgram(g){const bp=S.bp+g,T=1+Math.min(5,Math.floor(Math.sqrt(bp))),keep={bp,allBest:Math.max(S.allBest,S.best),programs:S.programs+1,launches:S.launches,name:S.name,rival:S.rival,flights:S.flights,tut:S.tut,tips:S.tips,seenIntro:1,site:S.site||0,crew:Object.assign({},S.crew),slots:{e:T,f:T,n:T},scrap:Math.round(60*Math.pow(2.5,T-1)),up:{crane:Math.min(20,bp*2),pad:0,grade:0,auto:1},rush:Date.now()+180000};const st=Object.assign(fresh(),keep);for(let i=0;i<4;i++){st.grid[i]={k:['e','f','n','f'][i],t:T}}return st}
 const prestigeGain=()=>S.best<35786?0:Math.floor(Math.pow(S.best/35786,.25)*5);
 const stat=(k,t)=>k==='e'?fmt(50*Math.pow(3,t-1))+' kN':k==='f'?fmt(5*Math.pow(2,t-1))+' t fuel':'Cd '+(0.6/Math.pow(1.5,t-1)).toPrecision(2);
 const UPS=[
@@ -286,7 +287,7 @@ function renderPanel(){const P=$('panel');
  <div class="row"><input id="pname" maxlength="16" placeholder="Your pilot name" value="${esc(S.name||'')}" style="flex:2;font:16px Inter,sans-serif;padding:8px;border-radius:10px;border:1px solid var(--line);background:#0004;color:var(--ink)"><button id="chal" class="ad">Challenge a friend</button></div>`+
  [...(S.flights||[]).map(x=>({n:(S.name||'You'),d:x.d,me:1,ok:x.ok})),...(S.rival?[{n:S.rival.name+' (challenger)',d:S.rival.km}]:[])].sort((a,b)=>b.d-a.d).slice(0,10).map((x,i)=>`<div class="ms" style="${x.me?'':'color:var(--gold)'}"><span>${i+1}. ${esc(x.n)}${x.me&&!x.ok?' (crashed)':''}</span><span class="num">${km(x.d)}</span></div>`).join('')+
  `<p class="note"><b>Road to Mars:</b> each milestone you pass brings a sponsor: +25% scrap income this program.</p>`+MS.map(m=>`<div class="ms${S.best>=m[0]?' done':''}"><span>${S.best>=m[0]?'✓ ':''}${m[1]}</span><span class="num">${km(m[0])}</span></div>`).join('');
- if(tab==='pr'){const g=prestigeGain();P.innerHTML=`<strong>Start a new program</strong><p class="note">Hand your designs to the next team. You lose scrap, parts, upgrades and this program's best flight. You keep Blueprints: each one adds +10% to income, flight distance and payouts, forever.</p><div class="ms"><span>Blueprints owned</span><span class="num">${S.bp} (+${S.bp*10}%)</span></div><div class="ms"><span>All-time best flight</span><span class="num">${km(Math.max(S.allBest,S.best))}</span></div><div class="ms"><span>Programs completed</span><span class="num">${S.programs}</span></div><div class="row"><button class="go" id="prest" ${g?'':'disabled'}>${g?`New program · +${g} Blueprints`:'Reach geostationary orbit (35.8K km) to unlock'}</button></div>`}
+ if(tab==='pr'){const g=prestigeGain();P.innerHTML=`<strong>Start a new program</strong><p class="note">Hand your designs to a fresh team and come back stronger. You <b>keep</b> your launch site, crew, Blueprints and records. Each Blueprint adds <b>+25%</b> to income, flight distance and payouts, forever, and the new team starts with a better rocket.</p><div class="ms"><span>Blueprints owned</span><span class="num">${S.bp} (+${Math.round(S.bp*BPV*100)}%)</span></div>${g?`<div class="ms" style="color:var(--gold)"><span>Blueprints if you start now</span><span class="num">+${g} → +${Math.round((S.bp+g)*BPV*100)}%</span></div>`:''}<div class="ms"><span>All-time best flight</span><span class="num">${km(Math.max(S.allBest,S.best))}</span></div><div class="ms"><span>Programs completed</span><span class="num">${S.programs}</span></div><div class="row"><button class="go" id="prest" ${g?'':'disabled'}>${g?`See what you keep and gain · +${g} Blueprints`:'Reach geostationary orbit (35.8K km) to unlock'}</button></div>`}
  if(tab==='shop')P.innerHTML=`<p class="note" style="margin-top:0">Store placeholders. Nothing is charged in the prototype.</p>`+[['Remove forced ads','Rewarded ads stay optional','$4.99'],['Starter crate','3 tier-4 parts + 2,000 scrap','$1.99'],['Mission pass','Free + premium reward track each season','$4.99/season'],['Piggy bank','Fills with scrap as you fly; open any time','$2.99']].map(s=>`<div class="up"><div><strong>${s[0]}</strong><p>${s[1]}</p></div><button data-shop="${s[0]}">${s[2]}</button></div>`).join('');
  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));hud()}
 
@@ -468,8 +469,14 @@ $('panel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
  if(b.dataset.site){const i=+b.dataset.site,x=SITES[i];if(i===(S.site||0)+1&&S.scrap>=x.cost){S.scrap-=x.cost;S.site=i;S.dmg.pad=0;renderPanel();save();modal(`<h2>New launch site!</h2><p>Your crew packed up the junk and moved to the <b>${x.name}</b>.</p><p style="color:var(--teal)">${siteBonus(x)}</p><button class="go" id="sOk" style="width:100%">Let's fly</button>`);$('sOk').onclick=closeM}else toast('Not enough scrap')}
  if(b.dataset.crew){const u=CREW.find(x=>x.id===b.dataset.crew),c=u.cost(S.crew[u.id]);if(S.scrap>=c){S.scrap-=c;S.crew[u.id]++;renderPanel();renderGrid();save()}else toast('Not enough scrap')}
  if(b.dataset.shop)toast('Store not connected in the prototype');
- if(b.id==='prest'){const g=prestigeGain();modal(`<h2>New program?</h2><p>You'll restart from the junkyard with <b>+${g} Blueprints</b> (+${g*10}% to everything, forever).</p><div class="col"><button class="go" id="py">Start new program</button><button id="pn">Not yet</button></div>`);
-  $('pn').onclick=closeM;$('py').onclick=()=>{const keep={bp:S.bp+g,allBest:Math.max(S.allBest,S.best),programs:S.programs+1,launches:S.launches,name:S.name,rival:S.rival,flights:S.flights,tut:S.tut,tips:S.tips,seenIntro:1,site:S.site||0};S=Object.assign(fresh(),keep);closeM();sel=null;renderGrid();renderPanel();save();toast('New program started. Blueprints applied.')}}});
+ if(b.id==='prest'){const g=prestigeGain(),st=nextProgram(g),old=S;S=st;const d1=baseDist(),inc=income();S=old;const T=st.slots.e;
+  const li=a=>a.map(x=>`<li>${x}</li>`).join('');
+  modal(`<h2>Start program #${S.programs+2}?</h2><div class="rep" style="border:1px solid var(--teal)"><b style="color:var(--teal)">You keep</b><ul style="margin:4px 0 0;padding-left:18px">${li([`Launch site: <b>${site().name}</b>`,`Your crew: ${CREW.map(c=>c.name.split(',')[0]+' lv '+S.crew[c.id]).join(', ')}`,`All-time best: <b>${km(Math.max(S.allBest,S.best))}</b> and your leaderboard`,...(S.bp?[`${S.bp} Blueprints you already own`]:[])])}</ul></div>
+  <div class="rep" style="border:1px solid var(--gold)"><b style="color:var(--gold)">You gain</b><ul style="margin:4px 0 0;padding-left:18px">${li([`<b>+${g} Blueprints</b>: bonus goes from +${Math.round(S.bp*BPV*100)}% to <b>+${Math.round((S.bp+g)*BPV*100)}%</b> on everything, forever`,`Head start: a <b>tier ${T} rocket</b> on the pad, ${fmt(st.scrap)} scrap and a lv ${st.up.crane} crane`,`First flight reaches about <b>${km(d1)}</b> (your first program's first flight: ~2 km)`,`<b>3-minute Sponsor Rush</b>: double scrap and payouts`])}</ul></div>
+  <div class="rep"><b>Starts fresh</b><br>Scrap, scrapyard parts, upgrades and this program's best flight (${km(S.best)}).</div>
+  <div class="col" style="margin-top:10px"><button class="go" id="py">Start program #${S.programs+2}</button><button id="pn">Not yet</button></div>`);
+  $('pn').onclick=closeM;$('py').onclick=()=>{S=st;closeM();sel=null;renderGrid();renderPanel();save();
+   modal(`<h2>Program #${S.programs+1} begins!</h2><p>Your new team rolled a <b>tier ${T} rocket</b> onto the ${site().name} pad.</p><div class="big num" style="color:var(--gold)">+${Math.round(S.bp*BPV*100)}%</div><p>Blueprint bonus on everything, plus <b>double scrap for 3 minutes</b>. Launch now and watch how far it goes!</p><button class="go" id="pgo" style="width:100%">Let's fly</button>`);$('pgo').onclick=()=>{closeM();window.scrollTo({top:0,behavior:'smooth'})}}}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 
 // offline earnings (capped at 2 hours)
@@ -537,6 +544,6 @@ $('skipB').onclick=()=>{S.tut=STEPS.length;save();coach()};
 renderGrid();renderPanel();coach();
 }
 </script>
-<script src="../updates.js" data-version="8" data-save="scrapRocket.v1"></script><script src="../track.js"></script>
+<script src="../updates.js" data-version="9" data-save="scrapRocket.v1"></script><script src="../track.js"></script>
 </body>
 </html>

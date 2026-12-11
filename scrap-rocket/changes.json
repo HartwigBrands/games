@@ -1,6 +1,17 @@
 {
- "version": 8,
+ "version": 9,
  "log": [
+  {
+   "v": 9,
+   "title": "New programs feel like a level-up",
+   "date": "2026-12-11",
+   "items": [
+    "Starting a new program no longer feels like a wipe. Before you reset, you see exactly what you keep (launch site, crew, records, Blueprints) and what you gain.",
+    "You now keep your crew, and Blueprints are much stronger: +25% each, up from +10%.",
+    "Each new program starts with a better rocket on the pad, scrap, a faster crane and a 3-minute double-scrap Sponsor Rush. Your first flight goes far right away.",
+    "Your all-time best now stays on the Mars track."
+   ]
+  },
   {
    "v": 8,
    "title": "Earth launch + launch sites",
