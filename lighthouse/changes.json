@@ -1,6 +1,16 @@
 {
-  "version": 6,
+  "version": 7,
   "log": [
+    {
+      "v": 7,
+      "title": "The sea keeps changing",
+      "date": "2026-12-11",
+      "items": [
+        "New sea conditions roll in every couple of minutes, with a warning first: Fog (ships hide until your light finds them, +50% pay), Storm (faster ships blown off course, 2x pay), Fishing fleet (twice the ships) and Calm night (cooler lamp, wider beam).",
+        "A banner says what's coming and exactly what to do while it lasts.",
+        "Island buildings you haven't reached yet show as mystery buildings until you build the one before."
+      ]
+    },
     {
       "v": 6,
       "title": "Erik found a loophole",
