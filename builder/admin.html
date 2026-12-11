@@ -21,11 +21,22 @@ button{background:none;color:var(--txt);border:1px solid var(--line);border-radi
 .ver p{margin:2px 0;font-size:14px}.dim{color:var(--dim);font-size:12px}
 #modal{position:fixed;inset:0;background:#000d;display:none;z-index:9;flex-direction:column}#modal.on{display:flex}
 #modal .bar{display:flex;gap:10px;align-items:center;padding:10px;background:#0b0b12}#modal iframe{flex:1;border:0;width:100%;max-width:480px;margin:0 auto;background:#000}
+.app{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}
+.app label{display:block;color:var(--dim);font-size:12px;margin:8px 0 4px}.app select,.app textarea{width:100%;background:#0b0b12;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:9px;font:15px system-ui,sans-serif}
+.app textarea{min-height:90px;resize:vertical}.app .go{background:var(--acc);color:#07070b;border:0;margin-top:10px;padding:10px 16px;font-size:15px}
+.st{font-family:var(--mono);font-size:12px;border-radius:6px;padding:1px 6px;background:#1d1d30}.st.done{color:var(--acc)}.st.waiting{color:var(--acc2)}.st.asked{color:#6bc5ff}.st.skipped{color:var(--bad)}
 </style></head><body><main>
 <h1>Game Builder · Dashboard</h1>
 <p class="sub" id="meta">For Gary and Erik: every player, game, request and version. Raw requests are also in the Jotform form "Game Builder Requests".</p>
 <div class="tiles" id="tiles"></div>
 <div id="detail"></div>
+<h2>Change the app itself</h2>
+<div class="app"><p class="dim" style="margin:0">For Gary and Erik: ask for a change to Game Builder (the app kids use), this dashboard, or how games get built. The builder applies it on its next run (about once an hour) and posts when it's live. Players see an "Update ready" note.</p>
+<label for="aWho">Who's asking</label><select id="aWho"><option>Gary</option><option>Erik</option></select>
+<label for="aArea">What part</label><select id="aArea"><option value="app">Game Builder app (what players see)</option><option value="dashboard">This dashboard</option><option value="builds">How games get built (style, rules, difficulty)</option></select>
+<label for="aReq">What should change?</label><textarea id="aReq" maxlength="1500" placeholder="Example: make the welcome screen say Hi + the player's name, and add a purple theme"></textarea>
+<button class="go" id="aSend">Send app change</button> <span class="dim" id="aMsg"></span>
+<div id="aList" style="margin-top:10px"></div></div>
 <h2>Players</h2>
 <div class="wrap"><table class="tbl"><thead><tr><th>Player</th><th>Device</th><th>Last request</th><th>Time in app</th><th>Playing</th><th>Sessions</th><th>Games</th><th>Versions</th><th>Avg fun</th></tr></thead><tbody id="players"></tbody></table></div>
 <h2>All activity</h2>
@@ -71,6 +82,27 @@ function showPlayer(d){
   document.querySelectorAll('#detail .play').forEach(function(b){b.onclick=function(){fetch('games/'+b.getAttribute('data-f')).then(function(r){return r.text()}).then(function(html){$('mTitle').textContent=b.getAttribute('data-t');$('mFrame').srcdoc=html;$('modal').classList.add('on')})}});
   $('detail').scrollIntoView({behavior:'smooth'});
 }
+var FORM='263445001970048',AF={rid:'q2_textbox0',nick:'q3_textbox1',kind:'q4_textbox2',about:'q7_textarea5',request:'q9_textarea7',device:'q16_textbox14',ver:'q17_textbox15'};
+var APPCH=[];
+function mine(){try{return JSON.parse(localStorage.getItem('gb-appreq')||'[]')}catch(e){return[]}}
+try{var w=localStorage.getItem('gb-appwho');if(w)$('aWho').value=w}catch(e){}
+$('aSend').onclick=function(){
+  var req=$('aReq').value.trim();if(req.length<5){$('aMsg').textContent='Type what should change first.';return}
+  var id='a'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),v={rid:id,nick:$('aWho').value,kind:'app',about:$('aArea').value,request:req,device:/iPhone|iPad/.test(navigator.userAgent)?'iPhone':/Android/.test(navigator.userAgent)?'Android':'Computer',ver:'dash1'};
+  var f=new FormData();f.append('formID',FORM);f.append('simple_spc',FORM+'-'+FORM);Object.keys(v).forEach(function(k){f.append(AF[k],v[k])});
+  var ok=false;try{ok=navigator.sendBeacon('https://submit.jotform.com/submit/'+FORM,f)}catch(e){}
+  if(!ok){try{fetch('https://submit.jotform.com/submit/'+FORM,{method:'POST',body:f,mode:'no-cors',keepalive:true})}catch(e){}}
+  var m=mine();m.push({rid:id,by:v.nick,area:v.about,request:req,at:new Date().toISOString()});
+  try{localStorage.setItem('gb-appreq',JSON.stringify(m.slice(-30)));localStorage.setItem('gb-appwho',v.nick)}catch(e){}
+  $('aReq').value='';$('aMsg').textContent='Sent! It goes in on the next builder run.';renderApp();
+};
+function renderApp(){
+  var seen={},rows=APPCH.slice();rows.forEach(function(c){seen[c.rid]=1});
+  mine().forEach(function(c){if(!seen[c.rid])rows.push({rid:c.rid,by:c.by,area:c.area,request:c.request,at:c.at,status:'waiting',note:'Waiting for the next builder run.'})});
+  rows.sort(function(a,b){return(a.at||'')<(b.at||'')?1:-1});
+  $('aList').innerHTML=rows.slice(0,40).map(function(c){return'<div class="ver"><div style="flex:1"><p><span class="st '+esc(c.status)+'">'+esc(c.status)+'</span> <b>'+esc(c.by)+'</b> · '+esc(c.area)+' · <span class="dim">'+when(c.at)+'</span></p><p>“'+esc(c.request)+'”</p>'+(c.note?'<p class="dim">'+esc(c.note)+(c.done?' ('+when(c.done)+')':'')+'</p>':'')+'</div></div>'}).join('')||'<p class="dim">No app changes yet.</p>';
+}
+function loadApp(){j('app-changes.json').then(function(d){APPCH=(d&&d.changes)||[];renderApp()}).catch(renderApp)}
 $('mClose').onclick=function(){$('modal').classList.remove('on');$('mFrame').srcdoc=''};
-load();setInterval(function(){if(!document.hidden)load()},60000);
+load();loadApp();setInterval(function(){if(!document.hidden){load();loadApp()}},60000);
 </script></body></html>
