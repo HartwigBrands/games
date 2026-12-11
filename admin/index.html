@@ -41,6 +41,7 @@ label{display:block;color:var(--dim);font-size:12px;margin:10px 0 4px}
 .games{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
 .games a{display:flex;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px;color:var(--txt);text-decoration:none}
 .games img{width:44px;height:44px;border-radius:10px}.games b{display:block}.games span{color:var(--dim);font-size:12px}
+.you{display:flex;align-items:center;gap:10px;background:#2a2410;border:2px solid var(--acc2);border-radius:12px;padding:12px;margin-bottom:10px;color:var(--txt);text-decoration:none;font-weight:600}.you b{font:700 24px var(--mono);color:var(--acc2)}.you span{flex:1}.you[hidden]{display:none}
 .warn{background:#2a1a10;border:1px solid #5a3a1a;border-radius:12px;padding:12px;margin-bottom:10px}
 </style></head><body>
 <header><div class="top"><h1>HB Admin</h1><span><span class="dot" id="dot"></span><span id="ago">starting</span></span><button class="act" id="refresh" title="Check now">↻</button></div>
@@ -48,14 +49,16 @@ label{display:block;color:var(--dim);font-size:12px;margin:10px 0 4px}
 <main>
 <section id="live" class="on">
 <div class="warn" id="needKey" hidden><b>One step to go live:</b> add your Jotform API key in <a href="#" data-go="setup">Setup</a>. Until then you only see site pushes and finished builds.</div>
+<a href="#" id="youBox" class="you" data-go="shop" hidden></a>
 <div class="tiles" id="tiles"></div>
 <div class="chips" id="chips"><button data-f="all" class="on">All</button><button data-f="play">Plays</button><button data-f="feedback">Feedback</button><button data-f="build">Builds</button><button data-f="idea">Ideas</button><button data-f="push">Pushes</button></div>
 <div class="feed" id="feed"></div>
 </section>
 <section id="shop">
 <div class="tiles"><div class="tile"><b id="sWait">0</b><span>waiting to build</span></div><div class="tile"><b class="cd" id="sCd">--:--</b><span id="sNext">next build run</span></div><div class="tile"><b id="sToday">0</b><span>builds pushed today</span></div></div>
+<div class="box" style="margin-top:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><a class="go" id="buildNow" href="https://claude.ai/code/project/chan_01SSc1mHdFpnd2cRiXcKJHU2?thread=cmsg_01SSc1mHdFpnd2cRiXcKJHU21LgMWb5gaYxEBrQrVVoaf2" target="_blank" rel="noopener" style="text-decoration:none;display:inline-block;background:var(--acc);color:var(--bg);border-radius:10px;padding:10px 16px;font-weight:700">⚡ Build now</a><span class="dim" style="flex:1">Opens the Game Builder chat in Claude. Type <b>build now</b> and it runs right away instead of waiting for the countdown. Approve ideas first so they go in the same run.</span></div>
+<h2 id="apTop">Waiting for you: ideas and Game Hub games to approve</h2><div class="box"><p class="dim" style="margin:0 0 8px" id="apHelp"></p><div id="apList"></div></div>
 <h2>Waiting in the build shop</h2><div class="feed" id="waitList"></div>
-<h2>Ideas and Game Hub games to approve</h2><div class="box"><p class="dim" style="margin:0 0 8px" id="apHelp"></p><div id="apList"></div></div>
 <h2>Recent builds pushed live</h2><div class="feed" id="builtList"></div>
 <p class="dim">Full player and game history, play-test any version, and "Change the app itself": <a href="/builder/admin.html">Game Builder dashboard</a>.</p>
 </section>
@@ -192,6 +195,7 @@ function renderApprovals(L){var dd=decided(),items=[],seen={};
   APPCH.filter(function(c){return c.status==='pending'}).forEach(function(c){seen[c.rid]=1;items.push({rid:c.rid,by:c.by,req:c.area==='hub'?'Wants "'+(c.title||'their game')+'" in the Game Hub'+(c.request?': '+c.request:''):c.request,t:Date.parse(c.at)||0,hub:c.area==='hub',play:c.play})});
   L.filter(function(e){return e.kind==='suggest'&&e.wait&&e.rid&&!seen[e.rid]}).forEach(function(e){items.push({rid:e.rid,by:e.h.split(' has')[0],req:e.d,t:e.t,live:1})});
   $('apHelp').textContent=CODE_OK?'Approve or reject; the builder acts on it at the next build run.':'Player ideas for Game Builder itself. To approve here, enter your team code in Setup.';
+  var nd=items.filter(function(c){return!dd[c.rid]}).length;$('youBox').hidden=!nd;$('youBox').innerHTML='<b>'+nd+'</b><span>waiting for you to approve ('+(nd===1?'1 idea or game':nd+' ideas or games')+')</span>›';
   $('apList').innerHTML=items.map(function(c){var d=dd[c.rid];var pv=c.hub&&/^games\/[a-f0-9]{16}\/[a-z0-9-]+\.html$/.test(c.play||'')?' · <a href="/builder/'+esc(c.play)+'" target="_blank" rel="noopener">Preview game</a>':'';
     return'<div class="ev"><div class="ic">'+(c.hub?'🌟':'💡')+'</div><div class="b"><div class="h">'+esc(c.by)+(c.live?' <span class="tag wait">just in</span>':'')+'</div><div class="d">'+esc(c.req)+pv+'</div></div>'+
     (d?'<span class="tag wait">'+esc(d)+' sent</span>':'<div><button class="act ok qa" data-r="'+esc(c.rid)+'" data-d="approve"'+(CODE_OK?'':' disabled')+'>Approve</button> <button class="act qa" data-r="'+esc(c.rid)+'" data-d="reject"'+(CODE_OK?'':' disabled')+'>Reject</button></div>')+'</div>'}).join('')||'<p class="dim" style="margin:0">No ideas waiting.</p>';
@@ -235,4 +239,4 @@ $('inst').onclick=function(){if(deferred){deferred.prompt();deferred=null;$('ins
 notifState();
 show(ls('hba-tab')||'live');
 pollSite().then(checkCode);tick();
-</script><script src="/updates.js" data-version="2"></script></body></html>
+</script><script src="/updates.js" data-version="3"></script></body></html>
