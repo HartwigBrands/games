@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "log": [
+    {"v": 2, "title": "Update alerts", "date": "2026-12-11", "items": [
+      "When we fix something from your feedback, a yellow \"Update ready\" banner pops up. Tap it to get the new version, and this list shows what changed."
+    ]},
+    {"v": 1, "title": "First playable", "date": "2026-12-11", "items": ["The first test build."]}
+  ]
+}

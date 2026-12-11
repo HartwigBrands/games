@@ -1,0 +1,32 @@
+{
+  "version": 7,
+  "log": [
+    {"v": 7, "title": "Update alerts", "date": "2026-12-11", "items": [
+      "You asked how you'd know when your feedback was fixed. Now a yellow \"Update ready\" banner pops up when a new version is live, and this list shows what changed."
+    ]},
+    {"v": 6, "title": "Welcome guide", "date": "2026-12-11", "items": [
+      "You said you opened the game and had no idea what to do, so we added a welcome screen that explains the Mars mission.",
+      "A bouncing yellow arrow now points at what to tap next and scrolls you to it.",
+      "The Earth-to-Mars track always shows your next goal."
+    ]},
+    {"v": 5, "title": "Real rocket steering", "date": "2026-12-11", "items": [
+      "You said steering felt too stiff. The rocket now tilts and curves like a real one.",
+      "Oversteer and it wrecks or blows up. Damage carries over, so use the new repair bay."
+    ]},
+    {"v": 4, "title": "The road to Mars", "date": "2026-12-11", "items": [
+      "Every launch is a test flight on an Earth-to-Mars track. They fail, but each one gets closer.",
+      "Test reports tell you why a flight failed and how to fix it.",
+      "Records tab with your best flights, plus challenge links to dare friends to beat you."
+    ]},
+    {"v": 3, "title": "Fuel, steering and stress", "date": "2026-12-11", "items": [
+      "Bigger rockets need more fuel, or the engine runs dry.",
+      "Steer around space debris. Hits and speed stress the hull until it breaks up.",
+      "Hire a crew: Rosa (fuel), Dev (hull), Kai (shields) and Mo (scrap)."
+    ]},
+    {"v": 2, "title": "Friendlier tips", "date": "2026-12-11", "items": [
+      "You said the tips vanished too fast. A guide bar now stays put until you finish each step, and the ? button replays it.",
+      "Badly balanced rockets wobble, veer and can explode."
+    ]},
+    {"v": 1, "title": "First playable", "date": "2026-12-11", "items": ["Scrap Rocket's first test build."]}
+  ]
+}
