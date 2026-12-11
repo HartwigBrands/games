@@ -9,7 +9,7 @@
    "action": "I just click a button to spin the slot and bet a certain amount of my balance",
    "extra": "Just begin with a balance to get started to play the slot game and have a few slots for me to pick from. And in the slots I like getting bonues thst look cool and fun",
    "created": "2026-12-11T16:59:34Z",
-   "updated": "2026-12-11T16:59:34Z",
+   "updated": "2026-12-11T20:40:00Z",
    "versions": [
     {
      "n": 1,
@@ -19,6 +19,15 @@
      "notes": "Here's Lucky Spin, GMONEY! You start with 1,000 coins and pick from 3 machines: Fruit Frenzy, Space Jackpot and Gold Rush. Land 3 bonus boxes for 5 free spins. Next you could ask for a daily bonus wheel or a jackpot that grows!",
      "rating": null,
      "built": "2026-12-11T16:59:34Z"
+    },
+    {
+     "n": 2,
+     "rid": "rmxjdxlqapcpf6",
+     "file": "gmxj89x4693a8q-v2.html",
+     "request": "there is a Monopoly slot app game that I like to play all the time there's things that you could take in that overall General structure there to use as a kind of a guide on new features and things to add for mine",
+     "notes": "Lucky Spin now has its own board game, GMONEY! Land \ud83c\udfb2 dice on the spin line to earn rolls, then roll around Lucky Lane to grab coin bags, chance cards, free spins and a jackpot. Collect landmark pairs for big bonuses that boost every win, and level up to unlock Space Jackpot and Gold Rush. There's a free gift every 2 minutes too. Next you could ask for daily missions or a bigger city.",
+     "rating": null,
+     "built": "2026-12-11T20:40:00Z"
     }
    ]
   }
@@ -52,6 +61,20 @@
    "sessions": 0,
    "device": "Android",
    "result": "checkin"
+  },
+  {
+   "at": "2026-12-11T20:40:00Z",
+   "sid": "6728268874311762448",
+   "kind": "change",
+   "game": "gmxj89x4693a8q",
+   "base": "1",
+   "request": "there is a Monopoly slot app game that I like to play all the time there's things that you could take in that overall General structure there to use as a kind of a guide on new features and things to add for mine",
+   "rating": "",
+   "play_min": 1.7,
+   "app_min": 1.7,
+   "sessions": 1,
+   "device": "Android",
+   "result": "built v2"
   }
  ]
 }
