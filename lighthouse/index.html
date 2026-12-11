@@ -39,12 +39,12 @@ h1{font:700 26px/1.1 Lexend,sans-serif;margin:0}
 .goal .top{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .goal .bar{height:8px;background:var(--line);border-radius:4px;margin:6px 0 4px;overflow:hidden}.goal .bar i{display:block;height:100%;background:var(--beam);width:0;transition:width .3s}
 .chain{font-weight:700;color:var(--beam);white-space:nowrap}
-.heat{position:absolute;right:10px;top:10px;width:28%;background:#000a;border-radius:10px;padding:5px 8px;font:600 12px Lexend;color:#fff;pointer-events:none}.heat .hb{height:6px;background:#ffffff33;border-radius:3px;margin-top:3px;overflow:hidden}.heat .hb i{display:block;height:100%;background:var(--beam);width:100%}.heat.hot .hb i{background:var(--red)}
+.heat{position:absolute;left:10px;top:10px;width:26%;background:#000a;border-radius:10px;padding:5px 8px;font:600 12px Lexend;color:#fff;pointer-events:none}.heat .hb{height:6px;background:#ffffff33;border-radius:3px;margin-top:3px;overflow:hidden}.heat .hb i{display:block;height:100%;background:var(--beam);width:100%}.heat.hot .hb i{background:var(--red)}
 .ev{position:absolute;left:50%;top:44px;transform:translateX(-50%);max-width:92%;background:#0b1d33e6;border:1px solid var(--beam);color:var(--ink);font:600 14px/1.3 Lexend;padding:7px 12px;border-radius:14px;pointer-events:none;text-align:center;display:none}.ev b{color:var(--beam)}.ev.on{display:block}
 .rain{animation:rain .5s linear infinite}@keyframes rain{from{transform:translate(0,-20px)}to{transform:translate(-8px,20px)}}
 .hand{position:absolute;width:40px;height:40px;pointer-events:none;z-index:3;animation:hand 2.4s ease-in-out infinite;filter:drop-shadow(0 2px 3px #0008)}@keyframes hand{0%{left:52%;top:30%;opacity:0}15%{opacity:1}70%{left:22%;top:68%;opacity:1}100%{left:22%;top:68%;opacity:0}}
 details.more summary{cursor:pointer;color:var(--beam);font-size:15px;margin-top:6px}
-.hint{position:absolute;left:50%;top:8px;transform:translateX(-50%);background:#000a;color:#fff;font:600 15px Lexend;padding:8px 14px;border-radius:20px;pointer-events:none;white-space:nowrap;transition:opacity .4s}
+.hint{position:absolute;left:50%;top:46px;transform:translateX(-50%);background:#000a;color:#fff;font:600 15px Lexend;padding:8px 14px;border-radius:20px;pointer-events:none;white-space:nowrap;transition:opacity .4s}
 .pop.dim{color:#cfe3e6;font-size:14px}
 .pop.big{font-size:20px}
 .twinkle{animation:tw 4s ease-in-out infinite alternate}@keyframes tw{from{opacity:.3}to{opacity:1}}
@@ -338,6 +338,6 @@ offline();scene();setTab();requestAnimationFrame(loop);
 }
 </script>
 <a href="https://form.jotform.com/263439363302051" target="_blank" rel="noopener" style="position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:9999;font:600 13px system-ui,sans-serif;color:#fff;background:#16403e;border:1px solid #3fd0c9;border-radius:20px;padding:10px 14px;text-decoration:none;box-shadow:0 2px 8px #0006">Send feedback</a>
-<script src="../updates.js" data-version="9" data-save="lhk-save-v1"></script><script src="../track.js"></script><script src="/install.js" data-name="Lighthouse"></script>
+<script src="../updates.js" data-version="10" data-save="lhk-save-v1"></script><script src="../track.js"></script><script src="/install.js" data-name="Lighthouse"></script>
 </body>
 </html>
