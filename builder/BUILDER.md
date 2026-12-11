@@ -130,6 +130,11 @@ approval. A hub game is a play-only copy. Only its maker, and friends the maker 
   set the owner's `hub[<game>].status = "live"`, give +50 stars (first time per game) and
   `awards.hub += 1`. Reject = `hub[<game>] = {status:"rejected", v, note}`. Then run
   `python3 builder/tools/hub-update.py` to refresh Top Games scores and ranks.
+- Top Games ranking (Gary, 2026-12-11): stat driven by players. Time played counts most, then plays,
+  then likes minus dislikes; version numbers do NOT count. The hub page sends play/like/dislike rows
+  (source `hub`) only to the free sheet collector (/collect.js, once its URL and ON.hub are set).
+  Each run: read new `hub` rows from the sheet, save them as a JSON list and run
+  `python3 builder/tools/hub-update.py --rows that.json` (it skips rids it has seen).
   A later `hubsubmit` for a newer version replaces the hub copy only after a new approval.
 - Changes to a hub game: hub copies are never edited directly. Players change their own private
   game as usual; the hub copy only moves when they resubmit and it is approved again.
