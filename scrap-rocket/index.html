@@ -126,6 +126,7 @@ body{padding-bottom:120px}
     <button class="go" id="launch">LAUNCH</button>
   </div>
   <div class="row" style="margin-top:0"><div class="num" id="pred" style="font-size:13px;color:var(--dim);align-self:center"></div></div>
+  <div id="repair"></div>
   <div class="grid" id="grid"></div>
   <div class="row">
     <button id="buy">Crush scrap</button>
@@ -158,10 +159,10 @@ function renderTrack(){const b=S.best,pc=Math.round(prog(b)*100);
  const ticks=MS.filter(m=>m[0]>1&&m[0]<MARS).map(m=>`<div class="tick" style="left:${prog(m[0])*100}%" title="${m[1]}"></div>`).join('');
  const nxt=MS.find(m=>m[0]>b);
  $('track').innerHTML=`<div class="lbl"><span>Mission: <b>Earth to Mars</b></span><span>Test flights: <b>${S.launches}</b></span></div><div class="tbar"><div class="earth"></div><div class="fill" style="width:${pc}%"></div>${ticks}<div class="me" style="left:${pc}%"></div><div class="mars"></div></div><div class="lbl"><span>Best test: <b>${km(b)}</b> (${b>=MARS?'MARS REACHED!':pc+'% of the way'})</span><span>${nxt&&b<MARS?'Next: '+nxt[1].replace(/ \(.*/,''):''}</span></div>`}
-const fresh=()=>({scrap:20,buys:0,grid:Array(16).fill(null),slots:{e:1,f:1,n:1},up:{crane:0,pad:0,grade:0,auto:0},best:0,allBest:0,bp:0,launches:0,last:Date.now(),refuel:0,programs:0,tut:0,crew:{fuel:0,struct:0,pilot:0,rec:0},tips:{}});
+const fresh=()=>({scrap:20,buys:0,grid:Array(16).fill(null),slots:{e:1,f:1,n:1},up:{crane:0,pad:0,grade:0,auto:0},best:0,allBest:0,bp:0,launches:0,last:Date.now(),refuel:0,programs:0,tut:0,crew:{fuel:0,struct:0,pilot:0,rec:0},tips:{},dmg:{e:0,f:0,n:0,pad:0}});
 let S=fresh();
 try{const raw=localStorage.getItem(SAVE);if(raw)S=Object.assign(fresh(),JSON.parse(raw))}catch(e){}
-S.crew=Object.assign({fuel:0,struct:0,pilot:0,rec:0},S.crew||{});S.tips=S.tips||{};
+S.crew=Object.assign({fuel:0,struct:0,pilot:0,rec:0},S.crew||{});S.dmg=Object.assign({e:0,f:0,n:0,pad:0},S.dmg||{});S.tips=S.tips||{};
 const save=()=>{S.last=Date.now();try{localStorage.setItem(SAVE,JSON.stringify(S))}catch(e){}};
 
 const SUF=['','K','M','B','T','Qa','Qi','Sx','Sp','Oc','No','Dc'];
@@ -173,12 +174,15 @@ const msReached=()=>MS.filter(m=>S.best>=m[0]).length;
 const income=()=>(1+S.up.crane*1.5)*Math.pow(1.08,S.up.crane)*Math.pow(1.25,msReached())*bpMult();
 const imbal=()=>{const v=['e','f','n'].map(k=>S.slots[k]||0);return Math.max(...v)-Math.min(...v)};
 const balMult=()=>Math.max(.5,1-0.1*Math.max(0,imbal()-2));
-const baseDist=()=>{const{e,f,n}=S.slots;if(!e||!f||!n)return 0;return Math.max(.25,Math.min(1,fuelRatio()))*balMult()*2*Math.pow(3,e-1)*Math.pow(2,f-1)*Math.pow(1.5,n-1)*bpMult()};
+const baseDist=()=>{const{e,f,n}=S.slots;if(!e||!f||!n)return 0;return Math.max(.25,Math.min(1,fuelRatio()))*balMult()*2*Math.pow(3,e-1)*Math.pow(2,f-1)*Math.pow(1.5,n-1)*bpMult()*(1-S.dmg.e/200)};
 const payout=d=>Math.ceil(8*Math.sqrt(d)*Math.pow(1.25,S.up.pad)*bpMult()*(1+.15*S.crew.rec));
-const fuelCap=()=>5*Math.pow(2,(S.slots.f||1)-1)*(1+.25*S.crew.fuel);
+const fuelCap=()=>5*Math.pow(2,(S.slots.f||1)-1)*(1+.25*S.crew.fuel)*(1-S.dmg.f/100);
 const fuelNeed=()=>6*Math.pow(2,(S.slots.e||1)-1);
 const fuelRatio=()=>fuelCap()/fuelNeed();
-const strength=()=>3+1.5*((S.slots.n||1)-1)+1.5*S.crew.struct;
+const strength=()=>Math.max(1,3+1.5*((S.slots.n||1)-1)+1.5*S.crew.struct-S.dmg.n/40);
+const dmgTotal=()=>S.dmg.e+S.dmg.f+S.dmg.n+S.dmg.pad;
+const repairCost=()=>Math.ceil(['e','f','n'].reduce((a,k)=>a+S.dmg[k]/100*15*Math.pow(2,(S.slots[k]||1)-1),0)+S.dmg.pad/100*40*(1+S.launches*.05));
+const DN={e:'Engine',f:'Fuel tank',n:'Nose cone',pad:'Launch pad'};
 const ratedKm=()=>{const w=imbal()>=3?imbal()-2:0;return Math.pow(10,(strength()-w)/.9)-1};
 const CREW=[
  {id:'fuel',name:'Rosa, fuel engineer',desc:l=>`Fuel tanks hold +${l*25}% more. Lets a big engine run on a smaller tank.`,cost:l=>50*Math.pow(2.2,l)},
@@ -210,11 +214,12 @@ function renderGrid(){
  $('grid').innerHTML=S.grid.map((p,i)=>`<div class="cell${p?' has':''}${sel===i?' sel':''}${sel!==null&&p&&S.grid[sel]&&i!==sel&&p.k===S.grid[sel].k&&p.t===S.grid[sel].t?' hint':''}" data-i="${i}">${p?icon(p.k,p.t)+`<span class="tier" style="color:${tcol(p.t)}">${p.t}</span>`:''}</div>`).join('');
  ['n','f','e'].forEach(k=>{const t=S.slots[k];const el=$('s'+k);const sp=sel!==null&&S.grid[sel];
   el.className='slot'+(sp&&sp.k===k?' hint':'');
-  el.innerHTML=`<span class="k">${KINDS[k]}</span>${t?icon(k,t)+`<span class="tier" style="color:${tcol(t)}">${t}</span><span class="st">${stat(k,t)}</span>`:'<span class="k">empty</span>'}`});
+  el.innerHTML=`<span class="k">${KINDS[k]}</span>${S.dmg[k]?`<span style="position:absolute;left:4px;bottom:3px;font:700 10px Oxanium,sans-serif;color:var(--bad)">DMG ${Math.round(S.dmg[k])}%</span>`:''}${t?icon(k,t)+`<span class="tier" style="color:${tcol(t)}">${t}</span><span class="st">${stat(k,t)}</span>`:'<span class="k">empty</span>'}`});
  const d=baseDist();lastCoach='';const ib=imbal(),bl=ib<=2?'<span style="color:var(--teal)">Balance: steady</span>':ib===3?'<span style="color:var(--gold)">Balance: wobbly (parts 3 tiers apart, -10%)</span>':`<span style="color:var(--bad)">Balance: unstable, may explode! (parts ${ib} tiers apart)</span>`;
  const fr=fuelRatio(),fl=fr>=1?`<span style="color:var(--teal)">Fuel: ${fmt(fuelCap())} t, engine needs ${fmt(fuelNeed())} t ✓</span>`:`<span style="color:var(--bad)">Fuel: ${fmt(fuelCap())} t, engine needs ${fmt(fuelNeed())} t. Will run dry early!</span>`;
  const rk=ratedKm(),hl=`<span style="color:${rk<d*1.3?'var(--bad)':'var(--teal)'}">Hull rated to ${km(rk)}${rk<d*1.3?': stress may crack it':''}</span>`;
  $('pred').innerHTML=d?`${bl} · ${fl}<br>${hl}<br>Predicted flight ${km(d)} (up to ${km(d*1.3)} with a perfect burn) · pays ${fmt(payout(d))} scrap`:'Fit all three parts to launch';
+ const R=$('repair');if(dmgTotal()>0){const c=repairCost();R.innerHTML=`<div class="panel" style="margin:0 0 8px;border-color:var(--bad)"><b style="color:var(--bad)">Repair bay</b><p class="note" style="margin:2px 0 6px">${Object.keys(DN).filter(k=>S.dmg[k]>0).map(k=>`${DN[k]} ${Math.round(S.dmg[k])}%${k==='f'&&S.dmg.f>=30?' (fuel leak)':''}`).join(' · ')}${S.dmg.pad>=50?'<br><b>Launch pad too damaged to launch.</b>':''} Your crew repairs 1% every 2 seconds for free.</p><div class="row" style="margin:0"><button id="rep1" ${S.scrap<c?'disabled':''}>Repair now · ${fmt(c)}</button><button class="ad" id="rep2">▶ Ad: free repair</button></div></div>`}else R.innerHTML='';
  renderTrack();
  if(typeof STEPS!=='undefined')coach()
 }
@@ -230,11 +235,11 @@ function tapSlot(k){if(sel===null){toast('First tap a part in the scrapyard belo
  const a=S.grid[sel];if(a.k!==k){toast(`That part goes in the ${KINDS[a.k]} slot`);return}
  const cur=S.slots[k];
  if(cur===a.t){S.slots[k]=cur+1;S.grid[sel]=null;toast(`Merged into the rocket: tier ${cur+1}`);ev('merge')}
- else{S.slots[k]=a.t;S.grid[sel]=cur?{k,t:cur}:null;toast(`Fitted a tier ${a.t} ${KINDS[k].toLowerCase()} on your rocket`)}
+ else{S.slots[k]=a.t;S.dmg[k]=0;S.grid[sel]=cur?{k,t:cur}:null;toast(`Fitted a tier ${a.t} ${KINDS[k].toLowerCase()} on your rocket`)}
  sel=null;ev('fit');renderGrid()}
 function addPart(t){const i=S.grid.indexOf(null);if(i<0)return false;const ks=['e','f','n'];S.grid[i]={k:ks[Math.floor(Math.random()*3)],t};return true}
 function buy(){const c=partCost();if(S.scrap<c){toast('Not enough scrap');return}if(!addPart(1+S.up.grade)){toast('Yard is full: merge or recycle');return}S.scrap-=c;S.buys++;ev('buy');renderGrid();hud()}
-function autofit(){let n=0;['e','f','n'].forEach(k=>{let bi=-1;S.grid.forEach((p,i)=>{if(p&&p.k===k&&(bi<0||p.t>S.grid[bi].t))bi=i});if(bi>=0&&S.grid[bi].t>(S.slots[k]||0)){const cur=S.slots[k];S.slots[k]=S.grid[bi].t;S.grid[bi]=cur?{k,t:cur}:null;n++}});sel=null;renderGrid();toast(n?`Fitted ${n} better part${n>1?'s':''}`:'Rocket already has your best parts');ev('autofit')}
+function autofit(){let n=0;['e','f','n'].forEach(k=>{let bi=-1;S.grid.forEach((p,i)=>{if(p&&p.k===k&&(bi<0||p.t>S.grid[bi].t))bi=i});if(bi>=0&&S.grid[bi].t>(S.slots[k]||0)){const cur=S.slots[k];S.slots[k]=S.grid[bi].t;S.dmg[k]=0;S.grid[bi]=cur?{k,t:cur}:null;n++}});sel=null;renderGrid();toast(n?`Fitted ${n} better part${n>1?'s':''}`:'Rocket already has your best parts');ev('autofit')}
 function recycle(){if(sel===null){toast('Pick a part, then tap Recycle');return}const p=S.grid[sel];const v=Math.ceil(5*Math.pow(2,p.t-1)*Math.pow(2,S.up.grade));S.scrap+=v;S.grid[sel]=null;sel=null;toast(`Recycled for ${fmt(v)} scrap`);renderGrid();hud()}
 
 function hud(){$('hScrap').textContent=fmt(S.scrap);$('hInc').textContent=fmt(income());$('hBest').textContent=km(S.best);
@@ -242,6 +247,7 @@ function hud(){$('hScrap').textContent=fmt(S.scrap);$('hInc').textContent=fmt(in
  const now=Date.now(),L=$('launch');
  if(flight){L.disabled=true;L.textContent='IN FLIGHT'}
  else if(S.refuel>now){L.disabled=true;L.textContent='REFUEL '+Math.ceil((S.refuel-now)/1000)+'s'}
+ else if(S.dmg.pad>=50){L.disabled=true;L.textContent='FIX PAD'}
  else{L.disabled=!baseDist();L.textContent='LAUNCH'}
  if(typeof coach==='function')coach()
  if(tab==='crew')document.querySelectorAll('[data-crew]').forEach(b=>{const u=CREW.find(x=>x.id===b.dataset.crew);b.disabled=S.scrap<u.cost(S.crew[u.id])});
@@ -287,9 +293,14 @@ function frame(ts){
    $('oDist').textContent=km(flight.cur);
    const m=[...MS].reverse().find(x=>flight.cur>=x[0]);$('oSub').textContent=flight.msg||(m?'Passed: '+m[1]:'');
    const g=$('gauge');if(t>.12&&t<.7&&!flight.burned){g.style.display='block';const nv=(Math.sin((ts-flight.t0)/180)+1)/2;flight.nv=nv;$('needle').style.left=`calc(${nv*100}% - 2px)`}else g.style.display='none';
-   flight.alt=alt;rot=(flight.tilt||0)*Math.min(1,(ts-(flight.tiltAt||ts))/600)+(flight.wob?flight.wob*0.07*Math.sin(ts/70):0);
-   drift=(flight.tilt||0)*Math.min(1,(ts-(flight.tiltAt||ts))/1500)*W*0.35+(flight.wob?flight.wob*3*Math.sin(ts/110):0);
-   const F=flight;F.sx+=(F.tx-F.sx)*.12;drift+=F.sx;
+   flight.alt=alt;const F=flight;
+   // rocket-style steering: input turns the nose, the path curves with momentum
+   const right=.0012+.0004*(S.slots.n||1);F.av+=F.steerDir*.0045-F.ang*right+(F.wob?(Math.random()-.5)*.003*F.wob:0);F.av*=.965;F.ang+=F.av;
+   F.vx+=Math.sin(F.ang)*.55;F.vx*=.97;F.px+=F.vx;
+   const aa=Math.abs(F.ang);if(aa>.35)F.final*=.9985;
+   if(aa>.65){F.overT+=1/60;if(!F.warnOS){F.warnOS=1;F.msg='OVERSTEER! Ease off or it will spin out';if(!S.tips.os){S.tips.os=1;toast('Tip: short taps steer gently. Holding too long tips the rocket over.')}}}else F.overT=Math.max(0,F.overT-1/120);
+   if((F.overT>.45||Math.abs(F.px)>W*.48)&&!F.explodeAt){F.explodeAt=t;F.why='oversteer'}
+   rot=F.ang+(F.wob?F.wob*0.07*Math.sin(ts/70):0);drift=F.px+(F.wob?F.wob*3*Math.sin(ts/110):0);
    if(t>=F.fo){flame=0;if(!F.dry){F.dry=1;F.msg='Out of fuel! Coasting...';if(!S.tips.fuel){S.tips.fuel=1;toast('Tip: a bigger engine needs a bigger fuel tank. Hire Rosa (Crew) for more fuel.')}}}
    if(t>F.nextDeb&&t<.92){F.nextDeb=t+.08+Math.random()*.07;F.deb.push({x:W*(.1+Math.random()*.8),y:-20,v:H*(.5+Math.random()*.5),r:7+Math.random()*7,rot:Math.random()*6})}
    const rxp=W/2+drift;F.deb.forEach(d=>{d.y+=d.v/60;d.rot+=.08;if(!d.hit&&Math.abs(d.x-rxp)<d.r+12&&Math.abs(d.y-(ry-20))<d.r+40){d.hit=1;
@@ -299,7 +310,7 @@ function frame(ts){
    if(F.stress>F.str*.75&&!F.warned){F.warned=1;F.msg='Hull cracking under stress!';if(!S.tips.str){S.tips.str=1;toast('Tip: higher nose-cone tiers and Dev (Crew) make the hull stronger.')}}
    if(F.stress>F.str&&!F.explodeAt){F.explodeAt=t;F.why='stress'}
    if(flight.explodeAt&&t>=flight.explodeAt){flight.boom={ts,y:ry,dx:drift,parts:Array.from({length:46},()=>({a:Math.random()*6.3,v:40+Math.random()*160,r:2+Math.random()*5,c:['#ffb347','#fff3c4','#ff5d3a','#8a8a8a','#5a2f24'][Math.floor(Math.random()*5)]}))};
-    flight.final=flight.cur;flight.exploded=true;$('gauge').style.display='none';flight.msg=flight.why==='stress'?'KABOOM! Hull failed under stress':'KABOOM! Rocket broke apart';}
+    flight.final=flight.cur;flight.exploded=true;$('gauge').style.display='none';flight.msg=flight.why==='stress'?'KABOOM! Hull failed under stress':flight.why==='oversteer'?'Spun out and wrecked!':'KABOOM! Rocket broke apart';}
    else if(t>=1)doLand=true}
   const sky=cx.createLinearGradient(0,0,0,H);const a=alt;
   sky.addColorStop(0,`rgb(${Math.round(70*(1-a)+8)},${Math.round(38*(1-a)+6)},${Math.round(60*(1-a)+20)})`);sky.addColorStop(1,`rgb(${Math.round(200*(1-a)+20)},${Math.round(98*(1-a)+10)},${Math.round(60*(1-a)+30)})`);
@@ -324,18 +335,23 @@ function frame(ts){
  requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 
-function launch(){const d=baseDist();if(!d||flight||S.refuel>Date.now())return;
- ev('launch');const ib=imbal();flight={prevBest:S.best,t0:performance.now(),dur:5200,base:d,final:d,burned:false,cur:0,p:0,bonus:1,wob:ib>=3?ib-2:0,explodeAt:(ib>=4&&Math.random()<Math.min(.8,.35+.12*(ib-4)))?.3+Math.random()*.3:0,why:ib>=4?'balance':'',fo:fuelRatio()>=1?1:.15+.75*fuelRatio(),sx:0,tx:0,deb:[],nextDeb:.22,hits:0,shields:S.crew.pilot,str:strength(),stress:0};$('stL').style.display=$('stR').style.display='block';sel=null;renderGrid();hud()}
+function launch(){const d=baseDist();if(!d||flight||S.refuel>Date.now()||S.dmg.pad>=50)return;
+ ev('launch');const ib=imbal();flight={prevBest:S.best,t0:performance.now(),dur:5200,base:d,final:d,burned:false,cur:0,p:0,bonus:1,wob:ib>=3?ib-2:0,explodeAt:(ib>=4&&Math.random()<Math.min(.8,.35+.12*(ib-4)))?.3+Math.random()*.3:0,why:ib>=4?'balance':'',fo:fuelRatio()>=1?1:.15+.75*fuelRatio(),ang:0,av:0,vx:0,px:0,steerDir:0,overT:0,deb:[],nextDeb:.22,hits:0,shields:S.crew.pilot,str:strength(),stress:0};$('stL').style.display=$('stR').style.display='block';sel=null;renderGrid();hud()}
 function burn(){if(!flight||flight.burned||flight.p<.12||flight.p>.7)return;flight.burned=true;
  const q=Math.max(0,1-Math.abs(flight.nv-.5)/.5);
- if(q<.25){if(imbal()>=3){flight.explodeAt=flight.p+.03;flight.msg='Bad burn on a wobbly rocket...'}else{flight.tilt=(Math.random()<.5?-1:1)*.55;flight.tiltAt=performance.now();flight.final=flight.base*.6;flight.msg='Missed the burn! Veered off course -40%'}$('gauge').style.display='none';return}
+ if(q<.25){if(imbal()>=3){flight.explodeAt=flight.p+.03;flight.msg='Bad burn on a wobbly rocket...'}else{flight.tilt=1;flight.av+=(Math.random()<.5?-1:1)*.035;flight.final=flight.base*.75;flight.msg='Missed the burn! Rocket kicked sideways, steer to recover'}$('gauge').style.display='none';return}
  const bonus=1+0.3*q*q;flight.bonus=bonus;flight.final=flight.base*bonus;
  flight.msg=q>.84?'PERFECT BURN +'+Math.round((bonus-1)*100)+'%':q>.5?'Good burn +'+Math.round((bonus-1)*100)+'%':'Weak burn +'+Math.round((bonus-1)*100)+'%';
  $('gauge').style.display='none'}
 function land(){const f=flight;flight=null;$('stL').style.display=$('stR').style.display='none';$('gauge').style.display='none';$('oDist').textContent='';$('oSub').textContent='';
  const d=f.final,newBest=d>S.best,before=msReached();if(newBest)S.best=d;S.allBest=Math.max(S.allBest,S.best);S.launches++;
  const gained=msReached()-before,pay=f.exploded?Math.ceil(payout(d)*.5)+5:payout(d);S.refuel=Date.now()+8000;
- const prevBest=f.prevBest||0,closer=newBest?d-prevBest:0,why=[],fix=[];
+ const prevBest=f.prevBest||0,closer=newBest?d-prevBest:0,why=[],fix=[],dm=[];
+ const hurt=(k,a)=>{const v=Math.min(100,S.dmg[k]+a);if(v>S.dmg[k]){S.dmg[k]=v;dm.push(`${DN[k]} ${Math.round(v)}%`)}};
+ if(f.exploded){const rnd=()=>20+Math.random()*40;if(f.why==='oversteer'){hurt('n',rnd());hurt('e',rnd()*.6)}else{['e','f','n'].sort(()=>Math.random()-.5).slice(0,2).forEach(k=>hurt(k,rnd()))}
+  if(f.p<.3||Math.random()<.4)hurt('pad',30+Math.random()*40)}
+ if(f.hits)hurt(['e','f','n'][Math.floor(Math.random()*3)],8*f.hits);
+ if(f.exploded&&f.why==='oversteer'){why.push('Oversteered: the rocket tipped past a safe angle and spun out');fix.push('Use short taps on ◀ ▶. Let the rocket straighten itself. A better nose cone steadies it')}
  if(f.exploded&&f.why==='stress'){why.push('Hull broke apart from stress');fix.push('Merge a higher nose cone, or hire Dev (Crew) for hull strength')}
  if(f.exploded&&f.why==='balance'){why.push('Parts too far apart in tier: rocket shook itself apart');fix.push('Keep engine, tank and nose within 2 tiers')}
  if(f.dry){why.push('Ran out of fuel: the engine burns more than the tank holds');fix.push('Merge a bigger fuel tank, or hire Rosa (Crew)')}
@@ -345,7 +361,7 @@ function land(){const f=flight;flight=null;$('stL').style.display=$('stR').style
  const reached=d>=MARS&&prevBest<MARS;
  const title=reached?'MARS REACHED!':f.exploded?`Test #${S.launches} failed`:why.length?`Test #${S.launches}: partial success`:`Test #${S.launches}: clean flight`;
  const rival=S.rival&&d>S.rival.km&&prevBest<=S.rival.km?`<p style="color:var(--gold)"><b>You beat ${esc(S.rival.name)}'s ${km(S.rival.km)}!</b></p>`:'';
- modal(`<h2>${title}</h2><div class="big num">${km(d)}</div>${newBest?`<p style="color:var(--gold)"><b>NEW RECORD: ${km(closer)} closer to Mars!</b><br>${Math.round(prog(d)*100)}% of the way there.</p>`:`<p>Best test so far: ${km(S.best)}</p>`}${rival}${why.length?`<div class="rep"><b>Test report</b><ul>${why.map(w=>'<li>'+w+'</li>').join('')}</ul><b>Fix for next test</b><ul>${[...new Set(fix)].map(w=>'<li>'+w+'</li>').join('')}</ul></div>`:''}<p>${gained?`<b style="color:var(--teal)">${gained} new milestone${gained>1?'s':''}: sponsors boost income +25% each</b><br>`:''}${f.exploded?'Salvaged from the wreck':'Recovered scrap'}: <b>${fmt(pay)}</b></p><div class="col"><button class="ad" id="m2">▶ Watch ad: collect ${fmt(pay*2)}</button><button id="m1">Collect ${fmt(pay)}</button>${newBest?'<button id="mC">Challenge a friend to beat it</button>':''}</div>`);
+ modal(`<h2>${title}</h2><div class="big num">${km(d)}</div>${newBest?`<p style="color:var(--gold)"><b>NEW RECORD: ${km(closer)} closer to Mars!</b><br>${Math.round(prog(d)*100)}% of the way there.</p>`:`<p>Best test so far: ${km(S.best)}</p>`}${rival}${dm.length?`<div class="rep" style="border:1px solid var(--bad)"><b style="color:var(--bad)">Damage</b><br>${dm.join(' · ')}${S.dmg.f>=30?'<br>Fuel leak: tank holds less until repaired':''}${S.dmg.pad>=50?'<br>Launch pad must be repaired before the next test':''}</div>`:''}${why.length?`<div class="rep"><b>Test report</b><ul>${why.map(w=>'<li>'+w+'</li>').join('')}</ul><b>Fix for next test</b><ul>${[...new Set(fix)].map(w=>'<li>'+w+'</li>').join('')}</ul></div>`:''}<p>${gained?`<b style="color:var(--teal)">${gained} new milestone${gained>1?'s':''}: sponsors boost income +25% each</b><br>`:''}${f.exploded?'Salvaged from the wreck':'Recovered scrap'}: <b>${fmt(pay)}</b></p><div class="col"><button class="ad" id="m2">▶ Watch ad: collect ${fmt(pay*2)}</button><button id="m1">Collect ${fmt(pay)}</button>${newBest?'<button id="mC">Challenge a friend to beat it</button>':''}</div>`);
  if($('mC'))$('mC').onclick=challenge;
  S.flights=(S.flights||[]);S.flights.push({d:Math.round(d*10)/10,at:Date.now(),ok:!f.exploded});S.flights.sort((a,b)=>b.d-a.d);S.flights=S.flights.slice(0,10);
  $('m1').onclick=()=>{S.scrap+=pay;closeM();save();hud()};
@@ -357,8 +373,11 @@ $('grid').addEventListener('click',e=>{const c=e.target.closest('.cell');if(c)ta
 document.querySelectorAll('.slot').forEach(s=>s.addEventListener('click',()=>tapSlot(s.dataset.slot)));
 $('buy').onclick=buy;$('fit').onclick=autofit;$('recycle').onclick=recycle;$('launch').onclick=launch;
 $('scene').addEventListener('pointerdown',e=>{if(e.target.closest('.steer'))return;burn()});
-const steer=d=>e=>{e.stopPropagation();e.preventDefault();if(flight&&!flight.boom)flight.tx=Math.max(-W*.36,Math.min(W*.36,flight.tx+d*W*.2))};
-$('stL').addEventListener('pointerdown',steer(-1));$('stR').addEventListener('pointerdown',steer(1));
+const steer=d=>e=>{e.stopPropagation();e.preventDefault();if(flight&&!flight.boom)flight.steerDir=d};
+const unsteer=e=>{if(flight)flight.steerDir=0};
+['stL','stR'].forEach((id,i)=>{const b=$(id);b.addEventListener('pointerdown',steer(i?1:-1));['pointerup','pointerleave','pointercancel'].forEach(ev_=>b.addEventListener(ev_,unsteer))});
+$('repair').addEventListener('click',e=>{if(e.target.id==='rep1'){const c=repairCost();if(S.scrap>=c){S.scrap-=c;S.dmg={e:0,f:0,n:0,pad:0};toast('All repaired!');renderGrid();hud();save()}}
+ if(e.target.id==='rep2')fakeAd(()=>{S.dmg={e:0,f:0,n:0,pad:0};toast('All repaired!');renderGrid();save()})});
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){tab=b.dataset.t;renderPanel()}});
 $('panel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.up){const u=UPS.find(x=>x.id===b.dataset.up),c=u.cost(S.up[u.id]);if(S.scrap>=c){S.scrap-=c;S.up[u.id]++;renderPanel();save()}}
@@ -376,6 +395,7 @@ if(away>60){const earned=income()*away;modal(`<h2>Welcome back</h2><p>Your crane
 // tick
 let acc=0,last=performance.now();
 setInterval(()=>{const now=performance.now(),dt=(now-last)/1000;last=now;S.scrap+=income()*dt;
+ if(dmgTotal()>0&&!flight){let ch=0;for(const k in S.dmg)if(S.dmg[k]>0){S.dmg[k]=Math.max(0,S.dmg[k]-dt*.5);ch=1}if(ch&&(Math.floor(now/1000)!==Math.floor((now-dt*1000)/1000)))renderGrid()}
  if(S.up.auto){acc+=dt;if(acc>=autoEvery()){acc=0;if(addPart(1+S.up.grade))renderGrid()}}hud()},200);
 setInterval(save,5000);
 if(S.grid.every(p=>!p)&&S.launches===0){addPart(1);addPart(1)}
@@ -397,8 +417,8 @@ function coach(){let txt,hl=null,btn=false;const T=$('coachT');
   if(S.tut===3&&!pairCells().length&&sel===null)txt='<b>Step 4 of 6:</b> You need two parts with the same shape and number. Tap <b>Crush scrap</b> to make more.';
   if(S.tut===3&&sel!==null)hl='.hint';
   if(S.tut===5&&$('launch').disabled&&!flight)txt='<b>Step 6 of 6:</b> Refueling. LAUNCH lights up in a few seconds.';
-  if(flight){txt='Tap the sky when the <b>yellow needle</b> hits the <b>teal box</b>. Use <b>◀ ▶</b> to dodge debris.';hl='#scene'}}
- else if(flight)txt='Tap the sky when the <b>yellow needle</b> hits the <b>teal box</b>. Use <b>◀ ▶</b> to dodge debris.';
+  if(flight){txt='Tap the sky when the <b>yellow needle</b> hits the <b>teal box</b>. Hold <b>◀ ▶</b> to turn the nose and dodge debris. Do not oversteer!';hl='#scene'}}
+ else if(flight)txt='Tap the sky when the <b>yellow needle</b> hits the <b>teal box</b>. Hold <b>◀ ▶</b> to turn the nose and dodge debris. Do not oversteer!';
  else if(sel!==null)txt='Part picked up. Tap a <b>glowing</b> spot: matching part = merge, rocket slot = fit, empty square = move. Tap it again to put it down.';
  else txt='Tap a part to pick it up, merge matching parts, then launch. Tap <b>?</b> for help.';
  const key=txt+'|'+hl+'|'+btn;if(key===lastCoach)return;lastCoach=key;
@@ -414,7 +434,7 @@ function readChallenge(){const m=location.hash.match(/^#beat-(\d+)-(.+)$/);if(!m
  const km_=+m[1],nm=decodeURIComponent(m[2]).replace(/[^A-Za-z0-9 ]/g,'').slice(0,16)||'A friend';
  S.rival={name:nm,km:km_};save();history.replaceState(null,'',location.pathname);
  setTimeout(()=>modal(`<h2>You've been challenged!</h2><p><b>${esc(nm)}</b> flew a scrap rocket</p><div class="big num">${km(km_)}</div><p>toward Mars. Build a better rocket and beat it.</p><div class="col"><button class="go" id="cGo">Accept challenge</button></div>`)||($('cGo').onclick=closeM),300)}
-function help(){modal(`<h2>How to play</h2><p style="text-align:left">Your mission: build a rocket from junk on Earth and fly it to <b>Mars</b>. Early test flights will fail. Each test teaches you what to fix, and each record gets you closer.</p><ol class="help"><li><b>Scrap</b> piles up every second, even while you are away.</li><li><b>Crush scrap</b> turns scrap into a random part: engine, fuel tank or nose cone.</li><li><b>Tap a part</b> to pick it up (gold border). Then tap a <b>glowing</b> spot:<br>same part + same number = <b>merge</b> into a better one;<br>rocket slot = <b>fit</b> it on your rocket;<br>empty square = move it.</li><li><b>Auto-fit best</b> puts your strongest parts on the rocket for you.</li><li><b>Launch</b>, then tap the sky when the needle is in the teal box for up to +30%.</li><li><b>Balance matters:</b> keep engine, tank and nose within 2 tiers of each other. Lopsided rockets wobble, and very lopsided ones can explode (you still salvage some scrap). A badly missed burn sends the rocket off course.</li><li><b>Fuel:</b> bigger engines burn more fuel. If your tank is too small you run dry early and coast. Hire Rosa (Crew) for bigger tanks.</li><li><b>Steering:</b> during flight, tap ◀ ▶ to dodge falling debris. Hits cost distance and stress the hull.</li><li><b>Stress:</b> the higher you climb, the more the hull is strained. Too much and it breaks apart. Better nose cones and Dev (Crew) raise hull strength.</li><li>Each milestone toward Mars adds a sponsor: more scrap per second.</li><li>Reach geostationary orbit to start a <b>New program</b> and earn permanent Blueprints.</li></ol><div class="col"><button id="hRe">Replay tutorial</button><button class="go" id="hOk">Got it</button></div>`);
+function help(){modal(`<h2>How to play</h2><p style="text-align:left">Your mission: build a rocket from junk on Earth and fly it to <b>Mars</b>. Early test flights will fail. Each test teaches you what to fix, and each record gets you closer.</p><ol class="help"><li><b>Scrap</b> piles up every second, even while you are away.</li><li><b>Crush scrap</b> turns scrap into a random part: engine, fuel tank or nose cone.</li><li><b>Tap a part</b> to pick it up (gold border). Then tap a <b>glowing</b> spot:<br>same part + same number = <b>merge</b> into a better one;<br>rocket slot = <b>fit</b> it on your rocket;<br>empty square = move it.</li><li><b>Auto-fit best</b> puts your strongest parts on the rocket for you.</li><li><b>Launch</b>, then tap the sky when the needle is in the teal box for up to +30%.</li><li><b>Balance matters:</b> keep engine, tank and nose within 2 tiers of each other. Lopsided rockets wobble, and very lopsided ones can explode (you still salvage some scrap). A badly missed burn sends the rocket off course.</li><li><b>Fuel:</b> bigger engines burn more fuel. If your tank is too small you run dry early and coast. Hire Rosa (Crew) for bigger tanks.</li><li><b>Steering:</b> hold ◀ or ▶ to turn the nose. The rocket curves like a real one and keeps its momentum. Short taps are best: oversteer and it spins out and wrecks.</li><li><b>Damage:</b> wrecks and debris damage parts and sometimes the launch pad. A damaged tank leaks fuel, a damaged engine loses thrust, and a damaged nose weakens the hull. Repair with scrap, an ad, or wait for your crew.</li><li><b>Stress:</b> the higher you climb, the more the hull is strained. Too much and it breaks apart. Better nose cones and Dev (Crew) raise hull strength.</li><li>Each milestone toward Mars adds a sponsor: more scrap per second.</li><li>Reach geostationary orbit to start a <b>New program</b> and earn permanent Blueprints.</li></ol><div class="col"><button id="hRe">Replay tutorial</button><button class="go" id="hOk">Got it</button></div>`);
  $('hOk').onclick=closeM;$('hRe').onclick=()=>{S.tut=0;closeM();lastCoach='';coach()}}
 $('helpB').onclick=help;
 $('panel').addEventListener('change',e=>{if(e.target.id==='pname'){S.name=e.target.value.replace(/[^A-Za-z0-9 ]/g,'').slice(0,16);save()}});
