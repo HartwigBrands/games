@@ -1,12 +1,12 @@
 /* HB Games collector (free replacement for Jotform). Lives in a Google Sheet:
    Extensions > Apps Script, paste this file, Deploy > New deployment > Web app,
    Execute as: Me, Who has access: Anyone. Copy the /exec URL into /collect.js.
-   POST: src=play|feedback|builder plus q-numbered fields -> one row (id, source, created UTC, fields JSON).
+   POST: src=play|feedback|builder|hub plus q-numbered fields -> one row (id, source, created UTC, fields JSON).
    GET:  ?ping=1 health check; ?code=<team code>&limit=60[&source=][&since=ISO] -> newest rows as JSON.
    Read access needs a Gary/Erik team code (sha256('hb-team:'+CODE) in builder/team.json). */
 var SHEET = 'rows';
 var TEAM_URL = 'https://raw.githubusercontent.com/HartwigBrands/games/main/builder/team.json';
-var SOURCES = ['play', 'feedback', 'builder'];
+var SOURCES = ['play', 'feedback', 'builder', 'hub'];
 var HIDE_Q8 = ['app', 'approve', 'teamset'];
 
 function sheet_() {

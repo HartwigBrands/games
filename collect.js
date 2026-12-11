@@ -4,7 +4,7 @@
    ON says which sources use the sheet; flip builder on once the Game Builder runs read the sheet. */
 (function(){
   var URL='';
-  var ON={play:true,feedback:true,builder:false};
+  var ON={play:true,feedback:true,builder:false,hub:true};
   var JF={play:'263440850989065',feedback:'263439363302051',builder:'263445001970048'};
   function beacon(url,body){var ok=false;try{ok=navigator.sendBeacon(url,body)}catch(e){}
     if(!ok){try{fetch(url,{method:'POST',body:body,mode:'no-cors',keepalive:true})}catch(e){}}}
@@ -16,7 +16,8 @@
       if(URL&&ON[src]){var p=new URLSearchParams();p.append('src',src);
         Object.keys(fields).forEach(function(k){p.append(k,fields[k]==null?'':String(fields[k]))});
         beacon(URL,p);return 'sheet'}
-      var id=JF[src],f=new FormData();f.append('formID',id);f.append('simple_spc',id+'-'+id);
+      var id=JF[src];if(!id)return 'skipped'; // no Jotform fallback (e.g. hub votes)
+      var f=new FormData();f.append('formID',id);f.append('simple_spc',id+'-'+id);
       Object.keys(fields).forEach(function(k){f.append(k,fields[k]==null?'':String(fields[k]))});
       beacon('https://submit.jotform.com/submit/'+id,f);return 'jotform'}
   };

@@ -12,8 +12,8 @@ Plays, feedback and Game Builder requests go into one Google Sheet instead of Jo
 Then Claude puts the URL in `/collect.js` and pushes. Nothing changes for players until then.
 
 ## How it works
-- `/collect.js` sends `src` (play, feedback, builder) plus q-numbered fields. `ON` picks which sources use the sheet; the rest still go to Jotform.
+- `/collect.js` sends `src` (play, feedback, builder, hub) plus q-numbered fields. `ON` picks which sources use the sheet; the rest still go to Jotform.
 - Sheet tab `rows`: id, source, created (UTC), fields (JSON keyed q2, q3...). Same q-numbers as the Jotform forms.
-- Read: `GET <exec>?code=<team code>&limit=60[&source=play|feedback|builder][&since=ISO]` returns `{ok, rows:[{id, source, created, fields}]}` newest first. Needs a Gary/Erik team code from `builder/team.json`. q8 is removed on builder app/approve/teamset rows.
+- Read: `GET <exec>?code=<team code>&limit=60[&source=play|feedback|builder|hub][&since=ISO]` returns `{ok, rows:[{id, source, created, fields}]}` newest first. Needs a Gary/Erik team code from `builder/team.json`. q8 is removed on builder app/approve/teamset rows.
 - `GET <exec>?ping=1` is a health check.
 - If you edit Code.gs later: Deploy > Manage deployments > edit > Version: New version (keeps the same URL).
