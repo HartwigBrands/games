@@ -1,0 +1,43 @@
+{
+ "nickname": "GMONEY",
+ "games": [
+  {
+   "id": "gmxj89x4693a8q",
+   "title": "Lucky Spin",
+   "about": "Online casino trying to be rich by winning slot jackpots!",
+   "hero": "Its not a hero is a slot game I play to try and win fake money to grow my account balance",
+   "action": "I just click a button to spin the slot and bet a certain amount of my balance",
+   "extra": "Just begin with a balance to get started to play the slot game and have a few slots for me to pick from. And in the slots I like getting bonues thst look cool and fun",
+   "created": "2026-12-11T16:59:34Z",
+   "updated": "2026-12-11T16:59:34Z",
+   "versions": [
+    {
+     "n": 1,
+     "rid": "rmxj89x4ao9qza",
+     "file": "gmxj89x4693a8q-v1.html",
+     "request": "",
+     "notes": "Here's Lucky Spin, GMONEY! You start with 1,000 coins and pick from 3 machines: Fruit Frenzy, Space Jackpot and Gold Rush. Land 3 bonus boxes for 5 free spins. Next you could ask for a daily bonus wheel or a jackpot that grows!",
+     "rating": null,
+     "built": "2026-12-11T16:59:34Z"
+    }
+   ]
+  }
+ ],
+ "failed": [],
+ "log": [
+  {
+   "at": "2026-12-11T16:59:34Z",
+   "sid": "6728173844315063030",
+   "kind": "new",
+   "game": "gmxj89x4693a8q",
+   "base": "",
+   "request": "",
+   "rating": "",
+   "play_min": 0.0,
+   "app_min": 3.8,
+   "sessions": 1,
+   "device": "Android",
+   "result": "built v1"
+  }
+ ]
+}
