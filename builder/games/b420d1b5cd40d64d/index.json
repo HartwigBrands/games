@@ -9,7 +9,7 @@
    "action": "sasquatch is a total stud and shows off great fashions to the world.",
    "extra": "sasquatch is also a spy ninja.",
    "created": "2026-12-11T17:17:03Z",
-   "updated": "2026-12-11T17:17:03Z",
+   "updated": "2026-12-11T17:40:00Z",
    "versions": [
     {
      "n": 1,
@@ -17,8 +17,17 @@
      "file": "gmxj8xztzp6mnm-v1.html",
      "request": "",
      "notes": "Squatch Runway is open, bing bong Masters! Drag Sasquatch along the runway to catch spy shades, surfboards, ninja masks and crowns. Dodge the rival spies' red lasers, and hit POSE when the lights flash. Fill the Style bar to become Diva of the Year! Next you could ask for an outfit-change spin or a spy mission level.",
-     "rating": null,
+     "rating": 5,
      "built": "2026-12-11T17:17:03Z"
+    },
+    {
+     "n": 2,
+     "rid": "rmxj9bi107qbra",
+     "file": "gmxj8xztzp6mnm-v2.html",
+     "request": "More levels. Add a high score. Better graphics. for the pose, pause the game and show sasquatch doing a animated pose.",
+     "notes": "Squatch Runway now has 5 shows, bing bong Masters: Seattle Surf, Space Needle Gala, Paris, Tokyo Neon and the Spy HQ Finale! Your score carries through and the best score shows up top. Hit POSE on time and the game pauses for a big animated Sasquatch pose show. Bonus: each show you clear gives back a heart. Next you could ask for an outfit closet or a rival diva boss.",
+     "rating": null,
+     "built": "2026-12-11T17:40:00Z"
     }
    ]
   }
@@ -38,6 +47,20 @@
    "sessions": 1,
    "device": "Computer",
    "result": "built v1"
+  },
+  {
+   "at": "2026-12-11T17:40:00Z",
+   "sid": "6728191373223570266",
+   "kind": "change",
+   "game": "gmxj8xztzp6mnm",
+   "base": "1",
+   "request": "More levels. Add a high score. Better graphics. for the pose, pause the game and show sasquatch doing a animated pose.",
+   "rating": "5",
+   "play_min": 5.9,
+   "app_min": 10.4,
+   "sessions": 0,
+   "device": "Computer",
+   "result": "built v2"
   }
  ]
 }
