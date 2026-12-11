@@ -1,9 +1,33 @@
 {
-  "version": 2,
+  "version": 3,
   "log": [
-    {"v": 2, "title": "Update alerts", "date": "2026-12-11", "items": [
-      "When we fix something from your feedback, a yellow \"Update ready\" banner pops up. Tap it to get the new version, and this list shows what changed."
-    ]},
-    {"v": 1, "title": "First playable", "date": "2026-12-11", "items": ["The first test build."]}
+    {
+      "v": 3,
+      "title": "Your light matters now",
+      "date": "2026-12-11",
+      "items": [
+        "Thanks to Erik's notes: drag on the sea to aim the beam. Ships caught in your light are guided and pay 3x, and every ship now shows what it paid.",
+        "Guide ships in a row to build a chain worth up to 2x more. A missed ship breaks the chain.",
+        "New goals bar: ships guided, the next milestone (each one adds 10% forever), best chain and best puzzle streak.",
+        "New Apprentice keeper on the island aims the light for you when you let go.",
+        "Art pass: a taller striped lighthouse with a glowing lamp room, sailing ships with wakes, and rocks offshore."
+      ]
+    },
+    {
+      "v": 2,
+      "title": "Update alerts",
+      "date": "2026-12-11",
+      "items": [
+        "When we fix something from your feedback, a yellow \"Update ready\" banner pops up. Tap it to get the new version, and this list shows what changed."
+      ]
+    },
+    {
+      "v": 1,
+      "title": "First playable",
+      "date": "2026-12-11",
+      "items": [
+        "The first test build."
+      ]
+    }
   ]
 }
