@@ -102,6 +102,7 @@ body{padding-bottom:120px}
 .pulse{outline:3px solid var(--teal)!important;outline-offset:-2px;animation:pl 1.1s infinite}
 .ptr{position:absolute;z-index:7;pointer-events:none;width:44px;height:44px;margin-left:-22px;display:none;animation:bob .8s ease-in-out infinite alternate;filter:drop-shadow(0 2px 4px #000)}
 @keyframes bob{from{transform:translateY(-10px)}to{transform:translateY(0)}}
+.wx{margin-top:6px;padding:6px 8px;border-radius:8px;background:#0005;border:1px solid var(--line);font-size:13px}.wx .nx{color:var(--gold)}.wxrow{display:flex;gap:6px;margin-top:4px;font-size:18px;align-items:center}.wxrow .lk{filter:grayscale(1) brightness(.35);font-size:18px}.wxrow small{font-size:11px;color:var(--dim)}
 .goal{margin-top:6px;padding:6px 8px;border-radius:8px;background:#f2c14e22;border:1px solid #f2c14e66;color:var(--ink);font-size:13px}
 .goal b{color:var(--gold)}
 .intro p{text-align:left}
@@ -164,7 +165,10 @@ const prog=d=>Math.max(0,Math.min(1,Math.log10(Math.max(1,d))/Math.log10(MARS)))
 function renderTrack(){const b=S.best,pc=Math.round(prog(b)*100);
  const ticks=MS.filter(m=>m[0]>1&&m[0]<MARS).map(m=>`<div class="tick" style="left:${prog(m[0])*100}%" title="${m[1]}"></div>`).join('');
  const nxt=MS.find(m=>m[0]>b);
- $('track').innerHTML=`<div class="lbl"><span>Mission: <b>Earth to Mars</b></span><span>Test flights: <b>${S.launches}</b></span></div><div class="tbar"><div class="earth"></div><div class="fill" style="width:${pc}%"></div>${ticks}<div class="me" style="left:${pc}%"></div><div class="mars"></div></div><div class="lbl"><span>Best test: <b>${km(b)}</b> (${b>=MARS?'MARS REACHED!':pc+'% of the way'})${S.allBest>b?` · All-time: <b>${km(S.allBest)}</b>`:''}${rushOn()?` · <b style="color:var(--gold)">2× SPONSOR RUSH ${Math.ceil((S.rush-Date.now())/1000)}s</b>`:''}</span><span></span></div><div class="goal">${goalText()}</div>`}
+ $('track').innerHTML=`<div class="lbl"><span>Mission: <b>Earth to Mars</b></span><span>Test flights: <b>${S.launches}</b></span></div><div class="tbar"><div class="earth"></div><div class="fill" style="width:${pc}%"></div>${ticks}<div class="me" style="left:${pc}%"></div><div class="mars"></div></div><div class="lbl"><span>Best test: <b>${km(b)}</b> (${b>=MARS?'MARS REACHED!':pc+'% of the way'})${S.allBest>b?` · All-time: <b>${km(S.allBest)}</b>`:''}${rushOn()?` · <b style="color:var(--gold)">2× SPONSOR RUSH ${Math.ceil((S.rush-Date.now())/1000)}s</b>`:''}</span><span></span></div><div class="goal">${goalText()}</div>${wxHtml()}`}
+function wxHtml(){const c=cond(S.wx),n=cond(S.wxNext),nl=CONDS.find(x=>Math.max(S.best,S.allBest||0)<x.at);
+ return `<div class="wx">Forecast now: <b>${c.ic} ${c.name}</b>${c.pay?` <span style="color:var(--teal)">+${Math.round(c.pay*100)}% pay</span>`:''} · <span class="nx">Incoming: ${n.ic} ${n.name}${!S.wxSeen[n.id]&&n.id!=='clear'?' <b>NEW!</b>':''}</span>
+ <div class="wxrow">${CONDS.map(x=>Math.max(S.best,S.allBest||0)>=x.at?`<span title="${x.name}">${x.ic}</span>`:`<span class="lk" title="Locked">❓</span>`).join('')}${nl?`<small>Something new unlocks at ${km(nl.at)}</small>`:'<small>All conditions unlocked</small>'}</div></div>`}
 function goalText(){if(S.tut<6&&!S.launches)return '<b>Goal:</b> follow the yellow arrow to build your first rocket and launch it.';
  const nxt=MS.find(m=>m[0]>S.best);if(!nxt)return '<b>Goal:</b> you made it past Mars. Start a New program for Blueprints!';
  if(S.dmg&&S.dmg.pad>=50)return '<b>Goal:</b> repair the launch pad, then fly again.';
@@ -175,7 +179,7 @@ function goalText(){if(S.tut<6&&!S.launches)return '<b>Goal:</b> follow the yell
 const fresh=()=>({site:0,scrap:20,buys:0,grid:Array(16).fill(null),slots:{e:1,f:1,n:1},up:{crane:0,pad:0,grade:0,auto:0},best:0,allBest:0,bp:0,launches:0,last:Date.now(),refuel:0,programs:0,tut:0,crew:{fuel:0,struct:0,pilot:0,rec:0},tips:{},dmg:{e:0,f:0,n:0,pad:0}});
 let S=fresh();window.__S=()=>S;window.__save=()=>{try{save()}catch(e){}};window.__SR=()=>({SITES,MS});
 try{const raw=localStorage.getItem(SAVE);if(raw)S=Object.assign(fresh(),JSON.parse(raw))}catch(e){}
-S.crew=Object.assign({fuel:0,struct:0,pilot:0,rec:0},S.crew||{});S.dmg=Object.assign({e:0,f:0,n:0,pad:0},S.dmg||{});S.tips=S.tips||{};
+S.crew=Object.assign({fuel:0,struct:0,pilot:0,rec:0},S.crew||{});S.dmg=Object.assign({e:0,f:0,n:0,pad:0},S.dmg||{});S.tips=S.tips||{};S.wxSeen=S.wxSeen||{};if(!S.wx)S.wx='clear';if(!S.wxNext)S.wxNext='clear';
 const save=()=>{S.last=Date.now();try{localStorage.setItem(SAVE,JSON.stringify(S))}catch(e){}};
 
 const SUF=['','K','M','B','T','Qa','Qi','Sx','Sp','Oc','No','Dc'];
@@ -192,7 +196,18 @@ const SITES=[
 ];
 const site=()=>SITES[Math.min(S.site||0,SITES.length-1)];
 const siteBonus=x=>[x.fuel?`+${Math.round(x.fuel*100)}% fuel`:'',x.str?`+${x.str} hull`:'',x.deb?`${Math.round(x.deb*100)}% less debris`:'',x.pad?`${Math.round(x.pad*100)}% less pad damage`:'',x.pay?`+${Math.round(x.pay*100)}% payouts`:''].filter(Boolean).join(' · ')||'No bonuses yet';
-const BPV=.25;const bpMult=()=>1+BPV*S.bp;const rushOn=()=>(S.rush||0)>Date.now();const rushMult=()=>rushOn()?2:1;
+const BPV=.25;const CONDS=[
+ {id:'clear',ic:'☀️',name:'Clear skies',at:0,pay:0,tip:'Perfect launch weather.'},
+ {id:'wind',ic:'🌬️',name:'Wind shear',at:1,pay:.1,tip:'Wind pushes your rocket sideways. Steer against it.'},
+ {id:'storm',ic:'⛈️',name:'Thunderstorm',at:12,pay:.2,tip:'Lightning jolts the rocket and stresses the hull. Steer to recover.'},
+ {id:'night',ic:'🌙',name:'Night launch',at:100,pay:.25,tip:'Dark sky: you only see debris close to the rocket. Shields help.'},
+ {id:'meteor',ic:'☄️',name:'Meteor shower',at:408,pay:.35,tip:'Twice the debris, falling fast. Dodge hard or bring shields.'},
+ {id:'flare',ic:'🌞',name:'Solar flare',at:35786,pay:.45,tip:'The booster window is narrow and the needle is fast. Time it well.'}];
+const cond=id=>CONDS.find(c=>c.id===id)||CONDS[0];
+const condsOpen=()=>CONDS.filter(c=>Math.max(S.best,S.allBest||0)>=c.at);
+function pickWx(not){const o=condsOpen();if(S.launches<3||o.length<2)return 'clear';const w=o.filter(c=>c.id!==not);const nw=w.filter(c=>!(S.wxSeen||{})[c.id]&&c.id!=='clear');if(nw.length&&Math.random()<.6)return nw[0].id;return w[Math.floor(Math.random()*w.length)].id}
+const wxInt=()=>1+.12*Math.max(0,msReached()-1);
+const bpMult=()=>1+BPV*S.bp;const rushOn=()=>(S.rush||0)>Date.now();const rushMult=()=>rushOn()?2:1;
 const msReached=()=>MS.filter(m=>S.best>=m[0]).length;
 const income=()=>(1+S.up.crane*1.5)*Math.pow(1.08,S.up.crane)*Math.pow(1.25,msReached())*bpMult()*rushMult();
 const imbal=()=>{const v=['e','f','n'].map(k=>S.slots[k]||0);return Math.max(...v)-Math.min(...v)};
@@ -215,7 +230,7 @@ const CREW=[
 ];
 const partCost=()=>Math.ceil(10*Math.pow(2,S.up.grade)*Math.pow(1.07,S.buys));
 const autoEvery=()=>S.up.auto?Math.max(2,24/S.up.auto):0;
-function nextProgram(g){const bp=S.bp+g,T=1+Math.min(5,Math.floor(Math.sqrt(bp))),keep={bp,allBest:Math.max(S.allBest,S.best),programs:S.programs+1,launches:S.launches,name:S.name,rival:S.rival,flights:S.flights,tut:S.tut,tips:S.tips,seenIntro:1,site:S.site||0,crew:Object.assign({},S.crew),slots:{e:T,f:T,n:T},scrap:Math.round(60*Math.pow(2.5,T-1)),up:{crane:Math.min(20,bp*2),pad:0,grade:0,auto:1},rush:Date.now()+180000};const st=Object.assign(fresh(),keep);for(let i=0;i<4;i++){st.grid[i]={k:['e','f','n','f'][i],t:T}}return st}
+function nextProgram(g){const bp=S.bp+g,T=1+Math.min(5,Math.floor(Math.sqrt(bp))),keep={bp,allBest:Math.max(S.allBest,S.best),programs:S.programs+1,launches:S.launches,name:S.name,rival:S.rival,flights:S.flights,tut:S.tut,tips:S.tips,seenIntro:1,site:S.site||0,wxSeen:S.wxSeen,crew:Object.assign({},S.crew),slots:{e:T,f:T,n:T},scrap:Math.round(60*Math.pow(2.5,T-1)),up:{crane:Math.min(20,bp*2),pad:0,grade:0,auto:1},rush:Date.now()+180000};const st=Object.assign(fresh(),keep);for(let i=0;i<4;i++){st.grid[i]={k:['e','f','n','f'][i],t:T}}return st}
 const prestigeGain=()=>S.best<35786?0:Math.floor(Math.pow(S.best/35786,.25)*5);
 const stat=(k,t)=>k==='e'?fmt(50*Math.pow(3,t-1))+' kN':k==='f'?fmt(5*Math.pow(2,t-1))+' t fuel':'Cd '+(0.6/Math.pow(1.5,t-1)).toPrecision(2);
 const UPS=[
@@ -307,6 +322,14 @@ function tree(x,y,k){R(x-3*k,y-22*k,6*k,22*k,'#6b4a2b');C(x,y-30*k,14*k,'#2f7d32
 function hills(gy,c1,c2){poly([0,gy,0,gy-26,W*.2,gy-40,W*.45,gy-24,W*.7,gy-44,W,gy-22,W,gy],c1);poly([0,gy,0,gy-12,W*.3,gy-22,W*.6,gy-10,W*.85,gy-20,W,gy-12,W,gy],c2)}
 function ground(gy,c){R(0,gy,W,H+160-gy,c)}
 function gantry(x,gy,h,c){cx.strokeStyle=c;cx.lineWidth=2;cx.strokeRect(x,gy-h,14,h);for(let y=gy-h;y<gy;y+=12){cx.beginPath();cx.moveTo(x,y);cx.lineTo(x+14,y+12);cx.stroke()}R(x-16,gy-h*.72,16,3,c);R(x-16,gy-h*.42,16,3,c)}
+function nightMask(x,y){const g=cx.createRadialGradient(x,y,40,x,y,120);g.addColorStop(0,'#02030a00');g.addColorStop(1,'#02030aee');cx.fillStyle=g;cx.fillRect(0,0,W,H)}
+function wxFx(ts,a){const id=flight?flight.wx:S.wx,on=!flight||!flight.boom;
+ if(id==='night'&&!flight){cx.fillStyle='#050a2acc';cx.fillRect(0,0,W,H);cx.fillStyle='#fff';stars.forEach(s=>{cx.globalAlpha=.5;cx.beginPath();cx.arc(s.x*W,s.y*H*.7,s.r,0,7);cx.fill()});cx.globalAlpha=1;C(W*.8,40,12,'#f4f1de')}
+ if(id==='storm'){cx.fillStyle=`rgba(40,44,60,${.45*(1-a*.6)})`;cx.fillRect(0,0,W,H);cx.strokeStyle='#cfe3ff66';cx.lineWidth=1;for(let i=0;i<40;i++){const x=(i*53+ts*.35)%(W+40)-20,y=(i*97+ts*.9)%H;cx.beginPath();cx.moveTo(x,y);cx.lineTo(x-4,y+12);cx.stroke()}
+  const fl=flight&&flight.flash?Math.max(0,1-(ts-flight.flash)/220):(!flight&&Math.floor(ts/2700)%4===0&&ts%2700<120?.8:0);if(fl>0){cx.fillStyle=`rgba(255,255,255,${fl*.7})`;cx.fillRect(0,0,W,H)}}
+ if(id==='wind'){cx.strokeStyle='#ffffff55';cx.lineWidth=1.5;const dir=flight?flight.wdir:1;for(let i=0;i<9;i++){const y=(i*41)%H+10,x=((dir>0?1:-1)*ts*.4+i*90)%(W+80);const X=dir>0?x-40:W-x;cx.beginPath();cx.moveTo(X,y);cx.lineTo(X+40*dir,y);cx.stroke()}}
+ if(id==='flare'){cx.fillStyle=`rgba(255,140,40,${.1+.08*Math.sin(ts/150)})`;cx.fillRect(0,0,W,H)}
+ if(id==='meteor'&&!flight){cx.strokeStyle='#ffb36b';cx.lineWidth=2;for(let i=0;i<3;i++){const k=((ts/900)+i*.33)%1,x=W*(.2+.3*i)+k*80,y=k*H*.5;cx.globalAlpha=1-k;cx.beginPath();cx.moveTo(x,y);cx.lineTo(x-24,y-14);cx.stroke()}cx.globalAlpha=1}}
 function drawSite(gy){const c=W/2,id=site().id,blink=Math.floor(performance.now()/600)%2;
  if(id==='yard'){
   R(W*.02,gy-58,70,34,'#d9c7a5');poly([W*.02-6,gy-58,W*.02+35,gy-80,W*.02+76,gy-58],'#8a4b3a');R(W*.02+12,gy-48,14,12,'#9fc9e8');
@@ -375,21 +398,22 @@ function frame(ts){
    ry=R0+(Math.max(150,H*.6)-R0)*Math.min(1,t*4);flame=.6+Math.random()*.5;shake=t<.25?(Math.random()-.5)*3:0;
    $('oDist').textContent=km(flight.cur);
    const m=[...MS].reverse().find(x=>flight.cur>=x[0]);$('oSub').textContent=flight.msg||(m?'Passed: '+m[1]:'');
-   const g=$('gauge');if(t>.12&&t<.7&&!flight.burned){g.style.display='block';const nv=(Math.sin((ts-flight.t0)/180)+1)/2;flight.nv=nv;$('needle').style.left=`calc(${nv*100}% - 2px)`}else g.style.display='none';
+   const g=$('gauge');if(t>.12&&t<.7&&!flight.burned){g.style.display='block';const nv=(Math.sin((ts-flight.t0)/flight.per)+1)/2;flight.nv=nv;$('needle').style.left=`calc(${nv*100}% - 2px)`}else g.style.display='none';
    flight.alt=alt;const F=flight;
    // rocket-style steering: input turns the nose, the path curves with momentum
    const right=.0012+.0004*(S.slots.n||1);F.av+=F.steerDir*.0045-F.ang*right+(F.wob?(Math.random()-.5)*.003*F.wob:0);F.av*=.965;F.ang+=F.av;
-   F.vx+=Math.sin(F.ang)*.55;F.vx*=.97;F.px+=F.vx;
+   F.vx+=Math.sin(F.ang)*.55;if(F.wx==='wind')F.vx+=F.wdir*.04*F.wi*(.6+.4*Math.sin(t*20));
+   if(F.wx==='storm'&&t>F.nz&&t<.9){F.nz=t+.1+Math.random()*.12;F.flash=ts;F.av+=(Math.random()<.5?-1:1)*.016*F.wi;F.zap+=.22*F.wi;if(!F.zapMsg){F.zapMsg=1;F.msg='⚡ Lightning strike! Steer to recover'}}F.vx*=.97;F.px+=F.vx;
    const aa=Math.abs(F.ang);if(aa>.35)F.final*=.9985;
    if(aa>.65){F.overT+=1/60;if(!F.warnOS){F.warnOS=1;F.msg='OVERSTEER! Ease off or it will spin out';if(!S.tips.os){S.tips.os=1;toast('Tip: short taps steer gently. Holding too long tips the rocket over.')}}}else F.overT=Math.max(0,F.overT-1/120);
    if((F.overT>.45||Math.abs(F.px)>W*.48)&&!F.explodeAt){F.explodeAt=t;F.why='oversteer'}
    rot=F.ang+(F.wob?F.wob*0.07*Math.sin(ts/70):0);drift=F.px+(F.wob?F.wob*3*Math.sin(ts/110):0);
    if(t>=F.fo){flame=0;if(!F.dry){F.dry=1;F.msg='Out of fuel! Coasting...';if(!S.tips.fuel){S.tips.fuel=1;toast('Tip: a bigger engine needs a bigger fuel tank. Hire Rosa (Crew) for more fuel.')}}}
-   if(t>F.nextDeb&&t<.92){F.nextDeb=t+(.08+Math.random()*.07)/(1-site().deb);F.deb.push({x:W*(.1+Math.random()*.8),y:-20,v:H*(.5+Math.random()*.5),r:7+Math.random()*7,rot:Math.random()*6})}
+   if(t>F.nextDeb&&t<.92){F.nextDeb=t+(.08+Math.random()*.07)/(1-site().deb)*(F.wx==='meteor'?.45:1)/Math.min(1.5,F.wi);F.deb.push({x:W*(.1+Math.random()*.8),y:-20,v:H*(.5+Math.random()*.5)*(F.wx==='meteor'?1.5:1),r:7+Math.random()*7,rot:Math.random()*6})}
    const rxp=W/2+drift;F.deb.forEach(d=>{d.y+=d.v/60;d.rot+=.08;if(!d.hit&&Math.abs(d.x-rxp)<d.r+12&&Math.abs(d.y-(ry-20))<d.r+40){d.hit=1;
      if(F.shields>0){F.shields--;F.msg='Shield blocked debris!'}else{F.hits++;F.final*=.92;F.msg='Debris hit! -8% · hull stressed';if(!S.tips.deb){S.tips.deb=1;toast('Tip: use ◀ ▶ to steer around falling debris.')}}}});
    F.deb=F.deb.filter(d=>d.y<H+30&&!d.hit);
-   F.stress=Math.log10(F.cur+1)*.9+F.hits*1.0+(F.wob||0);
+   F.stress=Math.log10(F.cur+1)*.9+F.hits*1.0+(F.wob||0)+(F.zap||0);
    if(F.stress>F.str*.75&&!F.warned){F.warned=1;F.msg='Hull cracking under stress!';if(!S.tips.str){S.tips.str=1;toast('Tip: higher nose-cone tiers and Dev (Crew) make the hull stronger.')}}
    if(F.stress>F.str&&!F.explodeAt){F.explodeAt=t;F.why='stress'}
    if(flight.explodeAt&&t>=flight.explodeAt){flight.boom={ts,y:ry,dx:drift,parts:Array.from({length:46},()=>({a:Math.random()*6.3,v:40+Math.random()*160,r:2+Math.random()*5,c:['#ffb347','#fff3c4','#ff5d3a','#8a8a8a','#5a2f24'][Math.floor(Math.random()*5)]}))};
@@ -407,7 +431,9 @@ function frame(ts){
   const cs=flight?Math.min(1,flight.p*3)*H*1.6:0;if(a<.6){cx.globalAlpha=.9*(1-a/.6);cx.fillStyle='#fff';clouds.forEach(c=>{const y=c.y*H*.55+cs*c.sp;if(y>H+30)return;const x=((c.x*W+ts*.004*c.sp)%(W+120))-60;cloud(x,y,c.s)});cx.globalAlpha=1}
   const gy=H-40+(flight?Math.min(1,flight.p*4)*H*0.6:0);
   if(gy<H+140)drawSite(gy);
-  if(flight&&!boom){flight.deb.forEach(d=>{cx.save();cx.translate(d.x,d.y);cx.rotate(d.rot);cx.fillStyle='#7a6a60';cx.fillRect(-d.r,-d.r*.6,d.r*2,d.r*1.2);cx.fillStyle='#a8968a';cx.fillRect(-d.r*.6,-d.r*.6,d.r*.8,d.r*.5);cx.restore()});
+  wxFx(ts,a);
+  if(flight&&!boom){flight.deb.forEach(d=>{cx.save();cx.translate(d.x,d.y);cx.rotate(d.rot);cx.fillStyle=flight.wx==='meteor'?'#ff7a2a':'#7a6a60';cx.fillRect(-d.r,-d.r*.6,d.r*2,d.r*1.2);cx.fillStyle='#a8968a';cx.fillRect(-d.r*.6,-d.r*.6,d.r*.8,d.r*.5);cx.restore()});
+   if(flight.wx==='night')nightMask(W/2+drift,ry-20);
    const F=flight,fuel=Math.max(0,1-F.p/F.fo),sr=Math.min(1,F.stress/F.str);
    const bar=(x,lab,v,c)=>{cx.fillStyle='#0008';cx.fillRect(x,60,12,90);cx.fillStyle=c;cx.fillRect(x,60+90*(1-v),12,90*v);cx.fillStyle='#fff';cx.font='600 10px Inter,sans-serif';cx.fillText(lab,x-4,164)};
    bar(14,'FUEL',fuel,fuel>.25?'#3fd0c9':'#ff6b6b');bar(W-30,'HULL',sr,sr<.75?'#f2c14e':'#ff6b6b');
@@ -421,16 +447,16 @@ function frame(ts){
 requestAnimationFrame(frame);
 
 function launch(){const d=baseDist();if(!d||flight||S.refuel>Date.now()||S.dmg.pad>=50)return;
- ev('launch');const ib=imbal();flight={prevBest:S.best,t0:performance.now(),dur:5200,base:d,final:d,burned:false,cur:0,p:0,bonus:1,wob:ib>=3?ib-2:0,explodeAt:(ib>=4&&Math.random()<Math.min(.8,.35+.12*(ib-4)))?.3+Math.random()*.3:0,why:ib>=4?'balance':'',fo:fuelRatio()>=1?1:.15+.75*fuelRatio(),ang:0,av:0,vx:0,px:0,steerDir:0,overT:0,deb:[],nextDeb:.22,hits:0,shields:S.crew.pilot,str:strength(),stress:0};$('stL').style.display=$('stR').style.display='block';sel=null;renderGrid();hud()}
+ ev('launch');const ib=imbal();flight={prevBest:S.best,t0:performance.now(),dur:5200,base:d,final:d,burned:false,cur:0,p:0,bonus:1,wob:ib>=3?ib-2:0,explodeAt:(ib>=4&&Math.random()<Math.min(.8,.35+.12*(ib-4)))?.3+Math.random()*.3:0,why:ib>=4?'balance':'',fo:fuelRatio()>=1?1:.15+.75*fuelRatio(),ang:0,av:0,vx:0,px:0,steerDir:0,overT:0,deb:[],nextDeb:.22,hits:0,shields:S.crew.pilot,str:strength(),stress:0,wx:S.wx,wi:wxInt(),wdir:Math.random()<.5?-1:1,nz:.15,zap:0};{const F=flight,fl=F.wx==='flare';F.zw=(fl?.08:.16)/Math.min(1.6,Math.sqrt(F.wi));F.zl=.12+Math.random()*(.76-F.zw);F.zc=F.zl+F.zw/2;F.per=(150+Math.random()*80)*(fl?.65:1)/Math.min(1.5,Math.sqrt(F.wi));const z=document.querySelector('#gauge .zone');z.style.left=F.zl*100+'%';z.style.width=F.zw*100+'%';const c=cond(F.wx);if(c.id!=='clear'){F.msg=c.ic+' '+c.name+'! '+c.tip;if(!S.wxSeen[c.id]){S.wxSeen[c.id]=1;toast('New condition: '+c.name)}}}$('stL').style.display=$('stR').style.display='block';sel=null;renderGrid();hud()}
 function burn(){if(!flight||flight.burned||flight.p<.12||flight.p>.7)return;flight.burned=true;
- const q=Math.max(0,1-Math.abs(flight.nv-.5)/.5);
+ const q=Math.max(0,1-Math.abs(flight.nv-flight.zc)/(flight.zw*3.125));
  if(q<.25){if(imbal()>=3){flight.explodeAt=flight.p+.03;flight.msg='Bad burn on a wobbly rocket...'}else{flight.tilt=1;flight.av+=(Math.random()<.5?-1:1)*.035;flight.final=flight.base*.75;flight.msg='Missed the burn! Rocket kicked sideways, steer to recover'}$('gauge').style.display='none';return}
  const bonus=1+0.3*q*q;flight.bonus=bonus;flight.final=flight.base*bonus;
  flight.msg=q>.84?'PERFECT BURN +'+Math.round((bonus-1)*100)+'%':q>.5?'Good burn +'+Math.round((bonus-1)*100)+'%':'Weak burn +'+Math.round((bonus-1)*100)+'%';
  $('gauge').style.display='none'}
 function land(){const f=flight;flight=null;$('stL').style.display=$('stR').style.display='none';$('gauge').style.display='none';$('oDist').textContent='';$('oSub').textContent='';
  const d=f.final,newBest=d>S.best,before=msReached();if(newBest)S.best=d;S.allBest=Math.max(S.allBest,S.best);S.launches++;
- const gained=msReached()-before,pay=f.exploded?Math.ceil(payout(d)*.5)+5:payout(d);S.refuel=Date.now()+8000;
+ const wxc=cond(f.wx),gained=msReached()-before,pay=Math.ceil((f.exploded?Math.ceil(payout(d)*.5)+5:payout(d))*(1+wxc.pay));S.wx=S.wxNext;S.wxNext=pickWx(S.wx);S.refuel=Date.now()+8000;
  const prevBest=f.prevBest||0,closer=newBest?d-prevBest:0,why=[],fix=[],dm=[];
  const hurt=(k,a)=>{const v=Math.min(100,S.dmg[k]+a);if(v>S.dmg[k]){S.dmg[k]=v;dm.push(`${DN[k]} ${Math.round(v)}%`)}};
  if(f.exploded){const rnd=()=>20+Math.random()*40;if(f.why==='oversteer'){hurt('n',rnd());hurt('e',rnd()*.6)}else{['e','f','n'].sort(()=>Math.random()-.5).slice(0,2).forEach(k=>hurt(k,rnd()))}
@@ -446,7 +472,7 @@ function land(){const f=flight;flight=null;$('stL').style.display=$('stR').style
  const reached=d>=MARS&&prevBest<MARS;
  const title=reached?'MARS REACHED!':f.exploded?`Test #${S.launches} failed`:why.length?`Test #${S.launches}: partial success`:`Test #${S.launches}: clean flight`;
  const rival=S.rival&&d>S.rival.km&&prevBest<=S.rival.km?`<p style="color:var(--gold)"><b>You beat ${esc(S.rival.name)}'s ${km(S.rival.km)}!</b></p>`:'';
- modal(`<h2>${title}</h2><div class="big num">${km(d)}</div>${newBest?`<p style="color:var(--gold)"><b>NEW RECORD: ${km(closer)} closer to Mars!</b><br>${Math.round(prog(d)*100)}% of the way there.</p>`:`<p>Best test so far: ${km(S.best)}</p>`}${rival}${dm.length?`<div class="rep" style="border:1px solid var(--bad)"><b style="color:var(--bad)">Damage</b><br>${dm.join(' · ')}${S.dmg.f>=30?'<br>Fuel leak: tank holds less until repaired':''}${S.dmg.pad>=50?'<br>Launch pad must be repaired before the next test':''}</div>`:''}${why.length?`<div class="rep"><b>Test report</b><ul>${why.map(w=>'<li>'+w+'</li>').join('')}</ul><b>Fix for next test</b><ul>${[...new Set(fix)].map(w=>'<li>'+w+'</li>').join('')}</ul></div>`:''}<p>${gained?`<b style="color:var(--teal)">${gained} new milestone${gained>1?'s':''}: sponsors boost income +25% each</b><br>`:''}${f.exploded?'Salvaged from the wreck':'Recovered scrap'}: <b>${fmt(pay)}</b></p><div class="col"><button class="ad" id="m2">▶ Watch ad: collect ${fmt(pay*2)}</button><button id="m1">Collect ${fmt(pay)}</button>${newBest?'<button id="mC">Challenge a friend to beat it</button>':''}</div>`);
+ modal(`<h2>${title}</h2><div class="big num">${km(d)}</div>${newBest?`<p style="color:var(--gold)"><b>NEW RECORD: ${km(closer)} closer to Mars!</b><br>${Math.round(prog(d)*100)}% of the way there.</p>`:`<p>Best test so far: ${km(S.best)}</p>`}${rival}${wxc.pay?`<p style="color:var(--teal)">${wxc.ic} ${wxc.name} bonus: +${Math.round(wxc.pay*100)}% pay</p>`:''}<div class="rep" style="border:1px solid var(--gold)"><b style="color:var(--gold)">⚠️ Incoming for your next launch: ${cond(S.wx).ic} ${cond(S.wx).name}</b><br>${cond(S.wx).tip}</div>${dm.length?`<div class="rep" style="border:1px solid var(--bad)"><b style="color:var(--bad)">Damage</b><br>${dm.join(' · ')}${S.dmg.f>=30?'<br>Fuel leak: tank holds less until repaired':''}${S.dmg.pad>=50?'<br>Launch pad must be repaired before the next test':''}</div>`:''}${why.length?`<div class="rep"><b>Test report</b><ul>${why.map(w=>'<li>'+w+'</li>').join('')}</ul><b>Fix for next test</b><ul>${[...new Set(fix)].map(w=>'<li>'+w+'</li>').join('')}</ul></div>`:''}<p>${gained?`<b style="color:var(--teal)">${gained} new milestone${gained>1?'s':''}: sponsors boost income +25% each</b><br>`:''}${f.exploded?'Salvaged from the wreck':'Recovered scrap'}: <b>${fmt(pay)}</b></p><div class="col"><button class="ad" id="m2">▶ Watch ad: collect ${fmt(pay*2)}</button><button id="m1">Collect ${fmt(pay)}</button>${newBest?'<button id="mC">Challenge a friend to beat it</button>':''}</div>`);
  if($('mC'))$('mC').onclick=challenge;
  S.flights=(S.flights||[]);S.flights.push({d:Math.round(d*10)/10,at:Date.now(),ok:!f.exploded});S.flights.sort((a,b)=>b.d-a.d);S.flights=S.flights.slice(0,10);
  $('m1').onclick=()=>{S.scrap+=pay;closeM();save();hud()};
@@ -544,6 +570,6 @@ $('skipB').onclick=()=>{S.tut=STEPS.length;save();coach()};
 renderGrid();renderPanel();coach();
 }
 </script>
-<script src="../updates.js" data-version="9" data-save="scrapRocket.v1"></script><script src="../track.js"></script>
+<script src="../updates.js" data-version="10" data-save="scrapRocket.v1"></script><script src="../track.js"></script>
 </body>
 </html>

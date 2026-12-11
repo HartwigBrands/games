@@ -1,6 +1,16 @@
 {
- "version": 9,
+ "version": 10,
  "log": [
+  {
+   "v": 10,
+   "title": "Launch weather",
+   "date": "2026-12-11",
+   "items": [
+    "Every launch now has a forecast: wind shear, thunderstorms, night launches, meteor showers or solar flares. Tougher weather pays more.",
+    "The Mars track shows what's coming next with an 'Incoming' warning, plus locked mystery conditions you unlock by flying farther.",
+    "The booster window moves and changes speed every flight, so you have to time each burn fresh."
+   ]
+  },
   {
    "v": 9,
    "title": "New programs feel like a level-up",
