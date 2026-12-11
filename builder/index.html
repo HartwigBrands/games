@@ -102,7 +102,7 @@ textarea:focus,input:focus{border-color:var(--acc)}
 .faces{display:flex;justify-content:space-between;margin-bottom:16px}
 .faces button{background:#16162a;border:2px solid transparent;border-radius:12px;font-size:30px;width:18%;padding:6px 0}
 .faces button.on{border-color:var(--acc2);background:#2a2410}
-#fb{width:100%;min-height:90px;margin-bottom:10px}
+#fb{width:100%;min-height:90px;margin-bottom:0}
 .vrow{display:block;width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
 .vrow.cur{border-color:var(--acc)}
 .vrow b{font-family:var(--mono);color:var(--acc2)}
@@ -159,7 +159,7 @@ textarea:focus,input:focus{border-color:var(--acc)}
   <div class="faces" id="faces"></div>
   <h3>What should I change?</h3>
   <div class="chips" id="fbChips"></div>
-  <textarea id="fb" maxlength="800" placeholder="Make the jump higher, add a dragon boss, make the hero purple…"></textarea>
+  <div class="row" id="fbRow" style="margin-bottom:10px"><textarea id="fb" maxlength="800" placeholder="Type it or tap 🎤 Say it: make the jump higher, add a dragon boss…"></textarea></div>
   <div class="row"><button class="btn ghost" id="fbCancel">Cancel</button><button class="btn" id="fbGo" style="flex:1">Send to the builder ▸</button></div>
 </div></div>
 
@@ -181,7 +181,7 @@ textarea:focus,input:focus{border-color:var(--acc)}
    - Each request carries how long the player spent in the app since the last request. */
 var FORM='263445001970048';
 var F={rid:'q2_textbox0',folder:'q19_playerFolder',nick:'q3_textbox1',kind:'q4_textbox2',game:'q5_textbox3',base:'q6_textbox4',about:'q7_textarea5',extra:'q8_textarea6',request:'q9_textarea7',hero:'q10_textbox8',action:'q11_textbox9',rating:'q12_textbox10',play:'q13_textbox11',app:'q14_textbox12',sessions:'q15_textbox13',device:'q16_textbox14',ver:'q17_textbox15'};
-var APP_VER='1', DAILY=10;
+var APP_VER='2', DAILY=10;
 var $=function(id){return document.getElementById(id)};
 var store={get:function(k){try{return JSON.parse(localStorage.getItem('gb-'+k))}catch(e){return null}},set:function(k,v){try{localStorage.setItem('gb-'+k,JSON.stringify(v))}catch(e){}},del:function(k){try{localStorage.removeItem('gb-'+k)}catch(e){}}};
 var ua=navigator.userAgent, DEVICE=/Android/i.test(ua)?'Android':/iPhone|iPod/i.test(ua)?'iPhone':(/iPad/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1))?'iPad':/Mobi/i.test(ua)?'Other phone':'Computer';
@@ -319,7 +319,7 @@ function ask(o){return new Promise(function(res){
   if(o.pin){inp.type='password';inp.inputMode='numeric';inp.maxLength=4;inp.autocomplete='off';inp.pattern='[0-9]*'}else{inp.rows=o.rows||1;inp.maxLength=o.max||300}
   inp.placeholder=o.placeholder||'';
   var go=document.createElement('button');go.className='send';go.textContent='▸';go.setAttribute('aria-label','Send');
-  row.appendChild(inp);row.appendChild(go);a.appendChild(row);
+  row.appendChild(inp);if(!o.pin&&!o.noMic&&window.addMic)row.appendChild(addMic(inp));row.appendChild(go);a.appendChild(row);
   if(o.optional){var sk=document.createElement('button');sk.className='skip';sk.textContent='Skip';sk.onclick=function(){a.innerHTML='';said('(skip)');res('')};a.appendChild(sk)}
   function done(){var v=inp.value.trim();var all=picked.concat(v?[v]:[]).join(', ');
     if(!all&&!o.optional)return inp.focus();if(o.pin&&!/^\d{4}$/.test(v)){inp.value='';inp.placeholder='4 numbers, like 2580';return inp.focus()}
@@ -331,7 +331,7 @@ function ask(o){return new Promise(function(res){
 function signIn(){
   show('chat');$('log').innerHTML='';var nick;
   say('First, what should I call you?','Just a first name or a nickname. No last names.')
-  .then(function(){return ask({placeholder:'Nickname',max:20})}).then(function(v){nick=v.replace(/[<>]/g,'').slice(0,20);
+  .then(function(){return ask({placeholder:'Nickname',max:20,noMic:true})}).then(function(v){nick=v.replace(/[<>]/g,'').slice(0,20);
     return say('Pick a 4-number secret code.','Use the same name and code on any phone to get back to your games. Don\'t share it.')})
   .then(function(){return ask({pin:true,placeholder:'••••'})})
   .then(function(pin){return sha('hb-game-builder:'+nick.toLowerCase().replace(/\s+/g,' ')+':'+pin)})
@@ -447,6 +447,8 @@ $('verClose').onclick=function(){$('verSheet').classList.remove('on')};
 welcome();
 if(S.me)load().catch(function(){});
 </script>
-<script src="/updates.js" data-version="1"></script>
+<script src="mic.js"></script>
+<script>if(window.addMic)document.getElementById("fbRow").appendChild(addMic(document.getElementById("fb"),{label:true}))</script>
+<script src="/updates.js" data-version="2"></script>
 <script src="/install.js" data-name="Game Builder"></script>
 </body></html>

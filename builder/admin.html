@@ -34,7 +34,7 @@ button{background:none;color:var(--txt);border:1px solid var(--line);border-radi
 <div class="app"><p class="dim" style="margin:0">For Gary and Erik: ask for a change to Game Builder (the app kids use), this dashboard, or how games get built. The builder applies it on its next run (about once an hour) and posts when it's live. Players see an "Update ready" note.</p>
 <label for="aWho">Who's asking</label><select id="aWho"><option>Gary</option><option>Erik</option></select>
 <label for="aArea">What part</label><select id="aArea"><option value="app">Game Builder app (what players see)</option><option value="dashboard">This dashboard</option><option value="builds">How games get built (style, rules, difficulty)</option></select>
-<label for="aReq">What should change?</label><textarea id="aReq" maxlength="1500" placeholder="Example: make the welcome screen say Hi + the player's name, and add a purple theme"></textarea>
+<label for="aReq">What should change?</label><div style="display:flex;gap:8px;align-items:flex-start" id="aRow"><textarea id="aReq" maxlength="1500" placeholder="Type it or tap 🎤 Say it. Example: make the welcome screen say Hi + the player's name"></textarea></div>
 <button class="go" id="aSend">Send app change</button> <span class="dim" id="aMsg"></span>
 <div id="aList" style="margin-top:10px"></div></div>
 <h2>Players</h2>
@@ -105,4 +105,4 @@ function renderApp(){
 function loadApp(){j('app-changes.json').then(function(d){APPCH=(d&&d.changes)||[];renderApp()}).catch(renderApp)}
 $('mClose').onclick=function(){$('modal').classList.remove('on');$('mFrame').srcdoc=''};
 load();loadApp();setInterval(function(){if(!document.hidden){load();loadApp()}},60000);
-</script></body></html>
+</script><script src="mic.js"></script><script>if(window.addMic)$('aRow').appendChild(addMic($('aReq'),{label:true}))</script></body></html>
