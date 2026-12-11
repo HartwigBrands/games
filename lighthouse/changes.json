@@ -1,6 +1,18 @@
 {
-  "version": 3,
+  "version": 4,
   "log": [
+    {
+      "v": 4,
+      "title": "Herd the ships",
+      "date": "2026-12-11",
+      "items": [
+        "From Erik's second note: your light now herds ships like a sheepdog. Ships in the beam slow down and get pushed away from it.",
+        "Rocks block the sea except one gap. Herd ships through it: guided ships pay 3x, ships on the rocks pay nothing and break your chain.",
+        "Get 3 or more guided ships through the gap together for a convoy bonus.",
+        "Ships are smaller, there are more of them, and they speed up as you guide more.",
+        "The beam now turns from the center of the lamp, and the lighthouse has a cleaner, modern look."
+      ]
+    },
     {
       "v": 3,
       "title": "Your light matters now",
