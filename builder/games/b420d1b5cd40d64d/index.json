@@ -1,0 +1,43 @@
+{
+ "nickname": "bing bong Masters",
+ "games": [
+  {
+   "id": "gmxj8xztzp6mnm",
+   "title": "Squatch Runway",
+   "about": "sasquatch diva fashion show",
+   "hero": "sasquatch, he is a surfer from Seattle.",
+   "action": "sasquatch is a total stud and shows off great fashions to the world.",
+   "extra": "sasquatch is also a spy ninja.",
+   "created": "2026-12-11T17:17:03Z",
+   "updated": "2026-12-11T17:17:03Z",
+   "versions": [
+    {
+     "n": 1,
+     "rid": "rmxj8xztz5bfgz",
+     "file": "gmxj8xztzp6mnm-v1.html",
+     "request": "",
+     "notes": "Squatch Runway is open, bing bong Masters! Drag Sasquatch along the runway to catch spy shades, surfboards, ninja masks and crowns. Dodge the rival spies' red lasers, and hit POSE when the lights flash. Fill the Style bar to become Diva of the Year! Next you could ask for an outfit-change spin or a spy mission level.",
+     "rating": null,
+     "built": "2026-12-11T17:17:03Z"
+    }
+   ]
+  }
+ ],
+ "failed": [],
+ "log": [
+  {
+   "at": "2026-12-11T17:17:03Z",
+   "sid": "6728185073222494807",
+   "kind": "new",
+   "game": "gmxj8xztzp6mnm",
+   "base": "",
+   "request": "",
+   "rating": "",
+   "play_min": 0.0,
+   "app_min": 4.2,
+   "sessions": 1,
+   "device": "Computer",
+   "result": "built v1"
+  }
+ ]
+}

@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Squatch Runway</title>
+<style>html,body{margin:0;height:100%;background:#0d0716;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+canvas{display:block;margin:0 auto;image-rendering:pixelated}</style></head>
+<body><canvas id="c" width="180" height="320"></canvas>
+<script>
+// Squatch Runway v1: Sasquatch, a surfer from Seattle (and secret spy ninja), works the runway.
+// Catch falling fashions for Style, dodge the rival spies' lasers, and STRIKE A POSE when the lights flash.
+const W=180,H=320,cv=document.getElementById('c'),x=cv.getContext('2d');
+function fit(){const s=Math.min(innerWidth/W,innerHeight/H);cv.style.width=W*s+'px';cv.style.height=H*s+'px';cv.style.marginTop=(innerHeight-H*s)/2+'px'}
+fit();addEventListener('resize',fit);
+let ac=null;function tone(f,d,ty){try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=ty||'square';o.frequency.value=f;g.gain.value=.04;g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+function cheer(){[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,.12),i*90))}
+
+const FLOOR=262;
+let state='title',sq,items,lasers,parts,t,style,lives,outfit,poseT,poseWin,posed,flash,msg,msgT,best=0,dragX=null,keys={};
+const ITEMS=[
+  {k:'shades',name:'Spy Shades',pts:8},{k:'board',name:'Surfboard',pts:10},{k:'scarf',name:'Diva Scarf',pts:8},
+  {k:'hat',name:'Top Hat',pts:12},{k:'mask',name:'Ninja Mask',pts:12},{k:'crown',name:'Runway Crown',pts:20}];
+function reset(){sq={x:90,dir:0,walk:0,hurt:0};items=[];lasers=[];parts=[];t=0;style=0;lives=3;outfit={};poseT=600;poseWin=0;posed=false;flash=0;msg='';msgT=0}
+reset();
+
+// ---------- input ----------
+function toGame(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H}}
+cv.addEventListener('pointerdown',e=>{e.preventDefault();const p=toGame(e);
+  if(state!=='play'){reset();state='play';tone(440,.08);return}
+  if(p.y>FLOOR+20&&p.x>120){pose();return}
+  dragX=p.x;cv.setPointerCapture&&cv.setPointerCapture(e.pointerId)},{passive:false});
+cv.addEventListener('pointermove',e=>{if(dragX!==null)dragX=toGame(e).x});
+cv.addEventListener('pointerup',()=>{dragX=null});
+addEventListener('keydown',e=>{keys[e.key]=1;if(e.key===' '||e.key==='Enter'){e.preventDefault();if(state!=='play'){reset();state='play';tone(440,.08)}else pose()}});
+addEventListener('keyup',e=>{keys[e.key]=0});
+
+function pose(){
+  if(posed)return;
+  if(poseWin>0){posed=true;const bonus=15;style+=bonus;flash=30;burst(sq.x,FLOOR-30,40,true);cheer();say('FIERCE! +'+bonus+' Style');}
+  else{style=Math.max(0,style-2);say('Not yet! Wait for the lights');tone(160,.15)}
+}
+function say(s){msg=s;msgT=90}
+function burst(px,py,n,gold){for(let i=0;i<n;i++)parts.push({x:px,y:py,vx:(Math.random()-.5)*3,vy:-Math.random()*3-.5,l:50+Math.random()*30,c:gold?['#ffd23a','#fff4a0','#ff7ad9'][i%3]:'#ff3a3a'})}
+
+// ---------- sasquatch (pixel art) ----------
+function drawSquatch(cx,by){
+  const bob=Math.sin(sq.walk)*1.2,ox=Math.round(cx-8),oy=Math.round(by-30+bob);
+  const F='#7a4a26',D='#5a3418',S='#e8b98a';
+  if(sq.hurt>0&&(t>>2)%2)return;
+  x.fillStyle=F;x.fillRect(ox+3,oy+2,10,9);x.fillRect(ox+1,oy+11,14,12);           // head + body
+  x.fillStyle=D;x.fillRect(ox,oy+12,2,9);x.fillRect(ox+14,oy+12,2,9);              // arms
+  const step=Math.sin(sq.walk)>0;x.fillStyle=F;x.fillRect(ox+3,oy+23,4,step?7:6);x.fillRect(ox+9,oy+23,4,step?6:7); // legs
+  x.fillStyle=S;x.fillRect(ox+5,oy+4,6,5);                                         // face
+  x.fillStyle='#111';x.fillRect(ox+6,oy+5,1,1);x.fillRect(ox+9,oy+5,1,1);x.fillRect(ox+7,oy+7,2,1);
+  // outfit pieces
+  if(outfit.mask){x.fillStyle='#1a1a2a';x.fillRect(ox+4,oy+4,8,2);x.fillStyle='#ff3a3a';x.fillRect(ox+12,oy+4,3,1)}
+  if(outfit.shades){x.fillStyle='#000';x.fillRect(ox+5,oy+5,3,2);x.fillRect(ox+9,oy+5,3,2);x.fillStyle='#5af0ff';x.fillRect(ox+5,oy+5,1,1);x.fillRect(ox+9,oy+5,1,1)}
+  if(outfit.scarf){x.fillStyle='#ff4fb0';x.fillRect(ox+2,oy+11,12,2);x.fillRect(ox+12,oy+13,2,5)}
+  if(outfit.hat){x.fillStyle='#111';x.fillRect(ox+3,oy-1,10,2);x.fillRect(ox+5,oy-6,6,5);x.fillStyle='#c92a2a';x.fillRect(ox+5,oy-2,6,1)}
+  if(outfit.crown&&!outfit.hat){x.fillStyle='#ffd23a';x.fillRect(ox+4,oy-2,8,2);x.fillRect(ox+4,oy-4,1,2);x.fillRect(ox+7,oy-5,2,3);x.fillRect(ox+11,oy-4,1,2)}
+  if(outfit.crown&&outfit.hat){x.fillStyle='#ffd23a';x.fillRect(ox+6,oy-5,4,1)}
+  if(outfit.board){x.fillStyle='#3fd6ff';x.fillRect(ox+15,oy+4,3,20);x.fillStyle='#ffd23a';x.fillRect(ox+16,oy+8,1,12)}
+}
+function drawItem(it){const px=Math.round(it.x),py=Math.round(it.y);
+  x.fillStyle='#ffffff22';x.fillRect(px-7,py-7,14,14);
+  switch(it.k){
+    case'shades':x.fillStyle='#000';x.fillRect(px-6,py-1,5,3);x.fillRect(px+1,py-1,5,3);x.fillRect(px-1,py,2,1);x.fillStyle='#5af0ff';x.fillRect(px-5,py-1,1,1);break;
+    case'board':x.fillStyle='#3fd6ff';x.fillRect(px-2,py-6,4,12);x.fillStyle='#ffd23a';x.fillRect(px-1,py-4,1,8);break;
+    case'scarf':x.fillStyle='#ff4fb0';x.fillRect(px-6,py-2,12,3);x.fillRect(px+3,py+1,3,5);break;
+    case'hat':x.fillStyle='#111';x.fillRect(px-6,py+2,12,2);x.fillRect(px-3,py-5,6,7);x.fillStyle='#c92a2a';x.fillRect(px-3,py,6,1);break;
+    case'mask':x.fillStyle='#1a1a2a';x.fillRect(px-6,py-2,12,4);x.fillStyle='#fff';x.fillRect(px-4,py-1,2,1);x.fillRect(px+2,py-1,2,1);x.fillStyle='#ff3a3a';x.fillRect(px+6,py-1,3,1);break;
+    case'crown':x.fillStyle='#ffd23a';x.fillRect(px-5,py,10,3);x.fillRect(px-5,py-3,1,3);x.fillRect(px-1,py-4,2,4);x.fillRect(px+4,py-3,1,3);break;
+  }}
+
+// ---------- game loop ----------
+function update(){
+  t++;if(msgT>0)msgT--;if(flash>0)flash--;if(sq.hurt>0)sq.hurt--;
+  // move
+  let vx=0;if(keys.ArrowLeft||keys.a)vx=-2.2;if(keys.ArrowRight||keys.d)vx=2.2;
+  if(dragX!==null){const d=dragX-sq.x;vx=Math.max(-2.6,Math.min(2.6,d*.25))}
+  sq.x=Math.max(12,Math.min(W-14,sq.x+vx));if(Math.abs(vx)>.3)sq.walk+=.35;
+  // spawn fashions and lasers
+  const lvl=1+style/40;
+  if(t%Math.max(28,60-lvl*6|0)===0){const it=ITEMS[Math.random()<.12?5:Math.random()*5|0];items.push({...it,x:14+Math.random()*(W-28),y:-8,vy:.8+Math.random()*.5*lvl})}
+  if(t>120&&t%Math.max(50,110-lvl*12|0)===0){lasers.push({x:10+Math.random()*(W-20),y:-10,warn:40})}
+  items.forEach(it=>{it.y+=it.vy});
+  items=items.filter(it=>{
+    if(Math.abs(it.x-sq.x)<12&&it.y>FLOOR-34&&it.y<FLOOR){style+=it.pts;outfit[it.k]=1;burst(it.x,it.y,12,true);tone(700,.07);say(it.name+'! +'+it.pts);return false}
+    return it.y<H});
+  lasers.forEach(l=>{if(l.warn>0)l.warn--;else l.y+=4.5});
+  lasers=lasers.filter(l=>{
+    if(l.warn<=0&&Math.abs(l.x-sq.x)<8&&l.y>FLOOR-32&&l.y<FLOOR+4&&sq.hurt<=0){lives--;sq.hurt=60;burst(sq.x,FLOOR-20,20,false);tone(120,.3,'sawtooth');say(lives>0?'Spy laser! Ninja dodge!':'Busted!');if(lives<=0){state='over';best=Math.max(best,style|0)}return false}
+    return l.y<H});
+  // pose moments
+  poseT--;if(poseT<=0){poseWin=90;posed=false;poseT=480+Math.random()*240;tone(880,.1);say('STRIKE A POSE!')}
+  if(poseWin>0)poseWin--;
+  parts.forEach(p=>{p.vy+=.1;p.x+=p.vx;p.y+=p.vy;p.l--});parts=parts.filter(p=>p.l>0);
+  if(style>=150){state='win';best=Math.max(best,150);cheer();burst(90,150,80,true)}
+}
+function txt(s,px,py,c,sz,al){x.fillStyle=c||'#fff';x.font=(sz||10)+'px monospace';x.textAlign=al||'center';x.fillText(s,px,py)}
+function drawStage(){
+  x.fillStyle='#0d0716';x.fillRect(0,0,W,H);
+  // crowd
+  for(let i=0;i<20;i++){const cx=4+i*9,cy=FLOOR-70+(i%2)*4+(poseWin>0||flash?Math.sin(t/3+i)*2:0);x.fillStyle=['#3a2a5a','#2a3a5a','#4a2a4a'][i%3];x.fillRect(cx,cy,7,10);x.fillStyle='#caa';x.fillRect(cx+1,cy-5,5,5)}
+  // camera flashes in the crowd
+  if((t*7)%23<2||flash){x.fillStyle='#fff';x.fillRect((t*37)%W,FLOOR-78,3,3)}
+  // spotlights
+  const on=poseWin>0&&(t>>3)%2;x.fillStyle=on?'#ffd23a33':'#ffffff10';x.beginPath();x.moveTo(sq.x-6,0);x.lineTo(sq.x+6,0);x.lineTo(sq.x+22,FLOOR);x.lineTo(sq.x-22,FLOOR);x.fill();
+  // runway
+  x.fillStyle='#2a1a3a';x.fillRect(0,FLOOR,W,H-FLOOR);x.fillStyle='#ff4fb0';x.fillRect(0,FLOOR,W,2);
+  for(let i=0;i<W;i+=12){x.fillStyle=((i/12+(t>>3))%2)?'#ffd23a':'#553';x.fillRect(i+4,FLOOR+5,3,2)}
+}
+function draw(){
+  drawStage();
+  if(state==='title'){
+    txt('SQUATCH',W/2,60,'#ff4fb0',20);txt('RUNWAY',W/2,82,'#ffd23a',20);
+    txt('Surfer. Diva. Secret spy ninja.',W/2,100,'#ccc',8);
+    outfit={shades:1,scarf:1,board:1};sq.x=W/2;drawSquatch(W/2,FLOOR);
+    if((t>>4)%2)txt('Tap to start',W/2,140,'#fff',10);
+    txt('Drag or arrows: move  |  POSE: tap / space',W/2,300,'#999',7);t++;return;
+  }
+  items.forEach(drawItem);
+  lasers.forEach(l=>{if(l.warn>0){if((l.warn>>2)%2){x.fillStyle='#ff3a3a55';x.fillRect(l.x-1,0,2,FLOOR)}}else{x.fillStyle='#ff3a3a';x.fillRect(l.x-1,l.y-14,3,14);x.fillStyle='#fff';x.fillRect(l.x,l.y-12,1,10)}});
+  drawSquatch(sq.x,FLOOR);
+  parts.forEach(p=>{x.fillStyle=p.c;x.fillRect(p.x|0,p.y|0,2,2)});
+  // HUD
+  txt('STYLE',8,14,'#ffd23a',8,'left');x.fillStyle='#333';x.fillRect(8,18,100,6);x.fillStyle='#ff4fb0';x.fillRect(8,18,Math.min(100,style/150*100),6);
+  txt('♥'.repeat(Math.max(0,lives)),W-8,16,'#ff3a3a',10,'right');
+  if(msgT>0)txt(msg,W/2,44,'#fff',9);
+  if(poseWin>0&&!posed){txt('STRIKE A POSE!',W/2,124,(t>>2)%2?'#ffd23a':'#ff4fb0',13)}
+  // pose button
+  x.fillStyle=poseWin>0&&!posed?((t>>2)%2?'#ffd23a':'#ff4fb0'):'#4a3a5a';x.fillRect(124,FLOOR+22,50,30);txt('POSE',149,FLOOR+41,'#000',10);
+  if(flash){x.fillStyle='rgba(255,255,255,'+(flash/60)+')';x.fillRect(0,0,W,H)}
+  if(state==='over'){x.fillStyle='#000c';x.fillRect(16,110,W-32,80);txt('BUSTED BY THE SPIES!',W/2,135,'#ff3a3a',9);txt('Style: '+(style|0)+'   Best: '+best,W/2,155,'#fff',9);txt('Tap to walk again',W/2,175,'#ffd23a',9)}
+  if(state==='win'){x.fillStyle='#000c';x.fillRect(16,110,W-32,80);txt('DIVA OF THE YEAR!',W/2,135,'#ffd23a',11);txt('Sasquatch slayed the runway',W/2,155,'#fff',8);txt('Tap to play again',W/2,175,'#ff4fb0',9)}
+}
+(function loop(){try{if(state==='play')update();else parts.forEach(p=>{p.vy+=.1;p.x+=p.vx;p.y+=p.vy;p.l--});draw()}catch(e){console.error(e)}requestAnimationFrame(loop)})();
+</script></body></html>
