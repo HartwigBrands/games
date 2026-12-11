@@ -53,8 +53,20 @@ textarea:focus,input:focus{border-color:var(--acc)}
 .top .v{font-family:var(--mono);font-size:13px;color:var(--acc2);border:1px solid #ffd16655;border-radius:8px;padding:2px 7px}
 .icon{background:none;border:0;font-size:22px;padding:4px 8px;color:var(--txt)}
 /* home */
+.prof{display:flex;gap:10px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);background:#0b0b12}
+.prof canvas{width:40px;height:40px;border-radius:10px;image-rendering:pixelated;flex:none}
+.prof b{display:block;font-family:var(--mono);color:var(--acc);font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.prof span{color:var(--dim);font-size:12px}
+.tab{display:none}.tab.on{display:block}
+.th{display:flex;align-items:baseline;justify-content:space-between;gap:8px}.slots{font-family:var(--mono);font-size:12px;color:var(--acc2)}
+.tabs{display:flex;border-top:1px solid var(--line);background:#0b0b12}
+.tabs button{flex:1;background:none;border:0;color:var(--dim);padding:8px 0 10px;font-size:20px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.tabs button span{font-size:12px;font-weight:600}.tabs button.on{color:var(--acc)}
+.gcard{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+.gcard .top2{display:flex;gap:12px;align-items:center}.gcard canvas{width:52px;height:52px;border-radius:10px;image-rendering:pixelated;flex:none}
+.gcard b{display:block;font-size:17px}.gcard span{color:var(--dim);font-size:13px}
+.gcard .acts{display:flex;gap:8px;margin-top:10px}.gcard .acts .btn{flex:1;padding:11px}
 #home .body{flex:1;overflow-y:auto;padding:18px 16px}
-#home h2{font-family:var(--mono);color:var(--acc);font-size:22px;margin:4px 0 4px}
+#home h2{font-family:var(--mono);color:var(--acc);font-size:20px;margin:4px 0 10px}
 .sub{color:var(--dim);margin:0 0 16px;font-size:15px}
 .card{display:flex;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px;width:100%;text-align:left}
 .card .px{width:52px;height:52px;border-radius:10px;flex:none;image-rendering:pixelated}
@@ -117,6 +129,7 @@ textarea:focus,input:focus{border-color:var(--acc)}
   <div id="hello"></div>
   <div id="hello2"></div>
   <button id="goBtn" class="btn">Let's build ▸</button>
+  <button id="haveBtn" class="btn ghost" style="margin-top:12px;min-width:200px;opacity:0;transition:opacity .6s">🎮 I already have games</button>
 </section>
 
 <section id="chat" class="scr">
@@ -125,16 +138,29 @@ textarea:focus,input:focus{border-color:var(--acc)}
 </section>
 
 <section id="home" class="scr">
+  <div class="prof"><canvas id="pav" width="8" height="8"></canvas><div style="flex:1;min-width:0"><b id="hi">Hi!</b><span>Signed in · your name + code work on any device</span></div><button class="btn ghost sm" id="outBtn">Switch</button></div>
   <div class="body">
-    <h2 id="hi">Hi!</h2>
-    <p class="sub">Pick a game to keep building, or start a brand-new one.</p>
-    <button class="btn newg" id="newBtn">+ New game</button>
-    <div id="badgeRow" class="badges"></div>
-    <div id="pendList"></div>
-    <div id="glist"></div>
-    <div data-install-slot style="margin-top:14px"></div>
-    <div class="foot"><button id="sugBtn">💡 Got an idea to make Game Builder better?</button><br><span id="quota"></span><br><button id="outBtn">Switch player</button></div>
+    <div class="tab on" id="tab-games">
+      <div class="th"><h2>My Games</h2><span id="slots" class="slots"></span></div>
+      <div id="pendList"></div>
+      <div id="glist"></div>
+      <div id="emptyNew"></div>
+    </div>
+    <div class="tab" id="tab-new">
+      <h2>Build a new game</h2>
+      <p class="sub" id="newInfo"></p>
+      <button class="btn newg" id="newBtn">✨ Start a new game</button>
+      <p class="sub"><span id="quota"></span></p>
+    </div>
+    <div class="tab" id="tab-me">
+      <h2>My Badges</h2>
+      <div id="badgeRow" class="badges"></div>
+      <h2>Ideas</h2>
+      <button class="btn ghost" id="sugBtn" style="width:100%;margin-bottom:16px">💡 Idea to make Game Builder better</button>
+      <div data-install-slot></div>
+    </div>
   </div>
+  <nav class="tabs"><button data-t="games" class="on">🎮<span>My Games</span></button><button data-t="new">➕<span>Build New</span></button><button data-t="me">🏆<span>Badges &amp; Ideas</span></button></nav>
 </section>
 
 <section id="build" class="scr">
@@ -188,7 +214,7 @@ textarea:focus,input:focus{border-color:var(--acc)}
    - Each request carries how long the player spent in the app since the last request. */
 var FORM='263445001970048';
 var F={rid:'q2_textbox0',folder:'q19_playerFolder',nick:'q3_textbox1',kind:'q4_textbox2',game:'q5_textbox3',base:'q6_textbox4',about:'q7_textarea5',extra:'q8_textarea6',request:'q9_textarea7',hero:'q10_textbox8',action:'q11_textbox9',rating:'q12_textbox10',play:'q13_textbox11',app:'q14_textbox12',sessions:'q15_textbox13',device:'q16_textbox14',ver:'q17_textbox15'};
-var APP_VER='4', DAILY=10;
+var APP_VER='5', DAILY=10;
 var $=function(id){return document.getElementById(id)};
 var store={get:function(k){try{return JSON.parse(localStorage.getItem('gb-'+k))}catch(e){return null}},set:function(k,v){try{localStorage.setItem('gb-'+k,JSON.stringify(v))}catch(e){}},del:function(k){try{localStorage.removeItem('gb-'+k)}catch(e){}}};
 var ua=navigator.userAgent, DEVICE=/Android/i.test(ua)?'Android':/iPhone|iPod/i.test(ua)?'iPhone':(/iPad/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1))?'iPad':/Mobi/i.test(ua)?'Other phone':'Computer';
@@ -309,8 +335,10 @@ function welcome(){
   type($('hello'),back?'Hi '+S.me.nickname+', welcome back to your game build.':'Hi, welcome to your game build.',55).then(function(){
     var c=$('hello').querySelector('.cur');if(c)c.remove();
     return type($('hello2'),back?'Your games are waiting.':'Tell me your idea. I\'ll build it. You make it better.',30)}).then(function(){$('goBtn').classList.add('show')});
-  $('goBtn').textContent=back?'Continue ▸':'Let\'s build ▸';
-  $('goBtn').onclick=function(){if(back)loadHome();else signIn()};
+  $('goBtn').textContent=back?'Go to my games ▸':'✨ I\'m new, let\'s build ▸';
+  $('goBtn').onclick=function(){if(back)loadHome();else signIn(false)};
+  var hb=$('haveBtn');hb.style.opacity=0;hb.style.display=back?'none':'';setTimeout(function(){hb.style.opacity=1},2600);
+  hb.onclick=function(){signIn(true)};
 }
 
 // ---------- chat-style questions ----------
@@ -335,22 +363,26 @@ function ask(o){return new Promise(function(res){
   setTimeout(function(){inp.focus()},50);
 })}
 
-function signIn(){
+function signIn(returning){
   show('chat');$('log').innerHTML='';var nick;
-  say('First, what should I call you?','Just a first name or a nickname. No last names.')
+  say(returning?'Welcome back! What\'s your nickname?':'First, what should I call you?',returning?'Type it the same way you did before.':'Just a first name or a nickname. No last names.')
   .then(function(){return ask({placeholder:'Nickname',max:20,noMic:true})}).then(function(v){nick=v.replace(/[<>]/g,'').slice(0,20);
-    return say('Pick a 4-number secret code.','Use the same name and code on any phone to get back to your games. Don\'t share it.')})
+    return returning?say('And your 4-number secret code?'):say('Pick a 4-number secret code.','Use the same name and code on any phone or computer to get back to your games. Don\'t share it.')})
   .then(function(){return ask({pin:true,placeholder:'••••'})})
   .then(function(pin){return sha('hb-game-builder:'+nick.toLowerCase().replace(/\s+/g,' ')+':'+pin)})
   .then(function(h){S.me={nickname:nick,folder:h.slice(0,16)};store.set('me',S.me);return load()})
   .then(function(d){
     if(d.games.length)return say('Welcome back, '+nick+'! Your games are right here.').then(function(){setTimeout(loadHome,600)});
+    if(returning){store.del('me');S.me=null;return say('Hmm, I couldn\'t find games for that name and code.','Check the spelling and the 4 numbers. If you just sent your first idea, it may still be building.').then(function(){
+      var a=$('ask');a.innerHTML='<div class="row"><button class="btn ghost" id="tryB" style="flex:1">Try again</button><button class="btn" id="newB" style="flex:1">I\'m new</button></div>';
+      $('tryB').onclick=function(){signIn(true)};$('newB').onclick=function(){signIn(false)}})}
     return say('Nice to meet you, '+nick+'! Let\'s make your first game.').then(function(){newGameChat(true)});
   });
 }
 
 var ACTIONS=['Jump','Shoot','Collect stuff','Race','Dodge','Fly','Build','Fight monsters','Solve puzzles'];
 function newGameChat(first){
+  if(!first&&slotsUsed()>=MAXG)return toast('All '+MAXG+' game slots are used. Make one of your games better instead!');
   if(todayCount()>=DAILY)return toast('You\'ve sent '+DAILY+' requests today. Come back tomorrow!');
   show('chat');if(!first)$('log').innerHTML='';var g={};
   say(first?'What\'s your game about?':'New game! What\'s this one about?','Anything goes. A cat surfing on lava, a robot soccer match, a cookie escaping the kitchen…')
@@ -380,17 +412,30 @@ $('bplayBtn').onclick=function(){if(S.ver)playVersion(S.ver)};
 $('bbackBtn').onclick=function(){loadHome()};
 
 // ---------- home ----------
-function loadHome(){show('home');$('hi').textContent='Hi '+S.me.nickname+'!';renderHome();load().then(renderHome).catch(function(){})}
+var MAXG=3;
+function tab(t){document.querySelectorAll('.tabs button').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-t')===t)});
+  document.querySelectorAll('#home .tab').forEach(function(e){e.classList.toggle('on',e.id==='tab-'+t)})}
+document.querySelectorAll('.tabs button').forEach(function(b){b.onclick=function(){tab(b.getAttribute('data-t'))}});
+function slotsUsed(){var d=S.data||{games:[]},ids={};d.games.forEach(function(g){ids[g.id]=1});pending().forEach(function(p){if(p.kind==='new')ids[p.game||p.rid]=1});return Object.keys(ids).length}
+function loadHome(){show('home');$('hi').textContent=S.me.nickname;pixelIcon($('pav'),S.me.folder);renderHome();load().then(renderHome).catch(function(){})}
 function renderHome(){
-  var d=S.data||{games:[]},gl=$('glist'),pl=$('pendList');gl.innerHTML='';pl.innerHTML='';
-  pending().forEach(function(p){var e=document.createElement('div');e.className='pend';e.textContent='⏳ In line with the builder: '+(p.label||'your request');pl.appendChild(e)});
-  if(!d.games.length&&!pending().length){var p=document.createElement('p');p.className='sub';p.textContent='No games yet. Tap New game to make your first one.';gl.appendChild(p)}
+  var d=S.data||{games:[]},gl=$('glist'),pl=$('pendList');gl.innerHTML='';pl.innerHTML='';$('emptyNew').innerHTML='';
+  pending().forEach(function(p){var e=document.createElement('div');e.className='pend';e.textContent='⏳ In the build shop: '+(p.label||'your request');pl.appendChild(e)});
+  var used=slotsUsed(),full=used>=MAXG;
+  $('slots').textContent=used+' of '+MAXG+' game slots used';
+  if(!d.games.length){var p=document.createElement('p');p.className='sub';p.textContent=pending().length?'Your first game is being built. It shows up here when it\'s ready.':'No games yet. Let\'s make your first one!';gl.appendChild(p);
+    if(!pending().length){var nb=document.createElement('button');nb.className='btn newg';nb.textContent='✨ Build my first game';nb.onclick=function(){newGameChat(false)};$('emptyNew').appendChild(nb)}}
   d.games.slice().sort(function(a,b){return(b.updated||'')>(a.updated||'')?1:-1}).forEach(function(g){
-    var b=document.createElement('button');b.className='card';
-    var cv=document.createElement('canvas');cv.className='px';cv.width=8;cv.height=8;pixelIcon(cv,g.id);
-    var dv=document.createElement('div'),t=document.createElement('b'),s=document.createElement('span'),vs=g.versions||[];
-    t.textContent=g.title||'My game';s.textContent='Version '+(vs.length?vs[vs.length-1].n:0)+(pending().some(function(p){return p.game===g.id})?' · next version in line':'');
-    dv.appendChild(t);dv.appendChild(s);b.appendChild(cv);b.appendChild(dv);b.onclick=function(){S.game=g;if(vs.length)playVersion(vs[vs.length-1])};gl.appendChild(b)});
+    var vs=g.versions||[],n=vs.length?vs[vs.length-1].n:0,wait=pending().some(function(p){return p.game===g.id});
+    var c=document.createElement('div');c.className='gcard';
+    c.innerHTML='<div class="top2"><canvas width="8" height="8"></canvas><div style="flex:1;min-width:0"><b></b><span></span></div></div><div class="acts"><button class="btn pl">▶ Play</button>'+(vs.length>1?'<button class="btn ghost vv">Versions ('+vs.length+')</button>':'')+'</div>';
+    pixelIcon(c.querySelector('canvas'),g.id);c.querySelector('b').textContent=g.title||'My game';
+    c.querySelector('span').textContent='Version '+n+(wait?' · next version in the build shop':' · tap Play, then "Make it better"');
+    c.querySelector('.pl').onclick=function(){S.game=g;if(vs.length)playVersion(vs[vs.length-1])};
+    var vv=c.querySelector('.vv');if(vv)vv.onclick=function(){S.game=g;S.ver=vs[vs.length-1];showVersions()};
+    gl.appendChild(c)});
+  $('newInfo').textContent=full?'All '+MAXG+' game slots are used. Make one of your games even better instead: open it and tap "Make it better".':'You have '+(MAXG-used)+' of '+MAXG+' game slots free. Tell me a new idea and I\'ll build version 1.';
+  $('newBtn').disabled=full;
   renderBadges();var left=DAILY-todayCount();$('quota').textContent=left+' request'+(left===1?'':'s')+' left today';
 }
 function lastN(g){var vs=g.versions||[];return vs.length?vs[vs.length-1].n:0}
@@ -442,7 +487,7 @@ $('fbGo').onclick=function(){
   var id=queue('change',{game:S.game.id,base:S.ver.n,request:req,rating:rated||''},(S.game.title||'Your game')+': '+req);
   if(!id)return;$('fbSheet').classList.remove('on');toast('📨 Sent to the build shop! Keep playing. I\'ll celebrate with you when version '+(lastN(S.game)+1)+' is ready.');var lf=DAILY-todayCount();$('pleft').textContent=lf+' requests\nleft today';setTimeout(shopNote,3800);
 };
-$('verBtn').onclick=function(){
+function showVersions(){
   var l=$('vlist');l.innerHTML='';
   (S.game.versions||[]).slice().reverse().forEach(function(v){
     var b=document.createElement('button');b.className='vrow'+(S.ver&&v.n===S.ver.n?' cur':'');
@@ -452,7 +497,8 @@ $('verBtn').onclick=function(){
     b.appendChild(h);b.appendChild(p1);b.appendChild(p2);
     b.onclick=function(){$('verSheet').classList.remove('on');playVersion(v)};l.appendChild(b)});
   $('verSheet').classList.add('on');
-};
+}
+$('verBtn').onclick=showVersions;
 $('verClose').onclick=function(){$('verSheet').classList.remove('on')};
 
 // ---------- start ----------
@@ -461,6 +507,6 @@ if(S.me)load().catch(function(){});
 </script>
 <script src="mic.js"></script>
 <script>if(window.addMic){document.getElementById("fbRow").appendChild(addMic(document.getElementById("fb"),{label:true}));document.getElementById("sugRow").appendChild(addMic(document.getElementById("sug"),{label:true}))}</script>
-<script src="/updates.js" data-version="4"></script>
+<script src="/updates.js" data-version="5"></script>
 <script src="/install.js" data-name="Game Builder"></script>
 </body></html>

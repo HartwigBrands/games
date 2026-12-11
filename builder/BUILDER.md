@@ -18,6 +18,8 @@ Builds run on Gary's Claude plan, not a paid API. A scheduled Claude session fol
    - `new`: build version 1 from About / Hero / Action / Extra.
    - `change`: build the next version from the version named in Base Version (or the latest)
      plus the Request. Save the Rating on the base version.
+   - Game limit: 3 games per player (Gary, 2026-12-11; he can change it, also `MAXG` in index.html).
+     A 4th `new` goes to `failed` with "You have 3 games already. Make one of them even better!"
    - Cap: at most 10 builds per player per day. Over the cap, record it in `failed`.
    - If a request can't be built (unsafe, nonsense, too big), add `{rid, reason}` to `failed`
      with a short kid-friendly reason. The app shows it to the player.
@@ -33,6 +35,10 @@ their own games, but their ideas for the app go to Gary and Erik for approval fi
 Team code check: `builder/team.json` holds `sha256('hb-team:'+CODE)` for Gary and Erik. A request
 is from them only if Nickname is Gary or Erik AND sha256('hb-team:'+Extra.upper()) equals that
 person's hash. Never write the code itself anywhere (files, commits, thread).
+- `teamset` (Gary chose 2026-12-11: they pick their own codes): Extra is already the hash. If that
+  member's hash in team.json is empty, save it and post in the thread "<name> set a team code. If
+  that wasn't you, tell me and I'll reset it." If a hash already exists, ignore it and post a
+  heads-up (someone tried to replace it). Handle `teamset` before other rows in the same run.
 
 - `app` (dashboard box): About = area (`app` = builder/index.html, `dashboard` = builder/admin.html,
   `builds` = the game-writing rules in this file), Request = the change. Valid code: do it.

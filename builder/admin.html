@@ -33,7 +33,7 @@ button{background:none;color:var(--txt);border:1px solid var(--line);border-radi
 <h2>Change the app itself</h2>
 <div class="app"><p class="dim" style="margin:0">For Gary and Erik: ask for a change to Game Builder (the app kids use), this dashboard, or how games get built. The builder applies it on its next run (about once an hour) and posts when it's live. Players see an "Update ready" note.</p>
 <label for="aWho">Who's asking</label><select id="aWho"><option>Gary</option><option>Erik</option></select>
-<label for="aCode">Your team code (only Gary and Erik have one; this browser remembers it)</label><input id="aCode" autocomplete="off" style="width:100%;background:#0b0b12;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:9px;font:15px ui-monospace,monospace;text-transform:uppercase" placeholder="10-letter code"> <span class="dim" id="aCodeOk"></span>
+<label for="aCode" id="aCodeLbl">Your team code (only Gary and Erik have one; this browser remembers it)</label><input id="aCode" autocomplete="off" style="width:100%;background:#0b0b12;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:9px;font:15px ui-monospace,monospace;text-transform:uppercase" placeholder="10-letter code"> <span class="dim" id="aCodeOk"></span><div id="aSet" style="display:none;margin-top:6px"><p class="dim" style="margin:0 0 6px">No code set yet for this name. Pick one now (at least 6 letters or numbers, something only you know), type it above, then tap Set. Only a scrambled copy is saved.</p><button id="aSetBtn" style="border-color:var(--acc);color:var(--acc)">Set my team code</button></div>
 <label for="aArea">What part</label><select id="aArea"><option value="app">Game Builder app (what players see)</option><option value="dashboard">This dashboard</option><option value="builds">How games get built (style, rules, difficulty)</option></select>
 <label for="aReq">What should change?</label><div style="display:flex;gap:8px;align-items:flex-start" id="aRow"><textarea id="aReq" maxlength="1500" placeholder="Type it or tap 🎤 Say it. Example: make the welcome screen say Hi + the player's name"></textarea></div>
 <button class="go" id="aSend">Send app change</button> <span class="dim" id="aMsg"></span>
@@ -89,9 +89,15 @@ var FORM='263445001970048',AF={rid:'q2_textbox0',nick:'q3_textbox1',kind:'q4_tex
 var TEAM={};j('team.json').then(function(t){TEAM=(t&&t.members)||{};checkCode()});
 function sha(t){return crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)).then(function(b){return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,'0')}).join('')})}
 var CODE_OK=false;function code(){return $('aCode').value.trim().toUpperCase()}
-function checkCode(){var c=code(),w=$('aWho').value;if(!c){CODE_OK=false;$('aCodeOk').textContent='';return Promise.resolve(false)}return sha('hb-team:'+c).then(function(h){CODE_OK=TEAM[w]===h;$('aCodeOk').textContent=CODE_OK?'✓ code OK':'✗ not the code for '+w;if(CODE_OK)try{localStorage.setItem('gb-teamcode',c)}catch(e){}renderQueue();return CODE_OK})}
+function localSet(){try{return JSON.parse(localStorage.getItem('gb-teamset')||'{}')}catch(e){return{}}}
+function checkCode(){var c=code(),w=$('aWho').value,known=TEAM[w]||localSet()[w]||'';$('aSet').style.display=known?'none':'block';if(!c){CODE_OK=false;$('aCodeOk').textContent='';renderQueue();return Promise.resolve(false)}if(!known){CODE_OK=false;$('aCodeOk').textContent='';renderQueue();return Promise.resolve(false)}return sha('hb-team:'+c).then(function(h){CODE_OK=known===h;$('aCodeOk').textContent=CODE_OK?'✓ code OK':'✗ not the code for '+w;if(CODE_OK)try{localStorage.setItem('gb-teamcode',c)}catch(e){}renderQueue();return CODE_OK})}
 try{$('aCode').value=localStorage.getItem('gb-teamcode')||''}catch(e){}
 $('aCode').oninput=checkCode;$('aWho').onchange=checkCode;
+$('aSetBtn').onclick=function(){var c=code(),w=$('aWho').value;if(!/^[A-Z0-9]{6,30}$/.test(c)){$('aCodeOk').textContent='Use 6 or more letters/numbers, no spaces.';$('aCode').focus();return}
+  if(!confirm('Set "'+c+'" as '+w+'\'s team code? Write it down. It can\'t be shown again.'))return;
+  sha('hb-team:'+c).then(function(h){post({rid:'t'+Date.now().toString(36),nick:w,kind:'teamset',extra:h,request:'Set team code',device:'dashboard',ver:'dash3'});
+    var ls=localSet();ls[w]=h;try{localStorage.setItem('gb-teamset',JSON.stringify(ls));localStorage.setItem('gb-teamcode',c)}catch(e){}
+    $('aMsg').textContent='Team code set for '+w+'. It goes live on the next builder run.';checkCode()})};
 function post(v){var f=new FormData();f.append('formID',FORM);f.append('simple_spc',FORM+'-'+FORM);Object.keys(v).forEach(function(k){if(AF[k])f.append(AF[k],v[k])});var ok=false;try{ok=navigator.sendBeacon('https://submit.jotform.com/submit/'+FORM,f)}catch(e){}if(!ok){try{fetch('https://submit.jotform.com/submit/'+FORM,{method:'POST',body:f,mode:'no-cors',keepalive:true})}catch(e){}}}
 var APPCH=[];
 function mine(){try{return JSON.parse(localStorage.getItem('gb-appreq')||'[]')}catch(e){return[]}}
