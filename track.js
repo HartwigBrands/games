@@ -22,6 +22,9 @@
     }else if(game==='night-market'){
       o.best=n(S.earned)+' coins earned';o.site='City '+((S.city||0)+1);o.ms=(S.stars||0)+' stars';
       o.prog=Object.keys(S.lv||{}).length+' stalls open, '+Object.keys(S.decor||{}).length+' decor';
+    }else if(game==='deep-root'){
+      o.best=Math.floor((S.best||0)/25)+' m best';o.site='Tree '+((S.trees||0)+1);o.ms=(S.seeds||0)+' seeds';
+      o.prog=Object.keys(S.fossils||{}).length+' fossils, '+Object.keys(S.secrets||{}).length+' secrets, now '+Math.floor((S.depth||0)/25)+' m, leaves '+(S.leaves||0)+', tutorial step '+(S.tut||0);
     }else if(game==='lighthouse'){
       o.best=n(S.earned)+' coins earned';o.site='Coast '+((S.coast||0)+1);o.ms=(S.charts||0)+' charts';
       o.prog=Object.keys(S.up||{}).length+' upgrades, streak '+(S.streak||0);
