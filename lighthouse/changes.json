@@ -1,6 +1,16 @@
 {
-  "version": 7,
+  "version": 8,
   "log": [
+    {
+      "v": 8,
+      "title": "Keeper secrets",
+      "date": "2026-12-11",
+      "items": [
+        "There are 6 hidden keeper tricks to discover, each a faster path to big thanks. The goals panel shows a clue for the next one.",
+        "Bad luck doesn't last: after a run of missed ships, your next guided ship is a Lucky break worth 5x.",
+        "Just missed the gap? A So close! refund pays half the ship's thanks."
+      ]
+    },
     {
       "v": 7,
       "title": "The sea keeps changing",

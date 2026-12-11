@@ -100,7 +100,7 @@ const ISLE=[
 const COASTS=['Gull Point','Seal Rock','Amber Cove','Northwind Isle','Fogbank Reach','Coral Shoal','Whale Sound','Starfall Bay'];
 const MILES=[10,25,50,100,250,500,1000,2500,5000,10000,25000,50000,100000];
 const KEY='lhk-save-v1';
-const fresh=()=>({windEnd:0,coins:20,earned:0,up:{},isle:{},charts:0,coast:0,last:Date.now(),pz:null,streak:0,bestStreak:0,lastSolved:'',guided:0,bestChain:0,bestConvoy:0,aimedOnce:false});
+const fresh=()=>({secrets:{},windEnd:0,coins:20,earned:0,up:{},isle:{},charts:0,coast:0,last:Date.now(),pz:null,streak:0,bestStreak:0,lastSolved:'',guided:0,bestChain:0,bestConvoy:0,aimedOnce:false});
 let S=fresh();window.__S=()=>S;window.__save=()=>{try{save()}catch(e){}};
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)S=Object.assign(fresh(),s)}catch(e){}
 let tab='light',dirty=true,chain=0;
@@ -113,7 +113,7 @@ const milesDone=()=>MILES.filter(m=>S.guided>=m).length;
 const nextMileG=()=>MILES.find(m=>m>S.guided)||null;
 const windOn=()=>Date.now()<S.windEnd;
 const perMin=()=>(8+2*L('lamp')+Math.min(12,Math.floor(S.guided/40)))*(windOn()?3:1)*(typeof ev!=='undefined'&&ev&&ev.id==='fleet'?2:1);
-const value=()=>5*(1+L('lens'))*mile(L('lens'))*isleMult()*chartMult(S.charts)*(1+.1*milesDone());
+const value=()=>secretMult()*5*(1+L('lens'))*mile(L('lens'))*isleMult()*chartMult(S.charts)*(1+.1*milesDone());
 const chainMult=()=>1+Math.min(chain,20)*.05;
 const rate=()=>perMin()/60*value()*.6;
 const cost=u=>u.cost*Math.pow(u.g,L(u.id));
@@ -197,7 +197,7 @@ function renderPanel(){
   <p class="sub" style="margin:0"><b style="color:var(--ink)">You keep:</b> sea charts, your Brighter lamp level, Bigger oil store, Apprentice keeper, ships guided and goals, best chain and convoy, puzzle streak.<br><b style="color:var(--ink)">You get:</b> a head start of <span id="hs"></span> thanks, 60 seconds of Fair Winds (3x ships), and ${S.coast+1<THEMES.length?'a new coast feature':'a fresh coast'}.<br><b style="color:var(--ink)">Starts fresh:</b> lens and the other island buildings, which you'll rebuild fast with the boost.</p>
   <p class="sub" id="chint"></p><button class="big" id="sail">Sail to ${nx}</button><button class="ghost" id="wipe">Start over from scratch</button></div>`;
   $('sail').onclick=()=>{const n=chartsFor();if(n<1)return;const head=Math.max(200,rate()*600);const old=chartMult(S.charts);
-   const keep={charts:S.charts+n,coast:S.coast+1,streak:S.streak,bestStreak:S.bestStreak,lastSolved:S.lastSolved,pz:S.pz,guided:S.guided,bestChain:S.bestChain,bestConvoy:S.bestConvoy,aimedOnce:true,
+   const keep={charts:S.charts+n,coast:S.coast+1,streak:S.streak,bestStreak:S.bestStreak,lastSolved:S.lastSolved,pz:S.pz,guided:S.guided,bestChain:S.bestChain,bestConvoy:S.bestConvoy,aimedOnce:true,secrets:S.secrets,
     up:{lamp:L('lamp'),oil:L('oil')},isle:S.isle.apprentice?{apprentice:1}:{},coins:head,windEnd:Date.now()+60000};
    S=Object.assign(fresh(),keep);ships=[];chain=0;save();scene();tab='light';setTab();
    const news=NEWS[S.coast%NEWS.length]||'A wilder coast with richer ships.';
@@ -212,7 +212,9 @@ function update(){
  $('charts').textContent=windOn()?'Fair Winds '+Math.ceil((S.windEnd-Date.now())/1000)+'s':S.charts?'x'+chartMult(S.charts).toFixed(2)+' charts':'';
  $('coast').textContent=COASTS[S.coast%COASTS.length]+(S.coast>=COASTS.length?' '+(Math.floor(S.coast/COASTS.length)+1):'');
  const nm=nextMileG(),prev=MILES.filter(m=>m<=S.guided).pop()||0;
- $('goal').innerHTML=`<div class="top"><span><b>${fmt(S.guided)}</b> ships guided</span><span class="sub">${nm?'Next goal: '+fmt(nm)+' for +10% thanks':'Every goal reached'}</span></div><div class="bar"><i style="width:${nm?((S.guided-prev)/(nm-prev)*100):100}%"></i></div><div class="sub">Goals reached ${milesDone()} of ${MILES.length} (+${milesDone()*10}%) · Best chain ${S.bestChain} · Best convoy ${S.bestConvoy||0} · Best puzzle streak ${S.bestStreak} days</div>`;
+ if(balanced())found('balance');if(owl()&&S.guided>=5)found('owl');
+ const nf=Object.keys(S.secrets||{}).length,nextClue=SECRETS.find(x=>!has(x.id));
+ $('goal').innerHTML=`<div class="top"><span><b>${fmt(S.guided)}</b> ships guided</span><span class="sub">${nm?'Next goal: '+fmt(nm)+' for +10% thanks':'Every goal reached'}</span></div><div class="bar"><i style="width:${nm?((S.guided-prev)/(nm-prev)*100):100}%"></i></div><div class="sub">Goals reached ${milesDone()} of ${MILES.length} (+${milesDone()*10}%) · Best chain ${S.bestChain} · Best convoy ${S.bestConvoy||0} · Best puzzle streak ${S.bestStreak} days</div><div class="sub" style="margin-top:4px">Keeper secrets ${nf} of ${SECRETS.length}${nextClue?' · Clue: <i>'+nextClue.clue+'</i>':' · All found!'}${dry>=4?' · <b style="color:var(--beam)">Luck is turning…</b>':''}</div>`;
  const pd=S.lastSolved!==today();$('ptab').innerHTML='Puzzle'+(pd?'<span class="dot" aria-label="new"></span>':'');
  if(tab==='light')UP.forEach(u=>{const b=$('u-'+u.id);if(!b)return;const mx=u.max&&L(u.id)>=u.max;const c=cost(u);b.disabled=mx||c>S.coins;b.innerHTML=mx?'Full':'Upgrade<small>'+fmt(c)+'</small>'});
  if(tab==='island')ISLE.forEach(x=>{const b=$('i-'+x.id);if(!b)return;const own=S.isle[x.id];b.disabled=own||S.coins<x.cost;b.innerHTML=own?'Built':'Build<small>'+fmt(x.cost)+'</small>'});
@@ -237,6 +239,20 @@ function offline(){const secs=Math.min((Date.now()-S.last)/1000,awayCap());if(se
 /* ships sail right. Reef rocks block the lane except the channel between GAP0 and GAP1.
    The beam herds like a sheepdog: a ship in the light is pushed away from the beam's center line,
    slows a little, and is marked guided. Guided ships through the channel pay 3x; 3+ together = convoy bonus. */
+/* hidden keeper tricks: players discover faster paths, with a clue for the next one */
+const SECRETS=[
+ {id:'needle',name:'Threading the needle',gift:'Ships steered through the exact middle of the gap pay +50%.',clue:'Some keepers thread the very middle of the gap.'},
+ {id:'colors',name:'Birds of a feather',gift:'A convoy of 3 same-colored ships pays triple.',clue:'Ships of a feather like to sail together.'},
+ {id:'cool',name:'Cool head',gift:'Guide 5 in a row without overheating for a bonus, every time.',clue:'A cool head keeps a steady light.'},
+ {id:'balance',name:'In step',gift:'While lamp and lens levels match (5+), all thanks +20%.',clue:'Lamp and lens like to be in step.'},
+ {id:'goldchain',name:'Gold in good company',gift:'Gold ships guided during a chain of 5+ pay double.',clue:'Gold shines brighter in good company.'},
+ {id:'owl',name:'Night owl',gift:'Late at night (10 PM to 5 AM) all thanks +10%.',clue:'The sea is kinder to night owls.'}];
+const has=id=>S.secrets&&S.secrets[id];
+function found(id){if(has(id))return;S.secrets[id]=1;const x=SECRETS.find(y=>y.id===id);save();dlg(`<div class="sub">Secret found</div><h2 style="margin:0">${x.name}</h2><p>${x.gift}</p><p class="sub">${Object.keys(S.secrets).length} of ${SECRETS.length} keeper secrets found.</p><button class="big" id="ok">Nice</button>`);$('ok').onclick=()=>$('dlg').close()}
+const balanced=()=>L('lamp')>=5&&L('lamp')===L('lens');
+const owl=()=>{const h=new Date().getHours();return h>=22||h<5};
+const secretMult=()=>(has('balance')&&balanced()?1.2:1)*(has('owl')&&owl()?1.1:1);
+let dry=0,coolRun=0;
 /* rotating sea conditions, teased before they arrive, so no single trick works for long */
 const EVENTS=[
  {id:'fog',tease:'Fog is rolling in…',name:'Fog',how:'Ships hide until your light finds them. Guided ships pay <b>+50%</b>.',pay:1.5},
@@ -257,14 +273,20 @@ function evTick(now){
 const SPEED=()=>(1+Math.min(S.guided,600)/600*.7)*30*(evOn('storm')?1.35:1);
 function arrive(s){
  const py=(s.y/240*100)-14;
- if(s.lit){chain++;S.bestChain=Math.max(S.bestChain,chain);const before=milesDone();S.guided++;const n=s.v*(s.gold?2:3)*chainMult()*evPay();gain(n);pop((s.gold?'Gold ship +':'Guided +')+fmt(n),52,py,s.gold?'big':'');
+ if(s.lit){chain++;S.bestChain=Math.max(S.bestChain,chain);const before=milesDone();S.guided++;let n=s.v*(s.gold?2:3)*chainMult()*evPay();let tag=s.gold?'Gold ship +':'Guided +';
+  if(s.perfect&&has('needle')){n*=1.5;tag='Perfect line +'}
+  if(s.gold&&chain>=5){found('goldchain');n*=2;tag='Golden chain +'}
+  if(dry>=6){n*=5;tag='Lucky break! +'}dry=0;
+  if(performance.now()-lastInput<3000)coolRun++;if(coolRun>=5){found('cool');const b=value()*15;gain(b);pop('Cool head +'+fmt(b),20,40,'big');coolRun=0}
+  gain(n);pop(tag+fmt(n),52,py,(s.gold||tag!=='Guided +')?'big':'');
   if(milesDone()>before){pop(fmt(S.guided)+' ships guided! +10% thanks',18,30,'big');save()}}
- else{gain(s.v);pop('+'+fmt(s.v),52,py,'dim')}
+ else{dry++;gain(s.v);pop('+'+fmt(s.v),52,py,'dim')}
 }
 let convoy=[];
-function throughGap(s){if(!s.lit)return;const now=performance.now();convoy=convoy.filter(t=>now-t<3000);convoy.push(now);
- if(convoy.length>=3){const n=value()*convoy.length*4;gain(n);pop('Convoy of '+convoy.length+'! +'+fmt(n),20,58,'big');S.bestConvoy=Math.max(S.bestConvoy||0,convoy.length)}}
-function aground(s){s.sink=.001;if(chain>1)pop('Chain lost',(s.x/400*100),(s.y/240*100)-20,'dim');chain=0;pop('Aground',(s.x/400*100),(s.y/240*100)-12,'dim')}
+function throughGap(s){if(!s.lit)return;const now=performance.now();const mid=(GAP0+GAP1)/2;if(Math.abs(s.y+1-mid)<2.5){s.perfect=true;found('needle')}
+ convoy=convoy.filter(c=>now-c.t<3000);convoy.push({t:now,c:s.c});
+ if(convoy.length>=3){const same=convoy.slice(-3).every(c=>c.c===s.c);if(same)found('colors');const n=value()*convoy.length*4*(same&&has('colors')?3:1);gain(n);pop('Convoy of '+convoy.length+'! +'+fmt(n),20,58,'big');S.bestConvoy=Math.max(S.bestConvoy||0,convoy.length)}}
+function aground(s){s.sink=.001;dry++;const cy=s.y+1,miss=Math.min(Math.abs(cy-GAP0),Math.abs(cy-GAP1));if(miss<4){const r=s.v*.5;gain(r);pop('So close! +'+fmt(r),(s.x/400*100),(s.y/240*100)-28,'dim')}if(chain>1)pop('Chain lost',(s.x/400*100),(s.y/240*100)-20,'dim');chain=0;pop('Aground',(s.x/400*100),(s.y/240*100)-12,'dim')}
 const SC=['#b23a2e','#2d5f9e','#2a7d58','#a8791f','#6b4a9a','#5a6b78'];
 let lastT=performance.now(),acc=0;
 function loop(now){const dt=Math.min((now-lastT)/1000,.1);lastT=now;
@@ -273,7 +295,7 @@ function loop(now){const dt=Math.min((now-lastT)/1000,.1);lastT=now;
  const ar=aim*Math.PI/180,dx=Math.cos(ar),dy=Math.sin(ar);
  /* the lamp heats while held: herding takes short, smart bursts */
  const idle=now-lastInput>2500;
- if(dragging&&!hot){heat=Math.min(100,heat+34*dt*(evOn('calm')?.5:1));if(heat>=100){hot=true;pop('Lamp overheated',30,8,'dim')}}else{heat=Math.max(0,heat-22*dt);if(hot&&heat<40)hot=false}
+ if(dragging&&!hot){heat=Math.min(100,heat+34*dt*(evOn('calm')?.5:1));if(heat>=100){hot=true;coolRun=0;pop('Lamp overheated',30,8,'dim')}}else{heat=Math.max(0,heat-22*dt);if(hot&&heat<40)hot=false}
  const active=(dragging&&!hot)||(idle&&S.isle.apprentice&&!hot);
  const off=Math.sin(now/4200)*(8+Math.min(S.coast,4)*2),T=theme();GAP0=T.gap[0]+off;GAP1=T.gap[1]+off;
  ships.forEach(s=>{
@@ -305,6 +327,6 @@ offline();scene();setTab();requestAnimationFrame(loop);
 }
 </script>
 <a href="https://form.jotform.com/263439363302051" target="_blank" rel="noopener" style="position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:9999;font:600 13px system-ui,sans-serif;color:#fff;background:#16403e;border:1px solid #3fd0c9;border-radius:20px;padding:10px 14px;text-decoration:none;box-shadow:0 2px 8px #0006">Send feedback</a>
-<script src="../updates.js" data-version="7" data-save="lhk-save-v1"></script><script src="../track.js"></script>
+<script src="../updates.js" data-version="8" data-save="lhk-save-v1"></script><script src="../track.js"></script>
 </body>
 </html>
