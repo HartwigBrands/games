@@ -104,6 +104,8 @@ textarea:focus,input:focus{border-color:var(--acc)}
 #game{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
 .bar{display:flex;gap:10px;align-items:center;padding:10px 12px;border-top:1px solid var(--line);background:#0b0b12}
 .bar .btn{flex:1}
+.notes{display:none;padding:8px 12px 0;background:#0b0b12;border-top:1px solid var(--line)}.notes.on{display:block}.notes textarea{width:100%;min-height:54px}
+#ncount{font-size:12px;font-weight:800;color:var(--acc2);margin-left:3px}
 .left{font-family:var(--mono);font-size:12px;color:var(--dim);text-align:right;line-height:1.2;white-space:pre-line}
 #crash{display:none;position:absolute;left:10px;right:10px;bottom:10px;background:#2a0f16;border:1px solid var(--bad);color:#ffd0d8;border-radius:10px;padding:8px 12px;font-size:13px}
 /* sheets */
@@ -175,7 +177,8 @@ textarea:focus,input:focus{border-color:var(--acc)}
 <section id="play" class="scr">
   <div class="top"><button class="icon" id="homeBtn" aria-label="My games">←</button><h1 id="ptitle">Game</h1><button class="v" id="verBtn">v1</button></div>
   <div id="frameWrap"><iframe id="game" sandbox="allow-scripts" title="Your game"></iframe><div id="crash"></div><div class="shop" id="shop"></div></div>
-  <div class="bar"><button class="btn" id="betterBtn">🛠 Make it better</button><div class="left" id="pleft"></div></div>
+  <div class="notes" id="notesBox"><div class="row" id="notesRow"><textarea id="notes" maxlength="800" rows="2" placeholder="Jot ideas while you play. They go into Make it better."></textarea></div></div>
+  <div class="bar"><button class="btn ghost" id="notesBtn" style="flex:0 0 auto;padding:14px 12px">📝<span id="ncount"></span></button><button class="btn" id="betterBtn">🛠 Make it better</button><div class="left" id="pleft"></div></div>
 </section>
 
 <div id="party"><canvas id="confetti"></canvas><div class="pcard" id="pcard"></div></div>
@@ -214,7 +217,7 @@ textarea:focus,input:focus{border-color:var(--acc)}
    - Each request carries how long the player spent in the app since the last request. */
 var FORM='263445001970048';
 var F={rid:'q2_textbox0',folder:'q19_playerFolder',nick:'q3_textbox1',kind:'q4_textbox2',game:'q5_textbox3',base:'q6_textbox4',about:'q7_textarea5',extra:'q8_textarea6',request:'q9_textarea7',hero:'q10_textbox8',action:'q11_textbox9',rating:'q12_textbox10',play:'q13_textbox11',app:'q14_textbox12',sessions:'q15_textbox13',device:'q16_textbox14',ver:'q17_textbox15'};
-var APP_VER='5', DAILY=10;
+var APP_VER='6', DAILY=10;
 var $=function(id){return document.getElementById(id)};
 var store={get:function(k){try{return JSON.parse(localStorage.getItem('gb-'+k))}catch(e){return null}},set:function(k,v){try{localStorage.setItem('gb-'+k,JSON.stringify(v))}catch(e){}},del:function(k){try{localStorage.removeItem('gb-'+k)}catch(e){}}};
 var ua=navigator.userAgent, DEVICE=/Android/i.test(ua)?'Android':/iPhone|iPod/i.test(ua)?'iPhone':(/iPad/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1))?'iPad':/Mobi/i.test(ua)?'Other phone':'Computer';
@@ -450,7 +453,7 @@ var CSP='<meta http-equiv="Content-Security-Policy" content="default-src \'none\
 var CATCH='<script>window.addEventListener("error",function(e){try{parent.postMessage({gbError:String(e.message||"error")+(e.lineno?" (line "+e.lineno+")":"")},"*")}catch(_){}});<\/script>';
 function wrap(html){var inj=CSP+CATCH;if(/<head[^>]*>/i.test(html))return html.replace(/<head[^>]*>/i,function(m){return m+inj});return inj+html}
 function playVersion(v,fresh){
-  S.ver=v;S.crashMsg=null;$('crash').style.display='none';show('play');
+  S.ver=v;S.crashMsg=null;$('crash').style.display='none';show('play');$('notesBox').classList.remove('on');showNotesCount();
   $('ptitle').textContent=S.game.title||'My game';$('verBtn').textContent='v'+v.n;var left=DAILY-todayCount();$('pleft').textContent=left+' requests\nleft today';
   $('game').srcdoc='<body style="background:#000"></body>';
   fetch('games/'+S.me.folder+'/'+v.file+'?_='+(v.built||''),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(html){
@@ -474,8 +477,13 @@ $('betterBtn').onclick=function(){
     b.onclick=function(){rated=i+1;f.querySelectorAll('button').forEach(function(x,j){x.classList.toggle('on',j===i)})};f.appendChild(b)});
   var c=$('fbChips');c.innerHTML='';var q=QUICK.slice();if(S.crashMsg)q.unshift('Fix the bug');
   q.forEach(function(t){var b=document.createElement('button');b.className='chip';b.textContent=t;b.onclick=function(){var ta=$('fb');var add=t==='Fix the bug'?'Fix the bug: '+S.crashMsg:t;ta.value=(ta.value.trim()?ta.value.trim()+'. ':'')+add;b.classList.add('on')};c.appendChild(b)});
-  $('fb').value='';$('fbSheet').classList.add('on');
+  $('fb').value=getNotes();$('fbSheet').classList.add('on');
 };
+function nkey(){return 'notes-'+(S.me&&S.me.folder)+'-'+(S.game&&S.game.id)}
+function getNotes(){return (store.get(nkey())||'').trim()}
+function showNotesCount(){var n=getNotes();$('ncount').textContent=n?'•':'';$('notes').value=n}
+$('notesBtn').onclick=function(){var on=$('notesBox').classList.toggle('on');if(on){$('notes').value=getNotes();$('notes').focus()}};
+$('notes').oninput=function(){store.set(nkey(),$('notes').value);$('ncount').textContent=$('notes').value.trim()?'•':''};
 $('fbCancel').onclick=function(){$('fbSheet').classList.remove('on')};
 $('sugBtn').onclick=function(){$('sug').value='';$('sugSheet').classList.add('on')};
 $('sugCancel').onclick=function(){$('sugSheet').classList.remove('on')};
@@ -485,7 +493,7 @@ $('sugGo').onclick=function(){var v=$('sug').value.trim();if(v.length<4)return $
 $('fbGo').onclick=function(){
   var req=$('fb').value.trim();if(!req){$('fb').focus();return toast('Tell me what to change first.')}
   var id=queue('change',{game:S.game.id,base:S.ver.n,request:req,rating:rated||''},(S.game.title||'Your game')+': '+req);
-  if(!id)return;$('fbSheet').classList.remove('on');toast('📨 Sent to the build shop! Keep playing. I\'ll celebrate with you when version '+(lastN(S.game)+1)+' is ready.');var lf=DAILY-todayCount();$('pleft').textContent=lf+' requests\nleft today';setTimeout(shopNote,3800);
+  if(!id)return;store.del(nkey());$('notes').value='';$('ncount').textContent='';$('notesBox').classList.remove('on');$('fbSheet').classList.remove('on');toast('📨 Sent to the build shop! Keep playing. I\'ll celebrate with you when version '+(lastN(S.game)+1)+' is ready.');var lf=DAILY-todayCount();$('pleft').textContent=lf+' requests\nleft today';setTimeout(shopNote,3800);
 };
 function showVersions(){
   var l=$('vlist');l.innerHTML='';
@@ -506,7 +514,7 @@ welcome();
 if(S.me)load().catch(function(){});
 </script>
 <script src="mic.js"></script>
-<script>if(window.addMic){document.getElementById("fbRow").appendChild(addMic(document.getElementById("fb"),{label:true}));document.getElementById("sugRow").appendChild(addMic(document.getElementById("sug"),{label:true}))}</script>
-<script src="/updates.js" data-version="5"></script>
+<script>if(window.addMic){document.getElementById("fbRow").appendChild(addMic(document.getElementById("fb"),{label:true}));document.getElementById("sugRow").appendChild(addMic(document.getElementById("sug"),{label:true}));document.getElementById("notesRow").appendChild(addMic(document.getElementById("notes")))}</script>
+<script src="/updates.js" data-version="6"></script>
 <script src="/install.js" data-name="Game Builder"></script>
 </body></html>
