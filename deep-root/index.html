@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Deep Root</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#16241a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Deep Root">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+/* Deep Root: grow one giant tree. Drag roots down through the soil to find water,
+   minerals and fossils. Seasons change the rules. Drop a seed to start a stronger tree. */
+:root{color-scheme:dark;--bg:#16241a;--panel:#1f3325;--panel2:#284230;--ink:#f1f5e6;--soft:#b5c7a8;--sap:#9be15d;--gold:#ffcf5a;--water:#5cc8ff;--line:#3b5a42}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:560px;margin:0 auto;padding:calc(6px + env(safe-area-inset-top)) 10px 80px}
+.top{display:flex;align-items:center;gap:10px;padding:4px 2px 6px}
+.top h1{font-size:20px;margin:0}
+.top .tree{color:var(--soft);font-size:13px}
+.top .seeds{margin-left:auto;color:var(--gold);font-weight:800;white-space:nowrap}
+.hud{display:flex;align-items:center;gap:10px;background:var(--panel);border-radius:14px;padding:8px 12px}
+.sap{font:800 28px/1 system-ui;color:var(--sap);white-space:nowrap}
+.rate{color:var(--soft);font-size:13px;white-space:nowrap}
+.season{margin-left:auto;text-align:right;font-size:12px;color:var(--soft);line-height:1.25}
+.season b{display:block;color:var(--ink);font-size:14px}
+.goal{margin:6px 0;background:var(--panel);border-radius:12px;padding:6px 10px;font-size:14px}
+.goal .bar{height:6px;background:#0c160f;border-radius:4px;margin-top:5px;overflow:hidden}
+.goal .bar i{display:block;height:100%;background:var(--sap);width:0}
+.goal .close{color:var(--gold);font-weight:800}
+.stage{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+canvas{display:block;width:100%;height:clamp(300px,56dvh,560px);touch-action:none}
+.camb{position:absolute;right:8px;width:40px;height:40px;border-radius:12px;border:0;background:#0009;color:#fff;font-size:18px}
+#bUp{top:8px}#bDn{bottom:8px}
+#bUp.ripe{background:#c0392b}
+.toast{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:#000c;color:#fff;padding:7px 12px;border-radius:18px;font-size:14px;font-weight:700;pointer-events:none;opacity:0;transition:opacity .25s;white-space:nowrap;max-width:80%;overflow:hidden;text-overflow:ellipsis}
+.toast.on{opacity:1}
+.tabs{display:flex;gap:6px;margin:8px 0 6px}
+.tabs button{flex:1;padding:9px 4px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--soft);font-weight:700;font-size:14px}
+.tabs button.on{background:var(--panel2);color:var(--ink);border-color:var(--sap)}
+.tabs button .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--gold);margin-left:4px;vertical-align:middle}
+.pane{display:none}.pane.on{display:block}
+.up{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:6px;font:inherit}
+.up .ic{font-size:26px}
+.up b{display:block;font-size:15px}.up span{color:var(--soft);font-size:13px}
+.up .cost{margin-left:auto;font-weight:800;color:var(--sap);white-space:nowrap}
+.up:disabled{opacity:.5}
+.up.pulse{animation:pulse 1s infinite;border-color:var(--gold)}
+@keyframes pulse{50%{box-shadow:0 0 0 4px #ffcf5a66}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:6px;font-size:14px}
+.card h3{margin:0 0 4px;font-size:15px}
+.card ul{margin:4px 0;padding-left:18px}
+.big{width:100%;padding:13px;border:0;border-radius:12px;background:var(--sap);color:#10200f;font-weight:800;font-size:16px}
+.big:disabled{background:#3b4a3a;color:#8a9a85}
+.sec{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid #ffffff10}
+.sec .i{font-size:20px;width:26px;text-align:center}
+.sec small{display:block;color:var(--soft)}
+.modal{position:fixed;inset:0;background:#000b;display:none;place-items:center;padding:16px;z-index:50}
+.modal.on{display:grid}
+.modal .box{background:#1b2b1f;border:2px solid var(--sap);border-radius:16px;padding:16px;max-width:400px;width:100%;max-height:calc(100dvh - 32px);overflow-y:auto}
+.modal h2{margin:0 0 8px;font-size:21px}
+.keep{color:var(--sap)}.gain{color:var(--gold)}.reset{color:#e9a2a2}
+.trait{display:block;width:100%;text-align:left;margin:5px 0;padding:9px 11px;border-radius:10px;border:2px solid var(--line);background:var(--panel);color:var(--ink);font:inherit}
+.trait.on{border-color:var(--gold);background:#3a3a1f}
+.trait small{display:block;color:var(--soft)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><h1>🌳 Deep Root</h1><span class="tree" id="treeN">Tree 1</span><span class="seeds" id="seedsN">🌰 0</span></div>
+  <div class="hud"><div><div class="sap" id="sap">0</div><div class="rate" id="rate">+0 sap/s</div></div>
+    <div class="season" id="season"></div></div>
+  <div class="goal" id="goal"><span id="goalT"></span><div class="bar"><i id="goalB"></i></div></div>
+  <div class="stage">
+    <canvas id="cv"></canvas>
+    <button class="camb" id="bUp" aria-label="Show tree">🌳</button>
+    <button class="camb" id="bDn" aria-label="Show deepest root">⬇</button>
+    <div class="toast" id="toast"></div>
+  </div>
+  <div class="tabs"><button data-t="grow" class="on">Grow</button><button data-t="seed" id="tabSeed">Seed</button><button data-t="secrets">Secrets</button></div>
+  <div class="pane on" id="p-grow">
+    <button class="up" id="uLeaves"><span class="ic">🍃</span><div><b>Leaves</b><span>More sap every second</span></div><span class="cost"></span></button>
+    <button class="up" id="uRoots"><span class="ic">🪱</span><div><b>Root tips</b><span>Roots grow faster and cost less</span></div><span class="cost"></span></button>
+    <button class="up" id="uOrch"><span class="ic">🍎</span><div><b>Fruit</b><span>Fruit grows faster. Tap it for a sap burst</span></div><span class="cost"></span></button>
+    <button class="up" id="uAd"><span class="ic">▶️</span><div><b>Sunshine boost</b><span>Watch an ad: 2x sap for 3 min (free while we test)</span></div><span class="cost"></span></button>
+  </div>
+  <div class="pane" id="p-seed"></div>
+  <div class="pane" id="p-secrets"></div>
+</div>
+<div class="modal" id="modal"><div class="box" id="mbox"></div></div>
+
+<script>
+const W=360,TX=180,BOTTOM=1400,CAM_MIN=-250;
+const LAYERS=[['Topsoil',0,'#6b4426'],['Clay',250,'#8a4f2f'],['Gravel',500,'#5f5a53'],['Bedrock',750,'#423c45'],['Crystal Caves',1000,'#2c2850'],['Ancient Spring',1250,'#1d3a4c']];
+const FOSSILS=[['Snail Shell','🐌'],['Fern Print','🌿'],['Trilobite','🪲'],['Ammonite','🐚'],['Dino Tooth','🦷']];
+const SECRETS=[
+ ['twin','Twin Springs','💧','One root, two drinks.'],
+ ['vein','Lucky Vein','💎','Some treasures lie in a row.'],
+ ['deep','Deep Drink','🏜️','When the top dries out, dig deeper.'],
+ ['wide','Wide Reach','↔️','Spread from edge to edge.'],
+ ['frenzy','Fruit Frenzy','🍎','Pick fast when the branches are heavy.'],
+ ['hunter','Fossil Hunter','🦴','Old bones sleep in every layer.']];
+const SEAS={
+ spring:{n:'Spring Rain',i:'🌧️',d:'Sap x1.5'},
+ drought:{n:'Drought',i:'☀️',d:'Shallow water dries up. Deep water pays x2'},
+ frost:{n:'Frost',i:'❄️',d:'Roots cost more. Fruit x2'},
+ wind:{n:'Windstorm',i:'🌬️',d:'Fruit comes fast, falls fast'},
+ quake:{n:'Earthquake',i:'🌋',d:'Hidden treasure shows',u:500},
+ glow:{n:'Glow Night',i:'✨',d:'Minerals pay x3',u:1000}};
+const TRAITS={tap:['🥕 Taproot','New tree starts with a root 5 m deep'],leaf:['🍃 Broad Leaves','New tree starts with Leaves level 3'],stone:['🪨 Stone Splitter','Roots push through small rocks']};
+const KEY='droot-save-v1',SEASON_MS=50000;
+const M=u=>Math.max(0,Math.floor(u/25));
+function n(x){x=+x||0;if(x<1000)return String(Math.floor(x));const u=['K','M','B','T','Qa'];let i=-1;while(x>=1000&&i<u.length-1){x/=1000;i++}return x.toFixed(x<10?2:1)+u[i]}
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function layerAt(y){let i=0;for(let k=0;k<LAYERS.length;k++)if(y>=LAYERS[k][1])i=k;return i}
+
+function freshTree(S){
+  S.world=(Math.random()*1e9)|0;S.found={};S.seen={};S.near={};S.depth=0;S.wl=0;S.wr=0;S.won=0;
+  S.leaves=S.trait==='leaf'?3:0;S.rootLv=0;S.orch=0;S.fruit=[];S.fruitAt=Date.now()+15000;S.dry=0;
+  S.roots=[[[TX,0],[TX,S.trait==='tap'?125:18]]];
+}
+function fresh(){const now=Date.now();const S={sap:120,seeds:0,trait:null,secrets:{},fossils:{},best:0,trees:0,tut:0,boostEnd:0,adReady:0,rushEnd:0,
+  season:'spring',next:'drought',sEnd:now+SEASON_MS,last:now,fruitHint:0};freshTree(S);return S}
+let S=fresh();
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)S=Object.assign(fresh(),s)}catch(e){}
+window.__S=()=>S;
+function save(){S.last=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+window.__save=save;
+
+// ---------- world ----------
+let items=[];
+function gen(seed){
+  const R=mulberry(seed),it=[];let id=0;
+  const ok=(x,y,r,p)=>it.every(o=>Math.hypot(o.x-x,o.y-y)>o.r+r+p);
+  const place=(t,y0,y1,a,b,ex)=>{for(let k=0;k<60;k++){const r=a+R()*(b-a),x=r+8+R()*(W-2*r-16),y=y0+r+R()*Math.max(1,y1-y0-2*r);
+    if(t==='rock'&&y<160&&Math.abs(x-TX)<55)continue;
+    if(ok(x,y,r,t==='rock'?12:14)){const o=Object.assign({id:id++,t,x,y,r},ex||{});it.push(o);return o}}};
+  it.push({id:id++,t:'spring',x:TX,y:1345,r:62});
+  it.push({id:id++,t:'water',x:TX+(R()<.5?-35:35),y:108,r:18,first:1});
+  for(let i=0;i<5;i++){const y0=Math.max(LAYERS[i][1],40),y1=i<4?LAYERS[i+1][1]:1265;
+    place('fossil',y0+30,y1,11,11,{f:i});
+    for(let k=0;k<(i===0?2:3);k++)place('water',y0,y1,15,22);
+    for(let k=0;k<6;k++)place('min',y0,y1,8,8);
+    for(let k=0;k<4+i*3;k++)place('rock',y0,y1,12,17+i*5);}
+  return it}
+function build(){items=gen(S.world)}
+build();
+
+// ---------- economy ----------
+const nSec=()=>Object.keys(S.secrets).length, nFos=()=>Object.keys(S.fossils).length;
+function waterBonus(){let b=0;for(const it of items)if(it.t==='water'&&S.found[it.id])b+=S.season==='drought'?(it.y<250?0:2):1;return b}
+function rate(base){const now=Date.now();let r=(1+S.leaves)*(1+.5*waterBonus())*(1+.25*S.seeds)*(1+.15*nSec())*(1+.1*nFos());
+  if(base)return r;if(S.season==='spring')r*=1.5;if(now<S.boostEnd)r*=2;if(now<S.rushEnd)r*=2;return r}
+const rootCost=y=>.4*Math.pow(1+Math.max(0,y)/250,2)*(S.season==='frost'?1.5:1)/(1+.2*S.rootLv);
+const rootSpeed=()=>70*(1+.15*S.rootLv);
+const COST={leaves:()=>20*Math.pow(1.4,S.leaves),rootLv:()=>30*Math.pow(1.45,S.rootLv),orch:()=>50*Math.pow(1.6,S.orch)};
+const fruitEvery=()=>25000/(1+.3*S.orch)/(S.season==='wind'?3:1);
+const seedGain=()=>Math.floor(S.depth/125)+(S.won?5:0);
+const payout=(y,k)=>k*Math.pow(1+y/100,1.5)*(1+.25*S.seeds);
+
+// offline earnings, honest 2-hour cap
+(function(){const away=Math.min(Date.now()-(S.last||Date.now()),7200000);if(away>60000){const g=rate(true)*away/1000;S.sap+=g;
+  setTimeout(()=>showModal(`<h2>Welcome back 🌳</h2><p>Your tree made <b class="keep">${n(g)} sap</b> while you were away${away>=7200000?' (that is the 2-hour max)':''}.</p><button class="big" onclick="closeModal()">Keep growing</button>`),300)}})();
+
+// ---------- canvas ----------
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+let dpr=1,sc=1,viewH=500,cam=-170,camT=-170;
+function resize(){const r=cv.getBoundingClientRect();dpr=Math.min(2,devicePixelRatio||1);cv.width=r.width*dpr;cv.height=r.height*dpr;sc=r.width/W;viewH=r.height/sc}
+addEventListener('resize',resize);resize();
+const clampCam=c=>Math.max(CAM_MIN,Math.min(BOTTOM-viewH+20,c));
+
+let drag=null,toastT=0;
+function toast(msg,ms){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),ms||1800)}
+const floats=[];function float(x,y,txt,c){floats.push({x,y,txt,c:c||'#9be15d',t:0})}
+function toWorld(e){const r=cv.getBoundingClientRect();return{sx:e.clientX-r.left,sy:e.clientY-r.top,x:(e.clientX-r.left)/sc,y:(e.clientY-r.top)/sc+cam}}
+
+const taps=[];
+cv.addEventListener('pointerdown',e=>{
+  const p=toWorld(e);
+  if(p.y<0){ // fruit
+    for(let i=S.fruit.length-1;i>=0;i--){const f=S.fruit[i];if(Math.hypot(f.x-p.x,f.y-p.y)<24){pick(i);return}}
+    return}
+  let best=null,bd=1e9;
+  S.roots.forEach((rt,ri)=>rt.forEach((pt,pi)=>{const d=Math.hypot(pt[0]-p.x,pt[1]-p.y);if(d<bd){bd=d;best=[ri,pi]}}));
+  let ri=best[0];const rt=S.roots[ri];
+  if(best[1]!==rt.length-1){S.roots.push([[rt[best[1]][0],rt[best[1]][1]]]);ri=S.roots.length-1}
+  drag={ri,sx:p.sx,sy:p.sy,water:0,min:0};cv.setPointerCapture(e.pointerId);
+});
+cv.addEventListener('pointermove',e=>{if(!drag)return;const p=toWorld(e);drag.sx=p.sx;drag.sy=p.sy});
+const endDrag=()=>{if(drag){const rt=S.roots[drag.ri];if(rt.length<2)S.roots.splice(drag.ri,1);drag=null;save()}};
+cv.addEventListener('pointerup',endDrag);cv.addEventListener('pointercancel',endDrag);
+document.getElementById('bUp').onclick=()=>camT=CAM_MIN;
+document.getElementById('bDn').onclick=()=>camT=clampCam(S.depth-viewH*.5);
+
+function pick(i){const f=S.fruit.splice(i,1)[0];const g=rate()*12*(S.season==='frost'?2:1);S.sap+=g;float(f.x,f.y,'+'+n(g),'#ffcf5a');
+  const now=Date.now();taps.push(now);while(taps.length&&now-taps[0]>3000)taps.shift();if(taps.length>=3)secret('frenzy')}
+
+function secret(id){if(S.secrets[id])return;S.secrets[id]=1;const s=SECRETS.find(x=>x[0]===id);
+  toast(`Secret found: ${s[1]}! +15% sap forever`,3000);uiDirty=1;save()}
+
+function collect(it){
+  S.found[it.id]=1;S.dry=0;
+  if(it.t==='water'){drag&&drag.water++;float(it.x,it.y,'💧 +50% sap','#5cc8ff');
+    if(S.season==='drought'&&it.y>=250)secret('deep');
+    if(drag&&drag.water>=2)secret('twin');
+    if(S.tut===0){S.tut=1;toast('Water! Your tree makes more sap now',2500)}}
+  else if(it.t==='min'){const g=payout(it.y,20)*(S.season==='glow'?3:1)*(it.lucky?3:1);S.sap+=g;float(it.x,it.y,'💎 +'+n(g),'#ffcf5a');
+    if(drag&&++drag.min>=3)secret('vein')}
+  else if(it.t==='fossil'){const f=FOSSILS[it.f];const g=payout(it.y,150);S.sap+=g;
+    if(!S.fossils[f[0]]){S.fossils[f[0]]=1;toast(`${f[1]} Fossil found: ${f[0]}! +10% sap forever`,3000)}else toast(`${f[1]} Another ${f[0]}: +${n(g)} sap`,2200);
+    float(it.x,it.y,'+'+n(g),'#ffcf5a');if(nFos()>=3)secret('hunter')}
+  else if(it.t==='spring'){S.won=1;const g=payout(it.y,2000);S.sap+=g;
+    showModal(`<h2>💧 You reached the Ancient Spring!</h2><p>Your tree drinks from the deepest water in the world: <b class="gain">+${n(g)} sap</b>.</p><p>Drop a seed now for <b class="gain">+5 bonus seeds</b>, and grow an even stronger tree.</p><button class="big" onclick="closeModal();tab('seed')">See my seed</button>`)}
+  uiDirty=1;
+}
+
+let lastT=performance.now(),lastSap=Date.now(),blockT=0,sapT=0;
+function step(dt){
+  const now=Date.now();
+  // sap (wall clock, so a backgrounded tab still earns)
+  const sdt=Math.min((now-lastSap)/1000,7200);lastSap=now;S.sap+=rate()*sdt;
+  // seasons
+  if(now>S.sEnd){S.season=S.next;const pool=Object.keys(SEAS).filter(k=>(!SEAS[k].u||S.best>=SEAS[k].u)&&k!==S.season);S.next=pool[(Math.random()*pool.length)|0]||'spring';S.sEnd=now+SEASON_MS;
+    toast(`${SEAS[S.season].i} ${SEAS[S.season].n}: ${SEAS[S.season].d}`,3200);uiDirty=1}
+  // fruit
+  if(S.season==='wind')S.fruit=S.fruit.filter(f=>now-f.b<6000);
+  if(now>S.fruitAt){S.fruitAt=now+fruitEvery();if(S.fruit.length<3){const c=canopy(),a=Math.random()*6.28,d=Math.random()*c.r*.8;S.fruit.push({x:TX+Math.cos(a)*d,y:c.y+Math.sin(a)*d*.7,b:now});
+    if(!S.fruitHint&&S.tut>=2){S.fruitHint=1;toast('🍎 Fruit! Tap it for a sap burst',3000)}}}
+  // root growth
+  if(drag){
+    const rt=S.roots[drag.ri],tip=rt[rt.length-1],tx=drag.sx/sc,ty=drag.sy/sc+cam;
+    const dx=tx-tip[0],dy=ty-tip[1],d=Math.hypot(dx,dy);
+    if(d>3){
+      const st=Math.min(d,rootSpeed()*dt),nx=Math.max(4,Math.min(W-4,tip[0]+dx/d*st)),ny=Math.max(2,Math.min(BOTTOM-4,tip[1]+dy/d*st));
+      const cost=st*rootCost(ny);
+      const rock=items.find(o=>o.t==='rock'&&Math.hypot(o.x-nx,o.y-ny)<o.r+2&&!(S.trait==='stone'&&o.r<18));
+      if(rock){if(now>blockT){blockT=now+2500;toast('🪨 Rock! Steer around it')}}
+      else if(S.sap<cost){if(now>blockT){blockT=now+2500;toast('Out of sap. Wait a moment, tap fruit, or grow Leaves')}}
+      else{S.sap-=cost;S.dry+=dt;
+        const prev=rt.length>1?rt[rt.length-2]:null;
+        if(prev&&Math.hypot(prev[0]-tip[0],prev[1]-tip[1])<6){tip[0]=nx;tip[1]=ny}else rt.push([nx,ny]);
+        if(ny>S.depth){S.depth=ny;if(ny>S.best){S.best=ny}uiDirty=1}
+        if(nx<14)S.wl=1;if(nx>W-14)S.wr=1;if(S.wl&&S.wr)secret('wide');
+        for(const it of items){if(it.t==='rock'||S.found[it.id])continue;const dd=Math.hypot(it.x-nx,it.y-ny);
+          if(dd<it.r+3)collect(it);
+          else if(dd<70&&!S.seen[it.id])S.seen[it.id]=1;
+          else if(it.t==='fossil'&&dd<130&&!S.near[it.id]){S.near[it.id]=1;toast('So close! Something old is buried nearby…',2500)}}
+        if(S.dry>30){S.dry=0;const a=Math.atan2(dy,dx),lx=nx+Math.cos(a)*45,ly=ny+Math.max(15,Math.sin(a)*45);
+          if(ly<BOTTOM-80&&lx>10&&lx<W-10){items.push({id:'L'+now,t:'min',x:lx,y:ly,r:9,lucky:1});S.seen['L'+now]=1;toast('🍀 Lucky break! A big find is just ahead',2500)}}
+      }
+    }
+    // camera follows the root tip; finger near the edge scrolls
+    const tsy=(tip[1]-cam)*sc,h=viewH*sc;
+    if(tsy>h*.7&&drag.sy>tsy-20)cam+=Math.max(60,rootSpeed())*dt;
+    else if(tsy<h*.2&&drag.sy<tsy+20&&cam>CAM_MIN)cam-=Math.max(60,rootSpeed())*dt;
+    cam=clampCam(cam);camT=cam;
+  }else cam+=(camT-cam)*Math.min(1,dt*6);
+}
+function canopy(){const L=Math.min(S.leaves,15);const th=60+L*3;return{y:-th-30-L,r:38+L*2.6,th}}
+
+// ---------- draw ----------
+const SKY={spring:['#5b7d96','#9fc1cf'],drought:['#c98b4a','#f3d08a'],frost:['#a9bccc','#e6eef3'],wind:['#56636b','#8b9aa1'],quake:['#6b4f4f','#b08f7a'],glow:['#1b1338','#3d2a6b']};
+const speck=[];{const R=mulberry(7);for(let i=0;i<500;i++)speck.push([R()*W,R()*BOTTOM,R()*2+.6,R()])}
+function draw(now){
+  ctx.setTransform(dpr*sc,0,0,dpr*sc,0,-cam*dpr*sc);
+  const y0=cam,y1=cam+viewH;
+  // sky
+  const sk=SKY[S.season]||SKY.spring;const g=ctx.createLinearGradient(0,-260,0,0);g.addColorStop(0,sk[0]);g.addColorStop(1,sk[1]);ctx.fillStyle=g;ctx.fillRect(0,-400,W,400);
+  // soil layers
+  LAYERS.forEach((L,i)=>{const a=L[1],b=i<5?LAYERS[i+1][1]:BOTTOM+50;if(b<y0||a>y1)return;ctx.fillStyle=L[2];ctx.fillRect(0,a,W,b-a);
+    ctx.fillStyle='#ffffff22';ctx.font='bold 11px system-ui';ctx.fillText(L[0].toUpperCase()+'  '+M(a)+' m',8,a+14)});
+  ctx.fillStyle='#00000026';for(const s of speck)if(s[1]>y0&&s[1]<y1){ctx.beginPath();ctx.arc(s[0],s[1],s[2],0,6.3);ctx.fill()}
+  // grass
+  ctx.fillStyle=S.season==='frost'?'#dfe9ee':S.season==='drought'?'#a59a4a':'#4f8a3a';ctx.fillRect(0,-6,W,8);
+  // items
+  const quake=S.season==='quake';
+  for(const it of items){if(it.y+it.r<y0-10||it.y-it.r>y1+10)continue;
+    if(it.t==='rock'){ctx.fillStyle='#8c8a86';ctx.beginPath();ctx.arc(it.x,it.y,it.r,0,6.3);ctx.fill();ctx.fillStyle='#b5b2ab';ctx.beginPath();ctx.arc(it.x-it.r*.3,it.y-it.r*.3,it.r*.4,0,6.3);ctx.fill();if(S.trait==='stone'&&it.r<18){ctx.strokeStyle='#3b3936';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(it.x-it.r*.6,it.y);ctx.lineTo(it.x+it.r*.5,it.y+it.r*.3);ctx.stroke()}}
+    else if(it.t==='water'){const dried=S.season==='drought'&&it.y<250;ctx.fillStyle=S.found[it.id]?(dried?'#9b8462':'#7fd6ff'):(dried?'#8a7356':'#2f86c9');
+      ctx.beginPath();ctx.ellipse(it.x,it.y,it.r*1.25,it.r*.8,0,0,6.3);ctx.fill();
+      if(!S.found[it.id]&&!dried){ctx.fillStyle='#ffffff55';ctx.beginPath();ctx.ellipse(it.x-it.r*.4,it.y-it.r*.3,it.r*.35,it.r*.18,0,0,6.3);ctx.fill()}
+      if(S.season==='drought'&&it.y>=250&&!S.found[it.id]){ctx.strokeStyle='#ffcf5a';ctx.lineWidth=2;ctx.stroke()}}
+    else if(it.t==='spring'){const gg=ctx.createRadialGradient(it.x,it.y,5,it.x,it.y,it.r*2.2);gg.addColorStop(0,S.won?'#c8f4ff':'#6fe3ff');gg.addColorStop(1,'#6fe3ff00');ctx.fillStyle=gg;ctx.beginPath();ctx.ellipse(it.x,it.y,it.r*2.6,it.r*1.1,0,0,6.3);ctx.fill();
+      ctx.fillStyle='#ffffffcc';ctx.font='bold 13px system-ui';ctx.textAlign='center';ctx.fillText(S.won?'Ancient Spring ✓':'ANCIENT SPRING',it.x,it.y+4);ctx.textAlign='left'}
+    else if(!S.found[it.id]){
+      if(S.seen[it.id]||quake){const tw=.6+.4*Math.sin(now/200+it.x);
+        if(it.t==='min'){ctx.save();ctx.translate(it.x,it.y);ctx.rotate(.785);ctx.fillStyle=it.lucky?'#7dff8a':(it.y>1000?'#c58bff':'#ffcf5a');ctx.globalAlpha=tw;ctx.fillRect(-6,-6,12,12);ctx.restore();ctx.globalAlpha=1}
+        else{ctx.font='20px serif';ctx.textAlign='center';ctx.globalAlpha=tw;ctx.fillText(FOSSILS[it.f][1],it.x,it.y+7);ctx.textAlign='left';ctx.globalAlpha=1}}
+      else if(it.t==='fossil'&&S.near[it.id]){ctx.strokeStyle='#ffcf5a';ctx.globalAlpha=.25+.2*Math.sin(now/250);ctx.lineWidth=2;ctx.beginPath();ctx.arc(it.x,it.y,26+6*Math.sin(now/300),0,6.3);ctx.stroke();ctx.globalAlpha=1}}
+  }
+  // roots
+  ctx.lineCap='round';ctx.lineJoin='round';
+  for(const pass of [0,1])for(const rt of S.roots){if(rt.length<2)continue;
+    for(let i=1;i<rt.length;i++){const a=rt[i-1],b=rt[i];if(Math.max(a[1],b[1])<y0-10||Math.min(a[1],b[1])>y1+10)continue;
+      const w=Math.max(2,7-i*.06-(rt[0][1]>30?2:0));ctx.strokeStyle=pass?'#e9d3ae':'#3a2414';ctx.lineWidth=pass?w:w+2.5;ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke()}}
+  if(drag){const rt=S.roots[drag.ri],t=rt[rt.length-1];ctx.fillStyle='#fff6';ctx.beginPath();ctx.arc(t[0],t[1],7+2*Math.sin(now/120),0,6.3);ctx.fill()}
+  // tree
+  if(y0<20){const c=canopy();
+    ctx.fillStyle='#5b3a1e';ctx.beginPath();ctx.moveTo(TX-9,2);ctx.lineTo(TX+9,2);ctx.lineTo(TX+5,-c.th);ctx.lineTo(TX-5,-c.th);ctx.fill();
+    const leaf=S.season==='frost'?'#9fbfa8':S.season==='drought'?'#8fa63a':S.season==='glow'?'#3a8a6a':'#3f8f3a';
+    ctx.fillStyle=leaf;[[0,0,1],[-.62,.22,.7],[.62,.22,.7],[-.3,-.42,.62],[.32,-.4,.6]].forEach(o=>{ctx.beginPath();ctx.arc(TX+o[0]*c.r,c.y+o[1]*c.r,c.r*o[2],0,6.3);ctx.fill()});
+    ctx.fillStyle='#ffffff18';ctx.beginPath();ctx.arc(TX-c.r*.3,c.y-c.r*.35,c.r*.45,0,6.3);ctx.fill();
+    ctx.font='20px serif';ctx.textAlign='center';for(const f of S.fruit){const bob=Math.sin(now/300+f.x)*1.5;ctx.fillText('🍎',f.x,f.y+7+bob)}ctx.textAlign='left';
+    if(S.season==='spring'){ctx.strokeStyle='#ffffff55';ctx.lineWidth=1;for(let i=0;i<30;i++){const x=(i*53+now/8)%W,y=-250+((i*97+now/3)%240);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-2,y+8);ctx.stroke()}}
+    if(S.season==='frost'){ctx.fillStyle='#fff';for(let i=0;i<30;i++){const x=(i*53+Math.sin(now/900+i)*20)%W,y=-250+((i*97+now/20)%240);ctx.beginPath();ctx.arc(x,y,1.6,0,6.3);ctx.fill()}}
+  }
+  // teach by showing: a hand drags from the trunk to the first water
+  if(S.tut===0&&!drag){const w=items.find(o=>o.first);const t=(now%2200)/2200,e=Math.min(1,t*1.3);const hx=TX+(w.x-TX)*e,hy=18+(w.y-18)*e;
+    ctx.setLineDash([5,6]);ctx.strokeStyle='#ffffffaa';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(TX,18);ctx.lineTo(w.x,w.y);ctx.stroke();ctx.setLineDash([]);
+    ctx.font='30px serif';ctx.globalAlpha=t>.9?1-(t-.9)*10:1;ctx.fillText('👆',hx-10,hy+28);ctx.globalAlpha=1}
+  // floats
+  ctx.font='bold 14px system-ui';ctx.textAlign='center';
+  for(let i=floats.length-1;i>=0;i--){const f=floats[i];f.t+=1/60;if(f.t>1.6){floats.splice(i,1);continue}ctx.globalAlpha=Math.min(1,1.6-f.t);ctx.fillStyle='#000a';ctx.fillText(f.txt,f.x+1,f.y-f.t*30+1);ctx.fillStyle=f.c;ctx.fillText(f.txt,f.x,f.y-f.t*30)}
+  ctx.globalAlpha=1;ctx.textAlign='left';
+  // depth readout (screen space)
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#000a';ctx.fillRect(8,viewH*sc-34,118,26);ctx.fillStyle='#fff';ctx.font='bold 13px system-ui';
+  ctx.fillText(`⬇ ${M(S.depth)} m  (best ${M(S.best)})`,14,viewH*sc-16);
+}
+
+// ---------- UI ----------
+let uiDirty=1,curTab='grow';
+const $=id=>document.getElementById(id);
+function tab(t){curTab=t;document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='p-'+t));uiDirty=1;renderPanes()}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
+function buy(k){const c=COST[k]();if(S.sap<c)return;S.sap-=c;S[k]++;if(k==='leaves'&&S.tut===1){S.tut=2}if(k==='orch')S.fruitAt=Math.min(S.fruitAt,Date.now()+fruitEvery());uiDirty=1;save();hud()}
+$('uLeaves').onclick=()=>buy('leaves');$('uRoots').onclick=()=>buy('rootLv');$('uOrch').onclick=()=>buy('orch');
+$('uAd').onclick=()=>{const now=Date.now();if(now<S.adReady)return;S.boostEnd=now+180000;S.adReady=now+300000;toast('☀️ Sunshine! 2x sap for 3 minutes',2500);save();hud()};
+function goal(){
+  if(S.tut===0)return['Drag a root down to the water 💧',0];
+  if(S.tut===1)return['Tap Leaves to make more sap 🍃',0];
+  if(S.won)return['You reached the Ancient Spring! Drop a seed for a stronger tree 🌰',1];
+  const li=layerAt(S.depth),nx=LAYERS[li+1],to=nx?nx[1]:1285,from=LAYERS[li][1];const p=(S.depth-from)/(to-from);
+  const name=nx?nx[0]:'the Ancient Spring';
+  return[`Reach ${name} (${M(to)} m)`+(p>=.85?' <span class="close">So close!</span>':''),p]}
+function hud(){
+  const now=Date.now();$('sap').textContent=n(S.sap);
+  const boosts=[];if(S.season==='spring')boosts.push('rain x1.5');if(now<S.boostEnd)boosts.push('sun x2');if(now<S.rushEnd)boosts.push('seed rush x2');
+  $('rate').textContent=`+${n(rate())}/s`+(boosts.length?' · '+boosts.join(', '):'');
+  const sec=Math.max(0,Math.ceil((S.sEnd-now)/1000)),locked=Object.keys(SEAS).filter(k=>SEAS[k].u&&S.best<SEAS[k].u).length;
+  $('season').innerHTML=`<b>${SEAS[S.season].i} ${SEAS[S.season].n}</b>${SEAS[S.season].d}<br>Next: ${SEAS[S.next].i} ${SEAS[S.next].n} in ${sec}s${locked?` · 🔒 ${locked} more deeper`:''}`;
+  const g=goal();$('goalT').innerHTML=g[0];$('goalB').style.width=Math.min(100,g[1]*100)+'%';
+  $('treeN').textContent='Tree '+(S.trees+1)+(S.trait?' · '+TRAITS[S.trait][0]:'');$('seedsN').textContent='🌰 '+S.seeds;
+  [['uLeaves','leaves',`Lv ${S.leaves}`],['uRoots','rootLv',`Lv ${S.rootLv}`],['uOrch','orch',`Lv ${S.orch}`]].forEach(([id,k,l])=>{const c=COST[k]();const b=$(id);b.disabled=S.sap<c;b.querySelector('.cost').textContent=`${l} · ${n(c)}`});
+  $('uLeaves').classList.toggle('pulse',S.tut===1);
+  const ad=$('uAd');ad.disabled=now<S.adReady;ad.querySelector('.cost').textContent=now<S.boostEnd?`${Math.ceil((S.boostEnd-now)/1000)}s left`:now<S.adReady?`ready in ${Math.ceil((S.adReady-now)/60000)}m`:'Free';
+  $('bUp').classList.toggle('ripe',S.fruit.length>0&&cam>-60);$('bUp').textContent=S.fruit.length>0&&cam>-60?'🍎':'🌳';
+  $('tabSeed').innerHTML='Seed'+(S.depth>=250?'<span class="dot"></span>':'');
+}
+function renderPanes(){
+  if(curTab==='seed'){const ok=S.depth>=250,gain=seedGain(),nextAt=(Math.floor(S.depth/125)+1)*125;
+    $('p-seed').innerHTML=`<div class="card"><h3>🌰 Drop a seed</h3>Your tree drops a seed and a new, stronger tree grows in fresh soil.
+      <ul><li class="keep">Keep: seeds, fossils, secrets, best depth</li><li class="gain">Gain: +${gain} seed${gain===1?'':'s'} (each +25% sap forever)</li><li class="gain">Gain: pick a trait, a head start of sap, and a 3-minute Seed Rush (2x sap)</li><li class="reset">Fresh start: this tree's roots, Leaves, Root tips and Fruit</li></ul>
+      ${ok?`<small>Dig to ${M(nextAt)} m for +1 more seed.</small>`:`<small>Reach Clay (10 m) to drop your first seed. You are at ${M(S.depth)} m.</small>`}</div>
+      <button class="big" ${ok?'':'disabled'} onclick="openSeed()">${ok?'Drop a seed 🌰':'🔒 Reach Clay first'}</button>`}
+  if(curTab==='secrets'){
+    $('p-secrets').innerHTML=`<div class="card"><h3>Secrets (${nSec()}/6) · each +15% sap forever</h3>${SECRETS.map(s=>`<div class="sec"><span class="i">${S.secrets[s[0]]?s[2]:'❔'}</span><div>${S.secrets[s[0]]?'<b>'+s[1]+'</b>':'<b>???</b>'}<small>Clue: ${s[3]}</small></div></div>`).join('')}</div>
+      <div class="card"><h3>Fossils (${nFos()}/5) · each +10% sap forever</h3>${FOSSILS.map((f,i)=>`<div class="sec"><span class="i">${S.fossils[f[0]]?f[1]:'❔'}</span><div><b>${S.fossils[f[0]]?f[0]:'???'}</b><small>Buried in ${LAYERS[i][0]}</small></div></div>`).join('')}</div>
+      <div class="card"><h3>Seasons</h3>${Object.keys(SEAS).map(k=>{const s=SEAS[k],lk=s.u&&S.best<s.u;return`<div class="sec"><span class="i">${lk?'🔒':s.i}</span><div><b>${lk?'???':s.n}</b><small>${lk?'Unlocks at '+M(s.u)+' m':s.d}</small></div></div>`}).join('')}</div>`}
+}
+let pickTrait=null;
+function openSeed(){pickTrait=S.trait||'tap';const gain=seedGain();
+  const draw=()=>{$('mbox').innerHTML=`<h2>🌰 Drop a seed</h2>
+   <p class="keep">✓ You keep: ${S.seeds} seeds, ${nFos()} fossils, ${nSec()} secrets, best depth ${M(S.best)} m</p>
+   <p class="gain">＋ You gain: ${gain} new seeds (sap x${(1+.25*(S.seeds+gain)).toFixed(2)} total), ${n(100*(1+S.seeds+gain))} sap to start, 3-minute Seed Rush</p>
+   <p class="reset">↺ Fresh soil with new treasures. Leaves, Root tips and Fruit start over.</p>
+   <b>Pick a trait for the new tree:</b>
+   ${Object.keys(TRAITS).map(k=>`<button class="trait ${pickTrait===k?'on':''}" data-k="${k}">${TRAITS[k][0]}<small>${TRAITS[k][1]}</small></button>`).join('')}
+   <button class="big" id="plant" style="margin-top:8px">Plant the seed</button>
+   <button class="trait" style="text-align:center" onclick="closeModal()">Not yet</button>`;
+   $('mbox').querySelectorAll('.trait[data-k]').forEach(b=>b.onclick=()=>{pickTrait=b.dataset.k;draw()});
+   $('plant').onclick=plant};
+  draw();$('modal').classList.add('on')}
+function plant(){S.seeds+=seedGain();S.trait=pickTrait;S.trees++;freshTree(S);S.sap=100*(1+S.seeds);S.rushEnd=Date.now()+180000;build();cam=camT=-170;closeModal();tab('grow');
+  toast(`🌱 Tree ${S.trees+1} sprouts! Seed Rush: 2x sap for 3 min`,3200);save()}
+function showModal(h){$('mbox').innerHTML=h;$('modal').classList.add('on')}
+function closeModal(){$('modal').classList.remove('on')}
+
+// ---------- loop ----------
+let uiT=0,saveT=Date.now();
+function loop(t){const dt=Math.min(.05,(t-lastT)/1000);lastT=t;step(dt);draw(Date.now());
+  if(t-uiT>200){uiT=t;hud();if(uiDirty){uiDirty=0;renderPanes()}}
+  if(Date.now()-saveT>5000){saveT=Date.now();save()}
+  requestAnimationFrame(loop)}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
+addEventListener('pagehide',save);
+requestAnimationFrame(loop);
+</script>
+<a href="https://form.jotform.com/263439363302051" target="_blank" rel="noopener" style="position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:40;font:600 13px system-ui,sans-serif;color:#fff;background:#16403e;border:1px solid #3fd0c9;border-radius:20px;padding:10px 14px;text-decoration:none;box-shadow:0 2px 8px #0006">Send feedback</a>
+<script src="../updates.js" data-version="1" data-save="droot-save-v1"></script><script src="../track.js"></script><script src="/install.js" data-name="Deep Root"></script>
+</body>
+</html>
