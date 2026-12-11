@@ -1,0 +1,29 @@
+name = "hb-game-builder"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+MODEL = "claude-opus-5-5"     # model that writes the games
+EFFORT = "low"                # low = faster builds; medium/high = smarter but slower and pricier
+DAILY_PER_PLAYER = "15"       # builds each player gets per day (UTC)
+DAILY_TOTAL = "120"           # builds across everyone per day, a hard cost ceiling
+
+# Secrets (set by the GitHub deploy workflow, never committed):
+#   ANTHROPIC_API_KEY  - Claude API key. If missing, the builder runs in demo mode with a canned game.
+#   ACCESS_CODE        - the family "builder code" a new player needs to join (comma-separate several)
+#   ADMIN_KEY          - password for the admin dashboard (Gary and Erik)
+
+[[d1_databases]]
+binding = "DB"
+database_name = "hb-game-builder"
+database_id = "00000000-0000-0000-0000-000000000000"  # filled in by the deploy workflow
+migrations_dir = "migrations"
+
+[[durable_objects.bindings]]
+name = "RUNNER"
+class_name = "BuildRunner"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["BuildRunner"]
