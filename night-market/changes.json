@@ -1,6 +1,14 @@
 {
-  "version": 5,
+  "version": 6,
   "log": [
+    {
+      "v": 6,
+      "title": "Easier first minute",
+      "date": "2026-12-11",
+      "items": [
+        "New players see a tapping hand on the first stall that shows how to serve. It goes away after your first tap."
+      ]
+    },
     {
       "v": 5,
       "title": "Market secrets",
