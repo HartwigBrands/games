@@ -1,6 +1,18 @@
 {
-  "version": 5,
+  "version": 6,
   "log": [
+    {
+      "v": 6,
+      "title": "Erik found a loophole",
+      "date": "2026-12-11",
+      "items": [
+        "Thanks to Erik for breaking the game: holding the light on ships made everything an easy chain. That's fixed.",
+        "Hold your finger down to brighten and herd. The lamp heats up while held, and when it overheats it has to cool before it works again (watch the meter, bottom left).",
+        "Keep a ship in the light too long and it gets dazzled and veers off course, so herd in short nudges.",
+        "The gap in the rocks drifts slowly up and down, and ships drift as they sail, so one fixed aim can't catch them all.",
+        "When you let go, the light dims and only your Apprentice keeper can guide ships."
+      ]
+    },
     {
       "v": 5,
       "title": "New coasts feel like a reward",
