@@ -121,6 +121,8 @@ textarea:focus,input:focus{border-color:var(--acc)}
 .vrow.cur{border-color:var(--acc)}
 .vrow b{font-family:var(--mono);color:var(--acc2)}
 .vrow p{margin:4px 0 0;font-size:13px;color:var(--dim)}
+.codebig{font:800 30px var(--mono);color:var(--acc2);text-align:center;letter-spacing:2px;margin:12px 0;user-select:text;-webkit-user-select:text}
+.hubst{font-size:13px;color:var(--acc2);margin-top:6px}.shtag{color:#6bc5ff!important}
 .toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%);z-index:40;background:var(--acc2);color:#1a1405;font-weight:700;padding:10px 16px;border-radius:20px;font-size:14px;max-width:90vw;text-align:center}
 </style></head>
 <body>
@@ -140,7 +142,7 @@ textarea:focus,input:focus{border-color:var(--acc)}
 </section>
 
 <section id="home" class="scr">
-  <div class="prof"><canvas id="pav" width="8" height="8"></canvas><div style="flex:1;min-width:0"><b id="hi">Hi!</b><span>Signed in · your name + code work on any device</span></div><button class="btn ghost sm" id="outBtn">Switch</button></div>
+  <div class="prof"><canvas id="pav" width="8" height="8"></canvas><div style="flex:1;min-width:0"><b id="hi">Hi!</b><span id="starsLine">Signed in · your name + code work on any device</span></div><button class="btn ghost sm" id="outBtn">Switch</button></div>
   <div class="body">
     <div class="tab on" id="tab-games">
       <div class="th"><h2>My Games</h2><span id="slots" class="slots"></span></div>
@@ -153,10 +155,15 @@ textarea:focus,input:focus{border-color:var(--acc)}
       <p class="sub" id="newInfo"></p>
       <button class="btn newg" id="newBtn">✨ Start a new game</button>
       <p class="sub"><span id="quota"></span></p>
+      <h2 style="margin-top:22px">Build with a friend</h2><p class="sub">Got a code from a friend? Join their game and help make it better.</p>
+      <button class="btn ghost" id="joinBtn" style="width:100%">🤝 Join a friend's game</button>
     </div>
     <div class="tab" id="tab-me">
       <h2>My Badges</h2>
       <div id="badgeRow" class="badges"></div>
+      <h2>⭐ Builder Stars</h2><p class="sub" id="starInfo"></p>
+      <button class="btn ghost" id="slotBtn" style="width:100%;margin-bottom:10px"></button>
+      <button class="btn ghost" id="hubBtn" style="width:100%;margin-bottom:18px">🌟 Player Games hub &amp; Top Games</button>
       <h2>Ideas</h2>
       <button class="btn ghost" id="sugBtn" style="width:100%;margin-bottom:16px">💡 Idea to make Game Builder better</button>
       <div data-install-slot></div>
@@ -199,6 +206,12 @@ textarea:focus,input:focus{border-color:var(--acc)}
   <div class="row"><button class="btn ghost" id="sugCancel">Cancel</button><button class="btn" id="sugGo" style="flex:1">Send my idea ▸</button></div>
 </div></div>
 
+<div class="sheet" id="shareSheet"><div class="in">
+  <h3 id="shTitle">Share</h3>
+  <div id="shBody"></div>
+  <button class="btn ghost" id="shClose" style="width:100%;margin-top:10px">Close</button>
+</div></div>
+
 <div class="sheet" id="verSheet"><div class="in">
   <h3>Your versions</h3>
   <p class="sub" style="margin-bottom:10px">Tap one to play it. Your next change builds from the one you're playing.</p>
@@ -217,11 +230,11 @@ textarea:focus,input:focus{border-color:var(--acc)}
    - Each request carries how long the player spent in the app since the last request. */
 var FORM='263445001970048';
 var F={rid:'q2_textbox0',folder:'q19_playerFolder',nick:'q3_textbox1',kind:'q4_textbox2',game:'q5_textbox3',base:'q6_textbox4',about:'q7_textarea5',extra:'q8_textarea6',request:'q9_textarea7',hero:'q10_textbox8',action:'q11_textbox9',rating:'q12_textbox10',play:'q13_textbox11',app:'q14_textbox12',sessions:'q15_textbox13',device:'q16_textbox14',ver:'q17_textbox15'};
-var APP_VER='7', DAILY=10;
+var APP_VER='8', DAILY=10;
 var $=function(id){return document.getElementById(id)};
 var store={get:function(k){try{return JSON.parse(localStorage.getItem('gb-'+k))}catch(e){return null}},set:function(k,v){try{localStorage.setItem('gb-'+k,JSON.stringify(v))}catch(e){}},del:function(k){try{localStorage.removeItem('gb-'+k)}catch(e){}}};
 var ua=navigator.userAgent, DEVICE=/Android/i.test(ua)?'Android':/iPhone|iPod/i.test(ua)?'iPhone':(/iPad/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1))?'iPad':/Mobi/i.test(ua)?'Other phone':'Computer';
-var S={me:store.get('me'),data:null,game:null,ver:null,mode:'menu',crashMsg:null};
+var S={me:store.get('me'),data:null,game:null,ver:null,mode:'menu',crashMsg:null,shared:{}};
 
 function toast(t){var d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(function(){d.remove()},3600)}
 function show(id){document.querySelectorAll('.scr').forEach(function(s){s.classList.toggle('on',s.id===id)});
@@ -233,12 +246,15 @@ function sha(s){return crypto.subtle.digest('SHA-256',new TextEncoder().encode(s
 function load(){
   if(!S.me)return Promise.reject(new Error('no player'));
   return fetch('games/'+S.me.folder+'/index.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():{games:[]}},function(){return S.data||{games:[]}})
-    .then(function(d){d.games=d.games||[];S.data=d;settlePending();return d});
+    .then(function(d){d.games=d.games||[];S.data=d;
+      var sh=(d.shared||[]).map(function(x){return fetch('games/'+x.folder+'/index.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null},function(){return null}).then(function(o){if(o)S.shared[x.folder]=o})});
+      return Promise.all(sh).then(function(){settlePending();return d})});
 }
 function pending(){return store.get('pending-'+S.me.folder)||[]}
 function setPending(p){store.set('pending-'+S.me.folder,p)}
 function settlePending(){
   var done={},fail={};S.data.games.forEach(function(g){(g.versions||[]).forEach(function(v){if(v.rid)done[v.rid]={g:g,v:v}})});(S.data.failed||[]).forEach(function(f){fail[f.rid]=f});
+  sharedGames().forEach(function(g){(g.versions||[]).forEach(function(v){if(v.rid)done[v.rid]={g:g,v:v}})});
   var left=[],ready=[];pending().forEach(function(p){if(done[p.rid])ready.push(done[p.rid]);else if(fail[p.rid])toast('The builder couldn\'t do one request: '+(fail[p.rid].reason||'try asking a different way'));else left.push(p)});
   setPending(left);
   ready.forEach(function(x){readyBanner(x.g,x.v)});
@@ -259,8 +275,12 @@ var BADGES=[
   ['v5','⭐','Version 5','One game reached version 5.',function(s){return s.maxN>=5}],
   ['two','🎲','Game Studio','You have 2 different games.',function(s){return s.games>=2}],
   ['bug','🐞','Bug Squasher','You asked the builder to fix a bug.',function(s){return s.bugs>=1}],
-  ['critic','🏆','Game Critic','You rated 5 versions.',function(s){return s.ratings>=5}]];
-function builderStats(){var d=S.data||{games:[]},s={versions:0,upgrades:0,maxN:0,games:d.games.length,bugs:0,ratings:0};
+  ['critic','🏆','Game Critic','You rated 5 versions.',function(s){return s.ratings>=5}],
+  ['hub','🌟','Hub Star','One of your games made the HB Games hub!',function(s){return s.hub>=1}],
+  ['collab','🤝','Collab Crew','You built a game with a friend.',function(s){return s.collab>=1}],
+  ['pick','🏅','Staff Pick','Gary and Erik picked your game!',function(s){return s.picks>=1}],
+  ['top3','🥇','Top 3','Your game hit the Top 3 on the hub.',function(s){return s.top3>=1}]];
+function builderStats(){var d=S.data||{games:[]},aw=d.awards||{},s={versions:0,upgrades:0,maxN:0,games:d.games.length,bugs:0,ratings:0,hub:aw.hub||0,collab:aw.collab||0,picks:aw.picks||0,top3:aw.top3||0};
   d.games.forEach(function(g){(g.versions||[]).forEach(function(v){s.versions++;if(v.n>1)s.upgrades++;if(v.n>s.maxN)s.maxN=v.n;if(/bug|crash|broke|fix/i.test(v.request||''))s.bugs++;if(v.rating)s.ratings++})});return s}
 function newBadges(){var have=store.get('badges-'+S.me.folder)||[],st=builderStats(),got=[];
   BADGES.forEach(function(b){if(have.indexOf(b[0])<0&&b[4](st)){have.push(b[0]);got.push(b)}});store.set('badges-'+S.me.folder,have);return got}
@@ -385,7 +405,7 @@ function signIn(returning){
 
 var ACTIONS=['Jump','Shoot','Collect stuff','Race','Dodge','Fly','Build','Fight monsters','Solve puzzles'];
 function newGameChat(first){
-  if(!first&&slotsUsed()>=MAXG)return toast('All '+MAXG+' game slots are used. Make one of your games better instead!');
+  if(!first&&slotsUsed()>=maxG())return toast('All '+maxG()+' game slots are used. Make one of your games better instead!');
   if(todayCount()>=DAILY)return toast('You\'ve sent '+DAILY+' requests today. Come back tomorrow!');
   show('chat');if(!first)$('log').innerHTML='';var g={};
   say(first?'What\'s your game about?':'New game! What\'s this one about?','Anything goes. A cat surfing on lava, a robot soccer match, a cookie escaping the kitchen…')
@@ -415,7 +435,8 @@ $('bplayBtn').onclick=function(){if(S.ver)playVersion(S.ver)};
 $('bbackBtn').onclick=function(){loadHome()};
 
 // ---------- home ----------
-var MAXG=3;
+function maxG(){return Math.min(5,(S.data&&S.data.slots)||3)}
+function sharedGames(){var out=[];((S.data&&S.data.shared)||[]).forEach(function(x){var o=S.shared[x.folder];if(!o)return;(o.games||[]).forEach(function(g){if(g.id===x.game){g._owner=x.folder;g._by=o.nickname||x.by;out.push(g)}})});return out}
 function tab(t){document.querySelectorAll('.tabs button').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-t')===t)});
   document.querySelectorAll('#home .tab').forEach(function(e){e.classList.toggle('on',e.id==='tab-'+t)})}
 document.querySelectorAll('.tabs button').forEach(function(b){b.onclick=function(){tab(b.getAttribute('data-t'))}});
@@ -424,22 +445,24 @@ function loadHome(){show('home');$('hi').textContent=S.me.nickname;pixelIcon($('
 function renderHome(){
   var d=S.data||{games:[]},gl=$('glist'),pl=$('pendList');gl.innerHTML='';pl.innerHTML='';$('emptyNew').innerHTML='';
   pending().forEach(function(p){var e=document.createElement('div');e.className='pend';e.textContent='⏳ In the build shop: '+(p.label||'your request');pl.appendChild(e)});
-  var used=slotsUsed(),full=used>=MAXG;
-  $('slots').textContent=used+' of '+MAXG+' game slots used';
+  var used=slotsUsed(),full=used>=maxG();
+  $('slots').textContent=used+' of '+maxG()+' game slots used';
   if(!d.games.length){var p=document.createElement('p');p.className='sub';p.textContent=pending().length?'Your first game is being built. It shows up here when it\'s ready.':'No games yet. Let\'s make your first one!';gl.appendChild(p);
     if(!pending().length){var nb=document.createElement('button');nb.className='btn newg';nb.textContent='✨ Build my first game';nb.onclick=function(){newGameChat(false)};$('emptyNew').appendChild(nb)}}
-  d.games.slice().sort(function(a,b){return(b.updated||'')>(a.updated||'')?1:-1}).forEach(function(g){
+  d.games.slice().sort(function(a,b){return(b.updated||'')>(a.updated||'')?1:-1}).concat(sharedGames()).forEach(function(g){
     var vs=g.versions||[],n=vs.length?vs[vs.length-1].n:0,wait=pending().some(function(p){return p.game===g.id});
     var c=document.createElement('div');c.className='gcard';
-    c.innerHTML='<div class="top2"><canvas width="8" height="8"></canvas><div style="flex:1;min-width:0"><b></b><span></span></div></div><div class="acts"><button class="btn pl">▶ Play</button>'+(vs.length>1?'<button class="btn ghost vv">Versions ('+vs.length+')</button>':'')+'</div>';
+    c.innerHTML='<div class="top2"><canvas width="8" height="8"></canvas><div style="flex:1;min-width:0"><b></b><span></span></div></div><div class="acts"><button class="btn pl">▶ Play</button>'+(vs.length>1?'<button class="btn ghost vv">Versions ('+vs.length+')</button>':'')+(g._owner?'':'<button class="btn ghost sh" style="flex:0 0 auto">🌟 Share</button>')+'</div>';
     pixelIcon(c.querySelector('canvas'),g.id);c.querySelector('b').textContent=g.title||'My game';
-    c.querySelector('span').textContent='Version '+n+(wait?' · next version in the build shop':' · tap Play, then "Make it better"');
+    c.querySelector('span').textContent=(g._owner?'🤝 '+g._by+'\'s game · ':'')+'Version '+n+(wait?' · next version in the build shop':' · tap Play, then "Make it better"');if(g._owner)c.querySelector('span').className='shtag';
+    var hs=hubStatus(g);if(hs){var h2=document.createElement('div');h2.className='hubst';h2.textContent=hs;c.querySelector('.top2 div').appendChild(h2)}
+    var shb=c.querySelector('.sh');if(shb)shb.onclick=function(){openShare(g)};
     c.querySelector('.pl').onclick=function(){S.game=g;if(vs.length)playVersion(vs[vs.length-1])};
     var vv=c.querySelector('.vv');if(vv)vv.onclick=function(){S.game=g;S.ver=vs[vs.length-1];showVersions()};
     gl.appendChild(c)});
-  $('newInfo').textContent=full?'All '+MAXG+' game slots are used. Make one of your games even better instead: open it and tap "Make it better".':'You have '+(MAXG-used)+' of '+MAXG+' game slots free. Tell me a new idea and I\'ll build version 1.';
+  $('newInfo').textContent=full?'All '+maxG()+' game slots are used. Make one of your games even better instead: open it and tap "Make it better".':'You have '+(maxG()-used)+' of '+maxG()+' game slots free. Tell me a new idea and I\'ll build version 1.';
   $('newBtn').disabled=full;
-  renderBadges();var left=DAILY-todayCount();$('quota').textContent=left+' request'+(left===1?'':'s')+' left today';
+  renderStars();renderBadges();var left=DAILY-todayCount();$('quota').textContent=left+' request'+(left===1?'':'s')+' left today';
 }
 function lastN(g){var vs=g.versions||[];return vs.length?vs[vs.length-1].n:0}
 function pixelIcon(cv,seed){var x=cv.getContext('2d'),h=0;for(var i=0;i<seed.length;i++)h=(h*31+seed.charCodeAt(i))|0;
@@ -456,7 +479,7 @@ function playVersion(v,fresh){
   S.ver=v;S.crashMsg=null;$('crash').style.display='none';show('play');$('notesBox').classList.remove('on');showNotesCount();
   $('ptitle').textContent=S.game.title||'My game';$('verBtn').textContent='v'+v.n;var left=DAILY-todayCount();$('pleft').textContent=left+' requests\nleft today';
   $('game').srcdoc='<body style="background:#000"></body>';
-  fetch('games/'+S.me.folder+'/'+v.file+'?_='+(v.built||''),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(html){
+  fetch('games/'+(S.game._owner||S.me.folder)+'/'+v.file+'?_='+(v.built||''),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(html){
     if(S.ver===v){$('game').srcdoc=wrap(html);setTimeout(function(){try{$('game').focus()}catch(e){}},300)}}).catch(function(){toast('Couldn\'t load that version. Check your internet.')});
   setTimeout(shopNote,1200);
   if(fresh&&v.notes)setTimeout(function(){toast(v.notes.length>160?v.notes.slice(0,157)+'…':v.notes)},400);
@@ -492,7 +515,7 @@ $('sugGo').onclick=function(){var v=$('sug').value.trim();if(v.length<4)return $
   send('suggest',{request:v.slice(0,600)});bump();$('sugSheet').classList.remove('on');toast('💡 Thanks! Gary and Erik will check out your idea.')};
 $('fbGo').onclick=function(){
   var req=$('fb').value.trim();if(!req){$('fb').focus();return toast('Tell me what to change first.')}
-  var id=queue('change',{game:S.game.id,base:S.ver.n,request:req,rating:rated||''},(S.game.title||'Your game')+': '+req);
+  var id=queue('change',{game:S.game.id,base:S.ver.n,request:req,rating:rated||'',about:S.game._owner?'owner:'+S.game._owner:''},(S.game.title||'Your game')+': '+req);
   if(!id)return;store.del(nkey());$('notes').value='';$('ncount').textContent='';$('notesBox').classList.remove('on');$('fbSheet').classList.remove('on');toast('📨 Sent to the build shop! Keep playing. I\'ll celebrate with you when version '+(lastN(S.game)+1)+' is ready.');var lf=DAILY-todayCount();$('pleft').textContent=lf+' requests\nleft today';setTimeout(shopNote,3800);
 };
 function showVersions(){
@@ -509,12 +532,40 @@ function showVersions(){
 $('verBtn').onclick=showVersions;
 $('verClose').onclick=function(){$('verSheet').classList.remove('on')};
 
+// ---------- hub, collab, stars ----------
+function hubStatus(g){var h=(S.data&&S.data.hub||{})[g.id],sent=store.get('hubsent-'+S.me.folder+'-'+g.id);
+  if(h&&h.status==='live')return '🌟 On the HB Games hub (v'+h.v+')'+(h.pick?' · 🏅 Staff Pick':'')+(h.rank?' · #'+h.rank+' on Top Games':'');
+  if(h&&h.status==='pending'||sent&&!(h&&h.status))return '⏳ Waiting for Gary and Erik to approve it for the hub';
+  if(h&&h.status==='rejected')return 'Not on the hub yet: '+(h.note||'make it better and try again');return ''}
+function renderStars(){var st=(S.data&&S.data.stars)||0,sl=maxG();$('starsLine').textContent='⭐ '+st+' Builder Stars · '+sl+' game slots';
+  $('starInfo').textContent='You have '+st+' ⭐. Earn stars: +5 for every new version, +50 when your game makes the hub, +25 for a Staff Pick, +10 for building with a friend, +100 for a Top 3 week.';
+  var b=$('slotBtn');if(sl>=5){b.textContent='🔓 All 5 game slots unlocked';b.disabled=true}else{b.textContent='🔓 Unlock game slot #'+(sl+1)+' for 150 ⭐';b.disabled=st<150}}
+$('slotBtn').onclick=function(){if(todayCount()>=DAILY)return toast('No requests left today.');send('unlock',{request:'Unlock game slot '+(maxG()+1)});bump();toast('🔓 Sent! Your new slot opens after the next builder check.')};
+$('hubBtn').onclick=function(){location.href='hub/'};
+function sheet(title,html){$('shTitle').textContent=title;$('shBody').innerHTML=html;$('shareSheet').classList.add('on')}
+$('shClose').onclick=function(){$('shareSheet').classList.remove('on')};
+function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function openShare(g){var n=lastN(g),hs=hubStatus(g),code=store.get('collab-'+g.id),eds=(g.editors||[]).map(function(e){return esc(e.nick)}).join(', ');
+  sheet('🌟 Share '+(g.title||'your game'),
+   '<p class="sub" style="margin-bottom:8px"><b>HB Games hub.</b> Send your game to the hub so everyone can play it. Gary and Erik check it first. Nobody else can change it there, only you and friends you invite.</p>'+
+   (hs?'<p class="hubst" style="margin:0 0 10px">'+esc(hs)+'</p>':'')+
+   '<button class="btn" id="hubGo" style="width:100%;margin-bottom:18px">🌟 Send version '+n+' to the hub</button>'+
+   '<p class="sub" style="margin-bottom:8px"><b>Build with a friend.</b> Make a code and tell your friend in person. They tap "Join a friend\'s game" and can ask for changes too.'+(eds?' Building with: '+eds+'.':'')+'</p>'+
+   (code?'<div class="codebig">'+esc(code)+'</div><p class="sub" style="text-align:center">Your friend types this code. It works after the next builder check.</p>':'<button class="btn ghost" id="invGo" style="width:100%">🤝 Make an invite code</button>'));
+  $('hubGo').onclick=function(){if(todayCount()>=DAILY)return toast('No requests left today.');send('hubsubmit',{game:g.id,base:n,request:'Put '+(g.title||'my game')+' v'+n+' on the hub'});bump();store.set('hubsent-'+S.me.folder+'-'+g.id,n);$('shareSheet').classList.remove('on');toast('🌟 Sent! Gary and Erik will check it. You get 50 ⭐ if it makes the hub.');renderHome()};
+  var ig=$('invGo');if(ig)ig.onclick=function(){if(todayCount()>=DAILY)return toast('No requests left today.');
+    var W=['FOX','OWL','BEAR','STAR','ROCK','WAVE','MOON','JET','GEM','ZAP','FROG','COMET'],a=new Uint32Array(2);crypto.getRandomValues(a);var c=W[a[0]%W.length]+'-'+String(1000+a[1]%9000);
+    sha('hb-collab:'+c).then(function(h){send('invite',{game:g.id,extra:h,request:'Invite a friend to build '+(g.title||'')});bump();store.set('collab-'+g.id,c);openShare(g)})}}
+$('joinBtn').onclick=function(){sheet('🤝 Join a friend\'s game','<p class="sub">Type the code your friend gave you, like FOX-1234.</p><div class="row" style="margin-bottom:10px"><input id="jCode" maxlength="12" autocomplete="off" autocapitalize="characters" placeholder="FOX-1234"></div><button class="btn" id="jGo" style="width:100%">Join ▸</button>');
+  $('jGo').onclick=function(){var c=$('jCode').value.trim().toUpperCase().replace(/\s+/g,'');if(!/^[A-Z]{2,6}-?\d{4}$/.test(c))return $('jCode').focus();if(c.indexOf('-')<0)c=c.replace(/(\d{4})$/,'-$1');
+    if(todayCount()>=DAILY)return toast('No requests left today.');send('join',{extra:c,request:'Join with a code'});bump();$('shareSheet').classList.remove('on');toast('🤝 Sent! Your friend\'s game shows up in My Games after the next builder check.')}};
+
 // ---------- start ----------
 welcome();
 if(S.me)load().catch(function(){});
 </script>
 <script src="mic.js?v=7"></script>
 <script>if(window.addMic){document.getElementById("fbRow").appendChild(addMic(document.getElementById("fb"),{label:true}));document.getElementById("sugRow").appendChild(addMic(document.getElementById("sug"),{label:true}));document.getElementById("notesRow").appendChild(addMic(document.getElementById("notes")))}</script>
-<script src="/updates.js" data-version="7"></script>
+<script src="/updates.js" data-version="8"></script>
 <script src="/install.js" data-name="Game Builder"></script>
 </body></html>

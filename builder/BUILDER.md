@@ -112,3 +112,41 @@ Players are mostly kids (about 6 to 14) and family, on phones held in portrait.
   next. Use their nickname sometimes.
 - Test each file before publishing: open it in headless Chromium (Playwright), tap to start,
   run a few seconds, and confirm no page errors.
+
+## Hub, collab and Builder Stars (Gary, 2026-12-11)
+
+Gary's rule: players may send their games to the HB Games hub, but only with Gary's or Erik's
+approval. A hub game is a play-only copy. Only its maker, and friends the maker invited, can change it.
+
+- `hubsubmit` (player taps 🌟 Share): Game ID + Base Version = the version to publish. Only the
+  game's owner folder can submit. Add a `pending` item to `builder/app-changes.json` with
+  `area: "hub"`, `by` = nickname, `request` = "Put <title> v<n> on the HB Games hub",
+  `play` = "games/<folder>/<file>" (the dashboard shows a ▶ Play it button), `title`, plus
+  `hub: {folder, game, v}`. Set the owner's index.json `hub[<game>] = {status:"pending", v}`.
+  Post a one-line heads-up in the Game Builder thread.
+- `approve` / `reject` on a hub item (valid team code): approve = copy the file to
+  `builder/hub/g/<folder>-<game>.html`, add or update the entry in `builder/hub/hub.json`
+  `{hid, folder, game, v, title, by, collab:[nicks], file:"g/<...>.html", approved, approved_by, pick}`,
+  set the owner's `hub[<game>].status = "live"`, give +50 stars (first time per game) and
+  `awards.hub += 1`. Reject = `hub[<game>] = {status:"rejected", v, note}`. Then run
+  `python3 builder/tools/hub-update.py` to refresh Top Games scores and ranks.
+  A later `hubsubmit` for a newer version replaces the hub copy only after a new approval.
+- Changes to a hub game: hub copies are never edited directly. Players change their own private
+  game as usual; the hub copy only moves when they resubmit and it is approved again.
+- `invite` (owner taps "Make an invite code"): Extra = sha256('hb-collab:'+CODE). Save it in the
+  owner's game: `invites: [{hash, at}]` (max 3 live codes per game). Never store the code itself.
+- `join` (friend types a code): Extra = the code. Hash it the same way and search every player's
+  `invites`. Match: add `{folder, nick}` to that game's `editors` (max 3), add
+  `{folder, game, title, by}` to the friend's index.json `shared`, give both players +10 stars
+  and `awards.collab += 1` the first time. No match: add to the friend's `failed` with
+  "That code didn't work. Check it with your friend." Handle `invite` rows before `join` rows.
+- `change` with About = "owner:<folder>": a collaborator's change. Allowed only if the sender's
+  folder is in that game's `editors`. Build it into the OWNER's folder (new version, `request`
+  credits "<friend nick>: ..."), log it in the owner's log, and give the friend +5 stars.
+  Not an editor: add to the sender's `failed` ("Only the maker and invited friends can change it").
+- Builder Stars live in each player's index.json `stars` (number) and `awards`
+  `{hub, collab, picks, top3}`. Give +5 per version built. Staff Pick (Gary/Erik say so, or a
+  dashboard request) = set `pick: true` in hub.json, +25 stars, `awards.picks += 1`. Top 3 on
+  Mondays (first run after 7 AM ET): +100 stars and `awards.top3 += 1` to the top 3 makers.
+- `unlock` (player spends stars): if `stars >= 150` and `slots` (default 3) < 5: `stars -= 150`,
+  `slots += 1`. Otherwise add to `failed` with the reason.
