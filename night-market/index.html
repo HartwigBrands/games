@@ -39,6 +39,8 @@ h1{font:800 24px/1.05 'Baloo 2',sans-serif;margin:0;letter-spacing:.2px}
 @keyframes glow{from{opacity:.55}to{opacity:1}}
 .firework{animation:fw 2.6s ease-out infinite;transform-box:fill-box;transform-origin:center}
 @keyframes fw{0%{transform:scale(.1);opacity:1}70%{opacity:1}100%{transform:scale(1.3);opacity:0}}
+.ev{position:absolute;left:50%;top:8px;transform:translateX(-50%);max-width:94%;background:#1d1030eb;border:1px solid var(--gold);color:var(--ink);font:700 13px/1.3 Nunito;padding:6px 12px;border-radius:14px;pointer-events:none;text-align:center;display:none;z-index:4}.ev b{color:var(--gold)}.ev.on{display:block}
+.critic{position:absolute;bottom:4%;left:-12%;width:52px;height:64px;border:0;background:none;padding:0;cursor:pointer;z-index:3;animation:stroll 13s linear forwards}@keyframes stroll{to{left:105%}}
 .golden{position:absolute;width:44px;height:56px;cursor:pointer;animation:float 9s linear forwards;z-index:3;border:0;background:none;padding:0}
 @keyframes float{from{transform:translate(0,40px)}to{transform:translate(-40px,-260px)}}
 .tabs{display:flex;gap:6px;margin:12px 0 8px}
@@ -115,11 +117,26 @@ const $=id=>document.getElementById(id);
 const fmt=n=>{if(n<1000)return n<10?n.toFixed(n%1?1:0):Math.floor(n).toString();const u=['K','M','B','T','aa','ab','ac','ad','ae','af'];let i=-1;while(n>=1000&&i<u.length-1){n/=1000;i++}return (n<100?n.toFixed(n<10?2:1):Math.floor(n))+u[i]};
 const lv=id=>S.lv[id]||0;
 const mile=l=>l>=100?16:l>=50?8:l>=25?4:l>=10?2:1;
-const decorMult=()=>1+DECOR.reduce((a,d)=>a+(S.decor[d.id]?d.boost:0),0);
+const decorMult=()=>1+DECOR.reduce((a,d)=>a+(S.decor[d.id]?d.boost:0),0)*(typeof ev!=='undefined'&&ev&&ev.id==='festival'?2:1);
 const rushOn=()=>Date.now()<S.rushEnd;
 const gmult=()=>decorMult()*starMult(S.stars)*(rushOn()?3:1);
-const sRate=s=>s.base*lv(s.id)*mile(lv(s.id))*gmult();
+const sRate=s=>s.base*lv(s.id)*mile(lv(s.id))*gmult()*(ev&&ev.id==='crowd'&&ev.stall===s.id?5:1)*(ev&&ev.id==='rain'?.5:1);
 const rate=()=>STALLS.reduce((a,s)=>a+sRate(s),0);
+/* rotating market events, teased before they arrive */
+const EVENTS=[
+ {id:'crowd',tease:'A crowd is forming…'},
+ {id:'rain',tease:'Clouds are gathering…'},
+ {id:'critic',tease:'Someone important is on the way…'},
+ {id:'festival',tease:'Lantern-makers are setting up…'}];
+let ev=null,evEnd=0,nextEv=performance.now()+60000,teased=null;
+function evText(){const sn=ev.stall&&STALLS.find(x=>x.id===ev.stall).name;return {crowd:`<b>Hungry crowd</b> at ${sn}! It earns <b>5x</b>, and tapping it pays 5x too.`,rain:`<b>Rain shower.</b> Walk-by sales drop to half, but <b>taps pay 4x</b>. Tap your stalls!`,critic:`<b>A food critic</b> is strolling by. Tap the critic in the gold hat for a <b>huge tip</b>.`,festival:`<b>Lantern festival!</b> Every decoration's boost is <b>doubled</b>.`}[ev.id]}
+function evTick(now){const B=$('ev');if(!B)return;
+ if(ev&&now>evEnd){ev=null;nextEv=now+70000+Math.random()*50000;teased=null;B.className='ev';const c=document.querySelector('.critic');if(c)c.remove()}
+ if(!ev&&!teased&&now>nextEv-15000){const own=STALLS.filter(x=>lv(x.id)>0);const pool=EVENTS.filter(e=>e.id!=='festival'||S.decor.lan);teased=Object.assign({},pool[Math.floor(Math.random()*pool.length)]);if(teased.id==='crowd')teased.stall=own[Math.floor(Math.random()*own.length)].id}
+ if(!ev&&teased){if(now<nextEv){B.className='ev on';B.innerHTML=teased.tease+' '+Math.ceil((nextEv-now)/1000)+'s'}else{ev=teased;evEnd=now+(ev.id==='critic'?13000:30000);if(ev.id==='critic')spawnCritic()}}
+ if(ev){B.className='ev on';B.innerHTML=evText()+' '+Math.ceil((evEnd-now)/1000)+'s'}}
+function spawnCritic(){const b=document.createElement('button');b.className='critic';b.setAttribute('aria-label','Food critic: tap for a big tip');b.innerHTML='<svg viewBox="0 0 52 64" width="52" height="64"><ellipse cx="26" cy="40" rx="24" ry="26" fill="#ffc94a" opacity=".25"/><rect x="18" y="30" width="16" height="26" rx="6" fill="#5a2d82"/><circle cx="26" cy="22" r="8" fill="#f3c9a4"/><rect x="14" y="12" width="24" height="4" rx="2" fill="#ffc94a"/><rect x="18" y="2" width="16" height="11" rx="2" fill="#ffc94a"/><rect x="30" y="34" width="10" height="13" rx="1" fill="#fff"/></svg>';
+ b.addEventListener('click',e=>{const n=Math.max(50,rate()*120);gain(n);popAt(e,'Rave review! +'+fmt(n));b.remove();evEnd=performance.now()+1500;save()});$('scene').appendChild(b);setTimeout(()=>b.remove(),13000)}
 const cost1=(s,l)=>s.cost*Math.pow(1.15,l);
 function costN(s,n){let c=0,l=lv(s.id);for(let i=0;i<n;i++)c+=cost1(s,l+i);return c}
 function maxN(s){let n=0,c=0,l=lv(s.id);while(n<1000){const k=cost1(s,l+n);if(c+k>S.coins)break;c+=k;n++}return n}
@@ -153,9 +170,9 @@ function scene(){
  const nW=Math.min(2+unlocked*2,14),cols=['#ff7aa8','#ffc94a','#36c9a0','#c9a2ff','#ff9f1c','#4aa8ff'];
  const walkers=Array.from({length:nW},(_,i)=>{const y=206+(i%3)*9,d=10+(i*7)%9,c=cols[i%cols.length];return `<g class="walker" style="animation-duration:${d}s;animation-delay:-${(i*3.1)%d}s"><rect x="0" y="${y}" width="9" height="15" rx="4" fill="${c}"/><circle cx="4.5" cy="${y-4}" r="4.5" fill="#f3c9a4"/><rect x="0" y="${y-9}" width="9" height="3" rx="1.5" fill="#2a1a44"/></g>`}).join('');
  const T=ct();$('scene').innerHTML=`<svg viewBox="0 0 400 250" role="img" aria-label="Your night market street"><defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${T.sky[0]}"/><stop offset="1" stop-color="${T.sky[1]}"/></linearGradient></defs><rect width="400" height="250" fill="url(#sky)"/><circle cx="340" cy="30" r="14" fill="${T.moon}" opacity=".9"/>${fw}<path d="M0 86 L20 70 L40 86 L40 60 L70 60 L70 86 L90 74 L120 86 L120 56 L150 44 L180 56 L180 86 L210 68 L240 86 L240 62 L270 62 L270 86 L300 70 L330 86 L330 58 L360 48 L390 58 L400 86 Z" fill="${T.roof}"/>${[[48,70],[136,62],[252,70],[346,64]].map(([x,y])=>`<rect x="${x}" y="${y}" width="5" height="6" fill="#ffc94a" opacity=".6"/>`).join('')}<path d="M0 14 Q200 50 400 14" stroke="#000" stroke-opacity=".5" fill="none"/>${lanterns}${lights}<rect y="140" width="400" height="110" fill="${T.street}"/><rect y="200" width="400" height="50" fill="${T.walk}"/>${slots}${koi}${walkers}${bamboo}</svg>`;
- $('scene').querySelectorAll('.stall').forEach(g=>g.addEventListener('pointerdown',e=>serve(g.dataset.s,e)));
+ {const d=document.createElement('div');d.className='ev';d.id='ev';$('scene').appendChild(d)}$('scene').querySelectorAll('.stall').forEach(g=>g.addEventListener('pointerdown',e=>serve(g.dataset.s,e)));
 }
-function serve(id,e){const s=STALLS.find(x=>x.id===id);const n=Math.max(1,sRate(s)*1.5)*(perk(3)?2:1);gain(n);popAt(e,'+'+fmt(n));}
+function serve(id,e){const s=STALLS.find(x=>x.id===id);const n=Math.max(1,sRate(s)*1.5)*(perk(3)?2:1)*(ev&&ev.id==='rain'?8:1);gain(n);popAt(e,'+'+fmt(n));}
 function popAt(e,t){const r=$('scene').getBoundingClientRect();const p=document.createElement('div');p.className='pop';p.textContent=t;p.style.left=(e.clientX-r.left-14)+'px';p.style.top=(e.clientY-r.top-20)+'px';$('scene').appendChild(p);setTimeout(()=>p.remove(),900)}
 
 /* golden lantern: rush hour */
@@ -165,7 +182,7 @@ function spawnGolden(){if(rushOn()||document.querySelector('.golden'))return;con
 function renderPanel(){
  const P=$('panel');
  if(tab==='stalls'){
-  P.innerHTML=`<div class="mult">${[1,10,'Max'].map(n=>`<button data-n="${n}" aria-pressed="${buyN===n}">x${n}</button>`).join('')}</div>`+STALLS.map(s=>{const l=lv(s.id),nm=nextMile(l);return `<div class="row ${l?'':'locked'}"><div class="ico" style="background:${s.col}">${s.ab}</div><div><div class="nm">${s.name} <span class="sub">${l?'Lv '+l:'Locked'}</span></div><div class="sub" id="r-${s.id}"></div>${l?`<div class="bar"><i id="b-${s.id}" style="width:${nm?(l/nm*100):100}%"></i></div><div class="sub">${nm?'Lv '+nm+': speed x2':'All speed bonuses earned'}</div>`:''}</div><button class="buy" data-s="${s.id}" id="k-${s.id}"></button></div>`}).join('');
+  P.innerHTML=`<div class="mult">${[1,10,'Max'].map(n=>`<button data-n="${n}" aria-pressed="${buyN===n}">x${n}</button>`).join('')}</div>`+STALLS.map((s,i)=>{const l=lv(s.id),nm=nextMile(l);if(!l&&i>0&&!lv(STALLS[i-1].id))return `<div class="row locked"><div class="ico" style="background:#3b2559">?</div><div><div class="nm">Mystery stall</div><div class="sub">Open the ${STALLS[i-1].name} stall to reveal it.</div></div><button class="buy" disabled>Locked</button></div>`;return `<div class="row ${l?'':'locked'}"><div class="ico" style="background:${s.col}">${s.ab}</div><div><div class="nm">${s.name} <span class="sub">${l?'Lv '+l:'Locked'}</span></div><div class="sub" id="r-${s.id}"></div>${l?`<div class="bar"><i id="b-${s.id}" style="width:${nm?(l/nm*100):100}%"></i></div><div class="sub">${nm?'Lv '+nm+': speed x2':'All speed bonuses earned'}</div>`:''}</div><button class="buy" data-s="${s.id}" id="k-${s.id}"></button></div>`}).join('');
   P.querySelectorAll('.mult button').forEach(b=>b.onclick=()=>{buyN=b.dataset.n==='Max'?'Max':+b.dataset.n;dirty=true});
   P.querySelectorAll('.buy').forEach(b=>b.onclick=()=>buyStall(b.dataset.s));
  }else if(tab==='decor'){
@@ -207,13 +224,13 @@ function offline(){const secs=Math.min((Date.now()-S.last)/1000,4*3600);if(secs<
 }
 
 let lastT=performance.now(),acc=0,gT=0;
-function loop(now){const dt=Math.min((now-lastT)/1000,1);lastT=now;gain(rate()*dt);acc+=dt;gT+=dt;if(dirty)renderPanel();if(acc>.2){update();acc=0}if(gT>(perk(1)?22:45)&&Math.random()<.02){spawnGolden();gT=0}requestAnimationFrame(loop)}
+function loop(now){const dt=Math.min((now-lastT)/1000,1);lastT=now;gain(rate()*dt);evTick(now);acc+=dt;gT+=dt;if(dirty)renderPanel();if(acc>.2){update();acc=0}if(gT>(perk(1)?22:45)&&Math.random()<.02){spawnGolden();gT=0}requestAnimationFrame(loop)}
 setInterval(()=>{if(!document.hidden)save()},5000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save();else{offline()}});
 offline();scene();setTab();requestAnimationFrame(loop);
 }
 </script>
 <a href="https://form.jotform.com/263439363302051" target="_blank" rel="noopener" style="position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:9999;font:600 13px system-ui,sans-serif;color:#fff;background:#16403e;border:1px solid #3fd0c9;border-radius:20px;padding:10px 14px;text-decoration:none;box-shadow:0 2px 8px #0006">Send feedback</a>
-<script src="../updates.js" data-version="3" data-save="nmt-save-v1"></script><script src="../track.js"></script>
+<script src="../updates.js" data-version="4" data-save="nmt-save-v1"></script><script src="../track.js"></script>
 </body>
 </html>
