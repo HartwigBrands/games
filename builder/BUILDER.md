@@ -39,6 +39,8 @@ person's hash. Never write the code itself anywhere (files, commits, thread).
   member's hash in team.json is empty, save it and post in the thread "<name> set a team code. If
   that wasn't you, tell me and I'll reset it." If a hash already exists, ignore it and post a
   heads-up (someone tried to replace it). Handle `teamset` before other rows in the same run.
+  Then handle every `suggest` before any `approve`/`reject` in the same run (the HB Admin app at /admin/
+  can approve an idea before a run has logged it as pending; approve rows from it carry App Ver `admin1`).
 
 - `app` (dashboard box): About = area (`app` = builder/index.html, `dashboard` = builder/admin.html,
   `builds` = the game-writing rules in this file), Request = the change. Valid code: do it.
