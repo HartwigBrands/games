@@ -1,6 +1,15 @@
 {
-  "version": 8,
+  "version": 9,
   "log": [
+    {
+      "v": 9,
+      "title": "Less reading, more playing",
+      "date": "2026-12-11",
+      "items": [
+        "Thanks, Erik: the lamp meter moved to the top corner, out of the ships' way.",
+        "No more rules to read. A hand shows you how to drag the light, and the first ship says Light me! The rules are now one line, with tips tucked under More tips."
+      ]
+    },
     {
       "v": 8,
       "title": "Keeper secrets",

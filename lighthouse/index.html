@@ -39,9 +39,11 @@ h1{font:700 26px/1.1 Lexend,sans-serif;margin:0}
 .goal .top{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .goal .bar{height:8px;background:var(--line);border-radius:4px;margin:6px 0 4px;overflow:hidden}.goal .bar i{display:block;height:100%;background:var(--beam);width:0;transition:width .3s}
 .chain{font-weight:700;color:var(--beam);white-space:nowrap}
-.heat{position:absolute;left:10px;bottom:10px;width:34%;background:#000a;border-radius:10px;padding:5px 8px;font:600 12px Lexend;color:#fff;pointer-events:none}.heat .hb{height:6px;background:#ffffff33;border-radius:3px;margin-top:3px;overflow:hidden}.heat .hb i{display:block;height:100%;background:var(--beam);width:100%}.heat.hot .hb i{background:var(--red)}
+.heat{position:absolute;right:10px;top:10px;width:28%;background:#000a;border-radius:10px;padding:5px 8px;font:600 12px Lexend;color:#fff;pointer-events:none}.heat .hb{height:6px;background:#ffffff33;border-radius:3px;margin-top:3px;overflow:hidden}.heat .hb i{display:block;height:100%;background:var(--beam);width:100%}.heat.hot .hb i{background:var(--red)}
 .ev{position:absolute;left:50%;top:44px;transform:translateX(-50%);max-width:92%;background:#0b1d33e6;border:1px solid var(--beam);color:var(--ink);font:600 14px/1.3 Lexend;padding:7px 12px;border-radius:14px;pointer-events:none;text-align:center;display:none}.ev b{color:var(--beam)}.ev.on{display:block}
 .rain{animation:rain .5s linear infinite}@keyframes rain{from{transform:translate(0,-20px)}to{transform:translate(-8px,20px)}}
+.hand{position:absolute;width:40px;height:40px;pointer-events:none;z-index:3;animation:hand 2.4s ease-in-out infinite;filter:drop-shadow(0 2px 3px #0008)}@keyframes hand{0%{left:52%;top:30%;opacity:0}15%{opacity:1}70%{left:22%;top:68%;opacity:1}100%{left:22%;top:68%;opacity:0}}
+details.more summary{cursor:pointer;color:var(--beam);font-size:15px;margin-top:6px}
 .hint{position:absolute;left:50%;top:8px;transform:translateX(-50%);background:#000a;color:#fff;font:600 15px Lexend;padding:8px 14px;border-radius:20px;pointer-events:none;white-space:nowrap;transition:opacity .4s}
 .pop.dim{color:#cfe3e6;font-size:14px}
 .pop.big{font-size:20px}
@@ -79,7 +81,7 @@ button:focus-visible{outline:3px solid var(--beam);outline-offset:2px}
 <div class="wrap">
   <header><div><h1>Lighthouse Keeper</h1><div class="coast" id="coast"></div></div><div class="charts" id="charts"></div></header>
   <div class="money"><span class="coins" id="coins">0</span><span class="rate" id="rate"></span><span class="chain" id="chain" style="margin-left:auto"></span></div>
-  <div class="scene" id="scene"><svg viewBox="0 0 400 240" role="img" aria-label="Your lighthouse island at dusk. Drag to aim the light at ships." id="svg"></svg><div class="heat" id="heat"><span id="heatT">Lamp ready</span><div class="hb"><i id="heatB"></i></div></div><div class="ev" id="ev"></div><div class="hint" id="hint">Hold and drag the light to herd ships into the gap</div></div>
+  <div class="scene" id="scene"><svg viewBox="0 0 400 240" role="img" aria-label="Your lighthouse island at dusk. Drag to aim the light at ships." id="svg"></svg><div class="heat" id="heat"><span id="heatT">Lamp ready</span><div class="hb"><i id="heatB"></i></div></div><div class="ev" id="ev"></div><div class="hint" id="hint">Drag the light onto a ship</div><div class="hand" id="hand"><svg viewBox="0 0 40 40" width="40" height="40"><circle cx="14" cy="10" r="9" fill="#ffe28a" opacity=".45"/><path d="M12 8 q2 -3 4 0 v12 l2 -1 q2 -2 4 0 l1 1 q2 -2 4 0 l1 1 q3 -1 4 2 v8 q0 7 -8 8 h-5 q-5 0 -8 -5 l-5 -8 q-1 -3 2 -3 l4 3 z" fill="#fff" stroke="#2b2b2b" stroke-width="1.6"/></svg></div></div>
   <div class="goal" id="goal"></div>
   <div class="tabs" role="tablist">
     <button role="tab" data-t="light" aria-selected="true">Light</button>
@@ -88,7 +90,7 @@ button:focus-visible{outline:3px solid var(--beam);outline-offset:2px}
     <button role="tab" data-t="coast" aria-selected="false">New coast</button>
   </div>
   <div id="panel"></div>
-  <p class="note">Rough prototype. Progress saves in this browser. Hold and drag the light to herd ships into the gap in the rocks. Guided ships pay 3x, convoys pay more.</p>
+  <p class="note">Rough prototype. Progress saves in this browser.</p>
 </div>
 <dialog id="dlg"></dialog>
 <script>
@@ -172,22 +174,23 @@ function scene(){
  <rect id="fog" y="128" width="400" height="112" fill="#c9d6d9" opacity=".55" style="display:none"/><g id="rain" style="display:none" opacity=".5">${Array.from({length:40},(_,i)=>`<line class="rain" style="animation-delay:-${(i%10)*.05}s" x1="${(i*37)%400}" y1="${(i*53)%220}" x2="${(i*37)%400-4}" y2="${(i*53)%220+10}" stroke="#cfe6ff" stroke-width="1"/>`).join('')}</g><g id="beam" style="mix-blend-mode:screen"><path d="M${LX} ${LY} L${LX+420} ${LY-420*Math.tan(HALF*Math.PI/180)} L${LX+420} ${LY+420*Math.tan(HALF*Math.PI/180)} Z" fill="url(#bg)"/></g>`;
 }
 function shipSvg(s){const k=.75,c=s.c;const glow=s.lit?`<ellipse cx="18" cy="2" rx="28" ry="16" fill="#ffe28a" opacity=".4"/>`:'';const sink=s.sink?` rotate(${Math.min(40,s.sink*60)} 18 4)`:'';return `<g transform="translate(${s.x} ${s.y}) scale(${k})${sink}" opacity="${s.sink?Math.max(0,1-s.sink):(evOn('fog')&&!s.lit&&!(s.glowT>0)?.12:1)}">${glow}<path d="M-14 8 q-8 2 -16 0 M-12 11 q-10 3 -20 1" stroke="#e6f4f5" stroke-opacity=".55" fill="none" stroke-width="1.4"/><path d="M0 2 L36 2 L30 11 L5 11 Z" fill="${c}"/><path d="M0 2 L36 2 L30 11 L5 11 Z" fill="url(#hull)"/><rect x="1" y="1" width="35" height="2" fill="#3a2a1c"/><rect x="17" y="-22" width="1.6" height="24" fill="#3a2a1c"/><path d="M19 -21 L19 0 L33 0 Z" fill="#f4f1e6"/><path d="M16 -19 L16 0 L4 0 Z" fill="#e2ddcf"/><path d="M18.6 -22 l7 2 l-7 2 z" fill="${s.lit?'#ffe28a':'#e0503f'}"/><circle cx="10" cy="6" r="1.6" fill="${s.lit?'#fff6c9':'#3a4a55'}"/><circle cx="26" cy="6" r="1.6" fill="${s.lit?'#fff6c9':'#3a4a55'}"/></g>`}
-function drawShips(){$('ships').innerHTML=ships.map(shipSvg).join('');$('beam').setAttribute('transform',`rotate(${aim} ${LX} ${LY})`);$('beam').style.opacity=(dragging&&!hot)||(S.isle.apprentice&&!hot&&performance.now()-lastInput>2500)?1:.35;const o=(GAP0-theme().gap[0]);$('reefTop').setAttribute('transform',`translate(0 ${o})`);$('reefBot').setAttribute('transform',`translate(0 ${o})`);$('heatB').style.width=(100-heat)+'%';$('heat').className='heat'+(hot?' hot':'');$('heatT').textContent=hot?'Lamp cooling':dragging?'Herding':'Lamp ready'}
+function drawShips(){const tch=S.guided===0?ships.find(x=>!x.past&&!x.sink&&!x.lit):null;$('ships').innerHTML=ships.map(shipSvg).join('')+(tch?`<g><text x="${tch.x+14}" y="${tch.y-22}" text-anchor="middle" font-size="10" font-weight="700" fill="#ffe28a" font-family="Lexend">Light me!</text><path d="M${tch.x+10} ${tch.y-18} l4 5 l4 -5 z" fill="#ffe28a"/></g>`:'');$('beam').setAttribute('transform',`rotate(${aim} ${LX} ${LY})`);$('beam').style.opacity=(dragging&&!hot)||(S.isle.apprentice&&!hot&&performance.now()-lastInput>2500)?1:.35;const o=(GAP0-theme().gap[0]);$('reefTop').setAttribute('transform',`translate(0 ${o})`);$('reefBot').setAttribute('transform',`translate(0 ${o})`);$('heatB').style.width=(100-heat)+'%';$('heat').className='heat'+(hot?' hot':'');$('heatT').textContent=hot?'Lamp cooling':dragging?'Herding':'Lamp ready'}
 function pop(t,x,y,cls){const p=document.createElement('div');p.className='pop'+(cls?' '+cls:'');p.textContent=t;p.style.left=x+'%';p.style.top=y+'%';$('scene').appendChild(p);setTimeout(()=>p.remove(),1400)}
 
 /* aiming */
-function aimAt(e){const r=$('svg').getBoundingClientRect();const sx=(e.clientX-r.left)/r.width*400,sy=(e.clientY-r.top)/r.height*240;aimT=ang(sx,sy);lastInput=performance.now();if(!S.aimedOnce){S.aimedOnce=true;$('hint').style.opacity=0}}
+function aimAt(e){const r=$('svg').getBoundingClientRect();const sx=(e.clientX-r.left)/r.width*400,sy=(e.clientY-r.top)/r.height*240;aimT=ang(sx,sy);lastInput=performance.now();if(!S.aimedOnce)S.aimedOnce=true}
 let dragging=false,heat=0,hot=false;
 $('scene').addEventListener('pointerdown',e=>{dragging=true;try{$('scene').setPointerCapture(e.pointerId)}catch(_){}aimAt(e)});
 $('scene').addEventListener('pointermove',e=>{if(dragging||e.pointerType==='mouse')aimAt(e)});
 ['pointerup','pointercancel'].forEach(t=>$('scene').addEventListener(t,()=>{dragging=false}));
-if(S.aimedOnce)$('hint').style.opacity=0;
+function teachDone(){$('hint').style.opacity=0;$('hand').style.display='none'}
+if(S.guided>0)teachDone();
 
 /* panels */
 function renderPanel(){
  const P=$('panel');
  if(tab==='light'){
-  P.innerHTML=`<div class="card" style="margin-bottom:10px"><div class="sub">${perMin()} ships a minute sail past. Rocks block the sea except one gap. Hold your finger on the sea to brighten the light: it pushes ships away from the beam and slows them, like a sheepdog. The lamp heats up while held, and a ship kept in the light too long gets dazzled and veers off. Herd them through the gap: guided ships pay <b style="color:var(--beam)">3x</b> (${fmt(value()*3)}), a chain of them pays up to 2x more, and 3 or more through together is a <b style="color:var(--beam)">convoy</b> bonus. Ships that find the gap alone pay ${fmt(value())}; ships on the rocks pay nothing.</div></div>`+UP.map(u=>`<div class="row"><div><div class="nm">${u.name} <span class="sub">Lv ${L(u.id)}</span></div><div class="sub">${u.desc}${u.id==='oil'?' (now '+(awayCap()/3600)+' hours)':''}${u.id==='lens'&&[25,50,100].find(m=>m>L('lens'))?'. Lv '+[25,50,100].find(m=>m>L('lens'))+': thanks x2':''}</div></div><button class="buy" data-u="${u.id}" id="u-${u.id}"></button></div>`).join('');
+  P.innerHTML=`<div class="card" style="margin-bottom:10px"><div>Drag the light onto ships. Steer them through the gap in the rocks for <b style="color:var(--beam)">3x</b> pay.</div><details class="more"><summary>More tips</summary><div class="sub">The light pushes ships away from its beam and slows them. Holding heats the lamp, and a ship lit too long gets dazzled. Guide ships in a row for a chain, or 3 together for a convoy bonus.</div></details></div></div>`+UP.map(u=>`<div class="row"><div><div class="nm">${u.name} <span class="sub">Lv ${L(u.id)}</span></div><div class="sub">${u.desc}${u.id==='oil'?' (now '+(awayCap()/3600)+' hours)':''}${u.id==='lens'&&[25,50,100].find(m=>m>L('lens'))?'. Lv '+[25,50,100].find(m=>m>L('lens'))+': thanks x2':''}</div></div><button class="buy" data-u="${u.id}" id="u-${u.id}"></button></div>`).join('');
   P.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{const u=UP.find(x=>x.id===b.dataset.u);if(u.max&&L(u.id)>=u.max)return;const c=cost(u);if(c>S.coins)return;S.coins-=c;S.up[u.id]=L(u.id)+1;save();renderPanel()});
  }else if(tab==='island'){
   P.innerHTML=`<p class="sub" style="margin:0 0 10px">Buildings boost all thanks, and you can see each one on your island.</p>`+(()=>{const first=ISLE.findIndex(b=>!S.isle[b.id]);return ISLE.map((b,i)=>first>=0&&i>first?`<div class="row" style="opacity:.6"><div><div class="nm">? ? ?</div><div class="sub">A mystery building. Build the ${ISLE[i-1].name} to reveal it.</div></div><button class="buy" disabled>Locked</button></div>`:`<div class="row"><div><div class="nm">${b.name}</div><div class="sub">${b.desc||'All thanks x'+b.mult}</div></div><button class="buy" data-b="${b.id}" id="i-${b.id}"></button></div>`).join('')})();
@@ -281,7 +284,7 @@ function evTick(now){
 const SPEED=()=>(1+Math.min(S.guided,600)/600*.7)*30*(evOn('storm')?1.35:1);
 function arrive(s){
  const py=(s.y/240*100)-14;
- if(s.lit){chain++;S.bestChain=Math.max(S.bestChain,chain);const before=milesDone();S.guided++;let n=s.v*(s.gold?2:3)*chainMult()*evPay();let tag=s.gold?'Gold ship +':'Guided +';
+ if(s.lit){chain++;S.bestChain=Math.max(S.bestChain,chain);const before=milesDone();S.guided++;if(S.guided===1){teachDone();pop('That\'s it! Lit ships pay 3x',14,30,'big')}let n=s.v*(s.gold?2:3)*chainMult()*evPay();let tag=s.gold?'Gold ship +':'Guided +';
   if(s.perfect&&has('needle')){n*=1.5;tag='Perfect line +'}
   if(s.gold&&chain>=5){found('goldchain');n*=2;tag='Golden chain +'}
   if(dry>=6){n*=5;tag='Lucky break! +'}dry=0;
@@ -335,6 +338,6 @@ offline();scene();setTab();requestAnimationFrame(loop);
 }
 </script>
 <a href="https://form.jotform.com/263439363302051" target="_blank" rel="noopener" style="position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:9999;font:600 13px system-ui,sans-serif;color:#fff;background:#16403e;border:1px solid #3fd0c9;border-radius:20px;padding:10px 14px;text-decoration:none;box-shadow:0 2px 8px #0006">Send feedback</a>
-<script src="../updates.js" data-version="8" data-save="lhk-save-v1"></script><script src="../track.js"></script><script src="/install.js" data-name="Lighthouse"></script>
+<script src="../updates.js" data-version="9" data-save="lhk-save-v1"></script><script src="../track.js"></script><script src="/install.js" data-name="Lighthouse"></script>
 </body>
 </html>
