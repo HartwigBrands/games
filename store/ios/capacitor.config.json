@@ -1,0 +1,7 @@
+{
+  "appId": "com.hartwigbrands.scraprocket",
+  "appName": "Scrap Rocket",
+  "webDir": "www",
+  "backgroundColor": "#1e0d0a",
+  "ios": { "contentInset": "never", "scrollEnabled": true }
+}
