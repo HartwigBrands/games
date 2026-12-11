@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Night Market Tycoon</title>
+<meta name="claude:search" content="Night Market Tycoon is a rough idle tycoon game prototype for phones. Players run food stalls in a lantern-lit night market, tap stalls to serve, upgrade them, buy decorations and move to new cities to earn stars. Cozy incremental clicker in a warm illustrated night scene.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, playful, cozy evening out
+   IDEA: a lantern-lit street market at night, seen like a shop-front diorama
+   PICTURE: the market street itself, stalls you tap, lanterns overhead, people strolling
+   COLOUR and TYPE: deep plum night, lantern red and gold, jade accents; Baloo 2 + Nunito
+   LAYOUT: one phone column: money bar, the street, then tabs for stalls, decor and moving city */
+:root{color-scheme:dark;--bg:#1d1030;--panel:#2a1a44;--panel2:#352257;--ink:#fbefe0;--soft:#cdb9d9;--red:#ff5a3c;--gold:#ffc94a;--jade:#36c9a0;--line:#4a3470}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Nunito,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:560px;margin:0 auto;padding:10px 12px 40px}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 2px 8px}
+h1{font:800 24px/1.05 'Baloo 2',sans-serif;margin:0;letter-spacing:.2px}
+.city{font-size:13px;color:var(--soft)}
+.stars{font:800 16px 'Baloo 2';color:var(--gold);white-space:nowrap}
+.money{display:flex;align-items:baseline;gap:10px;background:var(--panel);border-radius:16px;padding:10px 14px;margin-bottom:10px}
+.coins{font:800 32px/1 'Baloo 2';color:var(--gold);white-space:nowrap}
+.rate{color:var(--soft);font-size:14px;white-space:nowrap}
+.rush{margin-left:auto;font:800 14px 'Baloo 2';color:var(--red);white-space:nowrap}
+.scene{position:relative;border-radius:18px;overflow:hidden;background:#140a24;aspect-ratio:400/250;touch-action:manipulation;user-select:none}
+.scene svg{position:absolute;inset:0;width:100%;height:100%}
+.stall{cursor:pointer}
+.stall:active .bump{transform:translateY(2px)}
+.pop{position:absolute;font:800 18px 'Baloo 2';color:var(--gold);pointer-events:none;text-shadow:0 2px 0 #0008;animation:up .9s ease-out forwards}
+@keyframes up{to{transform:translateY(-46px);opacity:0}}
+.walker{animation:walk linear infinite}
+@keyframes walk{from{transform:translateX(-30px)}to{transform:translateX(430px)}}
+.steam{animation:steam 2.2s ease-in-out infinite;opacity:.0}
+@keyframes steam{0%{opacity:0;transform:translateY(4px)}40%{opacity:.7}100%{opacity:0;transform:translateY(-10px)}}
+.glow{animation:glow 3s ease-in-out infinite alternate}
+@keyframes glow{from{opacity:.55}to{opacity:1}}
+.firework{animation:fw 2.6s ease-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes fw{0%{transform:scale(.1);opacity:1}70%{opacity:1}100%{transform:scale(1.3);opacity:0}}
+.golden{position:absolute;width:44px;height:56px;cursor:pointer;animation:float 9s linear forwards;z-index:3;border:0;background:none;padding:0}
+@keyframes float{from{transform:translate(0,40px)}to{transform:translate(-40px,-260px)}}
+.tabs{display:flex;gap:6px;margin:12px 0 8px}
+.tabs button{flex:1;min-height:44px;border:0;border-radius:12px;background:var(--panel);color:var(--soft);font:800 15px 'Baloo 2';cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--red);color:#fff}
+.row{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;background:var(--panel);border-radius:14px;padding:10px;margin-bottom:8px}
+.row.locked{opacity:.75}
+.ico{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font:800 18px 'Baloo 2';color:#fff}
+.nm{font-weight:800}
+.sub{font-size:13px;color:var(--soft)}
+.bar{height:5px;background:var(--line);border-radius:3px;margin-top:5px;overflow:hidden}.bar i{display:block;height:100%;background:var(--jade);width:0}
+.buy{min-width:92px;min-height:44px;border:0;border-radius:12px;background:var(--gold);color:#2a1400;font:800 15px 'Baloo 2';cursor:pointer;padding:4px 10px;line-height:1.1;white-space:nowrap}
+.buy:disabled{background:var(--panel2);color:#8c7aa3;cursor:default}
+.buy small{display:block;font:700 11px Nunito}
+.mult{display:flex;gap:6px;justify-content:flex-end;margin-bottom:8px}
+.mult button{min-height:36px;min-width:52px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--soft);font:800 13px 'Baloo 2';cursor:pointer}
+.mult button[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
+.swatches{display:flex;gap:10px;margin:6px 0 14px}
+.swatches button{width:44px;height:44px;border-radius:50%;border:3px solid transparent;cursor:pointer}
+.swatches button[aria-pressed=true]{border-color:var(--ink)}
+.card{background:var(--panel);border-radius:16px;padding:16px}
+.card h2{font:800 22px/1.1 'Baloo 2';margin:0 0 6px}
+.big{width:100%;min-height:52px;border:0;border-radius:14px;background:var(--red);color:#fff;font:800 18px 'Baloo 2';cursor:pointer;margin-top:12px}
+.big:disabled{background:var(--panel2);color:#8c7aa3}
+.ghost{background:none;border:1px solid var(--line);color:var(--soft);min-height:44px;border-radius:12px;padding:0 14px;font:700 14px Nunito;cursor:pointer;margin-top:18px}
+dialog{border:0;border-radius:18px;background:var(--panel);color:var(--ink);max-width:340px;width:calc(100% - 32px);padding:20px;text-align:center}
+dialog::backdrop{background:#0009}
+dialog .big.alt{background:var(--jade);color:#06281e}
+.adbox{height:120px;border-radius:12px;background:repeating-linear-gradient(45deg,#3a2760 0 10px,#33225a 10px 20px);display:grid;place-items:center;font:800 18px 'Baloo 2';color:var(--soft);margin:10px 0}
+.note{font-size:13px;color:var(--soft);text-align:center;margin-top:14px}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.walker,.steam,.glow,.firework,.golden,.pop{animation-duration:0s!important;animation-iteration-count:1!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><div><h1>Night Market Tycoon</h1><div class="city" id="city"></div></div><div class="stars" id="stars"></div></header>
+  <div class="money"><span class="coins" id="coins">0</span><span class="rate" id="rate"></span><span class="rush" id="rush"></span></div>
+  <div class="scene" id="scene"></div>
+  <div class="tabs" role="tablist">
+    <button role="tab" data-t="stalls" aria-selected="true">Stalls</button>
+    <button role="tab" data-t="decor" aria-selected="false">Decor</button>
+    <button role="tab" data-t="move" aria-selected="false">New city</button>
+  </div>
+  <div id="panel"></div>
+  <p class="note">Rough prototype. Progress saves in this browser. Tap stalls to serve, catch the golden lantern.</p>
+</div>
+<dialog id="dlg"></dialog>
+<script>
+{
+const STALLS=[
+ {id:'dump',name:'Dumplings',ab:'DU',base:1,cost:8,col:'#ff5a3c'},
+ {id:'skew',name:'Grilled skewers',ab:'SK',base:7,cost:110,col:'#ff9f1c'},
+ {id:'tea',name:'Bubble tea',ab:'BT',base:45,cost:1400,col:'#c86bfa'},
+ {id:'mochi',name:'Mochi',ab:'MO',base:260,cost:18000,col:'#ff7aa8'},
+ {id:'noodle',name:'Hand-pulled noodles',ab:'NO',base:1700,cost:2.6e5,col:'#ffc94a'},
+ {id:'cake',name:'Lantern cakes',ab:'LC',base:12000,cost:4.5e6,col:'#36c9a0'},
+ {id:'squid',name:'Fire-grilled squid',ab:'SQ',base:95000,cost:7.5e7,col:'#4aa8ff'},
+ {id:'ice',name:'Rainbow shaved ice',ab:'SI',base:8e5,cost:1.4e9,col:'#7df0ff'}];
+const DECOR=[
+ {id:'lan',name:'Paper lantern strings',boost:.15,cost:400,desc:'More lanterns overhead'},
+ {id:'lights',name:'Fairy lights',boost:.25,cost:12000,desc:'Twinkling lights on every awning'},
+ {id:'bamboo',name:'Bamboo planters',boost:.4,cost:6e5,desc:'Green corners for the street'},
+ {id:'koi',name:'Koi fountain',boost:.75,cost:3e7,desc:'A splashing centerpiece'},
+ {id:'fw',name:'Fireworks barge',boost:1.5,cost:2e9,desc:'Fireworks over the rooftops'}];
+const CITIES=['Lantern Lane','Riverside Steps','Harbor Wharf','Mountain Pass','Old Town Gate','Moonlit Pier','Cloud Terrace','Festival Square'];
+const LCOL={red:'#ff5a3c',jade:'#36c9a0',gold:'#ffc94a',lilac:'#c9a2ff'};
+const KEY='nmt-save-v1';
+const fresh=()=>({coins:0,earned:0,lv:{dump:1},decor:{},stars:0,city:0,lcol:'red',last:Date.now(),rushEnd:0});
+let S=fresh();
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)S=Object.assign(fresh(),s)}catch(e){}
+let tab='stalls',buyN=1,dirty=true;
+const $=id=>document.getElementById(id);
+const fmt=n=>{if(n<1000)return n<10?n.toFixed(n%1?1:0):Math.floor(n).toString();const u=['K','M','B','T','aa','ab','ac','ad','ae','af'];let i=-1;while(n>=1000&&i<u.length-1){n/=1000;i++}return (n<100?n.toFixed(n<10?2:1):Math.floor(n))+u[i]};
+const lv=id=>S.lv[id]||0;
+const mile=l=>l>=100?16:l>=50?8:l>=25?4:l>=10?2:1;
+const decorMult=()=>1+DECOR.reduce((a,d)=>a+(S.decor[d.id]?d.boost:0),0);
+const rushOn=()=>Date.now()<S.rushEnd;
+const gmult=()=>decorMult()*(1+.1*S.stars)*(rushOn()?3:1);
+const sRate=s=>s.base*lv(s.id)*mile(lv(s.id))*gmult();
+const rate=()=>STALLS.reduce((a,s)=>a+sRate(s),0);
+const cost1=(s,l)=>s.cost*Math.pow(1.15,l);
+function costN(s,n){let c=0,l=lv(s.id);for(let i=0;i<n;i++)c+=cost1(s,l+i);return c}
+function maxN(s){let n=0,c=0,l=lv(s.id);while(n<1000){const k=cost1(s,l+n);if(c+k>S.coins)break;c+=k;n++}return n}
+const nextMile=l=>[10,25,50,100].find(m=>m>l)||null;
+const starsFor=()=>Math.floor(Math.sqrt(S.earned/1e6));
+function save(){S.last=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function gain(n){S.coins+=n;S.earned+=n}
+
+/* scene */
+function scene(){
+ const lc=LCOL[S.lcol];const unlocked=STALLS.filter(s=>lv(s.id)>0).length;
+ const slots=STALLS.map((s,i)=>{const back=i<4,x=back?52+i*99:26+(i-4)*99,y=back?92:150,w=back?78:88,h=back?44:52,on=lv(s.id)>0;
+  if(!on)return `<g opacity=".35"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="none" stroke="#8c7aa3" stroke-dasharray="4 4"/><text x="${x+w/2}" y="${y+h/2+4}" text-anchor="middle" font-size="10" fill="#cdb9d9" font-family="Nunito">for rent</text></g>`;
+  const stripes=Array.from({length:6},(_,k)=>`<rect x="${x-4+k*(w+8)/6}" y="${y-14}" width="${(w+8)/12}" height="14" fill="#fff" opacity=".85"/>`).join('');
+  return `<g class="stall" data-s="${s.id}"><g class="bump"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="#3b2559"/><rect x="${x+4}" y="${y+h-16}" width="${w-8}" height="12" rx="3" fill="#5a3a26"/><rect x="${x-4}" y="${y-14}" width="${w+8}" height="14" rx="3" fill="${s.col}"/>${stripes}<path d="M${x-4} ${y} q${(w+8)/12} 8 ${(w+8)/6} 0 q${(w+8)/12} 8 ${(w+8)/6} 0 q${(w+8)/12} 8 ${(w+8)/6} 0 q${(w+8)/12} 8 ${(w+8)/6} 0 q${(w+8)/12} 8 ${(w+8)/6} 0 q${(w+8)/12} 8 ${(w+8)/6} 0" fill="${s.col}"/><text x="${x+w/2}" y="${y+h/2+2}" text-anchor="middle" font-size="${back?11:12}" font-weight="800" fill="#fbefe0" font-family="Baloo 2">${s.name.split(' ').slice(-1)[0]}</text><circle cx="${x+w/2}" cy="${y+h-10}" r="4" fill="${s.col}"/><path class="steam" style="animation-delay:${i*.3}s" d="M${x+w/2-4} ${y+h-16} q-4 -6 0 -12 q4 -6 0 -12" stroke="#fff" stroke-width="1.6" fill="none"/></g><text x="${x+w/2}" y="${y+h+12}" text-anchor="middle" font-size="9" fill="#ffc94a" font-family="Nunito" font-weight="800">Lv ${lv(s.id)}</text></g>`}).join('');
+ const nL=S.decor.lan?14:6;
+ const lanterns=Array.from({length:nL},(_,i)=>{const x=10+i*(380/(nL-1)),y=22+Math.sin(i/(nL-1)*Math.PI)*16;return `<line x1="${x}" y1="${y-6}" x2="${x}" y2="${y}" stroke="#000" stroke-opacity=".4"/><ellipse class="glow" style="animation-delay:${i*.2}s" cx="${x}" cy="${y+7}" rx="6" ry="8" fill="${lc}"/><ellipse cx="${x}" cy="${y+7}" rx="12" ry="14" fill="${lc}" opacity=".15"/>`}).join('');
+ const lights=S.decor.lights?Array.from({length:40},(_,i)=>`<circle class="glow" style="animation-delay:${(i%7)*.4}s" cx="${5+i*10}" cy="${68+(i%2)*5}" r="1.8" fill="#fff6c4"/>`).join(''):'';
+ const bamboo=S.decor.bamboo?[6,382].map(x=>`<g>${[0,6,12].map(d=>`<line x1="${x+d}" y1="246" x2="${x+d-2}" y2="${150+d*2}" stroke="#2fa36f" stroke-width="3"/><ellipse cx="${x+d+4}" cy="${152+d*2}" rx="7" ry="2.5" fill="#36c9a0" transform="rotate(-30 ${x+d+4} ${152+d*2})"/>`).join('')}<rect x="${x-4}" y="232" width="24" height="16" rx="3" fill="#6b4a2e"/></g>`).join(''):'';
+ const koi=S.decor.koi?`<ellipse cx="200" cy="236" rx="34" ry="9" fill="#2b6fa8"/><ellipse cx="200" cy="234" rx="28" ry="6" fill="#4aa8ff" class="glow"/><circle cx="192" cy="234" r="2.4" fill="#ff9f1c"/><circle cx="208" cy="235" r="2.2" fill="#fff"/>`:'';
+ const fw=S.decor.fw?[[70,40,'#ff7aa8'],[320,34,'#ffc94a'],[200,26,'#7df0ff']].map(([x,y,c],i)=>`<g class="firework" style="animation-delay:${i*.8}s">${Array.from({length:12},(_,k)=>`<line x1="${x}" y1="${y}" x2="${x+Math.cos(k*Math.PI/6)*16}" y2="${y+Math.sin(k*Math.PI/6)*16}" stroke="${c}" stroke-width="1.6"/>`).join('')}</g>`).join(''):'';
+ const nW=Math.min(2+unlocked*2,14),cols=['#ff7aa8','#ffc94a','#36c9a0','#c9a2ff','#ff9f1c','#4aa8ff'];
+ const walkers=Array.from({length:nW},(_,i)=>{const y=206+(i%3)*9,d=10+(i*7)%9,c=cols[i%cols.length];return `<g class="walker" style="animation-duration:${d}s;animation-delay:-${(i*3.1)%d}s"><rect x="0" y="${y}" width="9" height="15" rx="4" fill="${c}"/><circle cx="4.5" cy="${y-4}" r="4.5" fill="#f3c9a4"/><rect x="0" y="${y-9}" width="9" height="3" rx="1.5" fill="#2a1a44"/></g>`}).join('');
+ $('scene').innerHTML=`<svg viewBox="0 0 400 250" role="img" aria-label="Your night market street"><defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#140a24"/><stop offset="1" stop-color="#3a1f4f"/></linearGradient></defs><rect width="400" height="250" fill="url(#sky)"/><circle cx="340" cy="30" r="14" fill="#fff3c9" opacity=".9"/>${fw}<path d="M0 86 L20 70 L40 86 L40 60 L70 60 L70 86 L90 74 L120 86 L120 56 L150 44 L180 56 L180 86 L210 68 L240 86 L240 62 L270 62 L270 86 L300 70 L330 86 L330 58 L360 48 L390 58 L400 86 Z" fill="#1a0e2b"/>${[[48,70],[136,62],[252,70],[346,64]].map(([x,y])=>`<rect x="${x}" y="${y}" width="5" height="6" fill="#ffc94a" opacity=".6"/>`).join('')}<path d="M0 14 Q200 50 400 14" stroke="#000" stroke-opacity=".5" fill="none"/>${lanterns}${lights}<rect y="140" width="400" height="110" fill="#2a1638"/><rect y="200" width="400" height="50" fill="#3a2149"/>${slots}${koi}${walkers}${bamboo}</svg>`;
+ $('scene').querySelectorAll('.stall').forEach(g=>g.addEventListener('pointerdown',e=>serve(g.dataset.s,e)));
+}
+function serve(id,e){const s=STALLS.find(x=>x.id===id);const n=Math.max(1,sRate(s)*1.5);gain(n);popAt(e,'+'+fmt(n));}
+function popAt(e,t){const r=$('scene').getBoundingClientRect();const p=document.createElement('div');p.className='pop';p.textContent=t;p.style.left=(e.clientX-r.left-14)+'px';p.style.top=(e.clientY-r.top-20)+'px';$('scene').appendChild(p);setTimeout(()=>p.remove(),900)}
+
+/* golden lantern: rush hour */
+function spawnGolden(){if(rushOn()||document.querySelector('.golden'))return;const b=document.createElement('button');b.className='golden';b.setAttribute('aria-label','Golden lantern: start rush hour');b.style.left=(40+Math.random()*60)+'%';b.style.top='60%';b.innerHTML='<svg viewBox="0 0 44 56" width="44" height="56"><ellipse cx="22" cy="30" rx="20" ry="24" fill="#ffc94a" opacity=".25"/><rect x="18" y="4" width="8" height="6" fill="#7a4b10"/><ellipse cx="22" cy="30" rx="14" ry="18" fill="#ffc94a"/><path d="M12 30h20M14 22h16M14 38h16" stroke="#d48b0a" stroke-width="2"/><rect x="18" y="47" width="8" height="5" fill="#7a4b10"/></svg>';b.addEventListener('click',()=>{S.rushEnd=Date.now()+30000;b.remove();dirty=true;save()});$('scene').appendChild(b);setTimeout(()=>b.remove(),9000)}
+
+/* panels */
+function renderPanel(){
+ const P=$('panel');
+ if(tab==='stalls'){
+  P.innerHTML=`<div class="mult">${[1,10,'Max'].map(n=>`<button data-n="${n}" aria-pressed="${buyN===n}">x${n}</button>`).join('')}</div>`+STALLS.map(s=>{const l=lv(s.id),nm=nextMile(l);return `<div class="row ${l?'':'locked'}"><div class="ico" style="background:${s.col}">${s.ab}</div><div><div class="nm">${s.name} <span class="sub">${l?'Lv '+l:'Locked'}</span></div><div class="sub" id="r-${s.id}"></div>${l?`<div class="bar"><i id="b-${s.id}" style="width:${nm?(l/nm*100):100}%"></i></div><div class="sub">${nm?'Lv '+nm+': speed x2':'All speed bonuses earned'}</div>`:''}</div><button class="buy" data-s="${s.id}" id="k-${s.id}"></button></div>`}).join('');
+  P.querySelectorAll('.mult button').forEach(b=>b.onclick=()=>{buyN=b.dataset.n==='Max'?'Max':+b.dataset.n;dirty=true});
+  P.querySelectorAll('.buy').forEach(b=>b.onclick=()=>buyStall(b.dataset.s));
+ }else if(tab==='decor'){
+  P.innerHTML=`<div class="card" style="margin-bottom:10px"><div class="nm">Lantern color</div><div class="swatches">${Object.entries(LCOL).map(([k,c])=>`<button data-c="${k}" aria-label="${k} lanterns" aria-pressed="${S.lcol===k}" style="background:${c}"></button>`).join('')}</div><div class="sub">Decorations boost every stall's earnings.</div></div>`+DECOR.map(d=>`<div class="row"><div class="ico" style="background:var(--jade)">+${Math.round(d.boost*100)}%</div><div><div class="nm">${d.name}</div><div class="sub">${d.desc}</div></div><button class="buy" data-d="${d.id}" id="d-${d.id}"></button></div>`).join('');
+  P.querySelectorAll('.swatches button').forEach(b=>b.onclick=()=>{S.lcol=b.dataset.c;save();scene();renderPanel()});
+  P.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const d=DECOR.find(x=>x.id===b.dataset.d);if(S.decor[d.id]||S.coins<d.cost)return;S.coins-=d.cost;S.decor[d.id]=1;save();scene();renderPanel()});
+ }else{
+  P.innerHTML=`<div class="card"><h2>Move to ${CITIES[(S.city+1)%CITIES.length]}</h2><p class="sub">Pack up and open a fresh market in a new city. You start over with one dumpling stall, but every star adds 10% to all earnings, forever.</p><p>You have <b style="color:var(--gold)">${S.stars} stars</b> (+${S.stars*10}%).<br>Moving now earns <b style="color:var(--gold)" id="mv-n"></b>.</p><p class="sub" id="mv-hint"></p><button class="big" id="mv">Move city</button><button class="ghost" id="wipe">Start over from scratch</button></div>`;
+  $('mv').onclick=()=>{const n=starsFor();if(n<1)return;const keep={stars:S.stars+n,city:S.city+1,lcol:S.lcol};S=Object.assign(fresh(),keep);save();scene();tab='stalls';setTab()};
+  $('wipe').onclick=()=>{showDlg(`<h2 style="font:800 22px 'Baloo 2';margin:0">Start over?</h2><p class="sub">This erases all progress and stars.</p><button class="big" id="y">Erase everything</button><button class="ghost" id="n">Keep playing</button>`);$('y').onclick=()=>{S=fresh();save();$('dlg').close();scene();tab='stalls';setTab()};$('n').onclick=()=>$('dlg').close()};
+ }
+ dirty=false;update();
+}
+function buyStall(id){const s=STALLS.find(x=>x.id===id);let n=buyN==='Max'?maxN(s):buyN;if(n<1)return;const c=costN(s,n);if(c>S.coins)return;const was=lv(id);S.coins-=c;S.lv[id]=was+n;save();if(!was||nextMile(was)!==nextMile(was+n))scene();renderPanel()}
+function update(){
+ $('coins').textContent=fmt(S.coins);$('rate').textContent=fmt(rate())+'/s';
+ $('rush').textContent=rushOn()?'Rush hour x3 '+Math.ceil((S.rushEnd-Date.now())/1000)+'s':'';
+ $('stars').textContent=S.stars?'★ '+S.stars:'';$('city').textContent=CITIES[S.city%CITIES.length]+(S.city>=CITIES.length?' '+(Math.floor(S.city/CITIES.length)+1):'');
+ if(tab==='stalls')STALLS.forEach(s=>{const b=$('k-'+s.id),r=$('r-'+s.id);if(!b)return;const l=lv(s.id);let n=buyN==='Max'?Math.max(1,maxN(s)):buyN;const c=costN(s,n);b.disabled=c>S.coins;b.innerHTML=(l?'Upgrade':'Open')+(n>1?' x'+n:'')+'<small>'+fmt(c)+'</small>';r.textContent=l?fmt(sRate(s))+'/s':'Earns '+fmt(s.base*gmult())+'/s'});
+ if(tab==='decor')DECOR.forEach(d=>{const b=$('d-'+d.id);if(!b)return;const own=S.decor[d.id];b.disabled=own||S.coins<d.cost;b.innerHTML=own?'Owned':'Buy<small>'+fmt(d.cost)+'</small>'});
+ if(tab==='move'&&$('mv-n')){const n=starsFor();$('mv-n').textContent=n+' star'+(n===1?'':'s');$('mv').disabled=n<1;const need=Math.pow(n+1,2)*1e6;$('mv-hint').textContent='Next star at '+fmt(need)+' earned in this city ('+fmt(S.earned)+' so far).'}
+}
+function setTab(){document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===tab));renderPanel()}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;setTab()});
+
+/* dialog and offline earnings with optional rewarded ad (simulated) */
+function showDlg(h){const d=$('dlg');d.innerHTML=h;if(!d.open)d.showModal()}
+function offline(){const secs=Math.min((Date.now()-S.last)/1000,4*3600);if(secs<60||S.earned<=0)return;const saveRush=S.rushEnd;S.rushEnd=0;const n=rate()*secs*.5;S.rushEnd=saveRush;if(n<1)return;
+ showDlg(`<h2 style="font:800 24px 'Baloo 2';margin:0">Welcome back</h2><p class="sub">Your stalls kept cooking for ${secs>=3600?Math.floor(secs/3600)+'h '+Math.floor(secs%3600/60)+'m':Math.floor(secs/60)+'m'}.</p><div class="coins">+${fmt(n)}</div><button class="big alt" id="c2">Watch ad: collect x2</button><button class="ghost" id="c1">Collect</button>`);
+ $('c1').onclick=()=>{gain(n);save();$('dlg').close()};
+ $('c2').onclick=()=>{showDlg(`<div class="adbox">Ad plays here</div><p class="sub" id="adt">3</p>`);let t=3;const iv=setInterval(()=>{t--;$('adt').textContent=t;if(t<=0){clearInterval(iv);gain(n*2);save();$('dlg').close()}},1000)};
+}
+
+let lastT=performance.now(),acc=0,gT=0;
+function loop(now){const dt=Math.min((now-lastT)/1000,1);lastT=now;gain(rate()*dt);acc+=dt;gT+=dt;if(dirty)renderPanel();if(acc>.2){update();acc=0}if(gT>45&&Math.random()<.02){spawnGolden();gT=0}requestAnimationFrame(loop)}
+setInterval(()=>{if(!document.hidden)save()},5000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)save();else{offline()}});
+offline();scene();setTab();requestAnimationFrame(loop);
+}
+</script>
+<a href="https://form.jotform.com/263439363302051" target="_blank" rel="noopener" style="position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:9999;font:600 13px system-ui,sans-serif;color:#fff;background:#16403e;border:1px solid #3fd0c9;border-radius:20px;padding:10px 14px;text-decoration:none;box-shadow:0 2px 8px #0006">Send feedback</a>
+</body>
+</html>

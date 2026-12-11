@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lighthouse Keeper</title>
+<meta name="claude:search" content="Lighthouse Keeper is a calm idle game prototype for phones. Players keep a lighthouse burning so ships pass safely, upgrade the lamp and lens, build up their island, solve a daily buoy-lighting puzzle and move to new coastlines. Relaxing incremental game with a rotating light beam over an evening sea.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, unhurried, easy to read; a quiet evening on the coast
+   IDEA: a keeper's island at dusk, the turning beam guiding ships home
+   PICTURE: the sea scene with the lighthouse, sweeping beam, ships and the island growing
+   COLOUR and TYPE: deep sea teal, warm beam yellow, white and red tower, sand; Lexend for legibility, large sizes
+   LAYOUT: one column: earnings, the scene, then four big tabs */
+:root{color-scheme:dark;--bg:#0d2f3b;--panel:#134252;--panel2:#1b5466;--ink:#f4f1e6;--soft:#b9d3d6;--beam:#ffe28a;--red:#e0503f;--sand:#e8cf9b;--line:#2b6a7c}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 Lexend,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:580px;margin:0 auto;padding:12px 14px 40px}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin-bottom:8px}
+h1{font:700 26px/1.1 Lexend,sans-serif;margin:0}
+.coast{font-size:15px;color:var(--soft)}
+.charts{font-weight:700;color:var(--beam);white-space:nowrap;font-size:16px}
+.money{display:flex;align-items:baseline;gap:12px;background:var(--panel);border-radius:16px;padding:12px 16px;margin-bottom:10px;flex-wrap:wrap}
+.coins{font:700 34px/1 Lexend;color:var(--beam);white-space:nowrap}
+.rate{color:var(--soft);font-size:16px;white-space:nowrap}
+.scene{position:relative;border-radius:18px;overflow:hidden;aspect-ratio:400/240;background:#0a2230;user-select:none}
+.scene svg{position:absolute;inset:0;width:100%;height:100%}
+.beam{transform-origin:300px 74px;animation:sweep 9s linear infinite}
+@keyframes sweep{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+.twinkle{animation:tw 4s ease-in-out infinite alternate}@keyframes tw{from{opacity:.3}to{opacity:1}}
+.wave{animation:wave 6s ease-in-out infinite alternate}@keyframes wave{from{transform:translateX(-8px)}to{transform:translateX(8px)}}
+.pop{position:absolute;font:700 18px Lexend;color:var(--beam);pointer-events:none;text-shadow:0 2px 0 #0008;animation:up 1.4s ease-out forwards}
+@keyframes up{to{transform:translateY(-40px);opacity:0}}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:12px 0 10px}
+.tabs button{min-height:52px;border:0;border-radius:12px;background:var(--panel);color:var(--soft);font:600 15px Lexend;cursor:pointer;padding:4px}
+.tabs button[aria-selected=true]{background:var(--beam);color:#2b2100}
+.tabs .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--red);margin-left:4px;vertical-align:middle}
+.row{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;background:var(--panel);border-radius:14px;padding:14px;margin-bottom:10px}
+.nm{font-weight:700}
+.sub{font-size:15px;color:var(--soft)}
+.buy{min-width:110px;min-height:52px;border:0;border-radius:12px;background:var(--beam);color:#2b2100;font:700 16px Lexend;cursor:pointer;padding:4px 12px;line-height:1.15;white-space:nowrap}
+.buy:disabled{background:var(--panel2);color:#7fa3ab;cursor:default}
+.buy small{display:block;font:400 13px Lexend}
+.card{background:var(--panel);border-radius:16px;padding:18px}
+.card h2{font:700 22px/1.2 Lexend;margin:0 0 6px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;max-width:320px;margin:16px auto}
+.cell{aspect-ratio:1;border-radius:50%;border:3px solid var(--line);background:#0a2230;cursor:pointer;position:relative}
+.cell.on{background:radial-gradient(circle,#fff6c9 0 30%,var(--beam) 60%,#d9a93a 100%);border-color:var(--beam);box-shadow:0 0 18px #ffe28a88}
+.big{width:100%;min-height:56px;border:0;border-radius:14px;background:var(--beam);color:#2b2100;font:700 18px Lexend;cursor:pointer;margin-top:12px}
+.big:disabled{background:var(--panel2);color:#7fa3ab}
+.ghost{background:none;border:1px solid var(--line);color:var(--soft);min-height:48px;border-radius:12px;padding:0 16px;font:400 15px Lexend;cursor:pointer;margin-top:14px}
+dialog{border:0;border-radius:18px;background:var(--panel);color:var(--ink);max-width:360px;width:calc(100% - 32px);padding:22px;text-align:center}
+dialog::backdrop{background:#000a}
+.adbox{height:120px;border-radius:12px;background:repeating-linear-gradient(45deg,#1b5466 0 10px,#164a5a 10px 20px);display:grid;place-items:center;font-weight:700;color:var(--soft);margin:10px 0}
+.note{font-size:14px;color:var(--soft);text-align:center;margin-top:16px}
+button:focus-visible{outline:3px solid var(--beam);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.beam,.twinkle,.wave,.pop{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><div><h1>Lighthouse Keeper</h1><div class="coast" id="coast"></div></div><div class="charts" id="charts"></div></header>
+  <div class="money"><span class="coins" id="coins">0</span><span class="rate" id="rate"></span></div>
+  <div class="scene" id="scene"><svg viewBox="0 0 400 240" role="img" aria-label="Your lighthouse island at dusk" id="svg"></svg></div>
+  <div class="tabs" role="tablist">
+    <button role="tab" data-t="light" aria-selected="true">Light</button>
+    <button role="tab" data-t="island" aria-selected="false">Island</button>
+    <button role="tab" data-t="puzzle" aria-selected="false" id="ptab">Puzzle</button>
+    <button role="tab" data-t="coast" aria-selected="false">New coast</button>
+  </div>
+  <div id="panel"></div>
+  <p class="note">Rough prototype. Progress saves in this browser. Ships pay thanks when they pass your light safely.</p>
+</div>
+<dialog id="dlg"></dialog>
+<script>
+{
+const UP=[
+ {id:'lamp',name:'Brighter lamp',desc:'More ships trust your light',cost:12,g:1.17},
+ {id:'lens',name:'Polished lens',desc:'Each ship pays more thanks',cost:40,g:1.21},
+ {id:'oil',name:'Bigger oil store',desc:'Earn longer while you are away',cost:300,g:2.2,max:6}];
+const ISLE=[
+ {id:'cottage',name:"Keeper's cottage",mult:1.5,cost:600},
+ {id:'garden',name:'Vegetable garden',mult:1.5,cost:9000},
+ {id:'dock',name:'Boat dock',mult:2,cost:1.5e5},
+ {id:'bell',name:'Fog bell',mult:2,cost:4e6},
+ {id:'radio',name:'Radio room',mult:3,cost:1.2e8},
+ {id:'second',name:'Second lighthouse',mult:5,cost:6e9}];
+const COASTS=['Gull Point','Seal Rock','Amber Cove','Northwind Isle','Fogbank Reach','Coral Shoal','Whale Sound','Starfall Bay'];
+const KEY='lhk-save-v1';
+const fresh=()=>({coins:20,earned:0,up:{},isle:{},charts:0,coast:0,last:Date.now(),pz:null,streak:0,lastSolved:''});
+let S=fresh();
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)S=Object.assign(fresh(),s)}catch(e){}
+let tab='light',dirty=true;
+const $=id=>document.getElementById(id);
+const fmt=n=>{if(n<1000)return Math.floor(n).toString();const u=['K','M','B','T','aa','ab','ac','ad'];let i=-1;while(n>=1000&&i<u.length-1){n/=1000;i++}return (n<100?n.toFixed(n<10?2:1):Math.floor(n))+u[i]};
+const L=id=>S.up[id]||0;
+const mile=l=>l>=100?8:l>=50?4:l>=25?2:1;
+const isleMult=()=>ISLE.reduce((a,b)=>a*(S.isle[b.id]?b.mult:1),1);
+const perMin=()=>6+2*L('lamp');
+const value=()=>5*(1+L('lens'))*mile(L('lens'))*isleMult()*(1+.1*S.charts);
+const rate=()=>perMin()/60*value();
+const cost=u=>u.cost*Math.pow(u.g,L(u.id));
+const awayCap=()=>(1+L('oil'))*3600;
+const chartsFor=()=>Math.floor(Math.sqrt(S.earned/1e5));
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+function save(){S.last=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function gain(n){S.coins+=n;S.earned+=n}
+
+/* scene: static layer rebuilt on change, ships moved every frame */
+let ships=[],due=0;
+function scene(){
+ const I=S.isle;
+ const stars=Array.from({length:22},(_,i)=>`<circle class="twinkle" style="animation-delay:${(i%6)*.7}s" cx="${(i*53)%400}" cy="${(i*29)%70+4}" r="${i%3?1:1.5}" fill="#fff"/>`).join('');
+ $('svg').innerHTML=`<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1d33"/><stop offset=".7" stop-color="#3b4a6b"/><stop offset="1" stop-color="#d98a5f"/></linearGradient><linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#145466"/><stop offset="1" stop-color="#0a2633"/></linearGradient><radialGradient id="bg" cx="0" cy=".5" r="1"><stop offset="0" stop-color="#ffe28a" stop-opacity=".55"/><stop offset="1" stop-color="#ffe28a" stop-opacity="0"/></radialGradient></defs>
+ <rect width="400" height="140" fill="url(#sky)"/>${stars}<circle cx="70" cy="40" r="11" fill="#f4f1e6" opacity=".85"/>
+ <path d="M0 132 L40 118 L80 128 L120 112 L160 126 L190 132 Z" fill="#23324a"/>
+ <rect y="130" width="400" height="110" fill="url(#sea)"/>
+ <g class="wave" opacity=".35">${Array.from({length:9},(_,i)=>`<path d="M${i*48} ${150+(i%3)*24} q12 -5 24 0 t24 0" stroke="#bfe6ea" fill="none" stroke-width="1.3"/>`).join('')}</g>
+ <g id="ships"></g>
+ ${I.second?`<g><rect x="34" y="104" width="10" height="34" fill="#f4f1e6"/><rect x="34" y="114" width="10" height="5" fill="#e0503f"/><rect x="32" y="98" width="14" height="7" fill="#ffe28a"/><path d="M31 98 L39 90 L47 98 Z" fill="#e0503f"/></g>`:''}
+ <path d="M228 240 L236 170 Q300 150 380 168 L400 176 L400 240 Z" fill="#6b5a45"/><path d="M236 176 Q300 158 380 172 L392 182 Q300 170 240 186 Z" fill="#e8cf9b"/>
+ <path d="M292 76 L308 76 L314 168 L286 168 Z" fill="#f4f1e6"/><path d="M290 102 L310 102 L311 116 L289 116 Z" fill="#e0503f"/><path d="M288 132 L312 132 L313 146 L287 146 Z" fill="#e0503f"/>
+ <rect x="289" y="64" width="22" height="13" fill="#ffe28a"/><path d="M286 64 L300 50 L314 64 Z" fill="#e0503f"/><rect x="286" y="76" width="28" height="3" fill="#2b2b2b"/>
+ <g class="beam"><path d="M300 70 L470 40 L470 100 Z" fill="url(#bg)"/><path d="M300 70 L130 40 L130 100 Z" fill="url(#bg)" opacity=".5"/></g>
+ <circle cx="300" cy="70" r="16" fill="#ffe28a" opacity=".35"/>
+ ${I.cottage?`<g><rect x="326" y="150" width="34" height="22" fill="#cfd8d6"/><path d="M322 152 L343 136 L364 152 Z" fill="#7a3b31"/><rect x="340" y="160" width="7" height="12" fill="#5a3a26"/><rect x="330" y="156" width="7" height="6" fill="#ffe28a"/></g>`:''}
+ ${I.garden?`<g>${[0,1,2,3,4].map(i=>`<circle cx="${250+i*8}" cy="${180+(i%2)*3}" r="3.5" fill="#5fae6a"/>`).join('')}<rect x="246" y="186" width="40" height="3" fill="#7a5a3a"/></g>`:''}
+ ${I.dock?`<g><rect x="236" y="198" width="44" height="4" fill="#8a6a45"/>${[0,1,2,3].map(i=>`<rect x="${238+i*13}" y="200" width="3" height="12" fill="#5a4630"/>`).join('')}<path d="M258 206 q8 6 18 0 l-2 -5 h-14 z" fill="#e0503f"/></g>`:''}
+ ${I.bell?`<g><rect x="366" y="146" width="3" height="26" fill="#3b3b3b"/><rect x="358" y="146" width="18" height="3" fill="#3b3b3b"/><path d="M362 149 q5 -1 10 0 l1 9 h-12 z" fill="#d9a93a"/></g>`:''}
+ ${I.radio?`<g><rect x="318" y="112" width="2" height="54" fill="#9aa"/><circle cx="319" cy="112" r="2.5" fill="#e0503f" class="twinkle"/></g>`:''}`;
+}
+function drawShips(){
+ $('ships').innerHTML=ships.map(s=>{const x=-40+s.t*300,y=s.y;return `<g transform="translate(${x} ${y})"><path d="M0 0 L32 0 L26 9 L5 9 Z" fill="${s.c}"/><rect x="10" y="-9" width="10" height="9" fill="#f4f1e6"/><rect x="14" y="-15" width="2" height="6" fill="#333"/><circle cx="15" cy="-4" r="1.5" fill="#ffe28a"/></g>`}).join('');
+}
+function pop(t,x,y){const p=document.createElement('div');p.className='pop';p.textContent=t;p.style.left=x+'%';p.style.top=y+'%';$('scene').appendChild(p);setTimeout(()=>p.remove(),1400)}
+
+/* panels */
+function renderPanel(){
+ const P=$('panel');
+ if(tab==='light'){
+  P.innerHTML=`<div class="card" style="margin-bottom:10px"><div class="sub">${perMin()} ships a minute pass your light. Each pays <b style="color:var(--beam)">${fmt(value())}</b> in thanks.</div></div>`+UP.map(u=>`<div class="row"><div><div class="nm">${u.name} <span class="sub">Lv ${L(u.id)}</span></div><div class="sub">${u.desc}${u.id==='oil'?' (now '+(awayCap()/3600)+' hours)':''}${u.id==='lens'&&[25,50,100].find(m=>m>L('lens'))?'. Lv '+[25,50,100].find(m=>m>L('lens'))+': thanks x2':''}</div></div><button class="buy" data-u="${u.id}" id="u-${u.id}"></button></div>`).join('');
+  P.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{const u=UP.find(x=>x.id===b.dataset.u);if(u.max&&L(u.id)>=u.max)return;const c=cost(u);if(c>S.coins)return;S.coins-=c;S.up[u.id]=L(u.id)+1;save();renderPanel()});
+ }else if(tab==='island'){
+  P.innerHTML=`<p class="sub" style="margin:0 0 10px">Each building multiplies all thanks, and you can see it on your island.</p>`+ISLE.map(b=>`<div class="row"><div><div class="nm">${b.name}</div><div class="sub">All thanks x${b.mult}</div></div><button class="buy" data-b="${b.id}" id="i-${b.id}"></button></div>`).join('');
+  P.querySelectorAll('[data-b]').forEach(x=>x.onclick=()=>{const b=ISLE.find(y=>y.id===x.dataset.b);if(S.isle[b.id]||S.coins<b.cost)return;S.coins-=b.cost;S.isle[b.id]=1;save();scene();renderPanel()});
+ }else if(tab==='puzzle'){
+  const done=S.lastSolved===today();
+  if(!S.pz||S.pz.day!==today())S.pz={day:today(),cells:makePuzzle(today()),moves:0};
+  P.innerHTML=`<div class="card"><h2>Daily buoys</h2><p class="sub" style="margin:0">Light every buoy. Tapping a buoy flips it and its neighbors above, below, left and right.${S.streak?' Streak: <b style="color:var(--beam)">'+S.streak+' days</b>.':''}</p><div class="grid" id="grid">${S.pz.cells.map((c,i)=>`<button class="cell ${c?'on':''}" data-i="${i}" aria-label="Buoy ${i+1} ${c?'lit':'dark'}" ${done?'disabled':''}></button>`).join('')}</div><p class="sub" style="text-align:center" id="pzmsg">${done?'Solved today. A new puzzle arrives tomorrow.':'Moves: '+S.pz.moves+'. Reward: 30 minutes of thanks.'}</p>${done?'':'<button class="ghost" id="reset" style="width:100%">Reset puzzle</button>'}</div>`;
+  P.querySelectorAll('.cell').forEach(b=>b.onclick=()=>tapCell(+b.dataset.i));
+  if($('reset'))$('reset').onclick=()=>{S.pz.cells=makePuzzle(today());S.pz.moves=0;renderPanel()};
+ }else{
+  P.innerHTML=`<div class="card"><h2>Sail to ${COASTS[(S.coast+1)%COASTS.length]}</h2><p class="sub">Hand this light to a new keeper and start fresh on a wilder coast. You keep your sea charts: each one adds 10% to all thanks, forever. Your puzzle streak comes with you.</p><p>You have <b style="color:var(--beam)">${S.charts} charts</b> (+${S.charts*10}%).<br>Sailing now earns <b style="color:var(--beam)" id="cn"></b>.</p><p class="sub" id="chint"></p><button class="big" id="sail">Sail to the new coast</button><button class="ghost" id="wipe">Start over from scratch</button></div>`;
+  $('sail').onclick=()=>{const n=chartsFor();if(n<1)return;const keep={charts:S.charts+n,coast:S.coast+1,streak:S.streak,lastSolved:S.lastSolved,pz:S.pz};S=Object.assign(fresh(),keep);ships=[];save();scene();tab='light';setTab()};
+  $('wipe').onclick=()=>{dlg(`<h2 style="margin:0">Start over?</h2><p class="sub">This erases all progress, charts and your streak.</p><button class="big" id="y" style="background:var(--red);color:#fff">Erase everything</button><button class="ghost" id="n">Keep playing</button>`);$('y').onclick=()=>{S=fresh();ships=[];save();$('dlg').close();scene();tab='light';setTab()};$('n').onclick=()=>$('dlg').close()};
+ }
+ dirty=false;update();
+}
+function update(){
+ $('coins').textContent=fmt(S.coins);$('rate').textContent=fmt(rate()*60)+' a minute';
+ $('charts').textContent=S.charts?S.charts+' sea charts':'';
+ $('coast').textContent=COASTS[S.coast%COASTS.length]+(S.coast>=COASTS.length?' '+(Math.floor(S.coast/COASTS.length)+1):'');
+ const pd=S.lastSolved!==today();$('ptab').innerHTML='Puzzle'+(pd?'<span class="dot" aria-label="new"></span>':'');
+ if(tab==='light')UP.forEach(u=>{const b=$('u-'+u.id);if(!b)return;const mx=u.max&&L(u.id)>=u.max;const c=cost(u);b.disabled=mx||c>S.coins;b.innerHTML=mx?'Full':'Upgrade<small>'+fmt(c)+'</small>'});
+ if(tab==='island')ISLE.forEach(x=>{const b=$('i-'+x.id);if(!b)return;const own=S.isle[x.id];b.disabled=own||S.coins<x.cost;b.innerHTML=own?'Built':'Build<small>'+fmt(x.cost)+'</small>'});
+ if(tab==='coast'&&$('cn')){const n=chartsFor();$('cn').textContent=n+' chart'+(n===1?'':'s');$('sail').disabled=n<1;$('chint').textContent='Next chart at '+fmt(Math.pow(n+1,2)*1e5)+' earned on this coast ('+fmt(S.earned)+' so far).'}
+}
+function setTab(){document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===tab));renderPanel()}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;setTab()});
+
+/* daily puzzle: seeded by date, built from a solved board so it is always solvable */
+function rng(seed){let h=2166136261;for(const c of seed)h=Math.imul(h^c.charCodeAt(0),16777619);return()=>{h=Math.imul(h^(h>>>15),2246822507);h=Math.imul(h^(h>>>13),3266489909);h^=h>>>16;return (h>>>0)/4294967296}}
+function flip(c,i){const r=Math.floor(i/4),k=i%4;[[0,0],[1,0],[-1,0],[0,1],[0,-1]].forEach(([dr,dk])=>{const rr=r+dr,kk=k+dk;if(rr>=0&&rr<4&&kk>=0&&kk<4)c[rr*4+kk]=c[rr*4+kk]?0:1})}
+function makePuzzle(day){const R=rng('lhk'+day),c=Array(16).fill(1);const n=4+Math.floor(R()*3);const used=new Set();while(used.size<n)used.add(Math.floor(R()*16));used.forEach(i=>flip(c,i));if(c.every(x=>x))flip(c,5);return c}
+function tapCell(i){flip(S.pz.cells,i);S.pz.moves++;if(S.pz.cells.every(x=>x)){const y=new Date();y.setDate(y.getDate()-1);const yd=y.getFullYear()+'-'+(y.getMonth()+1)+'-'+y.getDate();S.streak=S.lastSolved===yd?S.streak+1:1;S.lastSolved=today();const n=Math.max(100,rate()*1800)*(1+Math.min(S.streak,7)*.1);gain(n);save();renderPanel();dlg(`<h2 style="margin:0">All buoys lit</h2><p class="sub">Solved in ${S.pz.moves} moves. Streak: ${S.streak} day${S.streak>1?'s':''}.</p><div class="coins">+${fmt(n)}</div><button class="big" id="ok">Lovely</button>`);$('ok').onclick=()=>$('dlg').close()}else{save();renderPanel()}}
+
+/* offline earnings with optional rewarded ad (simulated) */
+function dlg(h){const d=$('dlg');d.innerHTML=h;if(!d.open)d.showModal()}
+function offline(){const secs=Math.min((Date.now()-S.last)/1000,awayCap());if(secs<60||S.earned<=0)return;const n=rate()*secs*.5;
+ dlg(`<h2 style="margin:0">Welcome back, keeper</h2><p class="sub">The light burned for ${secs>=3600?Math.floor(secs/3600)+' h '+Math.floor(secs%3600/60)+' min':Math.floor(secs/60)+' min'} while you were away.</p><div class="coins">+${fmt(n)}</div><button class="big" id="c2">Watch an ad to double it</button><button class="ghost" id="c1">Collect</button>`);
+ $('c1').onclick=()=>{gain(n);save();$('dlg').close()};
+ $('c2').onclick=()=>{dlg(`<div class="adbox">Ad plays here</div><p class="sub" id="adt">3</p>`);let t=3;const iv=setInterval(()=>{t--;$('adt').textContent=t;if(t<=0){clearInterval(iv);gain(n*2);save();$('dlg').close()}},1000)}}
+
+const SC=['#e0503f','#3c78c9','#2f9e6b','#d9a93a','#8a5fc9','#f4f1e6'];
+let lastT=performance.now(),acc=0;
+function loop(now){const dt=Math.min((now-lastT)/1000,1);lastT=now;
+ due+=perMin()/60*dt;
+ while(due>=1){due--;if(ships.length<7)ships.push({t:0,y:178+Math.random()*44,c:SC[Math.floor(Math.random()*SC.length)],v:value()});else{gain(value())}}
+ ships.forEach(s=>s.t+=dt/9);
+ ships=ships.filter(s=>{if(s.t>=1){gain(s.v);if(Math.random()<.35)pop('+'+fmt(s.v),58,(s.y/240*100)-12);return false}return true});
+ drawShips();acc+=dt;if(dirty)renderPanel();if(acc>.25){update();acc=0}
+ requestAnimationFrame(loop)}
+setInterval(()=>{if(!document.hidden)save()},5000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)save();else offline()});
+offline();scene();setTab();requestAnimationFrame(loop);
+}
+</script>
+<a href="https://form.jotform.com/263439363302051" target="_blank" rel="noopener" style="position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:9999;font:600 13px system-ui,sans-serif;color:#fff;background:#16403e;border:1px solid #3fd0c9;border-radius:20px;padding:10px 14px;text-decoration:none;box-shadow:0 2px 8px #0006">Send feedback</a>
+</body>
+</html>

@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Scrap Rocket: Road to Mars</title>
+<meta name="claude:search" content="Scrap Rocket is an idle merge game prototype for phones. Players earn scrap over time, merge junk into better engines, fuel tanks and nose cones, then launch a rocket and time a booster burn to fly farther toward Mars. It has upgrades, distance milestones, a prestige reset for blueprints, and placeholder ad and shop buttons. Dark space and rust-orange look, similar to idle tycoon and merge games.">
+<meta name="theme-color" content="#1e0d0a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Scrap Rocket">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oxanium:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful engineering: a junkyard space program with real-sounding numbers.
+   IDEA: a mission-control console bolted onto a scrapyard.
+   PICTURE: the launch pad scene on canvas, rocket built from your parts, flying toward Mars.
+   COLOUR and TYPE: Mars-dusk oxblood ground, rust orange lead, blueprint teal accent; Oxanium numbers, Inter text.
+   LAYOUT: one phone column: HUD, scene, rocket slots + launch, merge grid, tabbed panels. */
+:root{color-scheme:dark;--bg:#1e0d0a;--panel:#2c1611;--panel2:#3a1d16;--line:#5a2f24;--ink:#f6e3d0;--dim:#c9a58f;--rust:#e2622b;--teal:#3fd0c9;--gold:#f2c14e;--bad:#ff6b6b}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif;overflow-x:clip}
+body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.wrap{max-width:520px;margin:0 auto;padding:10px 12px 40px}
+.num,h1,.big{font-family:Oxanium,system-ui,sans-serif}
+h1{font-size:22px;margin:4px 0 8px;line-height:1.05;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.fb{font:600 13px Inter,sans-serif;color:#fff;background:#16403e;border:1px solid var(--teal);border-radius:20px;padding:10px 14px;text-decoration:none;white-space:nowrap}
+.hud{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:8px}
+.hud div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 8px}
+.hud b{display:block;font:700 18px Oxanium,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hud span{font-size:12px;color:var(--dim)}
+.scene{position:relative;height:300px;border-radius:14px;overflow:hidden;border:1px solid var(--line);touch-action:manipulation}
+.scene canvas{position:absolute;inset:0;width:100%;height:100%}
+.over{position:absolute;left:0;right:0;top:10px;text-align:center;pointer-events:none}
+.over .big{font-size:32px;font-weight:700;text-shadow:0 2px 8px #000}
+.over .sub{font-size:13px;color:var(--gold);min-height:18px}
+.gauge{position:absolute;left:16px;right:16px;bottom:14px;height:34px;border-radius:17px;background:#0008;border:1px solid #fff3;display:none}
+.gauge .zone{position:absolute;left:42%;width:16%;top:0;bottom:0;background:#3fd0c955;border-left:2px solid var(--teal);border-right:2px solid var(--teal)}
+.gauge .needle{position:absolute;top:-4px;bottom:-4px;width:4px;background:var(--gold);border-radius:2px}
+.gauge .lab{position:absolute;inset:0;display:grid;place-items:center;font:700 13px Oxanium,sans-serif;pointer-events:none}
+.rocket{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) 1.2fr;gap:6px;margin:8px 0}
+.slot,.cell{background:var(--panel);border:1px solid var(--line);border-radius:10px;display:grid;place-items:center;cursor:pointer;position:relative;user-select:none}
+.slot{min-height:76px;padding:4px;text-align:center}
+.slot .k{font-size:11px;color:var(--dim);padding:0 12px}
+.slot .st{font:500 11px Oxanium,sans-serif;color:var(--teal)}
+.sel{outline:3px solid var(--gold);outline-offset:-2px}
+.hint{outline:2px dashed var(--teal);outline-offset:-3px}
+button{font:600 15px Inter,sans-serif;color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:6px 10px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--teal)}
+button:disabled{opacity:.45;cursor:default}
+.go{background:var(--rust);border-color:#ff8a55;font:700 18px Oxanium,sans-serif;color:#fff}
+.ad{background:#16403e;border-color:var(--teal)}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.cell{aspect-ratio:1}
+.cell svg,.slot svg{width:62%;height:auto}
+.slot svg{width:34px}
+.tier{position:absolute;right:5px;top:3px;font:700 12px Oxanium,sans-serif}
+.row{display:flex;gap:6px;margin:8px 0}.row>*{flex:1}
+.tabs{display:flex;gap:4px;margin-top:12px}.tabs button{flex:1;font-size:13px;padding:4px}
+.tabs .on{background:var(--rust);color:#fff}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:6px}
+.up{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.up:last-child{border:0}.up p{margin:0;font-size:13px;color:var(--dim)}.up strong{font-size:15px}
+.up button{min-width:104px;font-family:Oxanium,sans-serif}
+.ms{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
+.ms.done{color:var(--teal)}.ms .num{white-space:nowrap}
+.modal{position:fixed;inset:0;background:#000a;display:none;place-items:center;padding:20px;z-index:9}
+.modal.show{display:grid}
+.card{background:var(--panel);border:1px solid var(--rust);border-radius:16px;padding:18px;max-width:360px;width:100%;text-align:center}
+.card h2{font:700 24px Oxanium,sans-serif;margin:0 0 6px}
+.card .big{font-size:30px;color:var(--gold)}
+.card .col{display:grid;gap:8px;margin-top:14px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#000d;border:1px solid var(--teal);padding:8px 14px;border-radius:20px;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:10;max-width:90vw;text-align:center}
+.toast.show{opacity:1}
+.note{font-size:12px;color:var(--dim);margin-top:10px}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Scrap Rocket <a class="fb" href="https://form.jotform.com/263439363302051" target="_blank" rel="noopener">Send feedback</a></h1>
+  <div class="hud">
+    <div><span>Scrap</span><b class="num" id="hScrap">0</b></div>
+    <div><span>Per second</span><b class="num" id="hInc">0</b></div>
+    <div><span>Best flight</span><b class="num" id="hBest">0 km</b></div>
+  </div>
+  <div class="scene" id="scene">
+    <canvas id="cv"></canvas>
+    <div class="over"><div class="big" id="oDist"></div><div class="sub" id="oSub"></div></div>
+    <div class="gauge" id="gauge"><div class="zone"></div><div class="needle" id="needle"></div><div class="lab">TAP TO FIRE BOOSTER</div></div>
+  </div>
+  <div class="rocket">
+    <div class="slot" data-slot="n" id="sn"></div>
+    <div class="slot" data-slot="f" id="sf"></div>
+    <div class="slot" data-slot="e" id="se"></div>
+    <button class="go" id="launch">LAUNCH</button>
+  </div>
+  <div class="row" style="margin-top:0"><div class="num" id="pred" style="font-size:13px;color:var(--dim);align-self:center"></div></div>
+  <div class="grid" id="grid"></div>
+  <div class="row">
+    <button id="buy">Crush scrap</button>
+    <button id="fit">Auto-fit best</button>
+    <button id="recycle">Recycle</button>
+  </div>
+  <div class="tabs" id="tabs">
+    <button data-t="up" class="on">Upgrades</button><button data-t="ms">Milestones</button><button data-t="pr">Program</button><button data-t="shop">Shop</button>
+  </div>
+  <div class="panel" id="panel"></div>
+  <div class="row"><a class="fb" style="text-align:center" href="https://form.jotform.com/263439363302051" target="_blank" rel="noopener">Tell us what you think: send feedback</a></div>
+  <p class="note">Prototype: progress saves in this browser only. Ads and purchases are placeholders, so nothing real plays or charges.</p>
+</div>
+
+<div class="modal" id="modal"><div class="card" id="mcard"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const KINDS={e:'Engine',f:'Fuel tank',n:'Nose cone'};
+const TC=['#a7a29c','#8fc46a','#3fd0c9','#5b9cf0','#b98cf5','#f2c14e','#ff8a3d','#ff5d7a','#ffffff'];
+const tcol=t=>TC[(t-1)%TC.length];
+const MS=[[1,'Clear the junkyard fence'],[12,'Airliner cruising height'],[100,'Edge of space (Kármán line)'],[408,'Space station orbit'],[35786,'Geostationary orbit'],[384400,'The Moon'],[5.46e7,'Mars at closest approach'],[2.25e8,'Mars, average distance'],[7.78e8,'Jupiter'],[4.5e9,'Neptune'],[2.4e10,'Voyager 1 territory'],[4.0e13,'Proxima Centauri']];
+const SAVE='scrapRocket.v1';
+const fresh=()=>({scrap:20,buys:0,grid:Array(16).fill(null),slots:{e:1,f:1,n:1},up:{crane:0,pad:0,grade:0,auto:0},best:0,allBest:0,bp:0,launches:0,last:Date.now(),refuel:0,programs:0});
+let S=fresh();
+try{const raw=localStorage.getItem(SAVE);if(raw)S=Object.assign(fresh(),JSON.parse(raw))}catch(e){}
+const save=()=>{S.last=Date.now();try{localStorage.setItem(SAVE,JSON.stringify(S))}catch(e){}};
+
+const SUF=['','K','M','B','T','Qa','Qi','Sx','Sp','Oc','No','Dc'];
+function fmt(n){if(!isFinite(n))return'∞';if(n<1000)return n<10?(Math.round(n*10)/10).toString():Math.floor(n).toString();let i=0;while(n>=1000&&i<SUF.length-1){n/=1000;i++}return(n<100?n.toFixed(2):n.toFixed(1)).replace(/\.?0+$/,'')+SUF[i]}
+const km=d=>d<1?Math.round(d*1000)+' m':fmt(d)+' km';
+
+const bpMult=()=>1+0.1*S.bp;
+const msReached=()=>MS.filter(m=>S.best>=m[0]).length;
+const income=()=>(1+S.up.crane*1.5)*Math.pow(1.08,S.up.crane)*Math.pow(1.25,msReached())*bpMult();
+const baseDist=()=>{const{e,f,n}=S.slots;if(!e||!f||!n)return 0;return 2*Math.pow(3,e-1)*Math.pow(2,f-1)*Math.pow(1.5,n-1)*bpMult()};
+const payout=d=>Math.ceil(8*Math.sqrt(d)*Math.pow(1.25,S.up.pad)*bpMult());
+const partCost=()=>Math.ceil(10*Math.pow(2,S.up.grade)*Math.pow(1.07,S.buys));
+const autoEvery=()=>S.up.auto?Math.max(2,24/S.up.auto):0;
+const prestigeGain=()=>S.best<35786?0:Math.floor(Math.pow(S.best/35786,.25)*5);
+const stat=(k,t)=>k==='e'?fmt(50*Math.pow(3,t-1))+' kN':k==='f'?fmt(5*Math.pow(2,t-1))+' t fuel':'Cd '+(0.6/Math.pow(1.5,t-1)).toPrecision(2);
+const UPS=[
+ {id:'crane',name:'Magnet crane',desc:l=>`Pulls in scrap: ${fmt((1+l*1.5)*Math.pow(1.08,l))}/s base`,cost:l=>15*Math.pow(1.17,l)},
+ {id:'pad',name:'Launch pad',desc:l=>`Flight payout ×${Math.pow(1.25,l).toFixed(2)}`,cost:l=>40*Math.pow(1.9,l)},
+ {id:'auto',name:'Auto-crusher',desc:l=>l?`Free part every ${Math.max(2,24/l).toFixed(1)}s`:'Makes free parts on its own',cost:l=>60*Math.pow(2.6,l)},
+ {id:'grade',name:'Crusher grade',desc:l=>`New parts start at tier ${l+1}`,cost:l=>150*Math.pow(8,l)}
+];
+
+function icon(k,t){const c=tcol(t);
+ if(k==='e')return`<svg viewBox="0 0 40 40"><rect x="13" y="4" width="14" height="12" rx="2" fill="${c}"/><path d="M10 34 L15 16 H25 L30 34Z" fill="${c}" opacity=".85"/><path d="M15 34 Q20 40 25 34" fill="#ff8a3d"/></svg>`;
+ if(k==='f')return`<svg viewBox="0 0 40 40"><rect x="10" y="4" width="20" height="32" rx="6" fill="${c}"/><rect x="10" y="14" width="20" height="3" fill="#0004"/><rect x="10" y="24" width="20" height="3" fill="#0004"/></svg>`;
+ return`<svg viewBox="0 0 40 40"><path d="M20 3 C30 14 31 26 30 36 H10 C9 26 10 14 20 3Z" fill="${c}"/><circle cx="20" cy="22" r="4" fill="#1e0d0a" stroke="#fff6"/></svg>`}
+
+let sel=null;
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),1800)}
+
+function renderGrid(){
+ $('grid').innerHTML=S.grid.map((p,i)=>`<div class="cell${sel===i?' sel':''}${sel!==null&&p&&S.grid[sel]&&i!==sel&&p.k===S.grid[sel].k&&p.t===S.grid[sel].t?' hint':''}" data-i="${i}">${p?icon(p.k,p.t)+`<span class="tier" style="color:${tcol(p.t)}">${p.t}</span>`:''}</div>`).join('');
+ ['n','f','e'].forEach(k=>{const t=S.slots[k];const el=$('s'+k);const sp=sel!==null&&S.grid[sel];
+  el.className='slot'+(sp&&sp.k===k?' hint':'');
+  el.innerHTML=`<span class="k">${KINDS[k]}</span>${t?icon(k,t)+`<span class="tier" style="color:${tcol(t)}">${t}</span><span class="st">${stat(k,t)}</span>`:'<span class="k">empty</span>'}`});
+ const d=baseDist();$('pred').textContent=d?`Predicted flight ${km(d)} (up to ${km(d*1.3)} with a perfect burn) · pays ${fmt(payout(d))} scrap`:'Fit all three parts to launch';
+}
+function tapCell(i){const p=S.grid[i];
+ if(sel===null){if(p)sel=i}
+ else if(sel===i)sel=null;
+ else{const a=S.grid[sel];
+  if(!p){S.grid[i]=a;S.grid[sel]=null;sel=null}
+  else if(p.k===a.k&&p.t===a.t){S.grid[i]={k:p.k,t:p.t+1};S.grid[sel]=null;sel=null;toast(`Merged: tier ${p.t+1} ${KINDS[p.k].toLowerCase()}`)}
+  else{S.grid[i]=a;S.grid[sel]=p;sel=null}}
+ renderGrid()}
+function tapSlot(k){if(sel===null){toast('Pick a part below, then tap here to fit it');return}
+ const a=S.grid[sel];if(a.k!==k){toast(`That part goes in the ${KINDS[a.k]} slot`);return}
+ const cur=S.slots[k];
+ if(cur===a.t){S.slots[k]=cur+1;S.grid[sel]=null;toast(`Merged into the rocket: tier ${cur+1}`)}
+ else{S.slots[k]=a.t;S.grid[sel]=cur?{k,t:cur}:null}
+ sel=null;renderGrid()}
+function addPart(t){const i=S.grid.indexOf(null);if(i<0)return false;const ks=['e','f','n'];S.grid[i]={k:ks[Math.floor(Math.random()*3)],t};return true}
+function buy(){const c=partCost();if(S.scrap<c){toast('Not enough scrap');return}if(!addPart(1+S.up.grade)){toast('Yard is full: merge or recycle');return}S.scrap-=c;S.buys++;renderGrid();hud()}
+function autofit(){let n=0;['e','f','n'].forEach(k=>{let bi=-1;S.grid.forEach((p,i)=>{if(p&&p.k===k&&(bi<0||p.t>S.grid[bi].t))bi=i});if(bi>=0&&S.grid[bi].t>(S.slots[k]||0)){const cur=S.slots[k];S.slots[k]=S.grid[bi].t;S.grid[bi]=cur?{k,t:cur}:null;n++}});sel=null;renderGrid();toast(n?`Fitted ${n} better part${n>1?'s':''}`:'Rocket already has your best parts')}
+function recycle(){if(sel===null){toast('Pick a part, then tap Recycle');return}const p=S.grid[sel];const v=Math.ceil(5*Math.pow(2,p.t-1)*Math.pow(2,S.up.grade));S.scrap+=v;S.grid[sel]=null;sel=null;toast(`Recycled for ${fmt(v)} scrap`);renderGrid();hud()}
+
+function hud(){$('hScrap').textContent=fmt(S.scrap);$('hInc').textContent=fmt(income());$('hBest').textContent=km(S.best);
+ $('buy').textContent=`Crush scrap · ${fmt(partCost())}`;
+ const now=Date.now(),L=$('launch');
+ if(flight){L.disabled=true;L.textContent='IN FLIGHT'}
+ else if(S.refuel>now){L.disabled=true;L.textContent='REFUEL '+Math.ceil((S.refuel-now)/1000)+'s'}
+ else{L.disabled=!baseDist();L.textContent='LAUNCH'}
+ if(tab==='up')document.querySelectorAll('[data-up]').forEach(b=>{const u=UPS.find(x=>x.id===b.dataset.up);b.disabled=S.scrap<u.cost(S.up[u.id])})}
+
+let tab='up';
+function renderPanel(){const P=$('panel');
+ if(tab==='up')P.innerHTML=UPS.map(u=>{const l=S.up[u.id];return`<div class="up"><div><strong>${u.name}</strong> <span class="num" style="color:var(--dim)">lv ${l}</span><p>${u.desc(l)}</p></div><button data-up="${u.id}">${fmt(u.cost(l))}</button></div>`}).join('');
+ if(tab==='ms')P.innerHTML=`<p class="note" style="margin-top:0">Each milestone you pass brings a sponsor: +25% scrap income this program.</p>`+MS.map(m=>`<div class="ms${S.best>=m[0]?' done':''}"><span>${S.best>=m[0]?'✓ ':''}${m[1]}</span><span class="num">${km(m[0])}</span></div>`).join('');
+ if(tab==='pr'){const g=prestigeGain();P.innerHTML=`<strong>Start a new program</strong><p class="note">Hand your designs to the next team. You lose scrap, parts, upgrades and this program's best flight. You keep Blueprints: each one adds +10% to income, flight distance and payouts, forever.</p><div class="ms"><span>Blueprints owned</span><span class="num">${S.bp} (+${S.bp*10}%)</span></div><div class="ms"><span>All-time best flight</span><span class="num">${km(Math.max(S.allBest,S.best))}</span></div><div class="ms"><span>Programs completed</span><span class="num">${S.programs}</span></div><div class="row"><button class="go" id="prest" ${g?'':'disabled'}>${g?`New program · +${g} Blueprints`:'Reach geostationary orbit (35.8K km) to unlock'}</button></div>`}
+ if(tab==='shop')P.innerHTML=`<p class="note" style="margin-top:0">Store placeholders. Nothing is charged in the prototype.</p>`+[['Remove forced ads','Rewarded ads stay optional','$4.99'],['Starter crate','3 tier-4 parts + 2,000 scrap','$1.99'],['Mission pass','Free + premium reward track each season','$4.99/season'],['Piggy bank','Fills with scrap as you fly; open any time','$2.99']].map(s=>`<div class="up"><div><strong>${s[0]}</strong><p>${s[1]}</p></div><button data-shop="${s[0]}">${s[2]}</button></div>`).join('');
+ document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));hud()}
+
+function modal(html){$('mcard').innerHTML=html;$('modal').classList.add('show')}
+function closeM(){$('modal').classList.remove('show')}
+function fakeAd(done){modal(`<h2>Rewarded ad</h2><p>A 15 to 30 second video ad plays here in the real game.</p><div class="big num" id="adc">3</div>`);let n=3;const h=setInterval(()=>{n--;const e=$('adc');if(e)e.textContent=n;if(n<=0){clearInterval(h);closeM();done()}},1000)}
+
+// canvas scene
+const cv=$('cv'),cx=cv.getContext('2d');let W=0,H=0,DPR=1;
+const resize=()=>{DPR=Math.min(2,window.devicePixelRatio||1);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*DPR;cv.height=H*DPR};
+const ro=new ResizeObserver(resize);ro.observe(cv);
+const stars=Array.from({length:90},()=>({x:Math.random(),y:Math.random(),r:Math.random()*1.4+.3}));
+let flight=null;
+function drawRocket(x,y,s,flame){const{e,f,n}=S.slots;cx.save();cx.translate(x,y);cx.scale(s,s);
+ if(flame){cx.fillStyle='#ffb347';cx.beginPath();cx.moveTo(-9,30);cx.quadraticCurveTo(0,30+flame*60,9,30);cx.fill();cx.fillStyle='#fff3c4';cx.beginPath();cx.moveTo(-5,30);cx.quadraticCurveTo(0,30+flame*30,5,30);cx.fill()}
+ cx.fillStyle=tcol(e||1);cx.beginPath();cx.moveTo(-13,30);cx.lineTo(-8,14);cx.lineTo(8,14);cx.lineTo(13,30);cx.fill();
+ cx.fillStyle=tcol(f||1);cx.fillRect(-12,-30,24,46);cx.fillStyle='#0003';cx.fillRect(-12,-14,24,3);cx.fillRect(-12,0,24,3);
+ cx.fillStyle='#3a1d16';cx.beginPath();cx.moveTo(-12,10);cx.lineTo(-22,26);cx.lineTo(-12,20);cx.fill();cx.beginPath();cx.moveTo(12,10);cx.lineTo(22,26);cx.lineTo(12,20);cx.fill();
+ cx.fillStyle=tcol(n||1);cx.beginPath();cx.moveTo(-12,-30);cx.quadraticCurveTo(-10,-52,0,-62);cx.quadraticCurveTo(10,-52,12,-30);cx.fill();
+ cx.fillStyle='#1e0d0a';cx.beginPath();cx.arc(0,-34,4,0,7);cx.fill();cx.restore()}
+function frame(ts){
+ if(W){cx.setTransform(DPR,0,0,DPR,0,0);
+  let alt=0,ry=H-70,flame=0,shake=0;
+  if(flight){const t=Math.min(1,(ts-flight.t0)/flight.dur);flight.p=t;const ease=1-Math.pow(1-t,2.2);
+   flight.cur=Math.exp(Math.log(1+flight.final)*ease)-1;alt=Math.min(1,Math.log10(flight.cur+1)/3);
+   ry=(H-70)+(Math.max(150,H*.6)-(H-70))*Math.min(1,t*4);flame=.6+Math.random()*.5;shake=t<.25?(Math.random()-.5)*3:0;
+   $('oDist').textContent=km(flight.cur);
+   const m=[...MS].reverse().find(x=>flight.cur>=x[0]);$('oSub').textContent=flight.msg||(m?'Passed: '+m[1]:'');
+   const g=$('gauge');if(t>.12&&t<.7&&!flight.burned){g.style.display='block';const nv=(Math.sin((ts-flight.t0)/180)+1)/2;flight.nv=nv;$('needle').style.left=`calc(${nv*100}% - 2px)`}else g.style.display='none';
+   if(t>=1)land()}
+  const sky=cx.createLinearGradient(0,0,0,H);const a=alt;
+  sky.addColorStop(0,`rgb(${Math.round(70*(1-a)+8)},${Math.round(38*(1-a)+6)},${Math.round(60*(1-a)+20)})`);sky.addColorStop(1,`rgb(${Math.round(200*(1-a)+20)},${Math.round(98*(1-a)+10)},${Math.round(60*(1-a)+30)})`);
+  cx.fillStyle=sky;cx.fillRect(0,0,W,H);
+  const sp=flight?(ts/6)%H:0;cx.fillStyle='#fff';stars.forEach(s=>{cx.globalAlpha=.25+a*.75;cx.beginPath();cx.arc(s.x*W,(s.y*H+sp*s.r)%H,s.r,0,7);cx.fill()});cx.globalAlpha=1;
+  // Mars on the horizon of space
+  const mr=26+a*30;const mg=cx.createRadialGradient(W*.82-mr*.3,60-mr*.3,2,W*.82,60,mr);mg.addColorStop(0,'#ff9a5a');mg.addColorStop(1,'#a8361a');cx.fillStyle=mg;cx.beginPath();cx.arc(W*.82,60,mr,0,7);cx.fill();
+  const gy=H-40+(flight?Math.min(1,flight.p*4)*H*0.6:0);
+  if(gy<H+60){cx.fillStyle='#3b1a12';cx.beginPath();cx.moveTo(0,gy);for(let x=0;x<=W;x+=20)cx.lineTo(x,gy-8-10*Math.sin(x*.05)-6*Math.sin(x*.13));cx.lineTo(W,H+80);cx.lineTo(0,H+80);cx.fill();
+   cx.fillStyle='#5a2f24';for(let i=0;i<7;i++){const x=(i*97)%W;cx.fillRect(x,gy-14-(i%3)*6,18+(i%4)*6,10)}
+   cx.fillStyle='#2a120d';cx.fillRect(W/2-34,gy-8,68,8)}
+  drawRocket(W/2+shake,ry,1.25,flame)}
+ requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+
+function launch(){const d=baseDist();if(!d||flight||S.refuel>Date.now())return;
+ flight={t0:performance.now(),dur:5200,base:d,final:d,burned:false,cur:0,p:0,bonus:1};sel=null;renderGrid();hud()}
+function burn(){if(!flight||flight.burned||flight.p<.12||flight.p>.7)return;flight.burned=true;
+ const q=Math.max(0,1-Math.abs(flight.nv-.5)/.5);const bonus=1+0.3*q*q;flight.bonus=bonus;flight.final=flight.base*bonus;
+ flight.msg=q>.84?'PERFECT BURN +'+Math.round((bonus-1)*100)+'%':q>.5?'Good burn +'+Math.round((bonus-1)*100)+'%':'Weak burn +'+Math.round((bonus-1)*100)+'%';
+ $('gauge').style.display='none'}
+function land(){const f=flight;flight=null;$('gauge').style.display='none';$('oDist').textContent='';$('oSub').textContent='';
+ const d=f.final,newBest=d>S.best,before=msReached();if(newBest)S.best=d;S.allBest=Math.max(S.allBest,S.best);S.launches++;
+ const gained=msReached()-before,pay=payout(d);S.refuel=Date.now()+8000;
+ modal(`<h2>${newBest?'New personal best!':'Flight complete'}</h2><div class="big num">${km(d)}</div><p>${newBest?'':'Best: '+km(S.best)+'<br>'}${gained?`<b style="color:var(--teal)">${gained} new milestone${gained>1?'s':''}: sponsors boost income +25% each</b><br>`:''}Recovered scrap: <b>${fmt(pay)}</b></p><div class="col"><button class="ad" id="m2">▶ Watch ad: collect ${fmt(pay*2)}</button><button id="m1">Collect ${fmt(pay)}</button></div>`);
+ $('m1').onclick=()=>{S.scrap+=pay;closeM();save();hud()};
+ $('m2').onclick=()=>fakeAd(()=>{S.scrap+=pay*2;toast('Doubled!');save();hud()});
+ renderPanel();save()}
+
+// events
+$('grid').addEventListener('click',e=>{const c=e.target.closest('.cell');if(c)tapCell(+c.dataset.i)});
+document.querySelectorAll('.slot').forEach(s=>s.addEventListener('click',()=>tapSlot(s.dataset.slot)));
+$('buy').onclick=buy;$('fit').onclick=autofit;$('recycle').onclick=recycle;$('launch').onclick=launch;
+$('scene').addEventListener('pointerdown',burn);
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){tab=b.dataset.t;renderPanel()}});
+$('panel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.up){const u=UPS.find(x=>x.id===b.dataset.up),c=u.cost(S.up[u.id]);if(S.scrap>=c){S.scrap-=c;S.up[u.id]++;renderPanel();save()}}
+ if(b.dataset.shop)toast('Store not connected in the prototype');
+ if(b.id==='prest'){const g=prestigeGain();modal(`<h2>New program?</h2><p>You'll restart from the junkyard with <b>+${g} Blueprints</b> (+${g*10}% to everything, forever).</p><div class="col"><button class="go" id="py">Start new program</button><button id="pn">Not yet</button></div>`);
+  $('pn').onclick=closeM;$('py').onclick=()=>{const keep={bp:S.bp+g,allBest:Math.max(S.allBest,S.best),programs:S.programs+1,launches:S.launches};S=Object.assign(fresh(),keep);closeM();sel=null;renderGrid();renderPanel();save();toast('New program started. Blueprints applied.')}}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
+
+// offline earnings (capped at 2 hours)
+const away=Math.min((Date.now()-S.last)/1000,7200);
+if(away>60){const earned=income()*away;modal(`<h2>Welcome back</h2><p>Your crane kept working for ${Math.floor(away/60)} minutes${away>=7200?' (2 hour cap)':''}.</p><div class="big num">+${fmt(earned)}</div><div class="col"><button class="ad" id="o2">▶ Watch ad: collect ${fmt(earned*2)}</button><button id="o1">Collect</button></div>`);
+ $('o1').onclick=()=>{S.scrap+=earned;closeM();hud()};$('o2').onclick=()=>fakeAd(()=>{S.scrap+=earned*2;hud()})}
+
+// tick
+let acc=0,last=performance.now();
+setInterval(()=>{const now=performance.now(),dt=(now-last)/1000;last=now;S.scrap+=income()*dt;
+ if(S.up.auto){acc+=dt;if(acc>=autoEvery()){acc=0;if(addPart(1+S.up.grade))renderGrid()}}hud()},200);
+setInterval(save,5000);
+if(S.grid.every(p=>!p)&&S.launches===0){addPart(1);addPart(1)}
+renderGrid();renderPanel();
+}
+</script>
+</body>
+</html>
