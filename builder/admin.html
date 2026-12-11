@@ -14,81 +14,63 @@ h1{font-family:var(--mono);color:var(--acc);font-size:22px;margin:0 0 2px}h2{fon
 .tbl td{padding:8px;border-bottom:1px solid #1a1a2a;vertical-align:top}.tbl tr.click{cursor:pointer}.tbl tr.click:hover{background:#151522}
 .wrap{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px}
 .feed div{padding:7px 10px;border-bottom:1px solid #1a1a2a;font-size:14px}.feed time{color:var(--dim);font-family:var(--mono);font-size:12px;margin-right:6px}
-.k{font-family:var(--mono);font-size:12px;border-radius:6px;padding:1px 6px;margin-right:4px;background:#1d1d30}
-.k.build{color:var(--acc2)}.k.build_done{color:var(--acc)}.k.build_failed,.k.crash{color:var(--bad)}.k.join,.k.new_game{color:#6bc5ff}
-button,.btn{background:var(--acc);color:#04120a;border:0;border-radius:10px;padding:9px 14px;font:700 14px system-ui,sans-serif;cursor:pointer}
-button.ghost{background:none;color:var(--txt);border:1px solid var(--line)}
-input{background:#12121c;border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:10px;font:15px system-ui,sans-serif}
+.k{font-family:var(--mono);font-size:12px;border-radius:6px;padding:1px 6px;margin-right:4px;background:#1d1d30}.k.new{color:#6bc5ff}.k.change{color:var(--acc2)}.k.checkin{color:var(--dim)}
+button{background:none;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:6px 12px;font:600 13px system-ui,sans-serif;cursor:pointer}
 .game{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
 .ver{border-top:1px solid #1a1a2a;padding:8px 0;display:flex;gap:10px;align-items:flex-start}.ver .n{font-family:var(--mono);color:var(--acc2);min-width:34px}
-.ver p{margin:2px 0;font-size:14px}.ver .dim,.dim{color:var(--dim);font-size:12px}
+.ver p{margin:2px 0;font-size:14px}.dim{color:var(--dim);font-size:12px}
 #modal{position:fixed;inset:0;background:#000d;display:none;z-index:9;flex-direction:column}#modal.on{display:flex}
 #modal .bar{display:flex;gap:10px;align-items:center;padding:10px;background:#0b0b12}#modal iframe{flex:1;border:0;width:100%;max-width:480px;margin:0 auto;background:#000}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 </style></head><body><main>
 <h1>Game Builder · Dashboard</h1>
-<p class="sub" id="meta">For Gary and Erik. Every player, game, request and version, updated every 20 seconds.</p>
-<div id="login" hidden><p>Enter the admin key to see the dashboard.</p><div class="row"><input id="key" type="password" placeholder="Admin key"><button id="keyGo">Open</button></div><p class="dim" id="lerr"></p></div>
-<div id="dash" hidden>
-  <div class="tiles" id="tiles"></div>
-  <div class="row" style="margin-top:12px"><button class="ghost" id="csv">Download all builds (CSV)</button><button class="ghost" id="out">Lock</button></div>
-  <div id="detail"></div>
-  <h2>Players</h2>
-  <div class="wrap"><table class="tbl"><thead><tr><th>Player</th><th>Device</th><th>Last seen</th><th>Time in app</th><th>Playing</th><th>Sessions</th><th>Games</th><th>Builds</th><th>Avg fun</th><th>AI cost</th></tr></thead><tbody id="players"></tbody></table></div>
-  <h2>Live activity</h2>
-  <div class="wrap feed" id="feed"></div>
-</div>
+<p class="sub" id="meta">For Gary and Erik: every player, game, request and version. Raw requests are also in the Jotform form "Game Builder Requests".</p>
+<div class="tiles" id="tiles"></div>
+<div id="detail"></div>
+<h2>Players</h2>
+<div class="wrap"><table class="tbl"><thead><tr><th>Player</th><th>Device</th><th>Last request</th><th>Time in app</th><th>Playing</th><th>Sessions</th><th>Games</th><th>Versions</th><th>Avg fun</th></tr></thead><tbody id="players"></tbody></table></div>
+<h2>All activity</h2>
+<div class="wrap feed" id="feed"></div>
 </main>
 <div id="modal"><div class="bar"><button id="mClose">Close</button><b id="mTitle"></b></div><iframe id="mFrame" sandbox="allow-scripts" title="Game preview"></iframe></div>
 <script>
 'use strict';
-var DEFAULT_API='https://hb-game-builder.REPLACE-ME.workers.dev';
-var API=(function(){try{return localStorage.getItem('gb-api')}catch(e){}})()||DEFAULT_API;
-var KEY=(function(){try{return localStorage.getItem('gb-admin')}catch(e){}})()||'';
 var $=function(id){return document.getElementById(id)};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-function mins(s){s=+s||0;return s<60?s+'s':s<3600?Math.round(s/60)+' min':(s/3600).toFixed(1)+' h'}
-function ago(t){if(!t)return'never';var d=(Date.now()-t)/1000;return d<60?'just now':d<3600?Math.round(d/60)+' min ago':d<86400?Math.round(d/3600)+' h ago':Math.round(d/86400)+' d ago'}
-function when(t){return new Date(t).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}
-function money(c){return '$'+((+c||0)/100).toFixed(2)}
-function get(path){return fetch(API+path,{headers:{'X-Admin-Key':KEY}}).then(function(r){if(r.status===401){lock('Wrong admin key.');throw 0}return r.json()})}
-function lock(msg){KEY='';try{localStorage.removeItem('gb-admin')}catch(e){}$('dash').hidden=true;$('login').hidden=false;$('lerr').textContent=msg||''}
-$('keyGo').onclick=function(){KEY=$('key').value.trim();try{localStorage.setItem('gb-admin',KEY)}catch(e){}load()};
-$('out').onclick=function(){lock('')};
-var openPlayer=null;
+function mins(m){m=+m||0;return m<60?m.toFixed(m<10?1:0)+' min':(m/60).toFixed(1)+' h'}
+function when(t){return t?new Date(t).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):''}
+var DATA=[];
+function j(u){return fetch(u+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null})}
 function load(){
-  if(!KEY)return lock('');
-  get('/api/admin/overview').then(function(j){
-    $('login').hidden=true;$('dash').hidden=false;var t=j.totals;
-    $('meta').textContent='Model: '+j.model+(j.demo?' (DEMO MODE: no Claude key set)':'')+' · limits '+j.limits.perPlayer+' builds per player per day, '+j.limits.total+' total · updated '+new Date().toLocaleTimeString();
-    $('tiles').innerHTML=[[t.players,'players'],[t.sessions,'sessions'],[mins(t.secs),'total time in app'],[t.games,'games'],[t.builds,'versions built'],[t.failed,'failed builds'],[t.today_builds+' / '+j.limits.total,'builds today'],[money(t.cost_cents),'AI cost so far']]
-      .map(function(x){return'<div class="tile"><b>'+esc(x[0])+'</b><span>'+esc(x[1])+'</span></div>'}).join('');
-    $('players').innerHTML=j.players.map(function(p){return'<tr class="click" data-id="'+esc(p.id)+'"><td><b>'+esc(p.nickname)+'</b></td><td>'+esc(p.device||'')+'</td><td>'+ago(p.last_seen)+'</td><td>'+mins(p.total_secs)+'</td><td>'+mins(p.play_secs)+'</td><td>'+p.sessions+'</td><td>'+p.games+'</td><td>'+p.builds+'</td><td>'+(p.avg_rating||'–')+'</td><td>'+money(p.cost_cents)+'</td></tr>'}).join('')||'<tr><td colspan="10" class="dim">No players yet.</td></tr>';
-    document.querySelectorAll('#players tr.click').forEach(function(r){r.onclick=function(){showPlayer(r.getAttribute('data-id'))}});
-    $('feed').innerHTML=j.recent.map(function(e){var d={};try{d=JSON.parse(e.detail)}catch(_){d=e.detail}
-      var txt=e.kind==='build'?(d.n===1?'started a new game':'asked for v'+d.n+': “'+esc(d.request)+'”'):e.kind==='build_done'?'v'+d.n+' ready in '+d.secs+'s ('+money(d.cost_cents)+')':e.kind==='build_failed'?'v'+d.n+' failed: '+esc(d.error):e.kind==='rate'?'rated v'+d.n+' '+'★'.repeat(d.rating):e.kind==='new_game'?'new game idea: “'+esc(d.about)+'”, hero: '+esc(d.hero)+', does: '+esc(d.action)+(d.extra?', extra: '+esc(d.extra):''):e.kind==='crash'?'game bug in v'+esc(d.n)+': '+esc(d.error):e.kind==='join'?'joined on '+esc(d):e.kind==='login'?'signed in on '+esc(d):esc(e.detail);
-      return'<div><time>'+when(e.at)+'</time><span class="k '+esc(e.kind)+'">'+esc(e.kind.replace('_',' '))+'</span><b>'+esc(e.nickname||'?')+'</b>'+(e.game_title?' · <i>'+esc(e.game_title)+'</i>':'')+' '+txt+'</div>'}).join('')||'<div class="dim">Nothing yet.</div>';
-    if(openPlayer)showPlayer(openPlayer,true);
-  }).catch(function(e){if(e!==0)$('meta').textContent='Could not reach the builder backend.'});
+  j('games/players.json').then(function(p){var ps=(p&&p.players)||[];
+    return Promise.all(ps.map(function(x){return j('games/'+x.folder+'/index.json').then(function(d){d=d||{games:[],log:[]};d.folder=x.folder;d.nickname=d.nickname||x.nickname;return d})}))})
+  .then(function(all){DATA=all;render()});
 }
-function showPlayer(id,quiet){
-  openPlayer=id;
-  get('/api/admin/player/'+id).then(function(j){
-    var p=j.player,h='<h2>'+esc(p.nickname)+' <button class="ghost" id="pClose" style="font-size:12px;padding:4px 10px">Close</button></h2><p class="dim">Joined '+when(p.created_at)+' on '+esc(p.device||'?')+' · '+mins(p.total_secs)+' in the app over '+j.sessions.length+' sessions</p>';
-    j.games.forEach(function(g){
-      h+='<div class="game"><b>'+esc(g.title||'Untitled')+'</b> <span class="dim">· started '+when(g.created_at)+' · played '+mins(g.play_secs)+'</span><p class="dim">Idea: '+esc(g.about)+' · Hero: '+esc(g.hero)+' · Does: '+esc(g.action)+(g.extra?' · Extra: '+esc(g.extra):'')+'</p>';
-      g.versions.forEach(function(v){h+='<div class="ver"><div class="n">v'+v.n+'</div><div style="flex:1"><p>'+(v.n===1?'<i>First build from the idea</i>':'Asked: “'+esc(v.request)+'”')+(v.base_n&&v.base_n!==v.n-1?' <span class="dim">(from v'+v.base_n+')</span>':'')+'</p><p class="dim">'+esc(v.notes||v.error||'')+'</p><p class="dim">'+esc(v.status)+(v.rating?' · rated '+'★'.repeat(v.rating):'')+' · played '+mins(v.play_secs)+(v.build_ms?' · built in '+Math.round(v.build_ms/1000)+'s':'')+(v.cost_cents!=null?' · '+money(v.cost_cents):'')+' · '+when(v.created_at)+'</p></div>'+(v.status==='ready'?'<button class="ghost play" data-v="'+esc(v.id)+'">Play</button>':'')+'</div>'});
-      h+='</div>'});
-    if(!j.games.length)h+='<p class="dim">No games yet.</p>';
-    $('detail').innerHTML=h;
-    $('pClose').onclick=function(){openPlayer=null;$('detail').innerHTML=''};
-    document.querySelectorAll('#detail .play').forEach(function(b){b.onclick=function(){playV(b.getAttribute('data-v'))}});
-    if(!quiet)$('detail').scrollIntoView({behavior:'smooth'});
-  });
+function stats(d){var s={app:0,play:0,sessions:0,versions:0,ratings:[],last:null,device:''};
+  (d.log||[]).forEach(function(l){s.app+=+l.app_min||0;s.play+=+l.play_min||0;s.sessions+=+l.sessions||0;if(l.rating)s.ratings.push(+l.rating);s.last=l.at;s.device=l.device||s.device});
+  (d.games||[]).forEach(function(g){s.versions+=(g.versions||[]).length});return s}
+function render(){
+  var T={players:DATA.length,games:0,versions:0,requests:0,app:0,failed:0};
+  DATA.forEach(function(d){var s=stats(d);T.games+=(d.games||[]).length;T.versions+=s.versions;T.app+=s.app;T.requests+=(d.log||[]).filter(function(l){return l.kind!=='checkin'}).length;T.failed+=(d.failed||[]).length});
+  $('tiles').innerHTML=[[T.players,'players'],[mins(T.app),'time in app'],[T.games,'games'],[T.versions,'versions built'],[T.requests,'requests'],[T.failed,'not built']]
+    .map(function(x){return'<div class="tile"><b>'+esc(x[0])+'</b><span>'+esc(x[1])+'</span></div>'}).join('');
+  $('players').innerHTML=DATA.map(function(d,i){var s=stats(d),avg=s.ratings.length?(s.ratings.reduce(function(a,b){return a+b},0)/s.ratings.length).toFixed(1):'–';
+    return'<tr class="click" data-i="'+i+'"><td><b>'+esc(d.nickname)+'</b></td><td>'+esc(s.device)+'</td><td>'+when(s.last)+'</td><td>'+mins(s.app)+'</td><td>'+mins(s.play)+'</td><td>'+s.sessions+'</td><td>'+(d.games||[]).length+'</td><td>'+s.versions+'</td><td>'+avg+'</td></tr>'}).join('')||'<tr><td colspan="9" class="dim">No players yet.</td></tr>';
+  document.querySelectorAll('#players tr.click').forEach(function(r){r.onclick=function(){showPlayer(DATA[+r.getAttribute('data-i')])}});
+  var feed=[];DATA.forEach(function(d){(d.log||[]).forEach(function(l){feed.push([d,l])})});feed.sort(function(a,b){return a[1].at<b[1].at?1:-1});
+  $('feed').innerHTML=feed.slice(0,300).map(function(x){var d=x[0],l=x[1],g=(d.games||[]).find(function(g){return g.id===l.game});
+    return'<div><time>'+when(l.at)+'</time><span class="k '+esc(l.kind)+'">'+esc(l.kind)+'</span><b>'+esc(d.nickname)+'</b>'+(g?' · <i>'+esc(g.title)+'</i>':'')+' '+esc(l.request||'')+(l.rating?' · rated v'+esc(l.base)+' '+'★'.repeat(+l.rating):'')+' <span class="dim">('+esc(l.result||'')+', '+mins(l.app_min)+' in app)</span></div>'}).join('')||'<div class="dim">Nothing yet.</div>';
 }
-var CSP='<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; img-src data: blob:; media-src data: blob:; font-src data:">';
-function playV(id){get('/api/admin/version/'+id).then(function(v){$('mTitle').textContent=(v.title||'')+' v'+v.n;var html=v.html||'';$('mFrame').srcdoc=/<head[^>]*>/i.test(html)?html.replace(/<head[^>]*>/i,function(m){return m+CSP}):CSP+html;$('modal').classList.add('on')})}
+function showPlayer(d){
+  var s=stats(d),h='<h2>'+esc(d.nickname)+' <button id="pClose">Close</button></h2><p class="dim">'+mins(s.app)+' in the app, '+mins(s.play)+' playing, '+s.sessions+' sessions</p>';
+  (d.games||[]).forEach(function(g){
+    h+='<div class="game"><b>'+esc(g.title||'Untitled')+'</b> <span class="dim">· started '+when(g.created)+'</span><p class="dim">Idea: '+esc(g.about)+' · Hero: '+esc(g.hero)+' · Does: '+esc(g.action)+(g.extra?' · Extra: '+esc(g.extra):'')+'</p>';
+    (g.versions||[]).forEach(function(v){h+='<div class="ver"><div class="n">v'+v.n+'</div><div style="flex:1"><p>'+(v.n===1?'<i>First build from the idea</i>':'Asked: “'+esc(v.request)+'”')+'</p><p class="dim">'+esc(v.notes)+'</p><p class="dim">'+(v.rating?'rated '+'★'.repeat(v.rating)+' · ':'')+'built '+when(v.built)+'</p></div><button class="play" data-f="'+esc(d.folder+'/'+v.file)+'" data-t="'+esc((g.title||'')+' v'+v.n)+'">Play</button></div>'});
+    h+='</div>'});
+  (d.failed||[]).forEach(function(f){h+='<p class="dim">Not built: '+esc(f.reason)+'</p>'});
+  $('detail').innerHTML=h;$('pClose').onclick=function(){$('detail').innerHTML=''};
+  document.querySelectorAll('#detail .play').forEach(function(b){b.onclick=function(){fetch('games/'+b.getAttribute('data-f')).then(function(r){return r.text()}).then(function(html){$('mTitle').textContent=b.getAttribute('data-t');$('mFrame').srcdoc=html;$('modal').classList.add('on')})}});
+  $('detail').scrollIntoView({behavior:'smooth'});
+}
 $('mClose').onclick=function(){$('modal').classList.remove('on');$('mFrame').srcdoc=''};
-$('csv').onclick=function(){fetch(API+'/api/admin/export',{headers:{'X-Admin-Key':KEY}}).then(function(r){return r.blob()}).then(function(b){var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='game-builder-builds.csv';a.click()})};
-load();setInterval(function(){if(!document.hidden&&KEY)load()},20000);
+load();setInterval(function(){if(!document.hidden)load()},60000);
 </script></body></html>

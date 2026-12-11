@@ -1,4 +1,9 @@
-# Game Builder backend
+# Game Builder backend (ON HOLD: paid route for later)
+
+> Parked 2026-12-11. Gary wants no new spending while testing, so v1 runs free: requests go to a
+> Jotform form and a scheduled Claude session builds games on his Claude plan (see `builder/BUILDER.md`).
+> This folder is the instant, real-time version for later. It needs a Claude API key (paid) and a free
+> Cloudflare account. To turn it on, move `deploy-workflow.yml.example` to `.github/workflows/deploy-builder-api.yml`.
 
 Game #4. Players describe a game, Claude builds a crude pixel version, and every round of
 feedback makes it better. This folder is the backend; the app itself is `/builder/` and the
