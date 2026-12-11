@@ -1,0 +1,43 @@
+/* Anonymous play log for every game in this repo.
+   One row per play session goes to Gary's Jotform "Game Play Log" form when the player
+   leaves or switches away. Nothing personal: a random player id, device type, time played,
+   and how far they got (plus the pilot name only if the player typed one). */
+(function(){
+  var FORM='263440850989065';
+  var game=(location.pathname.match(/\/([a-z0-9-]+)\/(index\.html)?$/)||[])[1]||'hub';
+  var ua=navigator.userAgent;
+  var device=/Android/i.test(ua)?'Android':/iPhone|iPod/i.test(ua)?'iPhone':(/iPad/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1))?'iPad':/Mobi/i.test(ua)?'Other phone':'Computer';
+  var pid;try{pid=localStorage.getItem('play-id');if(!pid){pid=Math.random().toString(36).slice(2,10);localStorage.setItem('play-id',pid)}}catch(e){pid='none'}
+  var ver=(document.querySelector('script[data-version]')||{getAttribute:function(){return''}}).getAttribute('data-version')||'';
+  var start=Date.now(),active=0,lastVis=document.hidden?0:Date.now();
+
+  function n(x){x=+x||0;if(x<1000)return String(Math.round(x*10)/10);var u=['K','M','B','T','Qa','Qi'],i=-1;while(x>=1000&&i<u.length-1){x/=1000;i++}return x.toFixed(1)+u[i]}
+  function stats(){var o={};try{
+    if(!window.__S)return o;var S=window.__S();
+    if(game==='scrap-rocket'){
+      o.best=n(S.best)+' km';o.launches=S.launches||0;o.name=S.name||'';
+      var G=window.__SR?window.__SR():{};try{o.site=G.SITES[S.site||0].name}catch(e){}
+      try{var m=G.MS.filter(function(x){return S.best>=x[0]});o.ms=m.length?m[m.length-1][1]:'none yet'}catch(e){}
+      o.prog='Program '+((S.programs||0)+1)+', '+(S.bp||0)+' blueprints, rocket tiers E'+S.slots.e+' F'+S.slots.f+' N'+S.slots.n+', tutorial step '+(S.tut||0);
+    }else if(game==='night-market'){
+      o.best=n(S.earned)+' coins earned';o.site='City '+((S.city||0)+1);o.ms=(S.stars||0)+' stars';
+      o.prog=Object.keys(S.lv||{}).length+' stalls open, '+Object.keys(S.decor||{}).length+' decor';
+    }else if(game==='lighthouse'){
+      o.best=n(S.earned)+' coins earned';o.site='Coast '+((S.coast||0)+1);o.ms=(S.charts||0)+' charts';
+      o.prog=Object.keys(S.up||{}).length+' upgrades, streak '+(S.streak||0);
+    }
+  }catch(e){}return o}
+
+  function send(){
+    if(lastVis){active+=Date.now()-lastVis;lastVis=0}
+    if(active<10000)return; // skip quick bounces
+    var s=stats(),f=new FormData(),q=function(id,v){f.append('q'+id+'_f',v==null?'':String(v))};
+    f.append('formID',FORM);f.append('simple_spc',FORM+'-'+FORM);
+    q(2,game);q(3,device);q(4,pid);q(5,s.name||'');q(6,new Date(start).toISOString().replace('T',' ').slice(0,16)+' UTC');
+    q(7,(active/60000).toFixed(1));q(8,s.best||'');q(9,s.site||'');q(10,s.ms||'');q(11,s.launches==null?'':s.launches);q(12,s.prog||'');q(13,ver);
+    try{navigator.sendBeacon('https://submit.jotform.com/submit/'+FORM,f)}catch(e){}
+    active=0;start=Date.now();
+  }
+  document.addEventListener('visibilitychange',function(){if(document.hidden)send();else{lastVis=Date.now();start=Date.now()}});
+  window.addEventListener('pagehide',function(){if(!document.hidden)send()});
+})();

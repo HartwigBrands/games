@@ -173,7 +173,7 @@ function goalText(){if(S.tut<6&&!S.launches)return '<b>Goal:</b> follow the yell
  const tip=fuelRatio()<1?'Merge a bigger <b>fuel tank</b> so your engine stops running dry':`Merge a <b>tier ${t} ${KINDS[lo].toLowerCase()}</b>`;
  return `<b>Next goal:</b> reach <b>${nxt[1]}</b> (${km(nxt[0])}). ${tip} to fly farther.`}
 const fresh=()=>({site:0,scrap:20,buys:0,grid:Array(16).fill(null),slots:{e:1,f:1,n:1},up:{crane:0,pad:0,grade:0,auto:0},best:0,allBest:0,bp:0,launches:0,last:Date.now(),refuel:0,programs:0,tut:0,crew:{fuel:0,struct:0,pilot:0,rec:0},tips:{},dmg:{e:0,f:0,n:0,pad:0}});
-let S=fresh();
+let S=fresh();window.__S=()=>S;window.__save=()=>{try{save()}catch(e){}};window.__SR=()=>({SITES,MS});
 try{const raw=localStorage.getItem(SAVE);if(raw)S=Object.assign(fresh(),JSON.parse(raw))}catch(e){}
 S.crew=Object.assign({fuel:0,struct:0,pilot:0,rec:0},S.crew||{});S.dmg=Object.assign({e:0,f:0,n:0,pad:0},S.dmg||{});S.tips=S.tips||{};
 const save=()=>{S.last=Date.now();try{localStorage.setItem(SAVE,JSON.stringify(S))}catch(e){}};
@@ -537,6 +537,6 @@ $('skipB').onclick=()=>{S.tut=STEPS.length;save();coach()};
 renderGrid();renderPanel();coach();
 }
 </script>
-<script src="../updates.js" data-version="8" data-save="scrapRocket.v1"></script>
+<script src="../updates.js" data-version="8" data-save="scrapRocket.v1"></script><script src="../track.js"></script>
 </body>
 </html>

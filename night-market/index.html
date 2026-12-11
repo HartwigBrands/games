@@ -108,7 +108,7 @@ const CITIES=['Lantern Lane','Riverside Steps','Harbor Wharf','Mountain Pass','O
 const LCOL={red:'#ff5a3c',jade:'#36c9a0',gold:'#ffc94a',lilac:'#c9a2ff'};
 const KEY='nmt-save-v1';
 const fresh=()=>({coins:0,earned:0,lv:{dump:1},decor:{},stars:0,city:0,lcol:'red',last:Date.now(),rushEnd:0});
-let S=fresh();
+let S=fresh();window.__S=()=>S;window.__save=()=>{try{save()}catch(e){}};
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)S=Object.assign(fresh(),s)}catch(e){}
 let tab='stalls',buyN=1,dirty=true;
 const $=id=>document.getElementById(id);
@@ -198,6 +198,6 @@ offline();scene();setTab();requestAnimationFrame(loop);
 }
 </script>
 <a href="https://form.jotform.com/263439363302051" target="_blank" rel="noopener" style="position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:9999;font:600 13px system-ui,sans-serif;color:#fff;background:#16403e;border:1px solid #3fd0c9;border-radius:20px;padding:10px 14px;text-decoration:none;box-shadow:0 2px 8px #0006">Send feedback</a>
-<script src="../updates.js" data-version="2" data-save="nmt-save-v1"></script>
+<script src="../updates.js" data-version="2" data-save="nmt-save-v1"></script><script src="../track.js"></script>
 </body>
 </html>

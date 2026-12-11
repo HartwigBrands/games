@@ -41,7 +41,7 @@
       var b=document.createElement('button');b.className='upd-bar';
       b.textContent='✨ Update ready! Tap to refresh';
       b.onclick=function(){
-        try{if(typeof save==='function')save()}catch(e){}
+        try{if(window.__save)window.__save()}catch(e){}
         // a query string skips any cached copy of the old page
         location.replace(location.pathname+'?v='+j.version+location.hash);
       };
