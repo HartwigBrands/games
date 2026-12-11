@@ -24,7 +24,7 @@ button{background:none;color:var(--txt);border:1px solid var(--line);border-radi
 .app{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}
 .app label{display:block;color:var(--dim);font-size:12px;margin:8px 0 4px}.app select,.app textarea{width:100%;background:#0b0b12;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:9px;font:15px system-ui,sans-serif}
 .app textarea{min-height:90px;resize:vertical}.app .go{background:var(--acc);color:#07070b;border:0;margin-top:10px;padding:10px 16px;font-size:15px}
-.st{font-family:var(--mono);font-size:12px;border-radius:6px;padding:1px 6px;background:#1d1d30}.st.done{color:var(--acc)}.st.waiting{color:var(--acc2)}.st.asked{color:#6bc5ff}.st.skipped{color:var(--bad)}
+.st{font-family:var(--mono);font-size:12px;border-radius:6px;padding:1px 6px;background:#1d1d30}.st.done{color:var(--acc)}.st.waiting{color:var(--acc2)}.st.asked{color:#6bc5ff}.st.skipped{color:var(--bad)}.st.rejected{color:var(--bad)}.st.approved{color:var(--acc)}button:disabled{opacity:.4;cursor:default}
 </style></head><body><main>
 <h1>Game Builder · Dashboard</h1>
 <p class="sub" id="meta">For Gary and Erik: every player, game, request and version. Raw requests are also in the Jotform form "Game Builder Requests".</p>
@@ -33,10 +33,13 @@ button{background:none;color:var(--txt);border:1px solid var(--line);border-radi
 <h2>Change the app itself</h2>
 <div class="app"><p class="dim" style="margin:0">For Gary and Erik: ask for a change to Game Builder (the app kids use), this dashboard, or how games get built. The builder applies it on its next run (about once an hour) and posts when it's live. Players see an "Update ready" note.</p>
 <label for="aWho">Who's asking</label><select id="aWho"><option>Gary</option><option>Erik</option></select>
+<label for="aCode">Your team code (only Gary and Erik have one; this browser remembers it)</label><input id="aCode" autocomplete="off" style="width:100%;background:#0b0b12;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:9px;font:15px ui-monospace,monospace;text-transform:uppercase" placeholder="10-letter code"> <span class="dim" id="aCodeOk"></span>
 <label for="aArea">What part</label><select id="aArea"><option value="app">Game Builder app (what players see)</option><option value="dashboard">This dashboard</option><option value="builds">How games get built (style, rules, difficulty)</option></select>
 <label for="aReq">What should change?</label><div style="display:flex;gap:8px;align-items:flex-start" id="aRow"><textarea id="aReq" maxlength="1500" placeholder="Type it or tap 🎤 Say it. Example: make the welcome screen say Hi + the player's name"></textarea></div>
 <button class="go" id="aSend">Send app change</button> <span class="dim" id="aMsg"></span>
 <div id="aList" style="margin-top:10px"></div></div>
+<h2>Player ideas waiting for approval</h2>
+<div class="app"><p class="dim" style="margin:0 0 6px">Players can suggest changes to Game Builder itself. Nothing gets built unless Gary or Erik taps Approve (needs your team code above).</p><div id="qList"></div></div>
 <h2>Players</h2>
 <div class="wrap"><table class="tbl"><thead><tr><th>Player</th><th>Device</th><th>Last request</th><th>Time in app</th><th>Playing</th><th>Sessions</th><th>Games</th><th>Versions</th><th>Avg fun</th></tr></thead><tbody id="players"></tbody></table></div>
 <h2>All activity</h2>
@@ -82,27 +85,41 @@ function showPlayer(d){
   document.querySelectorAll('#detail .play').forEach(function(b){b.onclick=function(){fetch('games/'+b.getAttribute('data-f')).then(function(r){return r.text()}).then(function(html){$('mTitle').textContent=b.getAttribute('data-t');$('mFrame').srcdoc=html;$('modal').classList.add('on')})}});
   $('detail').scrollIntoView({behavior:'smooth'});
 }
-var FORM='263445001970048',AF={rid:'q2_textbox0',nick:'q3_textbox1',kind:'q4_textbox2',about:'q7_textarea5',request:'q9_textarea7',device:'q16_textbox14',ver:'q17_textbox15'};
+var FORM='263445001970048',AF={rid:'q2_textbox0',nick:'q3_textbox1',kind:'q4_textbox2',base:'q6_textbox4',about:'q7_textarea5',extra:'q8_textarea6',request:'q9_textarea7',device:'q16_textbox14',ver:'q17_textbox15'};
+var TEAM={};j('team.json').then(function(t){TEAM=(t&&t.members)||{};checkCode()});
+function sha(t){return crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)).then(function(b){return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,'0')}).join('')})}
+var CODE_OK=false;function code(){return $('aCode').value.trim().toUpperCase()}
+function checkCode(){var c=code(),w=$('aWho').value;if(!c){CODE_OK=false;$('aCodeOk').textContent='';return Promise.resolve(false)}return sha('hb-team:'+c).then(function(h){CODE_OK=TEAM[w]===h;$('aCodeOk').textContent=CODE_OK?'✓ code OK':'✗ not the code for '+w;if(CODE_OK)try{localStorage.setItem('gb-teamcode',c)}catch(e){}renderQueue();return CODE_OK})}
+try{$('aCode').value=localStorage.getItem('gb-teamcode')||''}catch(e){}
+$('aCode').oninput=checkCode;$('aWho').onchange=checkCode;
+function post(v){var f=new FormData();f.append('formID',FORM);f.append('simple_spc',FORM+'-'+FORM);Object.keys(v).forEach(function(k){if(AF[k])f.append(AF[k],v[k])});var ok=false;try{ok=navigator.sendBeacon('https://submit.jotform.com/submit/'+FORM,f)}catch(e){}if(!ok){try{fetch('https://submit.jotform.com/submit/'+FORM,{method:'POST',body:f,mode:'no-cors',keepalive:true})}catch(e){}}}
 var APPCH=[];
 function mine(){try{return JSON.parse(localStorage.getItem('gb-appreq')||'[]')}catch(e){return[]}}
 try{var w=localStorage.getItem('gb-appwho');if(w)$('aWho').value=w}catch(e){}
 $('aSend').onclick=function(){
   var req=$('aReq').value.trim();if(req.length<5){$('aMsg').textContent='Type what should change first.';return}
-  var id='a'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),v={rid:id,nick:$('aWho').value,kind:'app',about:$('aArea').value,request:req,device:/iPhone|iPad/.test(navigator.userAgent)?'iPhone':/Android/.test(navigator.userAgent)?'Android':'Computer',ver:'dash1'};
-  var f=new FormData();f.append('formID',FORM);f.append('simple_spc',FORM+'-'+FORM);Object.keys(v).forEach(function(k){f.append(AF[k],v[k])});
-  var ok=false;try{ok=navigator.sendBeacon('https://submit.jotform.com/submit/'+FORM,f)}catch(e){}
-  if(!ok){try{fetch('https://submit.jotform.com/submit/'+FORM,{method:'POST',body:f,mode:'no-cors',keepalive:true})}catch(e){}}
+  if(!CODE_OK){$('aMsg').textContent='Enter your team code first.';$('aCode').focus();return}
+  var id='a'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),v={rid:id,nick:$('aWho').value,kind:'app',about:$('aArea').value,request:req,extra:code(),device:/iPhone|iPad/.test(navigator.userAgent)?'iPhone':/Android/.test(navigator.userAgent)?'Android':'Computer',ver:'dash1'};
+  post(v);
   var m=mine();m.push({rid:id,by:v.nick,area:v.about,request:req,at:new Date().toISOString()});
   try{localStorage.setItem('gb-appreq',JSON.stringify(m.slice(-30)));localStorage.setItem('gb-appwho',v.nick)}catch(e){}
   $('aReq').value='';$('aMsg').textContent='Sent! It goes in on the next builder run.';renderApp();
 };
 function renderApp(){
-  var seen={},rows=APPCH.slice();rows.forEach(function(c){seen[c.rid]=1});
+  var seen={},rows=APPCH.filter(function(c){return c.status!=='pending'});APPCH.forEach(function(c){seen[c.rid]=1});rows.forEach(function(c){seen[c.rid]=1});
   mine().forEach(function(c){if(!seen[c.rid])rows.push({rid:c.rid,by:c.by,area:c.area,request:c.request,at:c.at,status:'waiting',note:'Waiting for the next builder run.'})});
   rows.sort(function(a,b){return(a.at||'')<(b.at||'')?1:-1});
   $('aList').innerHTML=rows.slice(0,40).map(function(c){return'<div class="ver"><div style="flex:1"><p><span class="st '+esc(c.status)+'">'+esc(c.status)+'</span> <b>'+esc(c.by)+'</b> · '+esc(c.area)+' · <span class="dim">'+when(c.at)+'</span></p><p>“'+esc(c.request)+'”</p>'+(c.note?'<p class="dim">'+esc(c.note)+(c.done?' ('+when(c.done)+')':'')+'</p>':'')+'</div></div>'}).join('')||'<p class="dim">No app changes yet.</p>';
 }
-function loadApp(){j('app-changes.json').then(function(d){APPCH=(d&&d.changes)||[];renderApp()}).catch(renderApp)}
+function decided(){try{return JSON.parse(localStorage.getItem('gb-decided')||'{}')}catch(e){return{}}}
+function renderQueue(){var dd=decided(),q=APPCH.filter(function(c){return c.status==='pending'});
+  $('qList').innerHTML=q.map(function(c){var d=dd[c.rid];return'<div class="ver"><div style="flex:1"><p><b>'+esc(c.by)+'</b> <span class="dim">(player) · '+when(c.at)+'</span></p><p>“'+esc(c.request)+'”</p></div>'+
+    (d?'<span class="st waiting">'+esc(d)+' sent</span>':'<button class="qa" data-r="'+esc(c.rid)+'" data-d="approve" style="border-color:var(--acc);color:var(--acc)"'+(CODE_OK?'':' disabled')+'>Approve</button> <button class="qa" data-r="'+esc(c.rid)+'" data-d="reject"'+(CODE_OK?'':' disabled')+'>Reject</button>')+'</div>'}).join('')||'<p class="dim">No player ideas waiting.</p>';
+  document.querySelectorAll('#qList .qa').forEach(function(b){b.onclick=function(){if(!CODE_OK){$('aCode').focus();return}var r=b.getAttribute('data-r'),dec=b.getAttribute('data-d');
+    post({rid:'d'+Date.now().toString(36),nick:$('aWho').value,kind:dec,base:r,extra:code(),request:dec==='approve'?'Approved':'Rejected',device:'dashboard',ver:'dash2'});
+    var dd=decided();dd[r]=dec==='approve'?'Approval':'Rejection';try{localStorage.setItem('gb-decided',JSON.stringify(dd))}catch(e){}renderQueue()}});
+}
+function loadApp(){j('app-changes.json').then(function(d){APPCH=(d&&d.changes)||[];renderApp();renderQueue()}).catch(function(){renderApp();renderQueue()})}
 $('mClose').onclick=function(){$('modal').classList.remove('on');$('mFrame').srcdoc=''};
 load();loadApp();setInterval(function(){if(!document.hidden){load();loadApp()}},60000);
 </script><script src="mic.js"></script><script>if(window.addMic)$('aRow').appendChild(addMic($('aReq'),{label:true}))</script></body></html>

@@ -7,10 +7,10 @@ Builds run on Gary's Claude plan, not a paid API. A scheduled Claude session fol
 1. Read new submissions of the Jotform form **Game Builder Requests** (id `263445001970048`)
    with `list_submissions`, then `fetch` each id for its answers. Skip ids already listed in
    `builder/games/processed.json`, and skip test rows (Kind starting with `TEST`).
-   Fields: Request ID, Player Folder, Nickname, Kind (`new`, `change`, `checkin`, `app`), Game ID,
+   Fields: Request ID, Player Folder, Nickname, Kind (`new`, `change`, `checkin`, `app`, `suggest`, `approve`, `reject`), Game ID,
    Base Version, About, Hero, Action, Extra, Request, Rating, Play Minutes, App Minutes,
    Sessions, Device, App Version.
-2. Work oldest first. Kind `app` is an app change from the dashboard: see **App changes** below.
+2. Work oldest first. Kinds `app`, `suggest`, `approve`, `reject` change Game Builder itself: see **App changes** below.
    For each other submission:
    - Validate: Player Folder is 16 lowercase hex chars, Game ID matches `^g[a-z0-9]{6,20}$`.
      Anything else: add to processed and skip.
@@ -25,25 +25,33 @@ Builds run on Gary's Claude plan, not a paid API. A scheduled Claude session fol
    commit ("Game Builder: N builds") and push to `main`. GitHub Pages publishes in ~1 minute.
 4. Report a one-line summary in the thread only when something was built.
 
-## App changes (Gary and Erik)
+## App changes (Gary and Erik only)
 
-Sent from the "Change the app itself" box on `builder/admin.html`: Kind `app`, Nickname = Gary
-or Erik, About = area (`app` = builder/index.html, `dashboard` = builder/admin.html, `builds` =
-the "How to write each game" rules in this file), Request = what to change. No Player Folder.
+Rule from Gary (2026-12-11): only Gary and Erik can change Game Builder itself. Players control
+their own games, but their ideas for the app go to Gary and Erik for approval first.
 
-- Only Nickname Gary or Erik. Anything else: record it as `skipped` ("not from Gary or Erik").
-- Do it if it is a reasonable change to the app, dashboard or build rules. Keep the free setup:
-  no paid services, no new accounts, no collecting personal info from kids, keep games sandboxed.
-  If a request would break those, needs spending, deletes player data, or is unclear, record it as
-  `asked` with a short note and ask Gary in the thread instead of guessing.
-- App changes: edit `builder/index.html`, bump `APP_VER`, add an entry to `builder/changes.json`
-  (bump `version`, plain words, credit "Idea from Erik/Gary"), and set `data-version` on the
-  `/updates.js` tag in index.html to the same number, so open apps show "Update ready".
-- Test with Playwright (sign in, start a new game, open a game) before pushing.
-- Log every app change in `builder/app-changes.json`:
-  `{"changes":[{"rid","sid","by","area","request","at","status":"done|asked|skipped","note","done"}]}`
-  (`note` = one plain sentence on what changed). The dashboard shows this list.
-- Post in the Game Builder thread when an app change is live: who asked, what changed, the link.
+Team code check: `builder/team.json` holds `sha256('hb-team:'+CODE)` for Gary and Erik. A request
+is from them only if Nickname is Gary or Erik AND sha256('hb-team:'+Extra.upper()) equals that
+person's hash. Never write the code itself anywhere (files, commits, thread).
+
+- `app` (dashboard box): About = area (`app` = builder/index.html, `dashboard` = builder/admin.html,
+  `builds` = the game-writing rules in this file), Request = the change. Valid code: do it.
+  No valid code: log `skipped` ("needs Gary or Erik's team code").
+- `suggest` (player's 💡 idea in the app): never build it directly. Log it with status `pending`,
+  `by` = player nickname, and post a one-line heads-up in the Game Builder thread so Gary sees it.
+- `approve` / `reject` (dashboard buttons): Base Version = the `rid` of the pending suggestion.
+  Valid code: set that item to `approved` (then build it like `app`, area `app` unless clearly
+  otherwise, and set `done` when live) or `rejected`. No valid code: ignore and log `skipped`.
+- Even with approval, keep the free setup: no paid services, no new accounts, no personal info
+  from kids, games stay sandboxed. If a change would break those or is unclear, set `asked` and
+  ask Gary in the thread.
+- App edits: change `builder/index.html`, bump `APP_VER`, add an entry to `builder/changes.json`
+  (bump `version`, plain words, credit who asked), and set `data-version` on the `/updates.js` tag
+  in index.html to match, so open apps show "Update ready". Test with Playwright before pushing.
+- Log in `builder/app-changes.json`:
+  `{"changes":[{"rid","sid","by","area","request","at","status":"pending|approved|done|asked|rejected|skipped","note","done","decided_by"}]}`
+  The dashboard shows this list and the pending queue.
+- Post in the Game Builder thread when an app change is live: who asked, what changed.
 
 ## Files
 

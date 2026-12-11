@@ -133,7 +133,7 @@ textarea:focus,input:focus{border-color:var(--acc)}
     <div id="pendList"></div>
     <div id="glist"></div>
     <div data-install-slot style="margin-top:14px"></div>
-    <div class="foot"><span id="quota"></span><br><button id="outBtn">Switch player</button></div>
+    <div class="foot"><button id="sugBtn">💡 Got an idea to make Game Builder better?</button><br><span id="quota"></span><br><button id="outBtn">Switch player</button></div>
   </div>
 </section>
 
@@ -163,6 +163,13 @@ textarea:focus,input:focus{border-color:var(--acc)}
   <div class="row"><button class="btn ghost" id="fbCancel">Cancel</button><button class="btn" id="fbGo" style="flex:1">Send to the builder ▸</button></div>
 </div></div>
 
+<div class="sheet" id="sugSheet"><div class="in">
+  <h3>💡 An idea for Game Builder</h3>
+  <p class="sub" style="margin-bottom:10px">This is for the app itself, not your game. Gary and Erik read every idea and pick which ones to build.</p>
+  <div class="row" id="sugRow" style="margin-bottom:10px"><textarea id="sug" maxlength="600" style="min-height:80px" placeholder="Type it or tap 🎤 Say it: like a dark-mode switch, more badges, a friends list…"></textarea></div>
+  <div class="row"><button class="btn ghost" id="sugCancel">Cancel</button><button class="btn" id="sugGo" style="flex:1">Send my idea ▸</button></div>
+</div></div>
+
 <div class="sheet" id="verSheet"><div class="in">
   <h3>Your versions</h3>
   <p class="sub" style="margin-bottom:10px">Tap one to play it. Your next change builds from the one you're playing.</p>
@@ -181,7 +188,7 @@ textarea:focus,input:focus{border-color:var(--acc)}
    - Each request carries how long the player spent in the app since the last request. */
 var FORM='263445001970048';
 var F={rid:'q2_textbox0',folder:'q19_playerFolder',nick:'q3_textbox1',kind:'q4_textbox2',game:'q5_textbox3',base:'q6_textbox4',about:'q7_textarea5',extra:'q8_textarea6',request:'q9_textarea7',hero:'q10_textbox8',action:'q11_textbox9',rating:'q12_textbox10',play:'q13_textbox11',app:'q14_textbox12',sessions:'q15_textbox13',device:'q16_textbox14',ver:'q17_textbox15'};
-var APP_VER='3', DAILY=10;
+var APP_VER='4', DAILY=10;
 var $=function(id){return document.getElementById(id)};
 var store={get:function(k){try{return JSON.parse(localStorage.getItem('gb-'+k))}catch(e){return null}},set:function(k,v){try{localStorage.setItem('gb-'+k,JSON.stringify(v))}catch(e){}},del:function(k){try{localStorage.removeItem('gb-'+k)}catch(e){}}};
 var ua=navigator.userAgent, DEVICE=/Android/i.test(ua)?'Android':/iPhone|iPod/i.test(ua)?'iPhone':(/iPad/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1))?'iPad':/Mobi/i.test(ua)?'Other phone':'Computer';
@@ -425,6 +432,11 @@ $('betterBtn').onclick=function(){
   $('fb').value='';$('fbSheet').classList.add('on');
 };
 $('fbCancel').onclick=function(){$('fbSheet').classList.remove('on')};
+$('sugBtn').onclick=function(){$('sug').value='';$('sugSheet').classList.add('on')};
+$('sugCancel').onclick=function(){$('sugSheet').classList.remove('on')};
+$('sugGo').onclick=function(){var v=$('sug').value.trim();if(v.length<4)return $('sug').focus();
+  if(todayCount()>=DAILY){toast('You\'ve sent '+DAILY+' requests today. Try again tomorrow!');return}
+  send('suggest',{request:v.slice(0,600)});bump();$('sugSheet').classList.remove('on');toast('💡 Thanks! Gary and Erik will check out your idea.')};
 $('fbGo').onclick=function(){
   var req=$('fb').value.trim();if(!req){$('fb').focus();return toast('Tell me what to change first.')}
   var id=queue('change',{game:S.game.id,base:S.ver.n,request:req,rating:rated||''},(S.game.title||'Your game')+': '+req);
@@ -448,7 +460,7 @@ welcome();
 if(S.me)load().catch(function(){});
 </script>
 <script src="mic.js"></script>
-<script>if(window.addMic)document.getElementById("fbRow").appendChild(addMic(document.getElementById("fb"),{label:true}))</script>
-<script src="/updates.js" data-version="3"></script>
+<script>if(window.addMic){document.getElementById("fbRow").appendChild(addMic(document.getElementById("fb"),{label:true}));document.getElementById("sugRow").appendChild(addMic(document.getElementById("sug"),{label:true}))}</script>
+<script src="/updates.js" data-version="4"></script>
 <script src="/install.js" data-name="Game Builder"></script>
 </body></html>
