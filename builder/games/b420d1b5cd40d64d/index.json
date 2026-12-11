@@ -61,6 +61,20 @@
    "sessions": 0,
    "device": "Computer",
    "result": "built v2"
+  },
+  {
+   "at": "2026-12-11T17:31:10Z",
+   "sid": "6728194693222652667",
+   "kind": "checkin",
+   "game": "gmxj8xztzp6mnm",
+   "base": "1",
+   "request": "",
+   "rating": "",
+   "play_min": 5.3,
+   "app_min": 5.3,
+   "sessions": 0,
+   "device": "Computer",
+   "result": "checkin"
   }
  ]
 }
