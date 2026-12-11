@@ -1,0 +1,62 @@
+/* HB Games collector (free replacement for Jotform). Lives in a Google Sheet:
+   Extensions > Apps Script, paste this file, Deploy > New deployment > Web app,
+   Execute as: Me, Who has access: Anyone. Copy the /exec URL into /collect.js.
+   POST: src=play|feedback|builder plus q-numbered fields -> one row (id, source, created UTC, fields JSON).
+   GET:  ?ping=1 health check; ?code=<team code>&limit=60[&source=][&since=ISO] -> newest rows as JSON.
+   Read access needs a Gary/Erik team code (sha256('hb-team:'+CODE) in builder/team.json). */
+var SHEET = 'rows';
+var TEAM_URL = 'https://raw.githubusercontent.com/HartwigBrands/games/main/builder/team.json';
+var SOURCES = ['play', 'feedback', 'builder'];
+var HIDE_Q8 = ['app', 'approve', 'teamset'];
+
+function sheet_() {
+  var ss = SpreadsheetApp.getActive(), sh = ss.getSheetByName(SHEET);
+  if (!sh) { sh = ss.insertSheet(SHEET); sh.appendRow(['id', 'source', 'created', 'fields']); sh.setFrozenRows(1); }
+  return sh;
+}
+function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+
+function doPost(e) {
+  var p = (e && e.parameters) || {}, src = String((p.src || [''])[0]).toLowerCase();
+  if (SOURCES.indexOf(src) < 0) return out_({ ok: false, error: 'bad src' });
+  var f = {}, n = 0;
+  Object.keys(p).forEach(function (k) {
+    var m = k.match(/^q(\d+)/); if (!m || n > 40) return; n++;
+    var key = 'q' + m[1], v = p[k].join(' ').slice(0, 5000);
+    f[key] = f[key] ? (f[key] + ' ' + v).trim() : v;
+  });
+  var id = 'r' + String(Date.now()) + String(Math.floor(Math.random() * 1000)).padStart(3, '0');
+  var lock = LockService.getScriptLock(); lock.waitLock(10000);
+  try { sheet_().appendRow([id, src, new Date().toISOString(), JSON.stringify(f)]); } finally { lock.releaseLock(); }
+  return out_({ ok: true, id: id });
+}
+
+function teamOk_(code) {
+  if (!code) return false;
+  var cache = CacheService.getScriptCache(), team = cache.get('team');
+  if (!team) { team = UrlFetchApp.fetch(TEAM_URL, { muteHttpExceptions: true }).getContentText(); cache.put('team', team, 300); }
+  var members = {}; try { members = JSON.parse(team).members || {}; } catch (err) {}
+  var h = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, 'hb-team:' + code, Utilities.Charset.UTF_8)
+    .map(function (b) { return ('0' + (b & 255).toString(16)).slice(-2); }).join('');
+  return Object.keys(members).some(function (k) { return members[k] && members[k] === h; });
+}
+
+function doGet(e) {
+  var p = (e && e.parameter) || {};
+  if (p.ping) return out_({ ok: true, now: new Date().toISOString() });
+  if (!teamOk_(String(p.code || ''))) return out_({ ok: false, error: 'team code needed' });
+  var limit = Math.min(Math.max(parseInt(p.limit, 10) || 60, 1), 500), since = p.since ? new Date(p.since) : null;
+  var sh = sheet_(), last = sh.getLastRow(), rows = [];
+  if (last > 1) {
+    var start = Math.max(2, last - 2000), vals = sh.getRange(start, 1, last - start + 1, 4).getValues();
+    for (var i = vals.length - 1; i >= 0 && rows.length < limit; i--) {
+      var r = vals[i], src = r[1], created = r[2] instanceof Date ? r[2].toISOString() : String(r[2]);
+      if (p.source && src !== p.source) continue;
+      if (since && new Date(created) <= since) break;
+      var f = {}; try { f = JSON.parse(r[3]); } catch (err) {}
+      if (src === 'builder' && HIDE_Q8.indexOf(String(f.q4 || '').toLowerCase()) >= 0) delete f.q8;
+      rows.push({ id: String(r[0]), source: src, created: created, fields: f });
+    }
+  }
+  return out_({ ok: true, rows: rows });
+}

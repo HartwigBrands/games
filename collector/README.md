@@ -1,0 +1,19 @@
+# HB collector (free Jotform replacement)
+
+Plays, feedback and Game Builder requests go into one Google Sheet instead of Jotform, so there's no 100-a-month cap. Google Apps Script is free (about 20,000 calls a day).
+
+## One-time setup (Gary, about 2 minutes)
+1. Open the Google Sheet "HB Games Collector" (or make a blank sheet with that name).
+2. Extensions > Apps Script. Delete what's there, paste all of `collector/Code.gs`, click Save.
+3. Deploy > New deployment > gear icon > Web app. Execute as: **Me**. Who has access: **Anyone**. Deploy.
+4. Google asks to authorize: pick your account > Advanced > Go to project > Allow.
+5. Copy the Web app URL (ends in `/exec`) and paste it in the thread.
+
+Then Claude puts the URL in `/collect.js` and pushes. Nothing changes for players until then.
+
+## How it works
+- `/collect.js` sends `src` (play, feedback, builder) plus q-numbered fields. `ON` picks which sources use the sheet; the rest still go to Jotform.
+- Sheet tab `rows`: id, source, created (UTC), fields (JSON keyed q2, q3...). Same q-numbers as the Jotform forms.
+- Read: `GET <exec>?code=<team code>&limit=60[&source=play|feedback|builder][&since=ISO]` returns `{ok, rows:[{id, source, created, fields}]}` newest first. Needs a Gary/Erik team code from `builder/team.json`. q8 is removed on builder app/approve/teamset rows.
+- `GET <exec>?ping=1` is a health check.
+- If you edit Code.gs later: Deploy > Manage deployments > edit > Version: New version (keeps the same URL).

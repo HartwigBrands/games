@@ -1,8 +1,9 @@
 /* Anonymous play log for every game in this repo.
-   One row per play session goes to Gary's Jotform "Game Play Log" form when the player
+   One row per play session goes to our own sheet via /collect.js (Jotform "Game Play Log" until it's switched on) when the player
    leaves or switches away. Nothing personal: a random player id, device type, time played,
    and how far they got (plus the pilot name only if the player typed one). */
 (function(){
+  if(!window.HBcollect&&!document.querySelector('script[src$="collect.js"]')){var c=document.createElement('script');c.src='/collect.js';document.head.appendChild(c)}
   var FORM='263440850989065';
   var game=(location.pathname.match(/\/([a-z0-9-]+)\/(index\.html)?$/)||[])[1]||'hub';
   var ua=navigator.userAgent;
@@ -34,11 +35,10 @@
   function send(){
     if(lastVis){active+=Date.now()-lastVis;lastVis=0}
     if(active<10000)return; // skip quick bounces
-    var s=stats(),f=new FormData(),q=function(id,v){f.append('q'+id+'_f',v==null?'':String(v))};
-    f.append('formID',FORM);f.append('simple_spc',FORM+'-'+FORM);
+    var s=stats(),v={},q=function(id,x){v['q'+id+'_f']=x==null?'':String(x)};
     q(2,game);q(3,device);q(4,pid);q(5,s.name||'');q(6,new Date(start).toISOString().replace('T',' ').slice(0,16)+' UTC');
     q(7,(active/60000).toFixed(1));q(8,s.best||'');q(9,s.site||'');q(10,s.ms||'');q(11,s.launches==null?'':s.launches);q(12,s.prog||'');q(13,ver);
-    try{navigator.sendBeacon('https://submit.jotform.com/submit/'+FORM,f)}catch(e){}
+    if(window.HBcollect)HBcollect.send('play',v);else{var f=new FormData();f.append('formID',FORM);f.append('simple_spc',FORM+'-'+FORM);Object.keys(v).forEach(function(k){f.append(k,v[k])});try{navigator.sendBeacon('https://submit.jotform.com/submit/'+FORM,f)}catch(e){}}
     active=0;start=Date.now();
   }
   document.addEventListener('visibilitychange',function(){if(document.hidden)send();else{lastVis=Date.now();start=Date.now()}});
