@@ -32,6 +32,18 @@ h1{font-size:22px;margin:4px 0 8px;line-height:1.05;display:flex;justify-content
 .hud div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 8px}
 .hud b{display:block;font:700 18px Oxanium,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hud span{font-size:12px;color:var(--dim)}
+.track{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 10px 10px;margin-bottom:8px}
+.track .lbl{display:flex;justify-content:space-between;font-size:12px;color:var(--dim);gap:6px}
+.track .lbl b{color:var(--ink);font:700 13px Oxanium,sans-serif}
+.tbar{position:relative;height:14px;margin:8px 14px 4px;background:#0006;border-radius:7px}
+.tbar .fill{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#3fd0c9,#e2622b);border-radius:7px}
+.tbar .tick{position:absolute;top:-3px;width:2px;height:20px;background:#fff5}
+.tbar .me{position:absolute;top:-9px;width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-top:9px solid var(--gold);transform:translateX(-7px)}
+.tbar .earth,.tbar .mars{position:absolute;top:-5px;width:24px;height:24px;border-radius:50%}
+.tbar .earth{left:-14px;background:radial-gradient(circle at 35% 35%,#7fd3ff,#1d5fa8)}
+.tbar .mars{right:-14px;background:radial-gradient(circle at 35% 35%,#ff9a5a,#a8361a)}
+.rep{text-align:left;background:#0004;border-radius:10px;padding:8px 10px;margin-top:8px;font-size:14px}
+.rep li{margin:3px 0}
 .scene{position:relative;height:300px;border-radius:14px;overflow:hidden;border:1px solid var(--line);touch-action:manipulation}
 .scene canvas{position:absolute;inset:0;width:100%;height:100%}
 .over{position:absolute;left:0;right:0;top:10px;text-align:center;pointer-events:none}
@@ -71,7 +83,8 @@ button:disabled{opacity:.45;cursor:default}
 .ms.done{color:var(--teal)}.ms .num{white-space:nowrap}
 .modal{position:fixed;inset:0;background:#000a;display:none;place-items:center;padding:20px;z-index:9}
 .modal.show{display:grid}
-.card{background:var(--panel);border:1px solid var(--rust);border-radius:16px;padding:18px;max-width:360px;width:100%;text-align:center}
+.card{background:var(--panel);border:1px solid var(--rust);border-radius:16px;padding:16px;max-width:380px;width:100%;text-align:center;max-height:calc(100dvh - 40px);overflow-y:auto;overscroll-behavior:contain}
+.card .big{margin:2px 0}.card p{margin:8px 0}
 .card h2{font:700 24px Oxanium,sans-serif;margin:0 0 6px}
 .card .big{font-size:30px;color:var(--gold)}
 .card .col{display:grid;gap:8px;margin-top:14px}
@@ -99,6 +112,7 @@ body{padding-bottom:120px}
     <div><span>Per second</span><b class="num" id="hInc">0</b></div>
     <div><span>Best flight</span><b class="num" id="hBest">0 km</b></div>
   </div>
+  <div class="track" id="track"></div>
   <div class="scene" id="scene">
     <canvas id="cv"></canvas>
     <div class="over"><div class="big" id="oDist"></div><div class="sub" id="oSub"></div></div>
@@ -119,7 +133,7 @@ body{padding-bottom:120px}
     <button id="recycle">Recycle</button>
   </div>
   <div class="tabs" id="tabs">
-    <button data-t="up" class="on">Upgrades</button><button data-t="crew">Crew</button><button data-t="ms">Milestones</button><button data-t="pr">Program</button><button data-t="shop">Shop</button>
+    <button data-t="up" class="on">Upgrades</button><button data-t="crew">Crew</button><button data-t="ms">Records</button><button data-t="pr">Program</button><button data-t="shop">Shop</button>
   </div>
   <div class="panel" id="panel"></div>
   <div class="row"><a class="fb" style="text-align:center" href="https://form.jotform.com/263439363302051" target="_blank" rel="noopener">Tell us what you think: send feedback</a></div>
@@ -138,6 +152,12 @@ const TC=['#a7a29c','#8fc46a','#3fd0c9','#5b9cf0','#b98cf5','#f2c14e','#ff8a3d',
 const tcol=t=>TC[(t-1)%TC.length];
 const MS=[[1,'Clear the junkyard fence'],[12,'Airliner cruising height'],[100,'Edge of space (Kármán line)'],[408,'Space station orbit'],[35786,'Geostationary orbit'],[384400,'The Moon'],[5.46e7,'Mars at closest approach'],[2.25e8,'Mars, average distance'],[7.78e8,'Jupiter'],[4.5e9,'Neptune'],[2.4e10,'Voyager 1 territory'],[4.0e13,'Proxima Centauri']];
 const SAVE='scrapRocket.v1';
+const MARS=5.46e7;
+const prog=d=>Math.max(0,Math.min(1,Math.log10(Math.max(1,d))/Math.log10(MARS)));
+function renderTrack(){const b=S.best,pc=Math.round(prog(b)*100);
+ const ticks=MS.filter(m=>m[0]>1&&m[0]<MARS).map(m=>`<div class="tick" style="left:${prog(m[0])*100}%" title="${m[1]}"></div>`).join('');
+ const nxt=MS.find(m=>m[0]>b);
+ $('track').innerHTML=`<div class="lbl"><span>Mission: <b>Earth to Mars</b></span><span>Test flights: <b>${S.launches}</b></span></div><div class="tbar"><div class="earth"></div><div class="fill" style="width:${pc}%"></div>${ticks}<div class="me" style="left:${pc}%"></div><div class="mars"></div></div><div class="lbl"><span>Best test: <b>${km(b)}</b> (${b>=MARS?'MARS REACHED!':pc+'% of the way'})</span><span>${nxt&&b<MARS?'Next: '+nxt[1].replace(/ \(.*/,''):''}</span></div>`}
 const fresh=()=>({scrap:20,buys:0,grid:Array(16).fill(null),slots:{e:1,f:1,n:1},up:{crane:0,pad:0,grade:0,auto:0},best:0,allBest:0,bp:0,launches:0,last:Date.now(),refuel:0,programs:0,tut:0,crew:{fuel:0,struct:0,pilot:0,rec:0},tips:{}});
 let S=fresh();
 try{const raw=localStorage.getItem(SAVE);if(raw)S=Object.assign(fresh(),JSON.parse(raw))}catch(e){}
@@ -156,7 +176,7 @@ const balMult=()=>Math.max(.5,1-0.1*Math.max(0,imbal()-2));
 const baseDist=()=>{const{e,f,n}=S.slots;if(!e||!f||!n)return 0;return Math.max(.25,Math.min(1,fuelRatio()))*balMult()*2*Math.pow(3,e-1)*Math.pow(2,f-1)*Math.pow(1.5,n-1)*bpMult()};
 const payout=d=>Math.ceil(8*Math.sqrt(d)*Math.pow(1.25,S.up.pad)*bpMult()*(1+.15*S.crew.rec));
 const fuelCap=()=>5*Math.pow(2,(S.slots.f||1)-1)*(1+.25*S.crew.fuel);
-const fuelNeed=()=>5*Math.pow(2,(S.slots.e||1)-1);
+const fuelNeed=()=>6*Math.pow(2,(S.slots.e||1)-1);
 const fuelRatio=()=>fuelCap()/fuelNeed();
 const strength=()=>3+1.5*((S.slots.n||1)-1)+1.5*S.crew.struct;
 const ratedKm=()=>{const w=imbal()>=3?imbal()-2:0;return Math.pow(10,(strength()-w)/.9)-1};
@@ -183,6 +203,7 @@ function icon(k,t){const c=tcol(t);
  return`<svg viewBox="0 0 40 40"><path d="M20 3 C30 14 31 26 30 36 H10 C9 26 10 14 20 3Z" fill="${c}"/><circle cx="20" cy="22" r="4" fill="#1e0d0a" stroke="#fff6"/></svg>`}
 
 let sel=null;
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),3200)}
 
 function renderGrid(){
@@ -194,6 +215,7 @@ function renderGrid(){
  const fr=fuelRatio(),fl=fr>=1?`<span style="color:var(--teal)">Fuel: ${fmt(fuelCap())} t, engine needs ${fmt(fuelNeed())} t ✓</span>`:`<span style="color:var(--bad)">Fuel: ${fmt(fuelCap())} t, engine needs ${fmt(fuelNeed())} t. Will run dry early!</span>`;
  const rk=ratedKm(),hl=`<span style="color:${rk<d*1.3?'var(--bad)':'var(--teal)'}">Hull rated to ${km(rk)}${rk<d*1.3?': stress may crack it':''}</span>`;
  $('pred').innerHTML=d?`${bl} · ${fl}<br>${hl}<br>Predicted flight ${km(d)} (up to ${km(d*1.3)} with a perfect burn) · pays ${fmt(payout(d))} scrap`:'Fit all three parts to launch';
+ renderTrack();
  if(typeof STEPS!=='undefined')coach()
 }
 function tapCell(i){const p=S.grid[i];
@@ -229,7 +251,10 @@ let tab='up';
 function renderPanel(){const P=$('panel');
  if(tab==='up')P.innerHTML=UPS.map(u=>{const l=S.up[u.id];return`<div class="up"><div><strong>${u.name}</strong> <span class="num" style="color:var(--dim)">lv ${l}</span><p>${u.desc(l)}</p></div><button data-up="${u.id}">${fmt(u.cost(l))}</button></div>`}).join('');
  if(tab==='crew')P.innerHTML=`<p class="note" style="margin-top:0">Hire engineers to build a stronger team. Each level makes them better.</p>`+CREW.map(u=>{const l=S.crew[u.id];return`<div class="up"><div><strong>${u.name}</strong> <span class="num" style="color:var(--dim)">lv ${l}</span><p>${u.desc(l)}</p></div><button data-crew="${u.id}">${fmt(u.cost(l))}</button></div>`}).join('');
- if(tab==='ms')P.innerHTML=`<p class="note" style="margin-top:0">Each milestone you pass brings a sponsor: +25% scrap income this program.</p>`+MS.map(m=>`<div class="ms${S.best>=m[0]?' done':''}"><span>${S.best>=m[0]?'✓ ':''}${m[1]}</span><span class="num">${km(m[0])}</span></div>`).join('');
+ if(tab==='ms')P.innerHTML=`<strong>Leaderboard</strong><p class="note" style="margin-top:2px">Your best test flights${S.rival?' and your challenger':''}. Online leaderboards come with the app store version.</p>
+ <div class="row"><input id="pname" maxlength="16" placeholder="Your pilot name" value="${esc(S.name||'')}" style="flex:2;font:16px Inter,sans-serif;padding:8px;border-radius:10px;border:1px solid var(--line);background:#0004;color:var(--ink)"><button id="chal" class="ad">Challenge a friend</button></div>`+
+ [...(S.flights||[]).map(x=>({n:(S.name||'You'),d:x.d,me:1,ok:x.ok})),...(S.rival?[{n:S.rival.name+' (challenger)',d:S.rival.km}]:[])].sort((a,b)=>b.d-a.d).slice(0,10).map((x,i)=>`<div class="ms" style="${x.me?'':'color:var(--gold)'}"><span>${i+1}. ${esc(x.n)}${x.me&&!x.ok?' (crashed)':''}</span><span class="num">${km(x.d)}</span></div>`).join('')+
+ `<p class="note"><b>Road to Mars:</b> each milestone you pass brings a sponsor: +25% scrap income this program.</p>`+MS.map(m=>`<div class="ms${S.best>=m[0]?' done':''}"><span>${S.best>=m[0]?'✓ ':''}${m[1]}</span><span class="num">${km(m[0])}</span></div>`).join('');
  if(tab==='pr'){const g=prestigeGain();P.innerHTML=`<strong>Start a new program</strong><p class="note">Hand your designs to the next team. You lose scrap, parts, upgrades and this program's best flight. You keep Blueprints: each one adds +10% to income, flight distance and payouts, forever.</p><div class="ms"><span>Blueprints owned</span><span class="num">${S.bp} (+${S.bp*10}%)</span></div><div class="ms"><span>All-time best flight</span><span class="num">${km(Math.max(S.allBest,S.best))}</span></div><div class="ms"><span>Programs completed</span><span class="num">${S.programs}</span></div><div class="row"><button class="go" id="prest" ${g?'':'disabled'}>${g?`New program · +${g} Blueprints`:'Reach geostationary orbit (35.8K km) to unlock'}</button></div>`}
  if(tab==='shop')P.innerHTML=`<p class="note" style="margin-top:0">Store placeholders. Nothing is charged in the prototype.</p>`+[['Remove forced ads','Rewarded ads stay optional','$4.99'],['Starter crate','3 tier-4 parts + 2,000 scrap','$1.99'],['Mission pass','Free + premium reward track each season','$4.99/season'],['Piggy bank','Fills with scrap as you fly; open any time','$2.99']].map(s=>`<div class="up"><div><strong>${s[0]}</strong><p>${s[1]}</p></div><button data-shop="${s[0]}">${s[2]}</button></div>`).join('');
  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));hud()}
@@ -270,7 +295,7 @@ function frame(ts){
    const rxp=W/2+drift;F.deb.forEach(d=>{d.y+=d.v/60;d.rot+=.08;if(!d.hit&&Math.abs(d.x-rxp)<d.r+12&&Math.abs(d.y-(ry-20))<d.r+40){d.hit=1;
      if(F.shields>0){F.shields--;F.msg='Shield blocked debris!'}else{F.hits++;F.final*=.92;F.msg='Debris hit! -8% · hull stressed';if(!S.tips.deb){S.tips.deb=1;toast('Tip: use ◀ ▶ to steer around falling debris.')}}}});
    F.deb=F.deb.filter(d=>d.y<H+30&&!d.hit);
-   F.stress=Math.log10(F.cur+1)*.9+F.hits*1.5+(F.wob||0);
+   F.stress=Math.log10(F.cur+1)*.9+F.hits*1.0+(F.wob||0);
    if(F.stress>F.str*.75&&!F.warned){F.warned=1;F.msg='Hull cracking under stress!';if(!S.tips.str){S.tips.str=1;toast('Tip: higher nose-cone tiers and Dev (Crew) make the hull stronger.')}}
    if(F.stress>F.str&&!F.explodeAt){F.explodeAt=t;F.why='stress'}
    if(flight.explodeAt&&t>=flight.explodeAt){flight.boom={ts,y:ry,dx:drift,parts:Array.from({length:46},()=>({a:Math.random()*6.3,v:40+Math.random()*160,r:2+Math.random()*5,c:['#ffb347','#fff3c4','#ff5d3a','#8a8a8a','#5a2f24'][Math.floor(Math.random()*5)]}))};
@@ -300,7 +325,7 @@ function frame(ts){
 requestAnimationFrame(frame);
 
 function launch(){const d=baseDist();if(!d||flight||S.refuel>Date.now())return;
- ev('launch');const ib=imbal();flight={t0:performance.now(),dur:5200,base:d,final:d,burned:false,cur:0,p:0,bonus:1,wob:ib>=3?ib-2:0,explodeAt:(ib>=4&&Math.random()<Math.min(.8,.35+.12*(ib-4)))?.3+Math.random()*.3:0,why:ib>=4?'balance':'',fo:fuelRatio()>=1?1:.15+.75*fuelRatio(),sx:0,tx:0,deb:[],nextDeb:.22,hits:0,shields:S.crew.pilot,str:strength(),stress:0};$('stL').style.display=$('stR').style.display='block';sel=null;renderGrid();hud()}
+ ev('launch');const ib=imbal();flight={prevBest:S.best,t0:performance.now(),dur:5200,base:d,final:d,burned:false,cur:0,p:0,bonus:1,wob:ib>=3?ib-2:0,explodeAt:(ib>=4&&Math.random()<Math.min(.8,.35+.12*(ib-4)))?.3+Math.random()*.3:0,why:ib>=4?'balance':'',fo:fuelRatio()>=1?1:.15+.75*fuelRatio(),sx:0,tx:0,deb:[],nextDeb:.22,hits:0,shields:S.crew.pilot,str:strength(),stress:0};$('stL').style.display=$('stR').style.display='block';sel=null;renderGrid();hud()}
 function burn(){if(!flight||flight.burned||flight.p<.12||flight.p>.7)return;flight.burned=true;
  const q=Math.max(0,1-Math.abs(flight.nv-.5)/.5);
  if(q<.25){if(imbal()>=3){flight.explodeAt=flight.p+.03;flight.msg='Bad burn on a wobbly rocket...'}else{flight.tilt=(Math.random()<.5?-1:1)*.55;flight.tiltAt=performance.now();flight.final=flight.base*.6;flight.msg='Missed the burn! Veered off course -40%'}$('gauge').style.display='none';return}
@@ -310,7 +335,19 @@ function burn(){if(!flight||flight.burned||flight.p<.12||flight.p>.7)return;flig
 function land(){const f=flight;flight=null;$('stL').style.display=$('stR').style.display='none';$('gauge').style.display='none';$('oDist').textContent='';$('oSub').textContent='';
  const d=f.final,newBest=d>S.best,before=msReached();if(newBest)S.best=d;S.allBest=Math.max(S.allBest,S.best);S.launches++;
  const gained=msReached()-before,pay=f.exploded?Math.ceil(payout(d)*.5)+5:payout(d);S.refuel=Date.now()+8000;
- modal(`<h2>${f.exploded?'Rocket exploded!':newBest?'New personal best!':'Flight complete'}</h2>${f.exploded?(f.why==='stress'?'<p style="color:var(--dim)">Stress built up as you climbed and the hull gave out. Upgrade your nose cone or hire Dev (Crew) for a stronger hull, and dodge debris.</p>':'<p style="color:var(--dim)">Your parts were too far apart in tier. Keep engine, tank and nose within 2 tiers of each other.</p>'):f.tilt?'<p style="color:var(--dim)">You missed the burn and veered off course. Tap when the needle is in the teal box.</p>':''}<div class="big num">${km(d)}</div><p>${newBest?'':'Best: '+km(S.best)+'<br>'}${gained?`<b style="color:var(--teal)">${gained} new milestone${gained>1?'s':''}: sponsors boost income +25% each</b><br>`:''}${f.hits?`Debris hits: ${f.hits}<br>`:''}${f.dry?'Ran out of fuel before the burn finished<br>':''}${f.exploded?'Salvaged from the wreck':'Recovered scrap'}: <b>${fmt(pay)}</b></p><div class="col"><button class="ad" id="m2">▶ Watch ad: collect ${fmt(pay*2)}</button><button id="m1">Collect ${fmt(pay)}</button></div>`);
+ const prevBest=f.prevBest||0,closer=newBest?d-prevBest:0,why=[],fix=[];
+ if(f.exploded&&f.why==='stress'){why.push('Hull broke apart from stress');fix.push('Merge a higher nose cone, or hire Dev (Crew) for hull strength')}
+ if(f.exploded&&f.why==='balance'){why.push('Parts too far apart in tier: rocket shook itself apart');fix.push('Keep engine, tank and nose within 2 tiers')}
+ if(f.dry){why.push('Ran out of fuel: the engine burns more than the tank holds');fix.push('Merge a bigger fuel tank, or hire Rosa (Crew)')}
+ if(f.hits){why.push(`Hit by debris ${f.hits} time${f.hits>1?'s':''}`);fix.push('Steer with ◀ ▶, or hire Kai (Crew) for shields')}
+ if(f.tilt){why.push('Missed the booster burn and veered off course');fix.push('Tap when the needle is inside the teal box')}
+ if(f.wob&&!f.exploded){why.push('Wobbly build cost distance');fix.push('Balance your part tiers')}
+ const reached=d>=MARS&&prevBest<MARS;
+ const title=reached?'MARS REACHED!':f.exploded?`Test #${S.launches} failed`:why.length?`Test #${S.launches}: partial success`:`Test #${S.launches}: clean flight`;
+ const rival=S.rival&&d>S.rival.km&&prevBest<=S.rival.km?`<p style="color:var(--gold)"><b>You beat ${esc(S.rival.name)}'s ${km(S.rival.km)}!</b></p>`:'';
+ modal(`<h2>${title}</h2><div class="big num">${km(d)}</div>${newBest?`<p style="color:var(--gold)"><b>NEW RECORD: ${km(closer)} closer to Mars!</b><br>${Math.round(prog(d)*100)}% of the way there.</p>`:`<p>Best test so far: ${km(S.best)}</p>`}${rival}${why.length?`<div class="rep"><b>Test report</b><ul>${why.map(w=>'<li>'+w+'</li>').join('')}</ul><b>Fix for next test</b><ul>${[...new Set(fix)].map(w=>'<li>'+w+'</li>').join('')}</ul></div>`:''}<p>${gained?`<b style="color:var(--teal)">${gained} new milestone${gained>1?'s':''}: sponsors boost income +25% each</b><br>`:''}${f.exploded?'Salvaged from the wreck':'Recovered scrap'}: <b>${fmt(pay)}</b></p><div class="col"><button class="ad" id="m2">▶ Watch ad: collect ${fmt(pay*2)}</button><button id="m1">Collect ${fmt(pay)}</button>${newBest?'<button id="mC">Challenge a friend to beat it</button>':''}</div>`);
+ if($('mC'))$('mC').onclick=challenge;
+ S.flights=(S.flights||[]);S.flights.push({d:Math.round(d*10)/10,at:Date.now(),ok:!f.exploded});S.flights.sort((a,b)=>b.d-a.d);S.flights=S.flights.slice(0,10);
  $('m1').onclick=()=>{S.scrap+=pay;closeM();save();hud()};
  $('m2').onclick=()=>fakeAd(()=>{S.scrap+=pay*2;toast('Doubled!');save();hud()});
  renderPanel();ev('land');save()}
@@ -328,7 +365,7 @@ $('panel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
  if(b.dataset.crew){const u=CREW.find(x=>x.id===b.dataset.crew),c=u.cost(S.crew[u.id]);if(S.scrap>=c){S.scrap-=c;S.crew[u.id]++;renderPanel();renderGrid();save()}else toast('Not enough scrap')}
  if(b.dataset.shop)toast('Store not connected in the prototype');
  if(b.id==='prest'){const g=prestigeGain();modal(`<h2>New program?</h2><p>You'll restart from the junkyard with <b>+${g} Blueprints</b> (+${g*10}% to everything, forever).</p><div class="col"><button class="go" id="py">Start new program</button><button id="pn">Not yet</button></div>`);
-  $('pn').onclick=closeM;$('py').onclick=()=>{const keep={bp:S.bp+g,allBest:Math.max(S.allBest,S.best),programs:S.programs+1,launches:S.launches};S=Object.assign(fresh(),keep);closeM();sel=null;renderGrid();renderPanel();save();toast('New program started. Blueprints applied.')}}});
+  $('pn').onclick=closeM;$('py').onclick=()=>{const keep={bp:S.bp+g,allBest:Math.max(S.allBest,S.best),programs:S.programs+1,launches:S.launches,name:S.name,rival:S.rival,flights:S.flights,tut:S.tut,tips:S.tips};S=Object.assign(fresh(),keep);closeM();sel=null;renderGrid();renderPanel();save();toast('New program started. Blueprints applied.')}}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 
 // offline earnings (capped at 2 hours)
@@ -368,9 +405,21 @@ function coach(){let txt,hl=null,btn=false;const T=$('coachT');
  T.innerHTML=txt;$('coachB').style.display=btn?'':'none';$('skipB').parentNode.style.display=S.tut<STEPS.length?'':'none';
  document.querySelectorAll('.pulse').forEach(e=>e.classList.remove('pulse'));
  if(hl)document.querySelectorAll(hl).forEach(e=>e.classList.add('pulse'))}
-function help(){modal(`<h2>How to play</h2><ol class="help"><li><b>Scrap</b> piles up every second, even while you are away.</li><li><b>Crush scrap</b> turns scrap into a random part: engine, fuel tank or nose cone.</li><li><b>Tap a part</b> to pick it up (gold border). Then tap a <b>glowing</b> spot:<br>same part + same number = <b>merge</b> into a better one;<br>rocket slot = <b>fit</b> it on your rocket;<br>empty square = move it.</li><li><b>Auto-fit best</b> puts your strongest parts on the rocket for you.</li><li><b>Launch</b>, then tap the sky when the needle is in the teal box for up to +30%.</li><li><b>Balance matters:</b> keep engine, tank and nose within 2 tiers of each other. Lopsided rockets wobble, and very lopsided ones can explode (you still salvage some scrap). A badly missed burn sends the rocket off course.</li><li><b>Fuel:</b> bigger engines burn more fuel. If your tank is too small you run dry early and coast. Hire Rosa (Crew) for bigger tanks.</li><li><b>Steering:</b> during flight, tap ◀ ▶ to dodge falling debris. Hits cost distance and stress the hull.</li><li><b>Stress:</b> the higher you climb, the more the hull is strained. Too much and it breaks apart. Better nose cones and Dev (Crew) raise hull strength.</li><li>Each milestone toward Mars adds a sponsor: more scrap per second.</li><li>Reach geostationary orbit to start a <b>New program</b> and earn permanent Blueprints.</li></ol><div class="col"><button id="hRe">Replay tutorial</button><button class="go" id="hOk">Got it</button></div>`);
+function challenge(){const n=(S.name||'A friend').replace(/[^A-Za-z0-9 ]/g,'').trim()||'A friend';
+ const url=location.origin+location.pathname+'#beat-'+Math.round(S.best)+'-'+encodeURIComponent(n);
+ const msg=`${n} flew a scrap rocket ${km(S.best)} toward Mars. Can you beat it? ${url}`;
+ if(navigator.share){navigator.share({title:'Scrap Rocket challenge',text:msg}).catch(()=>{})}
+ else{(navigator.clipboard?navigator.clipboard.writeText(msg):Promise.reject()).then(()=>toast('Challenge link copied. Paste it in a text to a friend.')).catch(()=>modal(`<h2>Challenge a friend</h2><p>Copy this and text it to a friend:</p><p style="word-break:break-all;font-size:13px">${esc(msg)}</p><div class="col"><button id="cOk">Done</button></div>`)||($('cOk').onclick=closeM))}}
+function readChallenge(){const m=location.hash.match(/^#beat-(\d+)-(.+)$/);if(!m)return;
+ const km_=+m[1],nm=decodeURIComponent(m[2]).replace(/[^A-Za-z0-9 ]/g,'').slice(0,16)||'A friend';
+ S.rival={name:nm,km:km_};save();history.replaceState(null,'',location.pathname);
+ setTimeout(()=>modal(`<h2>You've been challenged!</h2><p><b>${esc(nm)}</b> flew a scrap rocket</p><div class="big num">${km(km_)}</div><p>toward Mars. Build a better rocket and beat it.</p><div class="col"><button class="go" id="cGo">Accept challenge</button></div>`)||($('cGo').onclick=closeM),300)}
+function help(){modal(`<h2>How to play</h2><p style="text-align:left">Your mission: build a rocket from junk on Earth and fly it to <b>Mars</b>. Early test flights will fail. Each test teaches you what to fix, and each record gets you closer.</p><ol class="help"><li><b>Scrap</b> piles up every second, even while you are away.</li><li><b>Crush scrap</b> turns scrap into a random part: engine, fuel tank or nose cone.</li><li><b>Tap a part</b> to pick it up (gold border). Then tap a <b>glowing</b> spot:<br>same part + same number = <b>merge</b> into a better one;<br>rocket slot = <b>fit</b> it on your rocket;<br>empty square = move it.</li><li><b>Auto-fit best</b> puts your strongest parts on the rocket for you.</li><li><b>Launch</b>, then tap the sky when the needle is in the teal box for up to +30%.</li><li><b>Balance matters:</b> keep engine, tank and nose within 2 tiers of each other. Lopsided rockets wobble, and very lopsided ones can explode (you still salvage some scrap). A badly missed burn sends the rocket off course.</li><li><b>Fuel:</b> bigger engines burn more fuel. If your tank is too small you run dry early and coast. Hire Rosa (Crew) for bigger tanks.</li><li><b>Steering:</b> during flight, tap ◀ ▶ to dodge falling debris. Hits cost distance and stress the hull.</li><li><b>Stress:</b> the higher you climb, the more the hull is strained. Too much and it breaks apart. Better nose cones and Dev (Crew) raise hull strength.</li><li>Each milestone toward Mars adds a sponsor: more scrap per second.</li><li>Reach geostationary orbit to start a <b>New program</b> and earn permanent Blueprints.</li></ol><div class="col"><button id="hRe">Replay tutorial</button><button class="go" id="hOk">Got it</button></div>`);
  $('hOk').onclick=closeM;$('hRe').onclick=()=>{S.tut=0;closeM();lastCoach='';coach()}}
 $('helpB').onclick=help;
+$('panel').addEventListener('change',e=>{if(e.target.id==='pname'){S.name=e.target.value.replace(/[^A-Za-z0-9 ]/g,'').slice(0,16);save()}});
+$('panel').addEventListener('click',e=>{if(e.target.id==='chal'){const i=$('pname');if(i&&i.value)S.name=i.value.replace(/[^A-Za-z0-9 ]/g,'').slice(0,16);if(!S.best){toast('Fly a test first, then challenge a friend');return}challenge()}});
+readChallenge();
 $('coachB').onclick=()=>{S.tut=STEPS.length;save();coach()};
 $('skipB').onclick=()=>{S.tut=STEPS.length;save();coach()};
 renderGrid();renderPanel();coach();
