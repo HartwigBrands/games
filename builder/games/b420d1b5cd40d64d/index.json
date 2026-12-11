@@ -48,7 +48,7 @@
    "action": "Run around to find food.",
    "extra": "",
    "created": "2026-12-11T22:50:00Z",
-   "updated": "2026-12-11T23:30:00Z",
+   "updated": "2026-12-11T23:45:00Z",
    "versions": [
     {
      "n": 1,
@@ -67,6 +67,15 @@
      "notes": "Snack Dash v2 is out, bing bong Masters! The campground is now really dark at night, with a moon, fireflies, a glowing campfire and rangers' flashlight beams cutting through. There are 10 hiding spots now: bushes, hollow logs, tall grass and a cave. When you're hidden, only Sasquatch's eyes peek out, and a chasing ranger loses you and shows a '?'. Hiding spots flash green when you've been spotted. Next you could ask for a sneak button or a bear friend.",
      "rating": null,
      "built": "2026-12-11T23:30:00Z"
+    },
+    {
+     "n": 3,
+     "rid": "rmxjlq72bh3r1y",
+     "file": "gmxjj1d2zgvcj8-v3.html",
+     "request": "Increase the graphics to 64 bit create hiding spots that only last for a short time, enough for the danger to pass. Add searcher senses. If the searcher hear something they turn towards it. Make the hearing distance reasonable but don’t show the safe area so it’s a challenge and risk",
+     "notes": "Snack Dash v3, bing bong Masters! The art is now double resolution with a furrier Sasquatch and detailed rangers. Hiding spots only last about 4 seconds (watch the bar over your head), then you get squeezed out and that spot needs a rest. Rangers can now HEAR you. Walking makes noise, eating is loud, and a small drag lets you sneak quietly. When they hear something, they turn and walk over with a '?'. The hearing range is never shown, so it's a gamble. Next you could ask for a distraction like throwing a pinecone.",
+     "rating": null,
+     "built": "2026-12-11T23:45:00Z"
     }
    ]
   }
@@ -170,6 +179,21 @@
    "sessions": 0,
    "device": "iPhone",
    "result": "checkin"
+  },
+  {
+   "at": "2026-12-11T23:45:00Z",
+   "sid": "6728399783225829734",
+   "kind": "change",
+   "game": "gmxjj1d2zgvcj8",
+   "base": "1",
+   "request": "Increase the graphics to 64 bit create hiding spots that only last for a short time, enough for the danger to pass. Add searcher senses. If the searcher hear something they turn towards it. Make the hearing distance reasonable but don’t show the safe area so it’s a challenge and risk",
+   "rating": "4",
+   "play_min": 5.6,
+   "app_min": 5.9,
+   "sessions": 0,
+   "device": "iPhone",
+   "result": "built v3 (from v2)"
   }
- ]
+ ],
+ "stars": 0
 }
