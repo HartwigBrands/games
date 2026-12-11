@@ -1,9 +1,32 @@
 {
-  "version": 2,
+  "version": 3,
   "log": [
-    {"v": 2, "title": "Update alerts", "date": "2026-12-11", "items": [
-      "When we fix something from your feedback, a yellow \"Update ready\" banner pops up. Tap it to get the new version, and this list shows what changed."
-    ]},
-    {"v": 1, "title": "First playable", "date": "2026-12-11", "items": ["The first test build."]}
+    {
+      "v": 3,
+      "title": "Moving city feels like a reward",
+      "date": "2026-12-11",
+      "items": [
+        "Moving to a new city no longer feels like a wipe. Before you move, you see what you keep and your big boost, like x1.50 on all earnings forever.",
+        "Stars are worth more: each one adds 25% to all earnings, forever.",
+        "Your decorations pack up and come with you. You also start with a head start of about 10 minutes of earnings and a 60-second Grand Opening rush.",
+        "Every city has its own colors and a new perk. Riverside Steps sends golden lanterns twice as often."
+      ]
+    },
+    {
+      "v": 2,
+      "title": "Update alerts",
+      "date": "2026-12-11",
+      "items": [
+        "When we fix something from your feedback, a yellow \"Update ready\" banner pops up. Tap it to get the new version, and this list shows what changed."
+      ]
+    },
+    {
+      "v": 1,
+      "title": "First playable",
+      "date": "2026-12-11",
+      "items": [
+        "The first test build."
+      ]
+    }
   ]
 }

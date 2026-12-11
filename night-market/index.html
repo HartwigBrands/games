@@ -117,7 +117,7 @@ const lv=id=>S.lv[id]||0;
 const mile=l=>l>=100?16:l>=50?8:l>=25?4:l>=10?2:1;
 const decorMult=()=>1+DECOR.reduce((a,d)=>a+(S.decor[d.id]?d.boost:0),0);
 const rushOn=()=>Date.now()<S.rushEnd;
-const gmult=()=>decorMult()*(1+.1*S.stars)*(rushOn()?3:1);
+const gmult=()=>decorMult()*starMult(S.stars)*(rushOn()?3:1);
 const sRate=s=>s.base*lv(s.id)*mile(lv(s.id))*gmult();
 const rate=()=>STALLS.reduce((a,s)=>a+sRate(s),0);
 const cost1=(s,l)=>s.cost*Math.pow(1.15,l);
@@ -125,6 +125,15 @@ function costN(s,n){let c=0,l=lv(s.id);for(let i=0;i<n;i++)c+=cost1(s,l+i);retur
 function maxN(s){let n=0,c=0,l=lv(s.id);while(n<1000){const k=cost1(s,l+n);if(c+k>S.coins)break;c+=k;n++}return n}
 const nextMile=l=>[10,25,50,100].find(m=>m>l)||null;
 const starsFor=()=>Math.floor(Math.sqrt(S.earned/1e6));
+const starMult=n=>1+.25*n;
+/* each city has its own sky, street and a new perk */
+const CTHEME=[{sky:['#140a24','#3a1f4f'],roof:'#1a0e2b',street:'#2a1638',walk:'#3a2149',moon:'#fff3c9'},
+ {sky:['#071a2a','#1f4a5f'],roof:'#0c2233',street:'#173a44',walk:'#24525c',moon:'#e8fbff'},
+ {sky:['#2a0f0a','#7a2a1a'],roof:'#2a120c',street:'#3d1a14',walk:'#552820',moon:'#ffd9a0'},
+ {sky:['#0a1a12','#1f4a33'],roof:'#0c2216',street:'#16382a',walk:'#22503c',moon:'#f2ffe0'}];
+const ct=()=>CTHEME[S.city%CTHEME.length];
+const PERKS=['','Riverside perk: golden lanterns float by twice as often.','Harbor perk: rush hour lasts 45 seconds.','Mountain perk: tapping a stall pays double.'];
+const perk=k=>S.city>=k;
 function save(){S.last=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function gain(n){S.coins+=n;S.earned+=n}
 
@@ -143,14 +152,14 @@ function scene(){
  const fw=S.decor.fw?[[70,40,'#ff7aa8'],[320,34,'#ffc94a'],[200,26,'#7df0ff']].map(([x,y,c],i)=>`<g class="firework" style="animation-delay:${i*.8}s">${Array.from({length:12},(_,k)=>`<line x1="${x}" y1="${y}" x2="${x+Math.cos(k*Math.PI/6)*16}" y2="${y+Math.sin(k*Math.PI/6)*16}" stroke="${c}" stroke-width="1.6"/>`).join('')}</g>`).join(''):'';
  const nW=Math.min(2+unlocked*2,14),cols=['#ff7aa8','#ffc94a','#36c9a0','#c9a2ff','#ff9f1c','#4aa8ff'];
  const walkers=Array.from({length:nW},(_,i)=>{const y=206+(i%3)*9,d=10+(i*7)%9,c=cols[i%cols.length];return `<g class="walker" style="animation-duration:${d}s;animation-delay:-${(i*3.1)%d}s"><rect x="0" y="${y}" width="9" height="15" rx="4" fill="${c}"/><circle cx="4.5" cy="${y-4}" r="4.5" fill="#f3c9a4"/><rect x="0" y="${y-9}" width="9" height="3" rx="1.5" fill="#2a1a44"/></g>`}).join('');
- $('scene').innerHTML=`<svg viewBox="0 0 400 250" role="img" aria-label="Your night market street"><defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#140a24"/><stop offset="1" stop-color="#3a1f4f"/></linearGradient></defs><rect width="400" height="250" fill="url(#sky)"/><circle cx="340" cy="30" r="14" fill="#fff3c9" opacity=".9"/>${fw}<path d="M0 86 L20 70 L40 86 L40 60 L70 60 L70 86 L90 74 L120 86 L120 56 L150 44 L180 56 L180 86 L210 68 L240 86 L240 62 L270 62 L270 86 L300 70 L330 86 L330 58 L360 48 L390 58 L400 86 Z" fill="#1a0e2b"/>${[[48,70],[136,62],[252,70],[346,64]].map(([x,y])=>`<rect x="${x}" y="${y}" width="5" height="6" fill="#ffc94a" opacity=".6"/>`).join('')}<path d="M0 14 Q200 50 400 14" stroke="#000" stroke-opacity=".5" fill="none"/>${lanterns}${lights}<rect y="140" width="400" height="110" fill="#2a1638"/><rect y="200" width="400" height="50" fill="#3a2149"/>${slots}${koi}${walkers}${bamboo}</svg>`;
+ const T=ct();$('scene').innerHTML=`<svg viewBox="0 0 400 250" role="img" aria-label="Your night market street"><defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${T.sky[0]}"/><stop offset="1" stop-color="${T.sky[1]}"/></linearGradient></defs><rect width="400" height="250" fill="url(#sky)"/><circle cx="340" cy="30" r="14" fill="${T.moon}" opacity=".9"/>${fw}<path d="M0 86 L20 70 L40 86 L40 60 L70 60 L70 86 L90 74 L120 86 L120 56 L150 44 L180 56 L180 86 L210 68 L240 86 L240 62 L270 62 L270 86 L300 70 L330 86 L330 58 L360 48 L390 58 L400 86 Z" fill="${T.roof}"/>${[[48,70],[136,62],[252,70],[346,64]].map(([x,y])=>`<rect x="${x}" y="${y}" width="5" height="6" fill="#ffc94a" opacity=".6"/>`).join('')}<path d="M0 14 Q200 50 400 14" stroke="#000" stroke-opacity=".5" fill="none"/>${lanterns}${lights}<rect y="140" width="400" height="110" fill="${T.street}"/><rect y="200" width="400" height="50" fill="${T.walk}"/>${slots}${koi}${walkers}${bamboo}</svg>`;
  $('scene').querySelectorAll('.stall').forEach(g=>g.addEventListener('pointerdown',e=>serve(g.dataset.s,e)));
 }
-function serve(id,e){const s=STALLS.find(x=>x.id===id);const n=Math.max(1,sRate(s)*1.5);gain(n);popAt(e,'+'+fmt(n));}
+function serve(id,e){const s=STALLS.find(x=>x.id===id);const n=Math.max(1,sRate(s)*1.5)*(perk(3)?2:1);gain(n);popAt(e,'+'+fmt(n));}
 function popAt(e,t){const r=$('scene').getBoundingClientRect();const p=document.createElement('div');p.className='pop';p.textContent=t;p.style.left=(e.clientX-r.left-14)+'px';p.style.top=(e.clientY-r.top-20)+'px';$('scene').appendChild(p);setTimeout(()=>p.remove(),900)}
 
 /* golden lantern: rush hour */
-function spawnGolden(){if(rushOn()||document.querySelector('.golden'))return;const b=document.createElement('button');b.className='golden';b.setAttribute('aria-label','Golden lantern: start rush hour');b.style.left=(40+Math.random()*60)+'%';b.style.top='60%';b.innerHTML='<svg viewBox="0 0 44 56" width="44" height="56"><ellipse cx="22" cy="30" rx="20" ry="24" fill="#ffc94a" opacity=".25"/><rect x="18" y="4" width="8" height="6" fill="#7a4b10"/><ellipse cx="22" cy="30" rx="14" ry="18" fill="#ffc94a"/><path d="M12 30h20M14 22h16M14 38h16" stroke="#d48b0a" stroke-width="2"/><rect x="18" y="47" width="8" height="5" fill="#7a4b10"/></svg>';b.addEventListener('click',()=>{S.rushEnd=Date.now()+30000;b.remove();dirty=true;save()});$('scene').appendChild(b);setTimeout(()=>b.remove(),9000)}
+function spawnGolden(){if(rushOn()||document.querySelector('.golden'))return;const b=document.createElement('button');b.className='golden';b.setAttribute('aria-label','Golden lantern: start rush hour');b.style.left=(40+Math.random()*60)+'%';b.style.top='60%';b.innerHTML='<svg viewBox="0 0 44 56" width="44" height="56"><ellipse cx="22" cy="30" rx="20" ry="24" fill="#ffc94a" opacity=".25"/><rect x="18" y="4" width="8" height="6" fill="#7a4b10"/><ellipse cx="22" cy="30" rx="14" ry="18" fill="#ffc94a"/><path d="M12 30h20M14 22h16M14 38h16" stroke="#d48b0a" stroke-width="2"/><rect x="18" y="47" width="8" height="5" fill="#7a4b10"/></svg>';b.addEventListener('click',()=>{S.rushEnd=Date.now()+(perk(2)?45000:30000);b.remove();dirty=true;save()});$('scene').appendChild(b);setTimeout(()=>b.remove(),9000)}
 
 /* panels */
 function renderPanel(){
@@ -164,8 +173,15 @@ function renderPanel(){
   P.querySelectorAll('.swatches button').forEach(b=>b.onclick=()=>{S.lcol=b.dataset.c;save();scene();renderPanel()});
   P.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const d=DECOR.find(x=>x.id===b.dataset.d);if(S.decor[d.id]||S.coins<d.cost)return;S.coins-=d.cost;S.decor[d.id]=1;save();scene();renderPanel()});
  }else{
-  P.innerHTML=`<div class="card"><h2>Move to ${CITIES[(S.city+1)%CITIES.length]}</h2><p class="sub">Pack up and open a fresh market in a new city. You start over with one dumpling stall, but every star adds 10% to all earnings, forever.</p><p>You have <b style="color:var(--gold)">${S.stars} stars</b> (+${S.stars*10}%).<br>Moving now earns <b style="color:var(--gold)" id="mv-n"></b>.</p><p class="sub" id="mv-hint"></p><button class="big" id="mv">Move city</button><button class="ghost" id="wipe">Start over from scratch</button></div>`;
-  $('mv').onclick=()=>{const n=starsFor();if(n<1)return;const keep={stars:S.stars+n,city:S.city+1,lcol:S.lcol};S=Object.assign(fresh(),keep);save();scene();tab='stalls';setTab()};
+  const nx=CITIES[(S.city+1)%CITIES.length];
+  P.innerHTML=`<div class="card"><h2>Move to ${nx}</h2><p class="sub">Take your market on the road. Stars boost all earnings forever, and every city has a new look and a new perk.</p>
+  <div style="text-align:center;margin:12px 0"><div class="sub">All earnings forever</div><div class="coins" style="font-size:40px">x${starMult(S.stars).toFixed(2)} <span style="color:var(--soft);font-size:24px">→</span> <span id="mv-m"></span></div></div>
+  <p class="sub" style="margin:0"><b style="color:var(--ink)">You keep:</b> stars, every decoration you own (they pack up and come along), your lantern color.<br><b style="color:var(--ink)">You get:</b> a head start of <span id="mv-h"></span> coins, a 60-second Grand Opening rush (3x), and ${S.city+1<PERKS.length?'a new city perk':'a fresh city'}.<br><b style="color:var(--ink)">Starts fresh:</b> stall levels, which come back fast with the boost.</p>
+  <p class="sub" id="mv-hint"></p><button class="big" id="mv">Move to ${nx}</button><button class="ghost" id="wipe">Start over from scratch</button></div>`;
+  $('mv').onclick=()=>{const n=starsFor();if(n<1)return;const head=Math.max(100,rate()/(rushOn()?3:1)*600);const old=starMult(S.stars);
+   const keep={stars:S.stars+n,city:S.city+1,lcol:S.lcol,decor:S.decor,coins:head,rushEnd:Date.now()+60000};S=Object.assign(fresh(),keep);save();scene();tab='stalls';setTab();
+   const p=PERKS[S.city%PERKS.length]||'A bigger city with hungrier customers.';
+   showDlg(`<div class="sub">Grand opening in</div><h2 style="font:800 28px 'Baloo 2';margin:0">${CITIES[S.city%CITIES.length]}</h2><div class="coins" style="font-size:44px;margin:12px 0 2px">x${starMult(S.stars).toFixed(2)}</div><div class="sub">all earnings, forever (was x${old.toFixed(2)})</div><p style="margin:12px 0 0">${p}</p><p class="sub">Head start: ${fmt(head)} coins. Grand Opening: 3x earnings for 60 seconds.</p><button class="big" id="go">Open the stalls</button>`);$('go').onclick=()=>$('dlg').close()};
   $('wipe').onclick=()=>{showDlg(`<h2 style="font:800 22px 'Baloo 2';margin:0">Start over?</h2><p class="sub">This erases all progress and stars.</p><button class="big" id="y">Erase everything</button><button class="ghost" id="n">Keep playing</button>`);$('y').onclick=()=>{S=fresh();save();$('dlg').close();scene();tab='stalls';setTab()};$('n').onclick=()=>$('dlg').close()};
  }
  dirty=false;update();
@@ -174,10 +190,10 @@ function buyStall(id){const s=STALLS.find(x=>x.id===id);let n=buyN==='Max'?maxN(
 function update(){
  $('coins').textContent=fmt(S.coins);$('rate').textContent=fmt(rate())+'/s';
  $('rush').textContent=rushOn()?'Rush hour x3 '+Math.ceil((S.rushEnd-Date.now())/1000)+'s':'';
- $('stars').textContent=S.stars?'★ '+S.stars:'';$('city').textContent=CITIES[S.city%CITIES.length]+(S.city>=CITIES.length?' '+(Math.floor(S.city/CITIES.length)+1):'');
+ $('stars').textContent=S.stars?'★ '+S.stars+' (x'+starMult(S.stars).toFixed(2)+')':'';$('city').textContent=CITIES[S.city%CITIES.length]+(S.city>=CITIES.length?' '+(Math.floor(S.city/CITIES.length)+1):'');
  if(tab==='stalls')STALLS.forEach(s=>{const b=$('k-'+s.id),r=$('r-'+s.id);if(!b)return;const l=lv(s.id);let n=buyN==='Max'?Math.max(1,maxN(s)):buyN;const c=costN(s,n);b.disabled=c>S.coins;b.innerHTML=(l?'Upgrade':'Open')+(n>1?' x'+n:'')+'<small>'+fmt(c)+'</small>';r.textContent=l?fmt(sRate(s))+'/s':'Earns '+fmt(s.base*gmult())+'/s'});
  if(tab==='decor')DECOR.forEach(d=>{const b=$('d-'+d.id);if(!b)return;const own=S.decor[d.id];b.disabled=own||S.coins<d.cost;b.innerHTML=own?'Owned':'Buy<small>'+fmt(d.cost)+'</small>'});
- if(tab==='move'&&$('mv-n')){const n=starsFor();$('mv-n').textContent=n+' star'+(n===1?'':'s');$('mv').disabled=n<1;const need=Math.pow(n+1,2)*1e6;$('mv-hint').textContent='Next star at '+fmt(need)+' earned in this city ('+fmt(S.earned)+' so far).'}
+ if(tab==='move'&&$('mv-m')){const n=starsFor();$('mv-m').textContent='x'+starMult(S.stars+n).toFixed(2);$('mv-h').textContent=fmt(Math.max(100,rate()/(rushOn()?3:1)*600));$('mv').disabled=n<1;const need=Math.pow(n+1,2)*1e6;$('mv-hint').textContent='Next star at '+fmt(need)+' earned in this city ('+fmt(S.earned)+' so far).'}
 }
 function setTab(){document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===tab));renderPanel()}
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;setTab()});
@@ -191,13 +207,13 @@ function offline(){const secs=Math.min((Date.now()-S.last)/1000,4*3600);if(secs<
 }
 
 let lastT=performance.now(),acc=0,gT=0;
-function loop(now){const dt=Math.min((now-lastT)/1000,1);lastT=now;gain(rate()*dt);acc+=dt;gT+=dt;if(dirty)renderPanel();if(acc>.2){update();acc=0}if(gT>45&&Math.random()<.02){spawnGolden();gT=0}requestAnimationFrame(loop)}
+function loop(now){const dt=Math.min((now-lastT)/1000,1);lastT=now;gain(rate()*dt);acc+=dt;gT+=dt;if(dirty)renderPanel();if(acc>.2){update();acc=0}if(gT>(perk(1)?22:45)&&Math.random()<.02){spawnGolden();gT=0}requestAnimationFrame(loop)}
 setInterval(()=>{if(!document.hidden)save()},5000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save();else{offline()}});
 offline();scene();setTab();requestAnimationFrame(loop);
 }
 </script>
 <a href="https://form.jotform.com/263439363302051" target="_blank" rel="noopener" style="position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:9999;font:600 13px system-ui,sans-serif;color:#fff;background:#16403e;border:1px solid #3fd0c9;border-radius:20px;padding:10px 14px;text-decoration:none;box-shadow:0 2px 8px #0006">Send feedback</a>
-<script src="../updates.js" data-version="2" data-save="nmt-save-v1"></script><script src="../track.js"></script>
+<script src="../updates.js" data-version="3" data-save="nmt-save-v1"></script><script src="../track.js"></script>
 </body>
 </html>
