@@ -1,6 +1,16 @@
 {
-  "version": 4,
+  "version": 5,
   "log": [
+    {
+      "v": 5,
+      "title": "Market secrets",
+      "date": "2026-12-11",
+      "items": [
+        "There are 5 hidden market tricks to discover, each a faster path to big earnings. The line under the street shows a clue for the next one.",
+        "Every 25th tap is a Big tipper worth 10x, with a countdown so you can see it coming.",
+        "If the golden lantern hasn't shown up in a while, it's guaranteed to appear soon."
+      ]
+    },
     {
       "v": 4,
       "title": "The market keeps changing",

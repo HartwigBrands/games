@@ -80,6 +80,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
   <header><div><h1>Night Market Tycoon</h1><div class="city" id="city"></div></div><div class="stars" id="stars"></div></header>
   <div class="money"><span class="coins" id="coins">0</span><span class="rate" id="rate"></span><span class="rush" id="rush"></span></div>
   <div class="scene" id="scene"></div>
+  <div class="sub" id="sec" style="background:var(--panel);border-radius:14px;padding:8px 12px;margin-top:8px"></div>
   <div class="tabs" role="tablist">
     <button role="tab" data-t="stalls" aria-selected="true">Stalls</button>
     <button role="tab" data-t="decor" aria-selected="false">Decor</button>
@@ -109,7 +110,7 @@ const DECOR=[
 const CITIES=['Lantern Lane','Riverside Steps','Harbor Wharf','Mountain Pass','Old Town Gate','Moonlit Pier','Cloud Terrace','Festival Square'];
 const LCOL={red:'#ff5a3c',jade:'#36c9a0',gold:'#ffc94a',lilac:'#c9a2ff'};
 const KEY='nmt-save-v1';
-const fresh=()=>({coins:0,earned:0,lv:{dump:1},decor:{},stars:0,city:0,lcol:'red',last:Date.now(),rushEnd:0});
+const fresh=()=>({secrets:{},taps:0,coins:0,earned:0,lv:{dump:1},decor:{},stars:0,city:0,lcol:'red',last:Date.now(),rushEnd:0});
 let S=fresh();window.__S=()=>S;window.__save=()=>{try{save()}catch(e){}};
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)S=Object.assign(fresh(),s)}catch(e){}
 let tab='stalls',buyN=1,dirty=true;
@@ -119,7 +120,22 @@ const lv=id=>S.lv[id]||0;
 const mile=l=>l>=100?16:l>=50?8:l>=25?4:l>=10?2:1;
 const decorMult=()=>1+DECOR.reduce((a,d)=>a+(S.decor[d.id]?d.boost:0),0)*(typeof ev!=='undefined'&&ev&&ev.id==='festival'?2:1);
 const rushOn=()=>Date.now()<S.rushEnd;
-const gmult=()=>decorMult()*starMult(S.stars)*(rushOn()?3:1);
+/* hidden market tricks: players discover faster paths, with a clue for the next one */
+const SECRETS=[
+ {id:'combo',name:'Combo plate',gift:'Tap 3 different stalls quickly for a 5x combo tip, every time.',clue:'Hungry customers love a mixed plate.'},
+ {id:'match',name:'Local colors',gift:"Lanterns in the city's own color: all earnings +15%.",clue:'Every city has a favorite lantern color.'},
+ {id:'even',name:'Even street',gift:'All open stalls (3+) at the same level, 10+: all earnings +25%.',clue:'A tidy street is a busy street.'},
+ {id:'quick',name:'Quick hands',gift:'Catch a golden lantern fast and rush hour lasts 15 seconds longer.',clue:'The early catch gets the longer rush.'},
+ {id:'owl',name:'Night owl',gift:'Late at night (10 PM to 5 AM) all earnings +10%.',clue:'Night markets are best after dark.'}];
+const has=id=>S.secrets&&S.secrets[id];
+function found(id){if(has(id))return;S.secrets[id]=1;const x=SECRETS.find(y=>y.id===id);save();showDlg(`<div class="sub">Secret found</div><h2 style="font:800 24px 'Baloo 2';margin:0">${x.name}</h2><p>${x.gift}</p><p class="sub">${Object.keys(S.secrets).length} of ${SECRETS.length} market secrets found.</p><button class="big" id="ok">Nice</button>`);$('ok').onclick=()=>$('dlg').close()}
+const CITYCOL=['red','jade','gold','lilac'];
+const matchOn=()=>S.lcol===CITYCOL[S.city%4]&&STALLS.filter(x=>lv(x.id)>0).length>=2;
+const evenOn=()=>{const o=STALLS.filter(x=>lv(x.id)>0);return o.length>=3&&lv(o[0].id)>=10&&o.every(x=>lv(x.id)===lv(o[0].id))};
+const owl=()=>{const h=new Date().getHours();return h>=22||h<5};
+const secretMult=()=>(has('match')&&matchOn()?1.15:1)*(has('even')&&evenOn()?1.25:1)*(has('owl')&&owl()?1.1:1);
+let tapLog=[],goldAt=0,lastGold=performance.now();
+const gmult=()=>secretMult()*decorMult()*starMult(S.stars)*(rushOn()?3:1);
 const sRate=s=>s.base*lv(s.id)*mile(lv(s.id))*gmult()*(ev&&ev.id==='crowd'&&ev.stall===s.id?5:1)*(ev&&ev.id==='rain'?.5:1);
 const rate=()=>STALLS.reduce((a,s)=>a+sRate(s),0);
 /* rotating market events, teased before they arrive */
@@ -172,11 +188,14 @@ function scene(){
  const T=ct();$('scene').innerHTML=`<svg viewBox="0 0 400 250" role="img" aria-label="Your night market street"><defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${T.sky[0]}"/><stop offset="1" stop-color="${T.sky[1]}"/></linearGradient></defs><rect width="400" height="250" fill="url(#sky)"/><circle cx="340" cy="30" r="14" fill="${T.moon}" opacity=".9"/>${fw}<path d="M0 86 L20 70 L40 86 L40 60 L70 60 L70 86 L90 74 L120 86 L120 56 L150 44 L180 56 L180 86 L210 68 L240 86 L240 62 L270 62 L270 86 L300 70 L330 86 L330 58 L360 48 L390 58 L400 86 Z" fill="${T.roof}"/>${[[48,70],[136,62],[252,70],[346,64]].map(([x,y])=>`<rect x="${x}" y="${y}" width="5" height="6" fill="#ffc94a" opacity=".6"/>`).join('')}<path d="M0 14 Q200 50 400 14" stroke="#000" stroke-opacity=".5" fill="none"/>${lanterns}${lights}<rect y="140" width="400" height="110" fill="${T.street}"/><rect y="200" width="400" height="50" fill="${T.walk}"/>${slots}${koi}${walkers}${bamboo}</svg>`;
  {const d=document.createElement('div');d.className='ev';d.id='ev';$('scene').appendChild(d)}$('scene').querySelectorAll('.stall').forEach(g=>g.addEventListener('pointerdown',e=>serve(g.dataset.s,e)));
 }
-function serve(id,e){const s=STALLS.find(x=>x.id===id);const n=Math.max(1,sRate(s)*1.5)*(perk(3)?2:1)*(ev&&ev.id==='rain'?8:1);gain(n);popAt(e,'+'+fmt(n));}
+function serve(id,e){const s=STALLS.find(x=>x.id===id);let n=Math.max(1,sRate(s)*1.5)*(perk(3)?2:1)*(ev&&ev.id==='rain'?8:1);let tag='+';
+ S.taps=(S.taps||0)+1;if(S.taps%25===0){n*=10;tag='Big tipper! +'}
+ const now=performance.now();tapLog=tapLog.filter(t=>now-t.t<1500);tapLog.push({t:now,id});if(new Set(tapLog.map(t=>t.id)).size>=3){found('combo');if(has('combo')){const b=Math.max(5,rate()*5);n+=b;tag='Combo plate! +'}tapLog=[]}
+ gain(n);popAt(e,tag+fmt(n));}
 function popAt(e,t){const r=$('scene').getBoundingClientRect();const p=document.createElement('div');p.className='pop';p.textContent=t;p.style.left=(e.clientX-r.left-14)+'px';p.style.top=(e.clientY-r.top-20)+'px';$('scene').appendChild(p);setTimeout(()=>p.remove(),900)}
 
 /* golden lantern: rush hour */
-function spawnGolden(){if(rushOn()||document.querySelector('.golden'))return;const b=document.createElement('button');b.className='golden';b.setAttribute('aria-label','Golden lantern: start rush hour');b.style.left=(40+Math.random()*60)+'%';b.style.top='60%';b.innerHTML='<svg viewBox="0 0 44 56" width="44" height="56"><ellipse cx="22" cy="30" rx="20" ry="24" fill="#ffc94a" opacity=".25"/><rect x="18" y="4" width="8" height="6" fill="#7a4b10"/><ellipse cx="22" cy="30" rx="14" ry="18" fill="#ffc94a"/><path d="M12 30h20M14 22h16M14 38h16" stroke="#d48b0a" stroke-width="2"/><rect x="18" y="47" width="8" height="5" fill="#7a4b10"/></svg>';b.addEventListener('click',()=>{S.rushEnd=Date.now()+(perk(2)?45000:30000);b.remove();dirty=true;save()});$('scene').appendChild(b);setTimeout(()=>b.remove(),9000)}
+function spawnGolden(){if(rushOn()||document.querySelector('.golden'))return;goldAt=performance.now();lastGold=goldAt;const b=document.createElement('button');b.className='golden';b.setAttribute('aria-label','Golden lantern: start rush hour');b.style.left=(40+Math.random()*60)+'%';b.style.top='60%';b.innerHTML='<svg viewBox="0 0 44 56" width="44" height="56"><ellipse cx="22" cy="30" rx="20" ry="24" fill="#ffc94a" opacity=".25"/><rect x="18" y="4" width="8" height="6" fill="#7a4b10"/><ellipse cx="22" cy="30" rx="14" ry="18" fill="#ffc94a"/><path d="M12 30h20M14 22h16M14 38h16" stroke="#d48b0a" stroke-width="2"/><rect x="18" y="47" width="8" height="5" fill="#7a4b10"/></svg>';b.addEventListener('click',()=>{const fast=performance.now()-goldAt<2000;if(fast)found('quick');S.rushEnd=Date.now()+(perk(2)?45000:30000)+(fast&&has('quick')?15000:0);b.remove();dirty=true;save()});$('scene').appendChild(b);setTimeout(()=>b.remove(),9000)}
 
 /* panels */
 function renderPanel(){
@@ -196,7 +215,7 @@ function renderPanel(){
   <p class="sub" style="margin:0"><b style="color:var(--ink)">You keep:</b> stars, every decoration you own (they pack up and come along), your lantern color.<br><b style="color:var(--ink)">You get:</b> a head start of <span id="mv-h"></span> coins, a 60-second Grand Opening rush (3x), and ${S.city+1<PERKS.length?'a new city perk':'a fresh city'}.<br><b style="color:var(--ink)">Starts fresh:</b> stall levels, which come back fast with the boost.</p>
   <p class="sub" id="mv-hint"></p><button class="big" id="mv">Move to ${nx}</button><button class="ghost" id="wipe">Start over from scratch</button></div>`;
   $('mv').onclick=()=>{const n=starsFor();if(n<1)return;const head=Math.max(100,rate()/(rushOn()?3:1)*600);const old=starMult(S.stars);
-   const keep={stars:S.stars+n,city:S.city+1,lcol:S.lcol,decor:S.decor,coins:head,rushEnd:Date.now()+60000};S=Object.assign(fresh(),keep);save();scene();tab='stalls';setTab();
+   const keep={secrets:S.secrets,stars:S.stars+n,city:S.city+1,lcol:S.lcol,decor:S.decor,coins:head,rushEnd:Date.now()+60000};S=Object.assign(fresh(),keep);save();scene();tab='stalls';setTab();
    const p=PERKS[S.city%PERKS.length]||'A bigger city with hungrier customers.';
    showDlg(`<div class="sub">Grand opening in</div><h2 style="font:800 28px 'Baloo 2';margin:0">${CITIES[S.city%CITIES.length]}</h2><div class="coins" style="font-size:44px;margin:12px 0 2px">x${starMult(S.stars).toFixed(2)}</div><div class="sub">all earnings, forever (was x${old.toFixed(2)})</div><p style="margin:12px 0 0">${p}</p><p class="sub">Head start: ${fmt(head)} coins. Grand Opening: 3x earnings for 60 seconds.</p><button class="big" id="go">Open the stalls</button>`);$('go').onclick=()=>$('dlg').close()};
   $('wipe').onclick=()=>{showDlg(`<h2 style="font:800 22px 'Baloo 2';margin:0">Start over?</h2><p class="sub">This erases all progress and stars.</p><button class="big" id="y">Erase everything</button><button class="ghost" id="n">Keep playing</button>`);$('y').onclick=()=>{S=fresh();save();$('dlg').close();scene();tab='stalls';setTab()};$('n').onclick=()=>$('dlg').close()};
@@ -205,6 +224,8 @@ function renderPanel(){
 }
 function buyStall(id){const s=STALLS.find(x=>x.id===id);let n=buyN==='Max'?maxN(s):buyN;if(n<1)return;const c=costN(s,n);if(c>S.coins)return;const was=lv(id);S.coins-=c;S.lv[id]=was+n;save();if(!was||nextMile(was)!==nextMile(was+n))scene();renderPanel()}
 function update(){
+ if(matchOn())found('match');if(evenOn())found('even');if(owl()&&S.earned>500)found('owl');
+ {const nf=Object.keys(S.secrets||{}).length,nc=SECRETS.find(x=>!has(x.id)),left=25-((S.taps||0)%25);$('sec').innerHTML=`Big tipper in <b style="color:var(--gold)">${left}</b> taps · Market secrets ${nf} of ${SECRETS.length}${nc?' · Clue: <i>'+nc.clue+'</i>':' · All found!'}`}
  $('coins').textContent=fmt(S.coins);$('rate').textContent=fmt(rate())+'/s';
  $('rush').textContent=rushOn()?'Rush hour x3 '+Math.ceil((S.rushEnd-Date.now())/1000)+'s':'';
  $('stars').textContent=S.stars?'★ '+S.stars+' (x'+starMult(S.stars).toFixed(2)+')':'';$('city').textContent=CITIES[S.city%CITIES.length]+(S.city>=CITIES.length?' '+(Math.floor(S.city/CITIES.length)+1):'');
@@ -224,13 +245,13 @@ function offline(){const secs=Math.min((Date.now()-S.last)/1000,4*3600);if(secs<
 }
 
 let lastT=performance.now(),acc=0,gT=0;
-function loop(now){const dt=Math.min((now-lastT)/1000,1);lastT=now;gain(rate()*dt);evTick(now);acc+=dt;gT+=dt;if(dirty)renderPanel();if(acc>.2){update();acc=0}if(gT>(perk(1)?22:45)&&Math.random()<.02){spawnGolden();gT=0}requestAnimationFrame(loop)}
+function loop(now){const dt=Math.min((now-lastT)/1000,1);lastT=now;gain(rate()*dt);evTick(now);acc+=dt;gT+=dt;if(dirty)renderPanel();if(acc>.2){update();acc=0}if((gT>(perk(1)?22:45)&&Math.random()<.02)||now-lastGold>150000){spawnGolden();gT=0;lastGold=now}requestAnimationFrame(loop)}
 setInterval(()=>{if(!document.hidden)save()},5000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save();else{offline()}});
 offline();scene();setTab();requestAnimationFrame(loop);
 }
 </script>
 <a href="https://form.jotform.com/263439363302051" target="_blank" rel="noopener" style="position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:9999;font:600 13px system-ui,sans-serif;color:#fff;background:#16403e;border:1px solid #3fd0c9;border-radius:20px;padding:10px 14px;text-decoration:none;box-shadow:0 2px 8px #0006">Send feedback</a>
-<script src="../updates.js" data-version="4" data-save="nmt-save-v1"></script><script src="../track.js"></script>
+<script src="../updates.js" data-version="5" data-save="nmt-save-v1"></script><script src="../track.js"></script>
 </body>
 </html>
