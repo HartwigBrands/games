@@ -22,11 +22,12 @@ h1{font-family:var(--mono);color:var(--acc);font-size:24px;margin:0}h2{font-fami
 .x{background:none;border:0;color:var(--txt);font-size:22px;cursor:pointer}
 .vote{display:flex;gap:8px;align-items:center;padding:8px 12px;background:#0b0b12;border-top:1px solid var(--line)}.vote span{flex:1;color:var(--dim);font-size:14px}.vote button{background:#16162a;border:1px solid var(--line);color:var(--txt);border-radius:12px;font-size:20px;padding:6px 14px;cursor:pointer}.vote button.on{border-color:var(--acc2);background:#2a2410}
 .st{font-family:var(--mono);font-size:12px;color:var(--acc2)}
+.pmtag{display:inline-block;font:700 11px system-ui,sans-serif;letter-spacing:.5px;background:#3a6a8a;color:#e8f6ff;border-radius:8px;padding:1px 7px;margin-right:4px;vertical-align:2px}
 .empty{color:var(--dim);background:var(--panel);border:1px dashed var(--line);border-radius:14px;padding:16px;text-align:center}
 </style></head><body><main>
 <p style="margin:0 0 10px"><a href="/">← HB Games</a> · <a href="../">Game Builder</a></p>
 <h1>🌟 Player Games</h1>
-<p class="sub">Games made by players in Game Builder, checked by Gary and Erik. Hub games are play-only: only the maker and the friends they invite can change them.</p>
+<p class="sub">These games are <b>player-made</b> in Game Builder, not made by the HB Games team. Gary and Erik check each one first. Every game shows the player who started it. Hub games are play-only: only that player and the friends they invite can change them.</p>
 <h2>🏆 Top Games</h2>
 <p class="sub">Ranked by players: total time played counts most, then how many times it's played, then 👍 likes minus 👎 dislikes. Top 3 each week get 100 ⭐ Builder Stars.</p>
 <div class="lb" id="lb"></div>
@@ -55,16 +56,17 @@ function votes(){return store('votes')||{}}
 function showVote(){var v=votes()[CUR&&CUR.hid];$('up').classList.toggle('on',v===1);$('down').classList.toggle('on',v===-1)}
 function vote(n){if(!CUR)return;var all=votes();if(all[CUR.hid]===n)return;all[CUR.hid]=n;store('votes',all);stat(n>0?'like':'dislike',CUR.hid);showVote()}
 $('up').onclick=function(){vote(1)};$('down').onclick=function(){vote(-1)};
-function play(g){CUR=g;T0=Date.now();showVote();$('pt').textContent=g.title+' · by '+g.by;$('fr').srcdoc='<body style="background:#000"></body>';$('play').classList.add('on');
+function play(g){CUR=g;T0=Date.now();showVote();$('pt').textContent=g.title+' · started by '+g.by;$('fr').srcdoc='<body style="background:#000"></body>';$('play').classList.add('on');
   fetch(g.file+'?_='+encodeURIComponent(g.approved||''),{cache:'no-store'}).then(function(r){return r.text()}).then(function(h){$('fr').srcdoc=wrap(h)})}
 $('back').onclick=function(){endPlay();$('play').classList.remove('on');$('fr').srcdoc=''};
 fetch('hub.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){
   var gs=(d.games||[]).slice().sort(function(a,b){return(b.score||0)-(a.score||0)}),medal=['🥇','🥈','🥉'];
-  $('lb').innerHTML=gs.length?gs.slice(0,10).map(function(g,i){return'<div><span class="r">'+(medal[i]||i+1)+'</span><b>'+esc(g.title)+'<span>by '+esc(g.by)+(g.pick?' · 🏅 Staff Pick':'')+'</span></b><span class="s">'+(g.score||0)+' pts</span></div>'}).join(''):'<div class="empty" style="border:0">No games yet. Be the first! Build one in Game Builder and tap 🌟 Share.</div>';
+  $('lb').innerHTML=gs.length?gs.slice(0,10).map(function(g,i){return'<div><span class="r">'+(medal[i]||i+1)+'</span><b>'+esc(g.title)+'<span>Started by '+esc(g.by)+(g.pick?' · 🏅 Staff Pick':'')+'</span></b><span class="s">'+(g.score||0)+' pts</span></div>'}).join(''):'<div class="empty" style="border:0">No games yet. Be the first! Build one in Game Builder and tap 🌟 Share.</div>';
   var all=$('all');if(!gs.length)all.innerHTML='<div class="empty">Nothing on the hub yet.</div>';
   gs.slice().sort(function(a,b){return(b.approved||'')>(a.approved||'')?1:-1}).forEach(function(g){var e=document.createElement('div');e.className='g';
     e.innerHTML='<canvas width="8" height="8"></canvas><div><b></b><span></span></div><button class="btn">▶ Play</button>';icon(e.querySelector('canvas'),g.game||g.hid);
-    e.querySelector('b').innerHTML=esc(g.title)+(g.pick?'<span class="tag">🏅 Staff Pick</span>':'');e.querySelector('div>span').textContent='by '+g.by+(g.collab&&g.collab.length?' · with '+g.collab.join(', '):'');var st=document.createElement('div');st.className='st';st.textContent='⏱ '+Math.round((g.secs||0)/60)+' min played · ▶ '+(g.plays||0)+' plays · 👍 '+(g.likes||0)+' 👎 '+(g.dislikes||0);e.querySelector('div').appendChild(st);
+    e.querySelector('b').innerHTML='<span class="pmtag">PLAYER-MADE</span>'+esc(g.title)+(g.pick?'<span class="tag">🏅 Staff Pick</span>':'');e.querySelector('div>span').textContent='Started by '+g.by+(g.collab&&g.collab.length?' · with '+g.collab.join(', '):'');var st=document.createElement('div');st.className='st';st.textContent='⏱ '+Math.round((g.secs||0)/60)+' min played · ▶ '+(g.plays||0)+' plays · 👍 '+(g.likes||0)+' 👎 '+(g.dislikes||0);e.querySelector('div').appendChild(st);
     e.querySelector('button').onclick=function(){play(g)};all.appendChild(e)});
+  var h=decodeURIComponent(location.hash.slice(1));if(h){var hg=gs.filter(function(g){return g.hid===h})[0];if(hg)play(hg)}
 }).catch(function(){$('lb').innerHTML='<div class="empty" style="border:0">Couldn\'t load the hub. Check your internet.</div>'});
 </script></body></html>
