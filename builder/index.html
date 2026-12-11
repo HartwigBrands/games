@@ -73,6 +73,15 @@ textarea:focus,input:focus{border-color:var(--acc)}
 #bqueue{margin-top:14px;width:100%;max-width:380px;text-align:left}#bqueue .vrow p{white-space:pre-wrap}
 .ready{position:fixed;left:50%;bottom:calc(78px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:30;background:var(--acc);color:#04120a;font-weight:800;border:0;border-radius:24px;padding:13px 20px;box-shadow:0 6px 24px #0009;animation:pop .4s ease-out;max-width:92vw}
 @keyframes pop{from{transform:translate(-50%,30px);opacity:0}}
+.shop{position:absolute;left:8px;right:8px;top:8px;z-index:5;background:#1a1a10ee;border:1px dashed #ffd166;color:#ffd166;border-radius:10px;padding:7px 10px;font:600 13px/1.3 system-ui,sans-serif;display:none;pointer-events:none}
+.shop i{display:inline-block;animation:hammer .6s ease-in-out infinite;font-style:normal}@keyframes hammer{50%{transform:rotate(-30deg)}}
+#party{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:#000b;padding:20px}#party.on{display:flex}
+#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:61}
+.pcard{position:relative;z-index:62;background:#10101a;border:2px solid var(--acc);border-radius:18px;padding:20px;max-width:360px;width:100%;text-align:center;animation:pop2 .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop2{from{transform:scale(.6);opacity:0}}
+.pcard h2{font-family:var(--mono);color:var(--acc);margin:0 0 6px;font-size:24px}.pcard .asked{color:var(--dim);font-size:14px;margin:0 0 10px}.pcard .nt{font-size:15px;margin:0 0 14px}
+.badge{display:flex;gap:10px;align-items:center;text-align:left;background:#2a2410;border:1px solid #6b5a1c;border-radius:12px;padding:10px;margin:0 0 14px}.badge b{color:var(--acc2);display:block}.badge span{font-size:13px;color:#e8d9a8}.badge .ic{font-size:30px}
+.badges{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 14px}.badges span{background:#16162a;border:1px solid var(--line);border-radius:14px;padding:4px 9px;font-size:13px}.badges span.off{opacity:.35}
 .pend{background:#1a1a10;border:1px dashed #6b5a1c;color:#ffd166;border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:14px}
 #bcode{margin-top:14px;width:100%;max-width:380px;height:120px;overflow:hidden;font:11px/1.35 var(--mono);color:#3fae5c;text-align:left;white-space:pre;opacity:.75;mask-image:linear-gradient(transparent,#000 40%)}
 #bhint{color:var(--dim);font-size:13px;margin-top:12px}
@@ -120,6 +129,7 @@ textarea:focus,input:focus{border-color:var(--acc)}
     <h2 id="hi">Hi!</h2>
     <p class="sub">Pick a game to keep building, or start a brand-new one.</p>
     <button class="btn newg" id="newBtn">+ New game</button>
+    <div id="badgeRow" class="badges"></div>
     <div id="pendList"></div>
     <div id="glist"></div>
     <div data-install-slot style="margin-top:14px"></div>
@@ -138,9 +148,11 @@ textarea:focus,input:focus{border-color:var(--acc)}
 
 <section id="play" class="scr">
   <div class="top"><button class="icon" id="homeBtn" aria-label="My games">←</button><h1 id="ptitle">Game</h1><button class="v" id="verBtn">v1</button></div>
-  <div id="frameWrap"><iframe id="game" sandbox="allow-scripts" title="Your game"></iframe><div id="crash"></div></div>
+  <div id="frameWrap"><iframe id="game" sandbox="allow-scripts" title="Your game"></iframe><div id="crash"></div><div class="shop" id="shop"></div></div>
   <div class="bar"><button class="btn" id="betterBtn">🛠 Make it better</button><div class="left" id="pleft"></div></div>
 </section>
+
+<div id="party"><canvas id="confetti"></canvas><div class="pcard" id="pcard"></div></div>
 
 <div class="sheet" id="fbSheet"><div class="in">
   <h3 id="fbTitle">How fun is this version?</h3>
@@ -198,10 +210,45 @@ function settlePending(){
 var bannerEl=null;
 function readyBanner(g,v){
   if(bannerEl)bannerEl.remove();
-  var b=document.createElement('button');b.className='ready';b.textContent='✨ '+(g.title||'Your game')+' v'+v.n+' is ready! Tap to play';
-  b.onclick=function(){b.remove();bannerEl=null;S.game=g;playVersion(v,true)};document.body.appendChild(b);bannerEl=b;
+  var b=document.createElement('button');b.className='ready';b.textContent='✨ '+(g.title||'Your game')+' v'+v.n+' is ready! Tap to see it';
+  b.onclick=function(){b.remove();bannerEl=null;celebrate(g,v)};document.body.appendChild(b);bannerEl=b;
+  if(S.mode==='play'||$('home').classList.contains('on'))setTimeout(function(){if(bannerEl===b){b.remove();bannerEl=null;celebrate(g,v)}},600);
 }
-setInterval(function(){if(S.me&&!document.hidden&&pending().length)load().then(function(){if($('home').classList.contains('on'))renderHome()}).catch(function(){})},45000);
+// ---------- achievements ----------
+var BADGES=[
+  ['first','🎮','First Build','Your very first game is real!',function(s){return s.versions>=1}],
+  ['up1','🔧','First Upgrade','You made your game better for the first time.',function(s){return s.upgrades>=1}],
+  ['up5','🛠️','Tinkerer','5 upgrades to your games.',function(s){return s.upgrades>=5}],
+  ['up10','🏗️','Master Builder','10 upgrades. That\'s a real game studio!',function(s){return s.upgrades>=10}],
+  ['v5','⭐','Version 5','One game reached version 5.',function(s){return s.maxN>=5}],
+  ['two','🎲','Game Studio','You have 2 different games.',function(s){return s.games>=2}],
+  ['bug','🐞','Bug Squasher','You asked the builder to fix a bug.',function(s){return s.bugs>=1}],
+  ['critic','🏆','Game Critic','You rated 5 versions.',function(s){return s.ratings>=5}]];
+function builderStats(){var d=S.data||{games:[]},s={versions:0,upgrades:0,maxN:0,games:d.games.length,bugs:0,ratings:0};
+  d.games.forEach(function(g){(g.versions||[]).forEach(function(v){s.versions++;if(v.n>1)s.upgrades++;if(v.n>s.maxN)s.maxN=v.n;if(/bug|crash|broke|fix/i.test(v.request||''))s.bugs++;if(v.rating)s.ratings++})});return s}
+function newBadges(){var have=store.get('badges-'+S.me.folder)||[],st=builderStats(),got=[];
+  BADGES.forEach(function(b){if(have.indexOf(b[0])<0&&b[4](st)){have.push(b[0]);got.push(b)}});store.set('badges-'+S.me.folder,have);return got}
+function renderBadges(){var have=store.get('badges-'+S.me.folder)||[],r=$('badgeRow');r.innerHTML='';
+  BADGES.forEach(function(b){var e=document.createElement('span');e.textContent=b[1]+' '+b[2];e.title=b[3];if(have.indexOf(b[0])<0)e.className='off';r.appendChild(e)})}
+function celebrate(g,v){
+  S.game=g;var got=newBadges(),c=$('pcard');c.innerHTML='';
+  var h=document.createElement('h2');h.textContent=v.n===1?'🎉 Your game is ready!':'🎉 Version '+v.n+' is ready!';c.appendChild(h);
+  var a=document.createElement('p');a.className='asked';a.textContent=v.n===1?(g.title||'')+': your idea is now a real game.':'You asked: “'+(v.request||'')+'”';c.appendChild(a);
+  if(v.notes){var n=document.createElement('p');n.className='nt';n.textContent=v.notes;c.appendChild(n)}
+  got.forEach(function(b){var e=document.createElement('div');e.className='badge';e.innerHTML='<div class="ic"></div><div><b></b><span></span></div>';e.querySelector('.ic').textContent=b[1];e.querySelector('b').textContent='Achievement: '+b[2];e.querySelector('span').textContent=b[3];c.appendChild(e)});
+  var go=document.createElement('button');go.className='btn';go.style.width='100%';go.textContent='Play version '+v.n+' ▸';go.onclick=function(){$('party').classList.remove('on');playVersion(v)};c.appendChild(go);
+  $('party').classList.add('on');confetti();try{if(navigator.vibrate)navigator.vibrate([60,40,120])}catch(e){}
+  try{var ac=new (window.AudioContext||window.webkitAudioContext)();[523,659,784,1047].forEach(function(f,i){var o=ac.createOscillator(),gn=ac.createGain();o.type='square';o.frequency.value=f;gn.gain.value=.04;o.connect(gn);gn.connect(ac.destination);o.start(ac.currentTime+i*.12);o.stop(ac.currentTime+i*.12+.11)})}catch(e){}
+}
+function confetti(){var c=$('confetti'),x=c.getContext('2d');c.width=innerWidth/3|0;c.height=innerHeight/3|0;var P=[],cols=['#7dff9b','#ffd166','#ff6b81','#6bc5ff','#c38bff'],t0=Date.now();
+  for(var i=0;i<140;i++)P.push({x:c.width/2,y:c.height/3,vx:(Math.random()-.5)*5,vy:-Math.random()*5-1,c:cols[i%5]});
+  (function f(){x.clearRect(0,0,c.width,c.height);P.forEach(function(p){p.vy+=.12;p.x+=p.vx;p.y+=p.vy;x.fillStyle=p.c;x.fillRect(p.x|0,p.y|0,2,2)});if(Date.now()-t0<3500&&$('party').classList.contains('on'))requestAnimationFrame(f);else x.clearRect(0,0,c.width,c.height)})()}
+function shopNote(){var e=$('shop');if(!S.me||!S.game){e.style.display='none';return}
+  var p=pending().filter(function(x){return x.game===S.game.id});
+  if(!p.length){e.style.display='none';return}
+  e.innerHTML='<i>🔨</i> In the build shop: <span></span>';e.querySelector('span').textContent=p[p.length-1].label.replace(/^[^:]*: /,'')+'. Keep playing, I\'ll tell you when it\'s ready!';e.style.display='block';
+  clearTimeout(shopNote.t);shopNote.t=setTimeout(function(){e.style.display='none'},7000)}
+setInterval(function(){if(S.me&&!document.hidden&&pending().length)load().then(function(){if($('home').classList.contains('on'))renderHome()}).catch(function(){})},30000);
 
 // ---------- sending requests ----------
 function todayCount(){var t=new Date().toDateString(),c=store.get('count-'+S.me.folder)||{};return c.d===t?c.n:0}
@@ -315,7 +362,7 @@ function queued(what,detail){
   show('build');$('bphase').textContent='Sent to the builder! 📨';
   $('bstat').textContent=what+' is in line.';
   $('bnotes').textContent='Builds usually show up within the hour. Come back and check, and you\'ll see a "ready" button when it lands.';
-  $('bplayBtn').style.display=S.ver?'':'none';
+  var pb=$('bplayBtn');if(S.ver){pb.textContent='Play while you wait';pb.onclick=function(){playVersion(S.ver)}}else{pb.textContent='Play other HB games while you wait';pb.onclick=function(){location.href='/'}}
   var f=0;(function anim(){if(!$('build').classList.contains('on'))return;f=(f+.004)%1;drawGrid(f);setTimeout(anim,80)})();
 }
 var gridOrder=null;
@@ -337,8 +384,9 @@ function renderHome(){
     var dv=document.createElement('div'),t=document.createElement('b'),s=document.createElement('span'),vs=g.versions||[];
     t.textContent=g.title||'My game';s.textContent='Version '+(vs.length?vs[vs.length-1].n:0)+(pending().some(function(p){return p.game===g.id})?' · next version in line':'');
     dv.appendChild(t);dv.appendChild(s);b.appendChild(cv);b.appendChild(dv);b.onclick=function(){S.game=g;if(vs.length)playVersion(vs[vs.length-1])};gl.appendChild(b)});
-  var left=DAILY-todayCount();$('quota').textContent=left+' request'+(left===1?'':'s')+' left today';
+  renderBadges();var left=DAILY-todayCount();$('quota').textContent=left+' request'+(left===1?'':'s')+' left today';
 }
+function lastN(g){var vs=g.versions||[];return vs.length?vs[vs.length-1].n:0}
 function pixelIcon(cv,seed){var x=cv.getContext('2d'),h=0;for(var i=0;i<seed.length;i++)h=(h*31+seed.charCodeAt(i))|0;
   var cols=['#7dff9b','#ffd166','#ff6b81','#6bc5ff','#c38bff'],c=cols[Math.abs(h)%5];x.fillStyle='#16162a';x.fillRect(0,0,8,8);x.fillStyle=c;
   for(var y=0;y<8;y++)for(var k=0;k<4;k++){h=(h*1103515245+12345)|0;if((h>>>16)&1){x.fillRect(k,y,1,1);x.fillRect(7-k,y,1,1)}}}
@@ -355,6 +403,7 @@ function playVersion(v,fresh){
   $('game').srcdoc='<body style="background:#000"></body>';
   fetch('games/'+S.me.folder+'/'+v.file+'?_='+(v.built||''),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(html){
     if(S.ver===v){$('game').srcdoc=wrap(html);setTimeout(function(){try{$('game').focus()}catch(e){}},300)}}).catch(function(){toast('Couldn\'t load that version. Check your internet.')});
+  setTimeout(shopNote,1200);
   if(fresh&&v.notes)setTimeout(function(){toast(v.notes.length>160?v.notes.slice(0,157)+'…':v.notes)},400);
 }
 window.addEventListener('message',function(e){
@@ -379,7 +428,7 @@ $('fbCancel').onclick=function(){$('fbSheet').classList.remove('on')};
 $('fbGo').onclick=function(){
   var req=$('fb').value.trim();if(!req){$('fb').focus();return toast('Tell me what to change first.')}
   var id=queue('change',{game:S.game.id,base:S.ver.n,request:req,rating:rated||''},(S.game.title||'Your game')+': '+req);
-  if(!id)return;$('fbSheet').classList.remove('on');queued('Your next version of '+(S.game.title||'your game'),req);
+  if(!id)return;$('fbSheet').classList.remove('on');toast('📨 Sent to the build shop! Keep playing. I\'ll celebrate with you when version '+(lastN(S.game)+1)+' is ready.');var lf=DAILY-todayCount();$('pleft').textContent=lf+' requests\nleft today';setTimeout(shopNote,3800);
 };
 $('verBtn').onclick=function(){
   var l=$('vlist');l.innerHTML='';
