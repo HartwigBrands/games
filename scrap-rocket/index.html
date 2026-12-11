@@ -179,7 +179,7 @@ function goalText(){if(S.tut<6&&!S.launches)return '<b>Goal:</b> follow the yell
 const fresh=()=>({site:0,scrap:20,buys:0,grid:Array(16).fill(null),slots:{e:1,f:1,n:1},up:{crane:0,pad:0,grade:0,auto:0},best:0,allBest:0,bp:0,launches:0,last:Date.now(),refuel:0,programs:0,tut:0,crew:{fuel:0,struct:0,pilot:0,rec:0},tips:{},dmg:{e:0,f:0,n:0,pad:0}});
 let S=fresh();window.__S=()=>S;window.__save=()=>{try{save()}catch(e){}};window.__SR=()=>({SITES,MS});
 try{const raw=localStorage.getItem(SAVE);if(raw)S=Object.assign(fresh(),JSON.parse(raw))}catch(e){}
-S.crew=Object.assign({fuel:0,struct:0,pilot:0,rec:0},S.crew||{});S.dmg=Object.assign({e:0,f:0,n:0,pad:0},S.dmg||{});S.tips=S.tips||{};S.wxSeen=S.wxSeen||{};if(!S.wx)S.wx='clear';if(!S.wxNext)S.wxNext='clear';
+S.crew=Object.assign({fuel:0,struct:0,pilot:0,rec:0},S.crew||{});S.dmg=Object.assign({e:0,f:0,n:0,pad:0},S.dmg||{});S.tips=S.tips||{};S.disc=S.disc||{};S.wxSeen=S.wxSeen||{};if(!S.wx)S.wx='clear';if(!S.wxNext)S.wxNext='clear';
 const save=()=>{S.last=Date.now();try{localStorage.setItem(SAVE,JSON.stringify(S))}catch(e){}};
 
 const SUF=['','K','M','B','T','Qa','Qi','Sx','Sp','Oc','No','Dc'];
@@ -203,6 +203,18 @@ const BPV=.25;const CONDS=[
  {id:'night',ic:'🌙',name:'Night launch',at:100,pay:.25,tip:'Dark sky: you only see debris close to the rocket. Shields help.'},
  {id:'meteor',ic:'☄️',name:'Meteor shower',at:408,pay:.35,tip:'Twice the debris, falling fast. Dodge hard or bring shields.'},
  {id:'flare',ic:'🌞',name:'Solar flare',at:35786,pay:.45,tip:'The booster window is narrow and the needle is fast. Time it well.'}];
+const SYN=[
+ {id:'matched',name:'Matched set',fx:'+15% distance',hint:'Something happens when every part is the same tier (tier 2+)...'},
+ {id:'sharp',name:'Sharp nose',fx:'+1.5 hull strength',hint:'What if the nose cone outranks the engine?'},
+ {id:'thirsty',name:'Big tank, small engine',fx:'+10% distance',hint:'A tank one tier bigger than the engine...'},
+ {id:'storm',name:'Storm chaser',fx:'Half lightning damage, +15% pay',hint:'Dev (hull) at level 2+ might love a thunderstorm...'},
+ {id:'night',name:'Night owl',fx:'+20% pay on night launches',hint:'Kai keeps watch after dark...'},
+ {id:'miner',name:'Meteor miner',fx:'+5% pay per meteor hit',hint:'With strong shields (Kai lv 2+), meteors might be worth something...'},
+ {id:'wind',name:'Wind rider',fx:'Perfect burns go +25% farther in wind',hint:'Nail a perfect burn in wind shear...'},
+ {id:'sail',name:'Solar sail',fx:'Perfect burns go +35% farther in a flare',hint:'Nail a perfect burn during a solar flare...'},
+ {id:'streak',name:'Hot streak',fx:'×1.5 pay after 3 perfect burns in a row',hint:'Three perfect burns in a row...'}];
+const synName=id=>(SYN.find(x=>x.id===id)||{}).name;
+function found(F,id){if(!F.syn.includes(id))F.syn.push(id);if(!S.disc[id]){S.disc[id]=1;F.newDisc.push(id);toast('🔎 DISCOVERY: '+synName(id)+'!')}}
 const cond=id=>CONDS.find(c=>c.id===id)||CONDS[0];
 const condsOpen=()=>CONDS.filter(c=>Math.max(S.best,S.allBest||0)>=c.at);
 function pickWx(not){const o=condsOpen();if(S.launches<3||o.length<2)return 'clear';const w=o.filter(c=>c.id!==not);const nw=w.filter(c=>!(S.wxSeen||{})[c.id]&&c.id!=='clear');if(nw.length&&Math.random()<.6)return nw[0].id;return w[Math.floor(Math.random()*w.length)].id}
@@ -230,7 +242,7 @@ const CREW=[
 ];
 const partCost=()=>Math.ceil(10*Math.pow(2,S.up.grade)*Math.pow(1.07,S.buys));
 const autoEvery=()=>S.up.auto?Math.max(2,24/S.up.auto):0;
-function nextProgram(g){const bp=S.bp+g,T=1+Math.min(5,Math.floor(Math.sqrt(bp))),keep={bp,allBest:Math.max(S.allBest,S.best),programs:S.programs+1,launches:S.launches,name:S.name,rival:S.rival,flights:S.flights,tut:S.tut,tips:S.tips,seenIntro:1,site:S.site||0,wxSeen:S.wxSeen,crew:Object.assign({},S.crew),slots:{e:T,f:T,n:T},scrap:Math.round(60*Math.pow(2.5,T-1)),up:{crane:Math.min(20,bp*2),pad:0,grade:0,auto:1},rush:Date.now()+180000};const st=Object.assign(fresh(),keep);for(let i=0;i<4;i++){st.grid[i]={k:['e','f','n','f'][i],t:T}}return st}
+function nextProgram(g){const bp=S.bp+g,T=1+Math.min(5,Math.floor(Math.sqrt(bp))),keep={bp,allBest:Math.max(S.allBest,S.best),programs:S.programs+1,launches:S.launches,name:S.name,rival:S.rival,flights:S.flights,tut:S.tut,tips:S.tips,seenIntro:1,site:S.site||0,wxSeen:S.wxSeen,disc:S.disc,crew:Object.assign({},S.crew),slots:{e:T,f:T,n:T},scrap:Math.round(60*Math.pow(2.5,T-1)),up:{crane:Math.min(20,bp*2),pad:0,grade:0,auto:1},rush:Date.now()+180000};const st=Object.assign(fresh(),keep);for(let i=0;i<4;i++){st.grid[i]={k:['e','f','n','f'][i],t:T}}return st}
 const prestigeGain=()=>S.best<35786?0:Math.floor(Math.pow(S.best/35786,.25)*5);
 const stat=(k,t)=>k==='e'?fmt(50*Math.pow(3,t-1))+' kN':k==='f'?fmt(5*Math.pow(2,t-1))+' t fuel':'Cd '+(0.6/Math.pow(1.5,t-1)).toPrecision(2);
 const UPS=[
@@ -298,7 +310,7 @@ function renderPanel(){const P=$('panel');
  if(tab==='up')P.innerHTML=UPS.map(u=>{const l=S.up[u.id];return`<div class="up"><div><strong>${u.name}</strong> <span class="num" style="color:var(--dim)">lv ${l}</span><p>${u.desc(l)}</p></div><button data-up="${u.id}">${fmt(u.cost(l))}</button></div>`}).join('');
  if(tab==='site'){const cur=S.site||0;P.innerHTML=`<p class="note" style="margin-top:0">Every rocket program starts in a backyard. Earn scrap, then move to a bigger launch site. Each one gives lasting bonuses, and you keep your site when you start a new program.</p>`+SITES.map((x,i)=>`<div class="up" style="${i===cur?'border:1px solid var(--teal);border-radius:10px;padding:6px':''}${i>cur+1?';opacity:.55':''}"><div><strong>${i===cur?'📍 ':''}${x.name}</strong><p>${x.desc}<br><span style="color:var(--teal)">${siteBonus(x)}</span></p></div>${i<=cur?`<span class="note">${i===cur?'Here now':'Outgrown'}</span>`:i===cur+1?`<button data-site="${i}">${fmt(x.cost)}</button>`:`<span class="note">🔒 ${fmt(x.cost)}</span>`}</div>`).join('')}
  if(tab==='crew')P.innerHTML=`<p class="note" style="margin-top:0">Hire engineers to build a stronger team. Each level makes them better.</p>`+CREW.map(u=>{const l=S.crew[u.id];return`<div class="up"><div><strong>${u.name}</strong> <span class="num" style="color:var(--dim)">lv ${l}</span><p>${u.desc(l)}</p></div><button data-crew="${u.id}">${fmt(u.cost(l))}</button></div>`}).join('');
- if(tab==='ms')P.innerHTML=`<strong>Leaderboard</strong><p class="note" style="margin-top:2px">Your best test flights${S.rival?' and your challenger':''}. Online leaderboards come with the app store version.</p>
+ if(tab==='ms')P.innerHTML=`<strong>Discoveries</strong> <span class="note">${SYN.filter(x=>S.disc[x.id]).length} of ${SYN.length} found</span><p class="note" style="margin:2px 0 4px">Hidden combos that make your rocket better. Experiment to find them.</p>`+SYN.map((x,i)=>S.disc[x.id]?`<div class="ms done"><span>🔎 ${x.name}</span><span style="font-size:12px">${x.fx}</span></div>`:'').join('')+(()=>{const u=SYN.filter(x=>!S.disc[x.id]);return u.length?`<div class="ms"><span>💡 Hint: ${u[(S.launches||0)%u.length].hint}</span></div>`+(u.length>1?`<div class="ms" style="opacity:.6"><span>❓ ${u.length-1} more secret${u.length>2?'s':''}</span></div>`:''):''})()+`<br><strong>Leaderboard</strong><p class="note" style="margin-top:2px">Your best test flights${S.rival?' and your challenger':''}. Online leaderboards come with the app store version.</p>
  <div class="row"><input id="pname" maxlength="16" placeholder="Your pilot name" value="${esc(S.name||'')}" style="flex:2;font:16px Inter,sans-serif;padding:8px;border-radius:10px;border:1px solid var(--line);background:#0004;color:var(--ink)"><button id="chal" class="ad">Challenge a friend</button></div>`+
  [...(S.flights||[]).map(x=>({n:(S.name||'You'),d:x.d,me:1,ok:x.ok})),...(S.rival?[{n:S.rival.name+' (challenger)',d:S.rival.km}]:[])].sort((a,b)=>b.d-a.d).slice(0,10).map((x,i)=>`<div class="ms" style="${x.me?'':'color:var(--gold)'}"><span>${i+1}. ${esc(x.n)}${x.me&&!x.ok?' (crashed)':''}</span><span class="num">${km(x.d)}</span></div>`).join('')+
  `<p class="note"><b>Road to Mars:</b> each milestone you pass brings a sponsor: +25% scrap income this program.</p>`+MS.map(m=>`<div class="ms${S.best>=m[0]?' done':''}"><span>${S.best>=m[0]?'✓ ':''}${m[1]}</span><span class="num">${km(m[0])}</span></div>`).join('');
@@ -403,7 +415,7 @@ function frame(ts){
    // rocket-style steering: input turns the nose, the path curves with momentum
    const right=.0012+.0004*(S.slots.n||1);F.av+=F.steerDir*.0045-F.ang*right+(F.wob?(Math.random()-.5)*.003*F.wob:0);F.av*=.965;F.ang+=F.av;
    F.vx+=Math.sin(F.ang)*.55;if(F.wx==='wind')F.vx+=F.wdir*.04*F.wi*(.6+.4*Math.sin(t*20));
-   if(F.wx==='storm'&&t>F.nz&&t<.9){F.nz=t+.1+Math.random()*.12;F.flash=ts;F.av+=(Math.random()<.5?-1:1)*.016*F.wi;F.zap+=.22*F.wi;if(!F.zapMsg){F.zapMsg=1;F.msg='⚡ Lightning strike! Steer to recover'}}F.vx*=.97;F.px+=F.vx;
+   if(F.wx==='storm'&&t>F.nz&&t<.9){F.nz=t+.1+Math.random()*.12;F.flash=ts;F.av+=(Math.random()<.5?-1:1)*.016*F.wi;F.zap+=.22*F.wi*(F.zapM||1);if(!F.zapMsg){F.zapMsg=1;F.msg='⚡ Lightning strike! Steer to recover'}}F.vx*=.97;F.px+=F.vx;
    const aa=Math.abs(F.ang);if(aa>.35)F.final*=.9985;
    if(aa>.65){F.overT+=1/60;if(!F.warnOS){F.warnOS=1;F.msg='OVERSTEER! Ease off or it will spin out';if(!S.tips.os){S.tips.os=1;toast('Tip: short taps steer gently. Holding too long tips the rocket over.')}}}else F.overT=Math.max(0,F.overT-1/120);
    if((F.overT>.45||Math.abs(F.px)>W*.48)&&!F.explodeAt){F.explodeAt=t;F.why='oversteer'}
@@ -447,16 +459,35 @@ function frame(ts){
 requestAnimationFrame(frame);
 
 function launch(){const d=baseDist();if(!d||flight||S.refuel>Date.now()||S.dmg.pad>=50)return;
- ev('launch');const ib=imbal();flight={prevBest:S.best,t0:performance.now(),dur:5200,base:d,final:d,burned:false,cur:0,p:0,bonus:1,wob:ib>=3?ib-2:0,explodeAt:(ib>=4&&Math.random()<Math.min(.8,.35+.12*(ib-4)))?.3+Math.random()*.3:0,why:ib>=4?'balance':'',fo:fuelRatio()>=1?1:.15+.75*fuelRatio(),ang:0,av:0,vx:0,px:0,steerDir:0,overT:0,deb:[],nextDeb:.22,hits:0,shields:S.crew.pilot,str:strength(),stress:0,wx:S.wx,wi:wxInt(),wdir:Math.random()<.5?-1:1,nz:.15,zap:0};{const F=flight,fl=F.wx==='flare';F.zw=(fl?.08:.16)/Math.min(1.6,Math.sqrt(F.wi));F.zl=.12+Math.random()*(.76-F.zw);F.zc=F.zl+F.zw/2;F.per=(150+Math.random()*80)*(fl?.65:1)/Math.min(1.5,Math.sqrt(F.wi));const z=document.querySelector('#gauge .zone');z.style.left=F.zl*100+'%';z.style.width=F.zw*100+'%';const c=cond(F.wx);if(c.id!=='clear'){F.msg=c.ic+' '+c.name+'! '+c.tip;if(!S.wxSeen[c.id]){S.wxSeen[c.id]=1;toast('New condition: '+c.name)}}}$('stL').style.display=$('stR').style.display='block';sel=null;renderGrid();hud()}
+ ev('launch');const ib=imbal();flight={prevBest:S.best,t0:performance.now(),dur:5200,base:d,final:d,burned:false,cur:0,p:0,bonus:1,wob:ib>=3?ib-2:0,explodeAt:(ib>=4&&Math.random()<Math.min(.8,.35+.12*(ib-4)))?.3+Math.random()*.3:0,why:ib>=4?'balance':'',fo:fuelRatio()>=1?1:.15+.75*fuelRatio(),ang:0,av:0,vx:0,px:0,steerDir:0,overT:0,deb:[],nextDeb:.22,hits:0,shields:S.crew.pilot,str:strength(),stress:0,wx:S.wx,wi:wxInt(),wdir:Math.random()<.5?-1:1,nz:.15,zap:0};{const F=flight,fl=F.wx==='flare';F.zw=(fl?.08:.16)/Math.min(1.6,Math.sqrt(F.wi));F.zl=.12+Math.random()*(.76-F.zw);F.zc=F.zl+F.zw/2;F.per=(150+Math.random()*80)*(fl?.65:1)/Math.min(1.5,Math.sqrt(F.wi));const z=document.querySelector('#gauge .zone');z.style.left=F.zl*100+'%';z.style.width=F.zw*100+'%';const c=cond(F.wx);if(c.id!=='clear'){F.msg=c.ic+' '+c.name+'! '+c.tip;if(!S.wxSeen[c.id]){S.wxSeen[c.id]=1;toast('New condition: '+c.name)}}}
+ {const F=flight,{e,f,n}=S.slots;F.syn=[];F.newDisc=[];let m=1+.02*(S.lessons||0);F.zapM=1;
+  if(e===f&&f===n&&e>=2){found(F,'matched');m*=1.15}
+  if(n>e){found(F,'sharp');F.str+=1.5}
+  if(f>=e+1){found(F,'thirsty');m*=1.1}
+  if(F.wx==='storm'&&S.crew.struct>=2){found(F,'storm');F.zapM=.5}
+  if(F.wx==='night'&&S.crew.pilot>=1)found(F,'night');
+  if(F.wx==='meteor'&&S.crew.pilot>=2)found(F,'miner');
+  if((S.perf||0)>=3){found(F,'streak');S.perf=0}
+  F.base*=m;F.final=F.base}$('stL').style.display=$('stR').style.display='block';sel=null;renderGrid();hud()}
 function burn(){if(!flight||flight.burned||flight.p<.12||flight.p>.7)return;flight.burned=true;
  const q=Math.max(0,1-Math.abs(flight.nv-flight.zc)/(flight.zw*3.125));
  if(q<.25){if(imbal()>=3){flight.explodeAt=flight.p+.03;flight.msg='Bad burn on a wobbly rocket...'}else{flight.tilt=1;flight.av+=(Math.random()<.5?-1:1)*.035;flight.final=flight.base*.75;flight.msg='Missed the burn! Rocket kicked sideways, steer to recover'}$('gauge').style.display='none';return}
- const bonus=1+0.3*q*q;flight.bonus=bonus;flight.final=flight.base*bonus;
+ let bonus=1+0.3*q*q;if(q>.84){S.perf=(S.perf||0)+1;if(flight.wx==='wind'){bonus*=1.25;found(flight,'wind')}if(flight.wx==='flare'){bonus*=1.35;found(flight,'sail')}}else S.perf=0;flight.bonus=bonus;flight.final=flight.base*bonus;
  flight.msg=q>.84?'PERFECT BURN +'+Math.round((bonus-1)*100)+'%':q>.5?'Good burn +'+Math.round((bonus-1)*100)+'%':'Weak burn +'+Math.round((bonus-1)*100)+'%';
  $('gauge').style.display='none'}
 function land(){const f=flight;flight=null;$('stL').style.display=$('stR').style.display='none';$('gauge').style.display='none';$('oDist').textContent='';$('oSub').textContent='';
  const d=f.final,newBest=d>S.best,before=msReached();if(newBest)S.best=d;S.allBest=Math.max(S.allBest,S.best);S.launches++;
- const wxc=cond(f.wx),gained=msReached()-before,pay=Math.ceil((f.exploded?Math.ceil(payout(d)*.5)+5:payout(d))*(1+wxc.pay));S.wx=S.wxNext;S.wxNext=pickWx(S.wx);S.refuel=Date.now()+8000;
+ const wxc=cond(f.wx),syn=f.syn||[],nd=f.newDisc||[],pb=f.prevBest||0,dryB=newBest?0:Math.min(4,S.dry||0)*.25;
+ const pm=(1+wxc.pay)*(1+dryB)*(syn.includes('storm')?1.15:1)*(syn.includes('night')?1.2:1)*(syn.includes('miner')?1+.05*f.hits:1)*(syn.includes('streak')?1.5:1);
+ const gained=msReached()-before,pay=Math.ceil((f.exploded?Math.ceil(payout(d)*.5)+5:payout(d))*pm);S.wx=S.wxNext;S.wxNext=pickWx(S.wx);
+ S.dry=newBest?0:(S.dry||0)+1;S.lessons=newBest?0:Math.min(10,(S.lessons||0)+1);if(!f.burned)S.perf=0;
+ const nm=MS.find(m=>m[0]>Math.max(d,S.best)),nearPB=!newBest&&pb>0&&d>=pb*.85,nearMS=nm&&d>=nm[0]*.75;
+ const hope=`<div class="rep" style="border:1px solid var(--teal)"><b>This flight vs your record</b><div style="height:10px;background:#0006;border-radius:5px;margin:4px 0"><div style="height:10px;width:${Math.max(3,Math.min(100,d/Math.max(d,pb,1e-9)*100))}%;background:${newBest?'var(--gold)':'var(--teal)'};border-radius:5px"></div></div>${newBest?'🏆 New personal best!':`${Math.round(d/Math.max(pb,1e-9)*100)}% of your best`}`+
+  (nearPB?`<br>😬 <b>SO CLOSE!</b> Only ${km(pb-d)} short of your record.`:'')+(nearMS?`<br>🎯 Almost at <b>${nm[1]}</b>: ${Math.round(d/nm[0]*100)}% of the way.`:'')+
+  nd.map(id=>`<br>🔎 <b style="color:var(--gold)">NEW DISCOVERY: ${synName(id)}</b> (${SYN.find(x=>x.id===id).fx})`).join('')+
+  (syn.filter(x=>!nd.includes(x)).length?`<br>⚙️ Synergies working: ${syn.filter(x=>!nd.includes(x)).map(synName).join(', ')}`:'')+
+  (dryB?`<br>🤝 Sponsors are rooting for you: <b>+${Math.round(dryB*100)}% dry-spell bonus</b>`:'')+
+  (!newBest?`<br>📓 Crash lessons: your next flight goes <b>+${S.lessons*2}%</b> farther`:'')+`</div>`;S.refuel=Date.now()+8000;
  const prevBest=f.prevBest||0,closer=newBest?d-prevBest:0,why=[],fix=[],dm=[];
  const hurt=(k,a)=>{const v=Math.min(100,S.dmg[k]+a);if(v>S.dmg[k]){S.dmg[k]=v;dm.push(`${DN[k]} ${Math.round(v)}%`)}};
  if(f.exploded){const rnd=()=>20+Math.random()*40;if(f.why==='oversteer'){hurt('n',rnd());hurt('e',rnd()*.6)}else{['e','f','n'].sort(()=>Math.random()-.5).slice(0,2).forEach(k=>hurt(k,rnd()))}
@@ -472,7 +503,7 @@ function land(){const f=flight;flight=null;$('stL').style.display=$('stR').style
  const reached=d>=MARS&&prevBest<MARS;
  const title=reached?'MARS REACHED!':f.exploded?`Test #${S.launches} failed`:why.length?`Test #${S.launches}: partial success`:`Test #${S.launches}: clean flight`;
  const rival=S.rival&&d>S.rival.km&&prevBest<=S.rival.km?`<p style="color:var(--gold)"><b>You beat ${esc(S.rival.name)}'s ${km(S.rival.km)}!</b></p>`:'';
- modal(`<h2>${title}</h2><div class="big num">${km(d)}</div>${newBest?`<p style="color:var(--gold)"><b>NEW RECORD: ${km(closer)} closer to Mars!</b><br>${Math.round(prog(d)*100)}% of the way there.</p>`:`<p>Best test so far: ${km(S.best)}</p>`}${rival}${wxc.pay?`<p style="color:var(--teal)">${wxc.ic} ${wxc.name} bonus: +${Math.round(wxc.pay*100)}% pay</p>`:''}<div class="rep" style="border:1px solid var(--gold)"><b style="color:var(--gold)">⚠️ Incoming for your next launch: ${cond(S.wx).ic} ${cond(S.wx).name}</b><br>${cond(S.wx).tip}</div>${dm.length?`<div class="rep" style="border:1px solid var(--bad)"><b style="color:var(--bad)">Damage</b><br>${dm.join(' · ')}${S.dmg.f>=30?'<br>Fuel leak: tank holds less until repaired':''}${S.dmg.pad>=50?'<br>Launch pad must be repaired before the next test':''}</div>`:''}${why.length?`<div class="rep"><b>Test report</b><ul>${why.map(w=>'<li>'+w+'</li>').join('')}</ul><b>Fix for next test</b><ul>${[...new Set(fix)].map(w=>'<li>'+w+'</li>').join('')}</ul></div>`:''}<p>${gained?`<b style="color:var(--teal)">${gained} new milestone${gained>1?'s':''}: sponsors boost income +25% each</b><br>`:''}${f.exploded?'Salvaged from the wreck':'Recovered scrap'}: <b>${fmt(pay)}</b></p><div class="col"><button class="ad" id="m2">▶ Watch ad: collect ${fmt(pay*2)}</button><button id="m1">Collect ${fmt(pay)}</button>${newBest?'<button id="mC">Challenge a friend to beat it</button>':''}</div>`);
+ modal(`<h2>${title}</h2><div class="big num">${km(d)}</div>${newBest?`<p style="color:var(--gold)"><b>NEW RECORD: ${km(closer)} closer to Mars!</b><br>${Math.round(prog(d)*100)}% of the way there.</p>`:`<p>Best test so far: ${km(S.best)}</p>`}${rival}${wxc.pay?`<p style="color:var(--teal)">${wxc.ic} ${wxc.name} bonus: +${Math.round(wxc.pay*100)}% pay</p>`:''}${hope}<div class="rep" style="border:1px solid var(--gold)"><b style="color:var(--gold)">⚠️ Incoming for your next launch: ${cond(S.wx).ic} ${cond(S.wx).name}</b><br>${cond(S.wx).tip}</div>${dm.length?`<div class="rep" style="border:1px solid var(--bad)"><b style="color:var(--bad)">Damage</b><br>${dm.join(' · ')}${S.dmg.f>=30?'<br>Fuel leak: tank holds less until repaired':''}${S.dmg.pad>=50?'<br>Launch pad must be repaired before the next test':''}</div>`:''}${why.length?`<div class="rep"><b>Test report</b><ul>${why.map(w=>'<li>'+w+'</li>').join('')}</ul><b>Fix for next test</b><ul>${[...new Set(fix)].map(w=>'<li>'+w+'</li>').join('')}</ul></div>`:''}<p>${gained?`<b style="color:var(--teal)">${gained} new milestone${gained>1?'s':''}: sponsors boost income +25% each</b><br>`:''}${f.exploded?'Salvaged from the wreck':'Recovered scrap'}: <b>${fmt(pay)}</b></p><div class="col"><button class="ad" id="m2">▶ Watch ad: collect ${fmt(pay*2)}</button><button id="m1">Collect ${fmt(pay)}</button>${newBest?'<button id="mC">Challenge a friend to beat it</button>':''}</div>`);
  if($('mC'))$('mC').onclick=challenge;
  S.flights=(S.flights||[]);S.flights.push({d:Math.round(d*10)/10,at:Date.now(),ok:!f.exploded});S.flights.sort((a,b)=>b.d-a.d);S.flights=S.flights.slice(0,10);
  $('m1').onclick=()=>{S.scrap+=pay;closeM();save();hud()};
@@ -570,6 +601,6 @@ $('skipB').onclick=()=>{S.tut=STEPS.length;save();coach()};
 renderGrid();renderPanel();coach();
 }
 </script>
-<script src="../updates.js" data-version="10" data-save="scrapRocket.v1"></script><script src="../track.js"></script>
+<script src="../updates.js" data-version="11" data-save="scrapRocket.v1"></script><script src="../track.js"></script>
 </body>
 </html>

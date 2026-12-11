@@ -1,6 +1,16 @@
 {
- "version": 10,
+ "version": 11,
  "log": [
+  {
+   "v": 11,
+   "title": "Secrets and small wins",
+   "date": "2026-12-11",
+   "items": [
+    "9 hidden Discoveries to find: secret part combos, crew + weather builds and perfect-burn tricks. Check Records for hints.",
+    "Every flight report now shows how close you got to your record, with 'So close!' alerts when you nearly beat it or nearly reach a milestone.",
+    "No flight is wasted: misses add Crash lessons (+2% distance next flight, stacking), and a dry spell earns a sponsor bonus on your payout."
+   ]
+  },
   {
    "v": 10,
    "title": "Launch weather",
