@@ -128,4 +128,4 @@ function renderQueue(){var dd=decided(),q=APPCH.filter(function(c){return c.stat
 function loadApp(){j('app-changes.json').then(function(d){APPCH=(d&&d.changes)||[];renderApp();renderQueue()}).catch(function(){renderApp();renderQueue()})}
 $('mClose').onclick=function(){$('modal').classList.remove('on');$('mFrame').srcdoc=''};
 load();loadApp();setInterval(function(){if(!document.hidden){load();loadApp()}},60000);
-</script><script src="mic.js"></script><script>if(window.addMic)$('aRow').appendChild(addMic($('aReq'),{label:true}))</script></body></html>
+</script><script src="mic.js?v=7"></script><script>if(window.addMic)$('aRow').appendChild(addMic($('aReq'),{label:true}))</script></body></html>

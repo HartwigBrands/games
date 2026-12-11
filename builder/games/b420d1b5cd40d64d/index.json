@@ -9,7 +9,7 @@
    "action": "sasquatch is a total stud and shows off great fashions to the world.",
    "extra": "sasquatch is also a spy ninja.",
    "created": "2026-12-11T17:17:03Z",
-   "updated": "2026-12-11T17:40:00Z",
+   "updated": "2026-12-11T22:50:00Z",
    "versions": [
     {
      "n": 1,
@@ -26,8 +26,38 @@
      "file": "gmxj8xztzp6mnm-v2.html",
      "request": "More levels. Add a high score. Better graphics. for the pose, pause the game and show sasquatch doing a animated pose.",
      "notes": "Squatch Runway now has 5 shows, bing bong Masters: Seattle Surf, Space Needle Gala, Paris, Tokyo Neon and the Spy HQ Finale! Your score carries through and the best score shows up top. Hit POSE on time and the game pauses for a big animated Sasquatch pose show. Bonus: each show you clear gives back a heart. Next you could ask for an outfit closet or a rival diva boss.",
-     "rating": null,
+     "rating": 5,
      "built": "2026-12-11T17:40:00Z"
+    },
+    {
+     "n": 3,
+     "rid": "rmxjjid7a76y4p",
+     "file": "gmxj8xztzp6mnm-v3.html",
+     "request": "Better graphics, more levels, high score. Add 15 different pose sets and have them randomly be chosen in the pose mode. The pose mode switches to surfing on a wave in his current outfit. Make 100 types of clothes and accessories, with a new style after each pose. Put a timer on the show. At the end of the show do a recap of all the pose looks and the cool poses done like a photo shoot.",
+     "notes": "Squatch Runway v3 is live, bing bong Masters! 8 timed shows (45 seconds each, now with Malibu, Milan and a Moonbase). Hit POSE and Sasquatch surfs a big wave in whatever he's wearing, doing one of 15 random pose sets. After every pose he gets a fresh new look from a 100-piece closet (caps, crowns, jackets, chains, sneakers, boards in 10 colors). Earn 1 to 3 stars per show, and each show ends with a photo-shoot recap of every look and pose. Next you could ask for a closet screen to pick outfits or a rival diva.",
+     "rating": null,
+     "built": "2026-12-11T22:50:00Z"
+    }
+   ]
+  },
+  {
+   "id": "gmxjj1d2zgvcj8",
+   "title": "Squatch Snack Dash",
+   "about": "Sasquatch must find food or starve. Avoid the guard.",
+   "hero": "Sasquatch",
+   "action": "Run around to find food.",
+   "extra": "",
+   "created": "2026-12-11T22:50:00Z",
+   "updated": "2026-12-11T22:50:00Z",
+   "versions": [
+    {
+     "n": 1,
+     "rid": "rmxjj1d35la2uq",
+     "file": "gmxjj1d2zgvcj8-v1.html",
+     "request": "",
+     "notes": "Squatch Snack Dash is ready, bing bong Masters! Sasquatch is starving: run around the woods to grab 5 snacks before the hunger bar runs out. Rangers patrol with flashlights, so stay out of their light and duck into bushes to hide. Clear 3 nights to win. Next you could ask for more snacks, a sneak button or a ranger boss.",
+     "rating": null,
+     "built": "2026-12-11T22:50:00Z"
     }
    ]
   }
@@ -75,6 +105,34 @@
    "sessions": 0,
    "device": "Computer",
    "result": "checkin"
+  },
+  {
+   "at": "2026-12-11T22:50:00Z",
+   "sid": "6728354613227098205",
+   "kind": "new",
+   "game": "gmxjj1d2zgvcj8",
+   "base": "",
+   "request": "",
+   "rating": "",
+   "play_min": 0.0,
+   "app_min": 8.6,
+   "sessions": 1,
+   "device": "iPhone",
+   "result": "built v1"
+  },
+  {
+   "at": "2026-12-11T22:50:00Z",
+   "sid": "6728362543221909015",
+   "kind": "change",
+   "game": "gmxj8xztzp6mnm",
+   "base": "2",
+   "request": "Better graphics, more levels, high score. Add 15 different pose sets and have them randomly be chosen in the pose mode. The pose mode switches to surfing on a wave in his current outfit. Make 100 types of clothes and accessories, with a new style after each pose. Put a timer on the show. At the end of the show do a recap of all the pose looks and the cool poses done like a photo shoot.",
+   "rating": "5",
+   "play_min": 11.0,
+   "app_min": 13.2,
+   "sessions": 0,
+   "device": "iPhone",
+   "result": "built v3"
   }
  ]
 }

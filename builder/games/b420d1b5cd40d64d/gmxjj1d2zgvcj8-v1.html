@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Squatch Snack Dash</title>
+<style>html,body{margin:0;height:100%;background:#0b140c;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+canvas{display:block;margin:0 auto;image-rendering:pixelated}</style></head>
+<body><canvas id="c" width="180" height="320"></canvas>
+<script>
+// Squatch Snack Dash v1: Sasquatch is starving! Sneak around the campground grabbing snacks before the
+// hunger bar runs out. Don't let the ranger's flashlight catch you. Hide in bushes.
+const W=180,H=320,TOP=28,BOT=292,cv=document.getElementById('c'),x=cv.getContext('2d');
+function fit(){const s=Math.min(innerWidth/W,innerHeight/H);cv.style.width=W*s+'px';cv.style.height=H*s+'px';cv.style.marginTop=(innerHeight-H*s)/2+'px'}
+fit();addEventListener('resize',fit);
+let ac=null;function tone(f,d,ty,v){try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=ty||'square';o.frequency.value=f;g.gain.value=v||.04;g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+function yum(){[523,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,.08,'triangle',.05),i*60))}
+
+const FOODS=[{k:'berry',n:'Berries',v:18,p:10},{k:'fish',n:'Fish',v:28,p:20},{k:'mallow',n:'Marshmallows',v:22,p:15},{k:'basket',n:'Picnic basket',v:45,p:40},{k:'pie',n:'Camp pie',v:35,p:30}];
+const LEVELS=[
+ {name:'Night 1: Quiet Camp',goal:8,drain:.055,guards:1,gs:.45},
+ {name:'Night 2: Ranger Patrol',goal:10,drain:.065,guards:2,gs:.55},
+ {name:'Night 3: Full Lockdown',goal:12,drain:.075,guards:3,gs:.65}];
+const TREES=[[20,60],[160,58],[30,150],[150,140],[90,110],[60,230],[130,240],[20,270],[165,275],[95,200]];
+const BUSHES=[[45,90],[130,95],[80,160],[25,205],[150,200],[100,262]];
+const TENTS=[[60,60],[120,180]];
+let state='title',lv=0,sq,foods=[],guards=[],parts=[],t=0,hunger,eaten,score=0,best=0,spot,msg='',msgT=0,keys={},joy=null,flash=0;
+function startLevel(n){lv=n;const L=LEVELS[lv];sq={x:90,y:270,vx:0,vy:0,walk:0,dir:1};foods=[];parts=[];hunger=100;eaten=0;spot=0;
+  guards=[];const routes=[[[30,40],[150,40],[150,120],[30,120]],[[160,160],[160,250],[20,250],[20,160]],[[90,70],[90,240]]];
+  for(let i=0;i<L.guards;i++){const r=routes[i];guards.push({x:r[0][0],y:r[0][1],r,wi:1,a:0,chase:0})}
+  for(let i=0;i<3;i++)spawnFood();state='play';say(L.name);tone(440,.1)}
+function newGame(){score=0;startLevel(0)}
+function say(s){msg=s;msgT=120}
+function blocked(px,py){return TREES.some(([a,b])=>Math.hypot(px-a,py-b)<10)||TENTS.some(([a,b])=>px>a-12&&px<a+12&&py>b-8&&py<b+8)}
+function spawnFood(){for(let k=0;k<40;k++){const px=12+Math.random()*156,py=TOP+14+Math.random()*(BOT-TOP-28);if(!blocked(px,py)&&Math.hypot(px-sq.x,py-sq.y)>40){
+  const f=FOODS[Math.random()<.1?3:Math.random()<.2?4:Math.random()*3|0];foods.push({...f,x:px,y:py,life:900});return}}}
+function inBush(){return BUSHES.some(([a,b])=>Math.hypot(sq.x-a,sq.y-b)<11)}
+function burst(px,py,n,cols){for(let i=0;i<n;i++)parts.push({x:px,y:py,vx:(Math.random()-.5)*2.5,vy:-Math.random()*2.5,l:30+Math.random()*25,c:cols[i%cols.length]})}
+
+// ---------- input: drag anywhere like a joystick, or arrow keys ----------
+function toG(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H}}
+cv.addEventListener('pointerdown',e=>{e.preventDefault();const p=toG(e);
+  if(state==='title'||state==='over'||state==='win'){if(state==='title'||t>30)newGame();return}
+  if(state==='clear'){startLevel(lv+1);return}
+  joy={ox:p.x,oy:p.y,x:p.x,y:p.y};cv.setPointerCapture&&cv.setPointerCapture(e.pointerId)},{passive:false});
+cv.addEventListener('pointermove',e=>{if(joy){const p=toG(e);joy.x=p.x;joy.y=p.y}});
+cv.addEventListener('pointerup',()=>{joy=null});
+addEventListener('keydown',e=>{keys[e.key]=1;if((e.key===' '||e.key==='Enter')){if(state==='title'||state==='over'||state==='win')newGame();else if(state==='clear')startLevel(lv+1)}});
+addEventListener('keyup',e=>{keys[e.key]=0});
+
+function update(){
+  t++;if(msgT>0)msgT--;if(flash>0)flash--;parts.forEach(p=>{p.vy+=.08;p.x+=p.vx;p.y+=p.vy;p.l--});parts=parts.filter(p=>p.l>0);
+  if(state!=='play')return;const L=LEVELS[lv];
+  let ax=0,ay=0;if(keys.ArrowLeft||keys.a)ax=-1;if(keys.ArrowRight||keys.d)ax=1;if(keys.ArrowUp||keys.w)ay=-1;if(keys.ArrowDown||keys.s)ay=1;
+  if(joy){const dx=joy.x-joy.ox,dy=joy.y-joy.oy,m=Math.hypot(dx,dy);if(m>4){ax=dx/Math.max(m,18);ay=dy/Math.max(m,18)}}
+  const sp=1.25,nx=sq.x+ax*sp,ny=sq.y+ay*sp;
+  if(!blocked(nx,sq.y)&&nx>8&&nx<W-8)sq.x=nx;if(!blocked(sq.x,ny)&&ny>TOP+8&&ny<BOT-4)sq.y=ny;
+  if(ax||ay){sq.walk+=.3;if(ax)sq.dir=ax>0?1:-1}
+  hunger-=L.drain;if(hunger<25&&t%40===0)tone(110,.15,'triangle',.05);
+  if(hunger<=0){hunger=0;lose('Too hungry! Sasquatch had to nap.');return}
+  foods.forEach(f=>f.life--);foods=foods.filter(f=>{if(Math.hypot(f.x-sq.x,f.y-sq.y)<11){hunger=Math.min(100,hunger+f.v);eaten++;score+=f.p*(lv+1);yum();burst(f.x,f.y,14,['#ffd23a','#ff7a5a','#fff']);say(f.n+'! +'+f.p*(lv+1));return false}return f.life>0});
+  if(foods.length<3&&t%50===0)spawnFood();
+  const hidden=inBush();let seen=false;
+  guards.forEach(g=>{const tg=g.r[g.wi];let gx=tg[0],gy=tg[1],spd=L.gs;
+    if(g.chase>0){g.chase--;gx=sq.x;gy=sq.y;spd=L.gs*1.6}
+    const dx=gx-g.x,dy=gy-g.y,d=Math.hypot(dx,dy);if(d<2&&g.chase<=0)g.wi=(g.wi+1)%g.r.length;else{g.x+=dx/d*spd;g.y+=dy/d*spd;g.a=Math.atan2(dy,dx)}
+    const ex=sq.x-g.x,ey=sq.y-g.y,ed=Math.hypot(ex,ey);let da=Math.atan2(ey,ex)-g.a;da=Math.atan2(Math.sin(da),Math.cos(da));
+    if(!hidden&&ed<55&&Math.abs(da)<.5){seen=true;g.chase=90}
+    if(ed<9)lose('The ranger caught Sasquatch!')});
+  if(state!=='play')return;
+  spot=seen?Math.min(1,spot+.03):Math.max(0,spot-.015);if(seen&&t%10===0)tone(900,.04);
+  if(spot>=1){lose('Spotted! The ranger shined the light on you.');return}
+  if(eaten>=L.goal){if(lv===LEVELS.length-1){state='win';best=Math.max(best,score);burst(90,150,80,['#ffd23a','#fff','#7dff9b']);[523,659,784,1047,1319].forEach((f,i)=>setTimeout(()=>tone(f,.15),i*110))}else{state='clear';score+=Math.round(hunger)*5;burst(90,150,50,['#ffd23a','#fff']);[523,659,784].forEach((f,i)=>setTimeout(()=>tone(f,.12),i*100))}}
+}
+function lose(m){state='over';msg=m;best=Math.max(best,score);t=0;tone(140,.4,'sawtooth');flash=20}
+
+// ---------- drawing ----------
+function R(a,b,w,h,c){x.fillStyle=c;x.fillRect(Math.round(a),Math.round(b),w,h)}
+function txt(s,px,py,c,sz,al){x.fillStyle=c||'#fff';x.font='bold '+(sz||9)+'px monospace';x.textAlign=al||'center';x.fillText(s,px,py)}
+function drawSquatch(cx,cy,s,dir){s=s||1;x.save();x.translate(Math.round(cx),Math.round(cy));x.scale(s*(dir||1),s);
+  const b=Math.sin(sq?sq.walk:0)*1,F='#7a4a26',D='#5a3418';
+  x.fillStyle='#0005';x.fillRect(-7,8,14,3);
+  R(-5,-12+b,10,9,F);R(-6,-4+b,12,11,F);R(-8,-3+b,3,8,D);R(5,-3+b,3,8,D);R(-4,6,3,4,D);R(1,6,3,4,D);
+  R(-3,-10+b,6,5,'#e8b98a');R(-2,-9+b,1,1,'#111');R(1,-9+b,1,1,'#111');R(-1,-7+b,3,1,'#5a2a1a');R(-3,-1+b,2,2,'#9a6436');x.restore()}
+function drawFood(f){const px=Math.round(f.x),py=Math.round(f.y);if(f.life<120&&(t>>2)%2)return;
+  x.fillStyle='#ffffff22';x.beginPath();x.arc(px,py,7,0,7);x.fill();
+  if(f.k==='berry'){R(px-4,py-1,3,3,'#7a3ad8');R(px,py-3,3,3,'#9a5af8');R(px+1,py+1,3,3,'#7a3ad8');R(px-1,py-5,2,2,'#3fd65a')}
+  if(f.k==='fish'){R(px-5,py-2,8,4,'#7fb8e8');R(px+3,py-3,3,6,'#5a98c8');R(px-3,py-1,1,1,'#111')}
+  if(f.k==='mallow'){R(px-1,py-6,1,12,'#8a5a2a');R(px-3,py-6,6,4,'#fff');R(px-3,py-1,6,4,'#f0e8d8')}
+  if(f.k==='basket'){R(px-6,py-2,12,7,'#b8844a');R(px-6,py-2,12,2,'#e8343a');R(px-4,py-6,1,4,'#8a5a2a');R(px+3,py-6,1,4,'#8a5a2a');R(px-4,py-6,8,1,'#8a5a2a')}
+  if(f.k==='pie'){R(px-6,py,12,4,'#c8904a');R(px-5,py-2,10,2,'#e8b46a');R(px-2,py-2,1,1,'#a83a3a');R(px+2,py-2,1,1,'#a83a3a')}}
+function drawGuard(g){const px=Math.round(g.x),py=Math.round(g.y);
+  x.fillStyle=g.chase>0?'rgba(255,90,60,.22)':'rgba(255,240,150,.18)';x.beginPath();x.moveTo(px,py);x.arc(px,py,55,g.a-.5,g.a+.5);x.closePath();x.fill();
+  R(px-4,py-3,8,9,'#2f5a3a');R(px-3,py-9,6,6,'#e8c49a');R(px-5,py-11,10,3,'#8a6a2a');R(px-3,py-13,6,2,'#8a6a2a');R(px-2,py-7,1,1,'#111');R(px+1,py-7,1,1,'#111');
+  R(px-3,py+6,2,3,'#222');R(px+1,py+6,2,3,'#222');R(px+3+Math.cos(g.a)*3,py+Math.sin(g.a)*3,3,2,'#ffd23a');
+  if(g.chase>0&&(t>>3)%2)txt('!',px,py-15,'#ff5a3a',10)}
+function drawWorld(){
+  R(0,TOP,W,BOT-TOP,'#1f3a22');for(let i=0;i<50;i++)R((i*53)%W,TOP+(i*97)%(BOT-TOP),2,2,'#2a4a2c');
+  R(70,120,40,30,'#3a2a1a');x.fillStyle='#ff8a2a';const fl=Math.sin(t/4)*2;x.beginPath();x.moveTo(86,140);x.lineTo(90,128+fl);x.lineTo(94,140);x.fill();R(84,138,12,3,'#5a3a1a');
+  x.fillStyle='rgba(255,160,60,.08)';x.beginPath();x.arc(90,135,30,0,7);x.fill();
+  BUSHES.forEach(([a,b])=>{x.fillStyle='#2f6a32';x.beginPath();x.arc(a,b,11,0,7);x.fill();x.fillStyle='#3e8a3e';x.beginPath();x.arc(a-3,b-3,5,0,7);x.fill()});
+  TENTS.forEach(([a,b])=>{x.fillStyle='#c84a3a';x.beginPath();x.moveTo(a-12,b+8);x.lineTo(a,b-10);x.lineTo(a+12,b+8);x.fill();R(a-2,b,4,8,'#3a1a1a')});
+}
+function drawTrees(){TREES.forEach(([a,b])=>{R(a-2,b,4,8,'#5a3a1a');x.fillStyle='#14361a';x.beginPath();x.moveTo(a-11,b+2);x.lineTo(a,b-22);x.lineTo(a+11,b+2);x.fill();x.fillStyle='#1d4a24';x.beginPath();x.moveTo(a-8,b-6);x.lineTo(a,b-24);x.lineTo(a+8,b-6);x.fill()})}
+function hud(){R(0,0,W,TOP,'#0b140c');txt('HUNGER',6,11,'#ffd23a',7,'left');R(6,15,90,7,'#333');R(6,15,90*hunger/100,7,hunger<25?((t>>3)%2?'#ff3a3a':'#a82020'):hunger<50?'#ffa23a':'#7dff9b');
+  txt('🍖 '+eaten+'/'+LEVELS[lv].goal,W-6,11,'#fff',8,'right');txt('★'+score,W-6,23,'#ffd23a',8,'right');
+  R(0,BOT,W,H-BOT,'#0b140c');if(spot>0){R(40,BOT+6,100*spot,4,'#ff5a3a');txt('SPOTTED!',W/2,BOT+20,'#ff5a3a',8)}else if(inBush()&&state==='play')txt('Hidden in a bush 🌿',W/2,BOT+18,'#7dff9b',8);else txt(msgT>0?msg:'Drag to move · hide in bushes',W/2,BOT+18,msgT>0?'#fff':'#789',7)}
+function card(a,ac2,lines,cta){R(14,100,W-28,110,'#000d');x.strokeStyle=ac2;x.strokeRect(14.5,100.5,W-29,109);txt(a,W/2,124,ac2,11);lines.forEach((l,i)=>txt(l,W/2,146+i*14,l.includes('NEW')?'#ffd23a':'#fff',8));if((t>>4)%2)txt(cta,W/2,200,'#ffd23a',8)}
+function draw(){
+  if(state==='title'){R(0,0,W,H,'#0b140c');drawTrees();for(let i=0;i<20;i++)R((i*37)%W,(i*71)%120,1,1,'#fff');
+    txt('SQUATCH',W/2,70,'#ffd23a',20);txt('SNACK DASH',W/2,94,'#7dff9b',16);sq=sq||{walk:0};drawSquatch(90,160,3,1);
+    txt('Sasquatch is STARVING!',W/2,206,'#fff',8);txt('Grab snacks. Dodge the ranger.',W/2,220,'#ccc',7);txt('Best: '+best,W/2,236,'#9fd',8);if((t>>4)%2)txt('Tap to start',W/2,262,'#fff',10);t++;return}
+  drawWorld();foods.forEach(drawFood);guards.forEach(drawGuard);
+  if(inBush()&&state==='play'){x.globalAlpha=.5;drawSquatch(sq.x,sq.y,1,sq.dir);x.globalAlpha=1}else drawSquatch(sq.x,sq.y,1,sq.dir);
+  drawTrees();
+  x.fillStyle='rgba(5,10,30,.35)';x.fillRect(0,TOP,W,BOT-TOP);
+  parts.forEach(p=>R(p.x,p.y,2,2,p.c));hud();
+  if(joy&&state==='play'){x.strokeStyle='#ffffff55';x.beginPath();x.arc(joy.ox,joy.oy,14,0,7);x.stroke();x.fillStyle='#ffffff55';x.beginPath();x.arc(joy.ox+Math.max(-14,Math.min(14,joy.x-joy.ox)),joy.oy+Math.max(-14,Math.min(14,joy.y-joy.oy)),5,0,7);x.fill()}
+  if(flash){x.fillStyle='rgba(255,255,255,'+flash/30+')';x.fillRect(0,0,W,H)}
+  if(state==='clear')card('NIGHT CLEARED!','#7dff9b',['Sasquatch is full... for now.','Hunger bonus: '+Math.round(hunger)*5,'Next: '+LEVELS[lv+1].name],'Tap for the next night');
+  if(state==='over')card('OH NO!','#ff5a3a',[msg.length>28?msg.slice(0,28):msg,msg.length>28?msg.slice(28):'','Score '+score+'   Best '+best],'Tap to try again');
+  if(state==='win')card('KING OF THE CAMP!','#ffd23a',['3 nights, 0 hungry tummies','Score '+score+'   Best '+best,score>=best?'NEW HIGH SCORE!':''],'Tap to play again');
+}
+(function loop(){try{update();draw()}catch(e){console.error(e)}requestAnimationFrame(loop)})();
+</script></body></html>

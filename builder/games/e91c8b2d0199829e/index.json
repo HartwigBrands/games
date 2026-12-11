@@ -9,7 +9,7 @@
    "action": "Solve puzzles, Build, Collect stuff",
    "extra": "Fennec fox and I would like interactions with other foxes or woodland animals",
    "created": "2026-12-11T21:45:00Z",
-   "updated": "2026-12-11T21:45:00Z",
+   "updated": "2026-12-11T22:50:00Z",
    "versions": [
     {
      "n": 1,
@@ -19,6 +19,15 @@
      "notes": "Welcome to Glimmerwood, Nyx! Your fennec fox explores the dark woods: collect sticks to build a bridge, push the rock to open the gate, and find all 3 glow stones. Talk to Ollie the owl, Pip the hedgehog, Bun the rabbit and Rusty the fox for clues, then bring the light back to the Heart Tree to learn the dark secret. Next you could ask for a second part of the woods or a fox that can dig.",
      "rating": null,
      "built": "2026-12-11T21:45:00Z"
+    },
+    {
+     "n": 2,
+     "rid": "rmxjiqs4vgcvt1",
+     "file": "gmxjggq6q48mj1-v2.html",
+     "request": "Make it harder",
+     "notes": "Glimmerwood just got harder, Nyx! The dark woods now have shadow wisps that drift around and send your fox back if they touch you, plus a second, darker part of the woods called Shadow Hollow with more wisps and 3 sticks to find. Watch the wisps' paths and time your moves. Next you could ask for a fox that can dig or a boss at the Heart Tree.",
+     "rating": null,
+     "built": "2026-12-11T22:50:00Z"
     }
    ]
   }
@@ -38,6 +47,20 @@
    "sessions": 1,
    "device": "iPhone",
    "result": "built v1"
+  },
+  {
+   "at": "2026-12-11T22:50:00Z",
+   "sid": "6728349674218230899",
+   "kind": "change",
+   "game": "gmxjggq6q48mj1",
+   "base": "1",
+   "request": "Make it harder",
+   "rating": "",
+   "play_min": 2.7,
+   "app_min": 2.8,
+   "sessions": 0,
+   "device": "iPhone",
+   "result": "built v2"
   }
  ]
 }
