@@ -100,8 +100,13 @@ button:disabled{opacity:.45;cursor:default}
 body{padding-bottom:120px}
 @keyframes pl{0%,100%{box-shadow:0 0 0 0 #3fd0c9cc}50%{box-shadow:0 0 0 6px #3fd0c900}}
 .pulse{outline:3px solid var(--teal)!important;outline-offset:-2px;animation:pl 1.1s infinite}
+.ptr{position:absolute;z-index:7;pointer-events:none;width:44px;height:44px;margin-left:-22px;display:none;animation:bob .8s ease-in-out infinite alternate;filter:drop-shadow(0 2px 4px #000)}
+@keyframes bob{from{transform:translateY(-10px)}to{transform:translateY(0)}}
+.goal{margin-top:6px;padding:6px 8px;border-radius:8px;background:#f2c14e22;border:1px solid #f2c14e66;color:var(--ink);font-size:13px}
+.goal b{color:var(--gold)}
+.intro p{text-align:left}
 .help li{margin:6px 0;text-align:left}
-@media(prefers-reduced-motion:reduce){.toast{transition:none}.pulse{animation:none}}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}.pulse,.ptr{animation:none}}
 </style>
 </head>
 <body>
@@ -143,6 +148,7 @@ body{padding-bottom:120px}
 
 <div class="modal" id="modal"><div class="card" id="mcard"></div></div>
 <div class="toast" id="toast"></div>
+<svg class="ptr" id="ptr" viewBox="0 0 44 44" aria-hidden="true"><path d="M22 42 L6 22 H15 V2 H29 V22 H38 Z" fill="#f2c14e" stroke="#1e0d0a" stroke-width="2.5" stroke-linejoin="round"/></svg>
 <div class="coach"><div class="in"><p id="coachT"></p><button id="coachB" style="display:none">Got it</button><button id="helpB" aria-label="How to play">?</button></div><div class="in"><button class="skip" id="skipB">Skip tutorial</button></div></div>
 
 <script>
@@ -158,7 +164,13 @@ const prog=d=>Math.max(0,Math.min(1,Math.log10(Math.max(1,d))/Math.log10(MARS)))
 function renderTrack(){const b=S.best,pc=Math.round(prog(b)*100);
  const ticks=MS.filter(m=>m[0]>1&&m[0]<MARS).map(m=>`<div class="tick" style="left:${prog(m[0])*100}%" title="${m[1]}"></div>`).join('');
  const nxt=MS.find(m=>m[0]>b);
- $('track').innerHTML=`<div class="lbl"><span>Mission: <b>Earth to Mars</b></span><span>Test flights: <b>${S.launches}</b></span></div><div class="tbar"><div class="earth"></div><div class="fill" style="width:${pc}%"></div>${ticks}<div class="me" style="left:${pc}%"></div><div class="mars"></div></div><div class="lbl"><span>Best test: <b>${km(b)}</b> (${b>=MARS?'MARS REACHED!':pc+'% of the way'})</span><span>${nxt&&b<MARS?'Next: '+nxt[1].replace(/ \(.*/,''):''}</span></div>`}
+ $('track').innerHTML=`<div class="lbl"><span>Mission: <b>Earth to Mars</b></span><span>Test flights: <b>${S.launches}</b></span></div><div class="tbar"><div class="earth"></div><div class="fill" style="width:${pc}%"></div>${ticks}<div class="me" style="left:${pc}%"></div><div class="mars"></div></div><div class="lbl"><span>Best test: <b>${km(b)}</b> (${b>=MARS?'MARS REACHED!':pc+'% of the way'})</span><span></span></div><div class="goal">${goalText()}</div>`}
+function goalText(){if(S.tut<6&&!S.launches)return '<b>Goal:</b> follow the yellow arrow to build your first rocket and launch it.';
+ const nxt=MS.find(m=>m[0]>S.best);if(!nxt)return '<b>Goal:</b> you made it past Mars. Start a New program for Blueprints!';
+ if(S.dmg&&S.dmg.pad>=50)return '<b>Goal:</b> repair the launch pad, then fly again.';
+ const ks=['e','f','n'],lo=ks.reduce((a,k)=>(S.slots[k]||0)<(S.slots[a]||0)?k:a,'e'),t=(S.slots[lo]||0)+1;
+ const tip=fuelRatio()<1?'Merge a bigger <b>fuel tank</b> so your engine stops running dry':`Merge a <b>tier ${t} ${KINDS[lo].toLowerCase()}</b>`;
+ return `<b>Next goal:</b> reach <b>${nxt[1]}</b> (${km(nxt[0])}). ${tip} to fly farther.`}
 const fresh=()=>({scrap:20,buys:0,grid:Array(16).fill(null),slots:{e:1,f:1,n:1},up:{crane:0,pad:0,grade:0,auto:0},best:0,allBest:0,bp:0,launches:0,last:Date.now(),refuel:0,programs:0,tut:0,crew:{fuel:0,struct:0,pilot:0,rec:0},tips:{},dmg:{e:0,f:0,n:0,pad:0}});
 let S=fresh();
 try{const raw=localStorage.getItem(SAVE);if(raw)S=Object.assign(fresh(),JSON.parse(raw))}catch(e){}
@@ -265,8 +277,8 @@ function renderPanel(){const P=$('panel');
  if(tab==='shop')P.innerHTML=`<p class="note" style="margin-top:0">Store placeholders. Nothing is charged in the prototype.</p>`+[['Remove forced ads','Rewarded ads stay optional','$4.99'],['Starter crate','3 tier-4 parts + 2,000 scrap','$1.99'],['Mission pass','Free + premium reward track each season','$4.99/season'],['Piggy bank','Fills with scrap as you fly; open any time','$2.99']].map(s=>`<div class="up"><div><strong>${s[0]}</strong><p>${s[1]}</p></div><button data-shop="${s[0]}">${s[2]}</button></div>`).join('');
  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));hud()}
 
-function modal(html){$('mcard').innerHTML=html;$('modal').classList.add('show')}
-function closeM(){$('modal').classList.remove('show')}
+function modal(html){$('mcard').innerHTML=html;$('modal').classList.add('show');const P=$('ptr');if(P)P.style.display='none'}
+function closeM(){$('modal').classList.remove('show');if(typeof STEPS!=='undefined')setTimeout(placePtr,50)}
 function fakeAd(done){modal(`<h2>Rewarded ad</h2><p>A 15 to 30 second video ad plays here in the real game.</p><div class="big num" id="adc">3</div>`);let n=3;const h=setInterval(()=>{n--;const e=$('adc');if(e)e.textContent=n;if(n<=0){clearInterval(h);closeM();done()}},1000)}
 
 // canvas scene
@@ -384,7 +396,7 @@ $('panel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
  if(b.dataset.crew){const u=CREW.find(x=>x.id===b.dataset.crew),c=u.cost(S.crew[u.id]);if(S.scrap>=c){S.scrap-=c;S.crew[u.id]++;renderPanel();renderGrid();save()}else toast('Not enough scrap')}
  if(b.dataset.shop)toast('Store not connected in the prototype');
  if(b.id==='prest'){const g=prestigeGain();modal(`<h2>New program?</h2><p>You'll restart from the junkyard with <b>+${g} Blueprints</b> (+${g*10}% to everything, forever).</p><div class="col"><button class="go" id="py">Start new program</button><button id="pn">Not yet</button></div>`);
-  $('pn').onclick=closeM;$('py').onclick=()=>{const keep={bp:S.bp+g,allBest:Math.max(S.allBest,S.best),programs:S.programs+1,launches:S.launches,name:S.name,rival:S.rival,flights:S.flights,tut:S.tut,tips:S.tips};S=Object.assign(fresh(),keep);closeM();sel=null;renderGrid();renderPanel();save();toast('New program started. Blueprints applied.')}}});
+  $('pn').onclick=closeM;$('py').onclick=()=>{const keep={bp:S.bp+g,allBest:Math.max(S.allBest,S.best),programs:S.programs+1,launches:S.launches,name:S.name,rival:S.rival,flights:S.flights,tut:S.tut,tips:S.tips,seenIntro:1};S=Object.assign(fresh(),keep);closeM();sel=null;renderGrid();renderPanel();save();toast('New program started. Blueprints applied.')}}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 
 // offline earnings (capped at 2 hours)
@@ -420,11 +432,17 @@ function coach(){let txt,hl=null,btn=false;const T=$('coachT');
   if(flight){txt='Tap the sky when the <b>yellow needle</b> hits the <b>teal box</b>. Hold <b>◀ ▶</b> to turn the nose and dodge debris. Do not oversteer!';hl='#scene'}}
  else if(flight)txt='Tap the sky when the <b>yellow needle</b> hits the <b>teal box</b>. Hold <b>◀ ▶</b> to turn the nose and dodge debris. Do not oversteer!';
  else if(sel!==null)txt='Part picked up. Tap a <b>glowing</b> spot: matching part = merge, rocket slot = fit, empty square = move. Tap it again to put it down.';
- else txt='Tap a part to pick it up, merge matching parts, then launch. Tap <b>?</b> for help.';
+ else txt=goalText().replace('<b>Next goal:</b>','<b>Next:</b>');
  const key=txt+'|'+hl+'|'+btn;if(key===lastCoach)return;lastCoach=key;
  T.innerHTML=txt;$('coachB').style.display=btn?'':'none';$('skipB').parentNode.style.display=S.tut<STEPS.length?'':'none';
  document.querySelectorAll('.pulse').forEach(e=>e.classList.remove('pulse'));
- if(hl)document.querySelectorAll(hl).forEach(e=>e.classList.add('pulse'))}
+ if(hl)document.querySelectorAll(hl).forEach(e=>e.classList.add('pulse'));
+ const stepKey=S.tut+'|'+hl;if(stepKey!==coach.sk){coach.sk=stepKey;const t0=hl&&document.querySelector(hl);if(t0&&S.tut<STEPS.length&&!flight){const r=t0.getBoundingClientRect();if(r.top<60||r.bottom>innerHeight-140)t0.scrollIntoView({behavior:'smooth',block:'center'})}}
+ placePtr()}
+function placePtr(){const P=$('ptr');const t0=S.tut<STEPS.length&&!$('modal').classList.contains('show')&&document.querySelector('.pulse');
+ if(!t0||t0.id==='panel'||t0.id==='scene'){P.style.display='none';return}const r=t0.getBoundingClientRect();
+ P.style.display='block';P.style.left=(r.left+r.width/2+scrollX)+'px';P.style.top=(r.top+scrollY-46)+'px'}
+addEventListener('scroll',()=>{if(typeof STEPS!=='undefined')placePtr()},{passive:true});addEventListener('resize',()=>{if(typeof STEPS!=='undefined')placePtr()});
 function challenge(){const n=(S.name||'A friend').replace(/[^A-Za-z0-9 ]/g,'').trim()||'A friend';
  const url=location.origin+location.pathname+'#beat-'+Math.round(S.best)+'-'+encodeURIComponent(n);
  const msg=`${n} flew a scrap rocket ${km(S.best)} toward Mars. Can you beat it? ${url}`;
@@ -440,6 +458,7 @@ $('helpB').onclick=help;
 $('panel').addEventListener('change',e=>{if(e.target.id==='pname'){S.name=e.target.value.replace(/[^A-Za-z0-9 ]/g,'').slice(0,16);save()}});
 $('panel').addEventListener('click',e=>{if(e.target.id==='chal'){const i=$('pname');if(i&&i.value)S.name=i.value.replace(/[^A-Za-z0-9 ]/g,'').slice(0,16);if(!S.best){toast('Fly a test first, then challenge a friend');return}challenge()}});
 readChallenge();
+if(!S.seenIntro&&!S.launches&&!location.hash){setTimeout(()=>{if($('modal').classList.contains('show'))return;modal(`<div class="intro"><h2>Scrap Rocket</h2><p>Your mission: <b>build a rocket out of junk and fly it from Earth to Mars.</b></p><p>Your first test flights will fail. That's part of it. Every crash shows you what to fix, and every new record gets you closer to Mars.</p><p>Just follow the <b style="color:var(--gold)">yellow arrow</b> for the first minute.</p></div><div class="col"><button class="go" id="iGo">Start building</button></div>`);$('iGo').onclick=()=>{S.seenIntro=1;save();closeM();lastCoach='';coach.sk='';coach()}},250)}
 $('coachB').onclick=()=>{S.tut=STEPS.length;save();coach()};
 $('skipB').onclick=()=>{S.tut=STEPS.length;save();coach()};
 renderGrid();renderPanel();coach();
