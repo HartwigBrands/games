@@ -38,6 +38,12 @@
      "rating": null,
      "built": "2026-12-11T22:50:00Z"
     }
+   ],
+   "invites": [
+    {
+     "hash": "69e0e2ab18c932267ffcb2b663b170466b293eb7d274e9aa68f8b08b840726df",
+     "at": "2026-12-12T00:39:47Z"
+    }
    ]
   },
   {
@@ -195,5 +201,11 @@
    "result": "built v3 (from v2)"
   }
  ],
- "stars": 0
+ "stars": 0,
+ "hub": {
+  "gmxj8xztzp6mnm": {
+   "status": "pending",
+   "v": 3
+  }
+ }
 }
