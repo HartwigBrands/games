@@ -42,10 +42,31 @@
      "built": "2026-12-12T23:10:00Z"
     }
    ]
+  },
+  {
+   "id": "gmxl0hohh3v7rd",
+   "title": "Pocket Gridiron",
+   "about": "football like Retro Bowl",
+   "hero": "buncha football players",
+   "action": "play football",
+   "extra": "throw the football and get touchdowns, trades, free agency, coach signings",
+   "created": "2026-12-12T23:25:00Z",
+   "updated": "2026-12-12T23:25:00Z",
+   "versions": [
+    {
+     "n": 1,
+     "rid": "rmxl0hohhl613r",
+     "file": "gmxl0hohh3v7rd-v1.html",
+     "request": "build a carbon copy of Retro Bowl, the mobile game. throw the football and get touchdowns, trades, free agency, coach signings, etc.",
+     "notes": "Pocket Gridiron v1! It's our own football game (we can't copy other games, so this one is all yours): tap HIKE, pull back and let go to throw to your receivers, score touchdowns and kick field goals. Between games, sign free agents, make trades and hire coaches with your coins. Win 6 of 8 games to be champs! Next idea: ask for running plays or team colors.",
+     "rating": null,
+     "built": "2026-12-12T23:25:00Z"
+    }
+   ]
   }
  ],
  "failed": [],
- "stars": 10,
+ "stars": 15,
  "log": [
   {
    "at": "2026-12-12T22:55:00Z",
@@ -69,6 +90,13 @@
    "sid": "r1797115835716156",
    "kind": "boost",
    "result": "already built"
+  },
+  {
+   "at": "2026-12-12T23:25:00Z",
+   "sid": "r1797116042217414",
+   "kind": "new",
+   "game": "gmxl0hohh3v7rd",
+   "result": "built v1 (original, not a copy)"
   }
  ],
  "slots": 3
