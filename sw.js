@@ -7,7 +7,9 @@ self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.a
 self.addEventListener('fetch',e=>{const r=e.request,u=new URL(r.url);
   if(r.method!=='GET'||u.origin!==location.origin||u.pathname.endsWith('changes.json'))return;
   if(/\.(png|svg|webmanifest)$/.test(u.pathname)){
-    e.respondWith(caches.match(r).then(m=>m||fetch(r).then(res=>{const cp=res.clone();caches.open(C).then(c=>c.put(r,cp));return res})));return}
+    /* icons: show the saved copy fast, but always refresh it so new icons show up */
+    const net=fetch(r).then(res=>{if(res.ok){const cp=res.clone();caches.open(C).then(c=>c.put(r,cp))}return res});
+    e.respondWith(caches.match(r).then(m=>m||net));e.waitUntil(net.catch(()=>{}));return}
   e.respondWith(fetch(r).then(res=>{if(res.ok){const cp=res.clone();caches.open(C).then(c=>c.put(u.pathname==='/'||u.pathname.endsWith('/')?new Request(u.origin+u.pathname):r,cp))}return res})
     .catch(()=>caches.match(r,{ignoreSearch:true}).then(m=>m||caches.match(u.origin+u.pathname))))});
 
