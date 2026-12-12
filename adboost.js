@@ -1,12 +1,12 @@
 /* Boost meter: the shared rewarded-ad boost for HB idle games.
-   Include:  <script src="/adboost.js" data-key="SAVE_KEY" data-mount="ELEMENT_ID"></script>
+   Include:  <script src="/adboost.js" data-key="SAVE_KEY" data-mount="ELEMENT_ID or CSS selector" data-icon="⚡"></script>
    - One ⚡ button inside the mount element. Tap = watch one ad (simulated for now) = 2x earnings for 5 minutes.
    - Taps stack up to 60 minutes. The timer counts real time, shown on the button.
    - Games multiply their income by ADB.mult() (2 while the boost runs, else 1).
    Player-friendly: always optional, never forced, never interrupts play. */
 (function(){
   if(window.ADB)return;
-  var me=document.currentScript,KEY='adb:'+((me&&me.getAttribute('data-key'))||location.pathname),MOUNT=me&&me.getAttribute('data-mount');
+  var me=document.currentScript,KEY='adb:'+((me&&me.getAttribute('data-key'))||location.pathname),MOUNT=me&&me.getAttribute('data-mount'),ICON=(me&&me.getAttribute('data-icon'))||'⚡';
   var STEP=5*60*1000,CAP=60*60*1000,MULT=2;
   function end(){var v=+localStorage.getItem(KEY)||0;return v}
   function left(){return Math.max(0,end()-Date.now())}
@@ -25,11 +25,11 @@
   function mm(ms){var s=Math.ceil(ms/1000),m=Math.floor(s/60);return m+':'+String(s%60).padStart(2,'0')}
   function draw(){if(!box)return;var l=left(),full=l>CAP-STEP+1000;
     box.classList.toggle('on',l>0);
-    txt.innerHTML=l>0?'⚡ 2x earnings <b>'+mm(l)+'</b><small>'+(full?'Boost is full (1 hour max)':'Watch another for +5 min')+'</small>':'⚡ 2x earnings for 5 min<small>Watch a short ad. Stacks up to 1 hour.</small>';
-    bar.style.width=(l/CAP*100)+'%';btn.disabled=full;btn.textContent=l>0?'+5 min':'Boost'}
+    txt.innerHTML=l>0?ICON+' 2x earnings <b>'+mm(l)+'</b><small>'+(full?'Boost is full (1 hour max)':'Watch another for +5 min')+'</small>':ICON+' 2x earnings for 5 min<small>Watch a short ad. Stacks up to 1 hour.</small>';
+    bar.style.width=(l/CAP*100)+'%';btn.disabled=full;btn.textContent=l>0?'+5 min':'Watch ad'}
   function watch(){if(btn.disabled)return;var o=document.createElement('div');o.className='adb-ad';o.innerHTML='<div>Ad plays here<br><span id="adb-n">3</span></div>';document.body.appendChild(o);
     var n=3,iv=setInterval(function(){n--;var s=document.getElementById('adb-n');if(s)s.textContent=n;if(n<=0){clearInterval(iv);o.remove();add()}},1000)}
-  function mount(){var m=MOUNT&&document.getElementById(MOUNT);if(!m)return;
+  function mount(){var m=MOUNT&&(document.getElementById(MOUNT)||document.querySelector(MOUNT));if(!m)return;
     box=document.createElement('div');box.className='adb';
     box.innerHTML='<div style="flex:1"><div class="t"></div><div class="m"><i></i></div></div><button type="button"></button>';
     txt=box.querySelector('.t');bar=box.querySelector('.m i');btn=box.querySelector('button');

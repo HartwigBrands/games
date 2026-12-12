@@ -1,6 +1,14 @@
 {
-  "version": 1,
+  "version": 2,
   "log": [
+    {
+      "v": 2,
+      "title": "Boost meter",
+      "date": "2026-12-12",
+      "items": [
+        "⚡ New Boost bar under the play area: watch a short ad for 2x earnings for 5 minutes. Stack up to 1 hour. Always optional. (Gary's idea, from studying what makes idle games fun.)"
+      ]
+    },
     {
       "v": 1,
       "title": "Hollow Keepers is here",

@@ -1,6 +1,14 @@
 {
- "version": 15,
+ "version": 16,
  "log": [
+  {
+   "v": 16,
+   "title": "Boost meter",
+   "date": "2026-12-12",
+   "items": [
+    "⚡ New Boost bar under the launch scene: watch a short ad for 2x earnings for 5 minutes. Stack up to 1 hour. Always optional. (Gary's idea, from studying what makes idle games fun.)"
+   ]
+  },
   {
    "v": 15,
    "title": "My Hero + 2 new games",
