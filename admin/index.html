@@ -252,8 +252,9 @@ function renderApprovals(L){var dd=decided(),items=[],seen={};
     (d?'<span class="tag wait">'+esc(d)+' sent</span>':'<div><button class="act ok qa" data-r="'+esc(c.rid)+'" data-d="approve"'+(CODE_OK?'':' disabled')+'>Approve</button> <button class="act qa" data-r="'+esc(c.rid)+'" data-d="reject"'+(CODE_OK?'':' disabled')+'>Reject</button></div>')+'</div>'}).join('')||'<p class="dim" style="margin:0">No ideas waiting.</p>';
   document.querySelectorAll('#apList .qa').forEach(function(b){b.onclick=function(){if(!CODE_OK)return;var r=b.getAttribute('data-r'),dec=b.getAttribute('data-d');
     var f=new FormData(),v={q2_textbox0:'d'+Date.now().toString(36),q3_textbox1:$('who').value,q4_textbox2:dec,q6_textbox4:r,q8_textarea6:$('code').value.trim().toUpperCase(),q9_textarea7:dec==='approve'?'Approved':'Rejected',q16_textbox14:'admin app',q17_textbox15:'admin1'};
+    if(window.HBcollect)HBcollect.send('builder',v);else{
     f.append('formID',FB);f.append('simple_spc',FB+'-'+FB);Object.keys(v).forEach(function(k){f.append(k,v[k])});
-    var ok=false;try{ok=navigator.sendBeacon('https://submit.jotform.com/submit/'+FB,f)}catch(e){}if(!ok)fetch('https://submit.jotform.com/submit/'+FB,{method:'POST',body:f,mode:'no-cors'}).catch(function(){});
+    var ok=false;try{ok=navigator.sendBeacon('https://submit.jotform.com/submit/'+FB,f)}catch(e){}if(!ok)fetch('https://submit.jotform.com/submit/'+FB,{method:'POST',body:f,mode:'no-cors'}).catch(function(){})}
     var x=decided();x[r]=dec==='approve'?'Approval':'Rejection';ls('gb-decided',JSON.stringify(x));render()}})}
 
 /* --- loop --- */
@@ -300,4 +301,4 @@ document.addEventListener('click',function(ev){var a=ev.target.closest&&ev.targe
   .catch(function(){lastFire=0;toast('Couldn\'t reach the collector. Opening the chat instead.');window.open(a.href,'_blank','noopener')})});
 show(ls('hba-tab')||'live');
 pollSite().then(checkCode);tick();
-</script><script src="/updates.js" data-version="6"></script></body></html>
+</script><script src="/collect.js"></script><script src="/updates.js" data-version="7"></script></body></html>
