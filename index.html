@@ -10,7 +10,7 @@
 <div data-install-slot></div>
 <div id="newsAlert"></div>
 <h2>🎮 HB Games</h2><p>Made by the HB Games team.</p>
-<a class="g" href="/builder/"><img src="/builder/icon-180.png" alt=""><div><b>Game Spark</b><span>Tell it your game idea, play it, and make it better.</span></div></a>
+<a class="g" href="/builder/"><img src="/builder/icon-180.png" alt=""><div><b>Game Spark Builder</b><span>Type an idea, get a game. Play it and make it better.</span></div></a>
 <a class="g" href="/island-siege/"><img src="/island-siege/icon-180.png" alt=""><div><b>Island Siege 🆕</b><span>Team battle on floating islands. Guard your Core, break theirs. Play with friends!</span></div></a>
 <a class="g" href="/scrap-rocket/"><img src="/scrap-rocket/icon-180.png" alt=""><div><b>Scrap Rocket: Road to Mars</b><span>Merge junk into rocket parts and fly farther toward Mars.</span></div></a>
 <a class="g" href="/night-market/"><img src="/night-market/icon-180.png" alt=""><div><b>Night Market Tycoon</b><span>Run a street food market after dark.</span></div></a>
@@ -21,9 +21,9 @@
 <a class="g" href="/deep-root/"><img src="/deep-root/icon-180.png" alt=""><div><b>Deep Root</b><span>Grow one giant tree. Drag its roots down to find treasure.</span></div></a>
 <a class="g" href="/pup-haven/"><img src="/pup-haven/icon-180.png" alt=""><div><b>Pup Haven</b><span>Rescue super cute puppies, dress them up and win puppy contests.</span></div></a>
 <a class="g" href="/lighthouse/"><img src="/lighthouse/icon-180.png" alt=""><div><b>Lighthouse Keeper</b><span>Guide ships through a stormy coast.</span></div></a>
-<h2>🌟 Made by players</h2><p>Built by players in Game Spark and checked by Gary and Erik. Each one shows the player who started it.</p>
+<h2>🌟 Made by players</h2><p>Built by players in Game Spark Builder and checked by Gary and Erik. Each one shows the player who started it.</p>
 <div id="pmList"></div><a class="all" href="/builder/hub/">🏆 Top Games: see all player games ›</a>
-<p>🎮 <b>HB Boost:</b> every HB game you play makes the others pay more. Sign in once with your Game Spark name and code and it follows you.</p>
+<p>🎮 <b>HB Boost:</b> every HB game you play makes the others pay more. Sign in once with your Game Spark Builder name and code and it follows you.</p>
 <p>Installing HB Games puts one icon on your phone that opens all the games. Each game can also be installed on its own from inside the game. <a class="fb" href="/feedback/?game=hub">Send feedback</a> · <a class="fb" href="/privacy/">Privacy</a></p>
 </main><script>
 (function(){var L=document.getElementById('pmList');
@@ -32,7 +32,7 @@
     for(var y=0;y<8;y++)for(var k=0;k<4;k++){h=(h*1103515245+12345)|0;if((h>>>16)&1){x.fillRect(k,y,1,1);x.fillRect(7-k,y,1,1)}}}
   fetch('/builder/hub/hub.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){
     var gs=(d.games||[]).slice().sort(function(a,b){return(b.score||0)-(a.score||0)}).slice(0,5);
-    if(!gs.length){L.innerHTML='<p style="font-size:14px">None yet. Make one in Game Spark and tap 🌟 Share!</p>';return}
+    if(!gs.length){L.innerHTML='<p style="font-size:14px">None yet. Make one in Game Spark Builder and tap 🌟 Share!</p>';return}
     gs.forEach(function(g){var a=document.createElement('a');a.className='g pm';a.href='/builder/hub/#'+encodeURIComponent(g.hid);
       a.innerHTML='<canvas class="px" width="8" height="8"></canvas><div><span class="tag">PLAYER-MADE</span><b>'+esc(g.title)+'</b><span>Started by '+esc(g.by)+(g.collab&&g.collab.length?' · with '+esc(g.collab.join(', ')):'')+'</span></div>';
       icon(a.querySelector('canvas'),g.game||g.hid);L.appendChild(a)})}).catch(function(){L.innerHTML=''})})();

@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
-<title>Game Spark</title><meta name="robots" content="noindex">
+<title>Game Spark Builder</title><meta name="robots" content="noindex">
 <meta name="theme-color" content="#0c0807">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Game Spark"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Spark Builder"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="favicon-48.png" sizes="48x48"><link rel="icon" href="icon-192.png" sizes="192x192">
 <style>
 :root{--bg:#0c0807;--panel:#1b1210;--line:#3d2820;--txt:#f6e8da;--dim:#b89a86;--acc:#7dff9b;--acc2:#ffd166;--bad:#ff6b81;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
@@ -94,7 +94,7 @@ textarea:focus,input:focus{border-color:var(--acc)}
 .shop i{display:inline-block;animation:hammer .6s ease-in-out infinite;font-style:normal}@keyframes hammer{50%{transform:rotate(-30deg)}}
 #party{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:#000b;padding:20px}#party.on{display:flex}
 
-/* v21 Game Spark: an idea starts as a tiny spark and grows (Gary) */
+/* v21 Game Spark Builder: an idea starts as a tiny spark and grows (Gary) */
 .spk{display:block;margin:0 auto;overflow:visible}
 .spk .core{transform-origin:50% 50%;transform-box:fill-box}
 .spkGrow .core{animation:spGrow 2.6s cubic-bezier(.3,1.4,.5,1) both,spIdle 2.4s ease-in-out 2.6s infinite}
@@ -110,7 +110,9 @@ textarea:focus,input:focus{border-color:var(--acc)}
 .spkPop .core{animation:spGrow 1.2s cubic-bezier(.3,1.5,.5,1) both,spIdle 2.4s ease-in-out 1.2s infinite}
 .spkPop .glo{animation:spGlo 1.2s ease-out both,spPulse 2.4s ease-in-out 1.2s infinite}
 #bwrap{position:relative;width:192px;margin:0 auto}#bwrap .spk{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none}
-@media (prefers-reduced-motion:reduce){.spk .core,.spk .glo{animation:none!important}}
+.spk .ray{stroke-dasharray:28 100;animation:spRay 1.4s linear infinite}
+@keyframes spRay{0%{stroke-dashoffset:28;opacity:0}15%{opacity:1}100%{stroke-dashoffset:-90;opacity:0}}
+@media (prefers-reduced-motion:reduce){.spk .core,.spk .glo,.spk .ray{animation:none!important}}
 #confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:61}
 .pcard{position:relative;z-index:62;background:#170f0c;border:2px solid var(--acc);border-radius:18px;padding:20px;max-width:360px;width:100%;text-align:center;animation:pop2 .5s cubic-bezier(.2,1.6,.4,1)}
 @keyframes pop2{from{transform:scale(.6);opacity:0}}
@@ -228,7 +230,7 @@ textarea:focus,input:focus{border-color:var(--acc)}
       <button class="btn ghost" id="slotBtn" style="width:100%;margin-bottom:10px"></button>
       <button class="btn ghost" id="hubBtn" style="width:100%;margin-bottom:18px">🌟 Player Games hub &amp; Top Games</button>
       <h2>Ideas</h2>
-      <button class="btn ghost" id="sugBtn" style="width:100%;margin-bottom:16px">💡 Idea to make Game Spark better</button>
+      <button class="btn ghost" id="sugBtn" style="width:100%;margin-bottom:16px">💡 Idea to make Game Spark Builder better</button>
       <div data-install-slot></div>
     </div>
   </div>
@@ -282,7 +284,7 @@ textarea:focus,input:focus{border-color:var(--acc)}
 <div id="adBox"><div class="adin"><div class="adtag">AD</div><div class="adart">🎮✨</div><b>Your ad could be here!</b><span>(This is a pretend ad for testing.)</span><div class="adbar"><i id="adFill"></i></div><div id="adLeft">15</div><button class="btn ghost sm" id="adNo">✕ No thanks</button></div></div>
 
 <div class="sheet" id="sugSheet"><div class="in">
-  <h3>💡 An idea for Game Spark</h3>
+  <h3>💡 An idea for Game Spark Builder</h3>
   <p class="sub" style="margin-bottom:10px">For the app, not your game.</p>
   <div class="row" id="sugRow" style="margin-bottom:10px"><textarea id="sug" maxlength="600" style="min-height:80px" placeholder="Type or 🎤 say it"></textarea></div>
   <div class="row"><button class="btn ghost" id="sugCancel">Cancel</button><button class="btn" id="sugGo" style="flex:1">Send my idea ▸</button></div>
@@ -303,16 +305,16 @@ textarea:focus,input:focus{border-color:var(--acc)}
 
 <script>
 'use strict';
-/* Game Spark, free version.
+/* Game Spark Builder, free version.
    - Sign in = nickname + 4-digit code. They're hashed into a private folder name, so the same
      nickname + code opens the same games on any phone. Nothing is stored on a server about the player.
-   - Ideas and change requests go to the "Game Spark Requests" Jotform form.
+   - Ideas and change requests go to the "Game Spark Builder Requests" Jotform form.
    - Claude checks that form on a schedule, builds each version, and publishes it to
      /builder/games/<folder>/ on this site. The app watches that folder and shows "ready" when it lands.
    - Each request carries how long the player spent in the app since the last request. */
 var FORM='263445001970048';
 var F={rid:'q2_textbox0',folder:'q19_playerFolder',nick:'q3_textbox1',kind:'q4_textbox2',game:'q5_textbox3',base:'q6_textbox4',about:'q7_textarea5',extra:'q8_textarea6',request:'q9_textarea7',hero:'q10_textbox8',action:'q11_textbox9',rating:'q12_textbox10',play:'q13_textbox11',app:'q14_textbox12',sessions:'q15_textbox13',device:'q16_textbox14',ver:'q17_textbox15'};
-var APP_VER='21', DAILY=10;
+var APP_VER='22', DAILY=10;
 var $=function(id){return document.getElementById(id)};
 var store={get:function(k){try{return JSON.parse(localStorage.getItem('gb-'+k))}catch(e){return null}},set:function(k,v){try{localStorage.setItem('gb-'+k,JSON.stringify(v))}catch(e){}},del:function(k){try{localStorage.removeItem('gb-'+k)}catch(e){}}};
 var ua=navigator.userAgent, DEVICE=/Android/i.test(ua)?'Android':/iPhone|iPod/i.test(ua)?'iPhone':(/iPad/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1))?'iPad':/Mobi/i.test(ua)?'Other phone':'Computer';
@@ -438,16 +440,17 @@ function type(el,text,speed){return new Promise(function(res){var i=0;el.innerHT
   (function step(){span.textContent=text.slice(0,++i);if(i<text.length)setTimeout(step,speed||45);else res()})()})}
 
 // ---------- welcome ----------
-function sparkSVG(sz,cls){var id='sg'+Math.random().toString(36).slice(2,7);
-  return '<svg class="spk '+cls+'" width="'+sz+'" height="'+sz+'" viewBox="0 0 200 200" aria-hidden="true"><defs><radialGradient id="'+id+'" cx="45%" cy="35%" r="70%"><stop offset="0" stop-color="#fffbe0"/><stop offset=".4" stop-color="#ffe066"/><stop offset=".85" stop-color="#ffab2e"/><stop offset="1" stop-color="#ff7a1a"/></radialGradient></defs>'+
-  '<circle class="glo" cx="100" cy="100" r="70" fill="#ffcf4a" opacity=".5" style="filter:blur(14px)"/>'+
-  '<g class="core"><path d="M100 10C106 70 120 86 190 100C120 114 106 130 100 190C94 130 80 114 10 100C80 86 94 70 100 10Z" fill="url(#'+id+')" stroke="#fff3b0" stroke-width="3" stroke-linejoin="round"/>'+
-  '<g fill="none" stroke="#5a2a10" stroke-width="6" stroke-linecap="round"><path d="M80 98q7-10 14 0"/><path d="M106 98q7-10 14 0"/><path d="M90 110q10 8 20 0"/></g><ellipse cx="74" cy="110" rx="6" ry="3.5" fill="#ff5f9e" opacity=".7"/><ellipse cx="126" cy="110" rx="6" ry="3.5" fill="#ff5f9e" opacity=".7"/></g></svg>'}
+// v22: a real spark (glowing ember with flying sparks) that grows, not a star (Gary)
+function sparkSVG(sz,cls){var id='sg'+Math.random().toString(36).slice(2,7),r='',cols=['#fff6d0','#ffd23a','#ff9a2a'],n=18;
+  for(var i=0;i<n;i++){var a=i/n*6.283+(Math.sin(i*7.3)*.2),L=55+((i*37)%30),bd=Math.sin(i*3.1)*.3,x1=100+Math.cos(a)*14,y1=100+Math.sin(a)*14,mx=100+Math.cos(a+bd)*L*.6,my=100+Math.sin(a+bd)*L*.6,x2=100+Math.cos(a)*L,y2=100+Math.sin(a)*L;
+    r+='<path class="ray" style="animation-delay:'+(-(i*0.23)%1.4).toFixed(2)+'s" d="M'+x1.toFixed(1)+' '+y1.toFixed(1)+'Q'+mx.toFixed(1)+' '+my.toFixed(1)+' '+x2.toFixed(1)+' '+y2.toFixed(1)+'" stroke="'+cols[i%3]+'" stroke-width="'+(2.2+(i%3)*.6)+'" stroke-linecap="round" fill="none" pathLength="100"/>'}
+  return '<svg class="spk '+cls+'" width="'+sz+'" height="'+sz+'" viewBox="0 0 200 200" aria-hidden="true"><defs><radialGradient id="'+id+'"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#fff4c0"/><stop offset=".7" stop-color="#ffc83a"/><stop offset="1" stop-color="#ff8a1a"/></radialGradient><radialGradient id="'+id+'g"><stop offset="0" stop-color="#ffd25a" stop-opacity=".8"/><stop offset=".45" stop-color="#ff8a2a" stop-opacity=".25"/><stop offset="1" stop-color="#ff6a1a" stop-opacity="0"/></radialGradient></defs>'+
+  '<circle class="glo" cx="100" cy="100" r="60" fill="url(#'+id+'g)"/><g class="core"><g class="rays">'+r+'</g><circle cx="100" cy="100" r="15" fill="url(#'+id+')"/></g></svg>'}
 function welcome(){
   show('welcome');var back=!!S.me;$('wspark').innerHTML=sparkSVG(150,'spkGrow');
-  type($('hello'),back?'Hi '+S.me.nickname+', welcome back to Game Spark ✨':'Hi, welcome to Game Spark ✨',55).then(function(){
+  type($('hello'),back?'Hi '+S.me.nickname+', welcome back to Game Spark Builder ✨':'Hi, welcome to Game Spark Builder ✨',55).then(function(){
     var c=$('hello').querySelector('.cur');if(c)c.remove();
-    return type($('hello2'),back?'Your games are waiting.':'Your idea. Your game.',30)}).then(function(){$('goBtn').classList.add('show')});
+    return type($('hello2'),back?'Your games are waiting.':'Type an idea, get a game.',30)}).then(function(){$('goBtn').classList.add('show')});
   $('goBtn').textContent=back?'Go to my games ▸':'✨ I\'m new, let\'s build ▸';
   $('goBtn').onclick=function(){if(back)loadHome();else signIn(false)};
   var hb=$('haveBtn');hb.style.opacity=0;hb.style.display=back?'none':'';setTimeout(function(){hb.style.opacity=1},2600);
@@ -777,13 +780,13 @@ $('helpPlay').onclick=function(){tut('play')};
 (function(){var t0=Date.now(),hid=0;
   function beat(){try{if(document.hidden||!S.me||!window.HBcollect||!HBcollect.usesSheet||!HBcollect.usesSheet('live'))return;
     var on=document.querySelector('.scr.on'),pl=on&&on.id==='play'&&S.game;
-    HBcollect.send('live',{q2:S.me.folder,q3:S.me.nickname,q4:pl?S.game.id:'builder',q5:pl?S.game.title:'Game Spark',q6:pl&&S.ver?String(S.ver.n):APP_VER,q7:on?on.id:'',q8:DEVICE,q9:((Date.now()-t0)/60000).toFixed(1)})}catch(e){}}
+    HBcollect.send('live',{q2:S.me.folder,q3:S.me.nickname,q4:pl?S.game.id:'builder',q5:pl?S.game.title:'Game Spark Builder',q6:pl&&S.ver?String(S.ver.n):APP_VER,q7:on?on.id:'',q8:DEVICE,q9:((Date.now()-t0)/60000).toFixed(1)})}catch(e){}}
   document.addEventListener('visibilitychange',function(){if(document.hidden)hid=Date.now();else{if(hid&&Date.now()-hid>30*60000)t0=Date.now();beat()}});
   setTimeout(beat,5000);setInterval(beat,60000)})();
 </script>
 <script src="/collect.js"></script>
 <script src="/alerts.js"></script>
-<script src="/updates.js" data-version="21"></script>
+<script src="/updates.js" data-version="22"></script>
 <script src="/hb.js" data-button="off"></script><script>HB.tiles(document.getElementById('hbTiles'))</script>
-<script src="/install.js" data-name="Game Spark"></script>
+<script src="/install.js" data-name="Game Spark Builder"></script>
 </body></html>

@@ -97,6 +97,18 @@
    "decided_by": "Gary (in chat)",
    "done": "2026-12-12T04:25:00Z",
    "note": "App v21; /builder/ path and saved data unchanged"
+  },
+  {
+   "rid": "gary-20261212-sparkbuilder",
+   "by": "Gary",
+   "area": "app",
+   "title": "Game Spark Builder",
+   "request": "Rename to Game Spark Builder, add a tagline, make the spark a real spark not a star",
+   "at": "2026-12-12T14:49:00Z",
+   "status": "done",
+   "decided_by": "Gary (in chat)",
+   "done": "2026-12-12T15:00:00Z",
+   "notes": "App v22: name, tagline 'Type an idea, get a game', ember spark icon + animations"
   }
  ]
 }
