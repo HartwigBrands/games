@@ -37,6 +37,15 @@
      "notes": "Lucky Spin v3 is a full rebuild, GMONEY, with sharp, glossy graphics. Roll two 3D dice with a x1 to x10 multiplier (hold ROLL for auto) and hop your piggy around a 24-tile board. Land on streets for coins, crack vaults in Vault Raid, spin 3-reel Lucky Slots, flip Mystery cards and dodge the bandit fee with shields. Build 5 landmarks in each city to move on through 4 cities. You also get Lucky Points milestones, dice that refill over time, and a free gift. It's all our own design, not a copy of any store game. Next you could ask for daily missions or a friends leaderboard.",
      "rating": null,
      "built": "2026-12-11T23:30:00Z"
+    },
+    {
+     "n": 4,
+     "rid": "rmxkpr6y40md27",
+     "file": "gmxj89x4693a8q-v4.html",
+     "request": "✨ Shinier: same game, better graphics, effects and animation",
+     "notes": "Lucky Spin v4 is shinier, GMONEY! Glowing sunburst, glossy tiles with a shine, clouds and birds over your city, a sparkly token trail and a felt dice table. Same game, same rules. Next idea: ask for a new city or a bonus wheel!",
+     "rating": "",
+     "built": "2026-12-12T18:05:00Z"
     }
    ]
   }
@@ -98,6 +107,21 @@
    "sessions": 1,
    "device": "Android",
    "result": "built v3"
+  },
+  {
+   "at": "2026-12-12T18:05:00Z",
+   "sid": "r1797098010655078",
+   "kind": "change",
+   "game": "gmxj89x4693a8q",
+   "base": "3",
+   "request": "✨ Shinier: same game, better graphics, effects and animation",
+   "rating": "",
+   "play_min": 2.3,
+   "app_min": 12.1,
+   "sessions": 2,
+   "device": "Android",
+   "result": "built v4"
   }
- ]
+ ],
+ "stars": 5
 }
