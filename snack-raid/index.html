@@ -111,7 +111,7 @@ let tt=0;function toast(t,ms){const e=$('toast');e.textContent=t;e.classList.add
 
 // ---------- numbers ----------
 const secretMult=()=>1+0.15*Object.keys(S.secrets).length;
-const mult=()=>(1+0.25*S.stars)*secretMult()*(1+0.25*S.nose)*(Date.now()<S.rushEnd?2:1);
+const mult=()=>(1+0.25*S.stars)*secretMult()*(1+0.25*S.nose)*(Date.now()<S.rushEnd?2:1)*(window.HB?HB.boost():1);
 const snackVal=()=>Math.pow(4,S.camp)*mult();
 const cap=()=>3+S.belly;
 const budRate=()=>S.bud*0.35*Math.pow(4,S.camp)*mult();
@@ -337,6 +337,6 @@ setInterval(save,10000);document.addEventListener('visibilitychange',()=>{if(doc
 fit();hud();requestAnimationFrame(loop);
 </script>
 <a href="/feedback/?game=snack-raid" style="position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:40;font:600 13px system-ui,sans-serif;color:#fff;background:#1f3a4d;border:1px solid #ffb347;border-radius:20px;padding:10px 14px;text-decoration:none;box-shadow:0 2px 8px #0006">Send feedback</a>
-<script src="../updates.js" data-version="1" data-save="sraid-save-v1"></script><script src="../track.js"></script><script src="/install.js" data-name="Snack Raid"></script><script src="/fullscreen.js" data-orient="portrait"></script>
+<script src="../updates.js" data-version="2" data-save="sraid-save-v1"></script><script src="../track.js"></script><script src="/install.js" data-name="Snack Raid"></script><script src="/fullscreen.js" data-orient="portrait"></script><script src="/hb.js"></script>
 </body>
 </html>
