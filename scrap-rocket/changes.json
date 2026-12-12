@@ -1,6 +1,16 @@
 {
- "version": 20,
+ "version": 21,
  "log": [
+  {
+   "v": 21,
+   "title": "Booster you can see",
+   "date": "2026-12-12",
+   "items": [
+    "Gary said the bar at the bottom of a launch was confusing and vanished too fast. It now says what to do (tap in the gold zone for a boost), freezes where you tapped, and shows your result for 2 seconds: PERFECT, GOOD or MISS, and how much farther it sends you.",
+    "Gary also asked for the flight to feel real. The rocket blasts off fast with big flames, the flames shrink as the fuel burns, and when the fuel is gone it coasts to its peak, tips over and falls back to the ground.",
+    "A good boost now kicks the flames up with a shake, so you can see it working."
+   ]
+  },
   {
    "v": 20,
    "title": "Real sounds",
