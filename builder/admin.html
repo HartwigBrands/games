@@ -98,7 +98,7 @@ $('aSetBtn').onclick=function(){var c=code(),w=$('aWho').value;if(!/^[A-Z0-9]{6,
   sha('hb-team:'+c).then(function(h){post({rid:'t'+Date.now().toString(36),nick:w,kind:'teamset',extra:h,request:'Set team code',device:'dashboard',ver:'dash3'});
     var ls=localSet();ls[w]=h;try{localStorage.setItem('gb-teamset',JSON.stringify(ls));localStorage.setItem('gb-teamcode',c)}catch(e){}
     $('aMsg').textContent='Team code set for '+w+'. It goes live on the next builder run.';checkCode()})};
-function post(v){var f=new FormData();f.append('formID',FORM);f.append('simple_spc',FORM+'-'+FORM);Object.keys(v).forEach(function(k){if(AF[k])f.append(AF[k],v[k])});var ok=false;try{ok=navigator.sendBeacon('https://submit.jotform.com/submit/'+FORM,f)}catch(e){}if(!ok){try{fetch('https://submit.jotform.com/submit/'+FORM,{method:'POST',body:f,mode:'no-cors',keepalive:true})}catch(e){}}}
+function post(v){if(window.HBcollect&&HBcollect.usesSheet&&HBcollect.usesSheet('builder')){var o={};Object.keys(v).forEach(function(k){if(AF[k])o[AF[k]]=v[k]});HBcollect.send('builder',o);return}var f=new FormData();f.append('formID',FORM);f.append('simple_spc',FORM+'-'+FORM);Object.keys(v).forEach(function(k){if(AF[k])f.append(AF[k],v[k])});var ok=false;try{ok=navigator.sendBeacon('https://submit.jotform.com/submit/'+FORM,f)}catch(e){}if(!ok){try{fetch('https://submit.jotform.com/submit/'+FORM,{method:'POST',body:f,mode:'no-cors',keepalive:true})}catch(e){}}}
 var APPCH=[];
 function mine(){try{return JSON.parse(localStorage.getItem('gb-appreq')||'[]')}catch(e){return[]}}
 try{var w=localStorage.getItem('gb-appwho');if(w)$('aWho').value=w}catch(e){}
@@ -129,4 +129,4 @@ function renderQueue(){var dd=decided(),q=APPCH.filter(function(c){return c.stat
 function loadApp(){j('app-changes.json').then(function(d){APPCH=(d&&d.changes)||[];renderApp();renderQueue()}).catch(function(){renderApp();renderQueue()})}
 $('mClose').onclick=function(){$('modal').classList.remove('on');$('mFrame').srcdoc=''};
 load();loadApp();setInterval(function(){if(!document.hidden){load();loadApp()}},60000);
-</script><script src="mic.js?v=7"></script><script>if(window.addMic)$('aRow').appendChild(addMic($('aReq'),{label:true}))</script></body></html>
+</script><script src="/collect.js"></script><script src="mic.js?v=7"></script><script>if(window.addMic)$('aRow').appendChild(addMic($('aReq'),{label:true}))</script></body></html>

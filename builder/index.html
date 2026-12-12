@@ -340,6 +340,7 @@ function send(kind,fields){
   var f=new FormData(),u=takeUsage();f.append('formID',FORM);f.append('simple_spc',FORM+'-'+FORM);
   var id=rid('r'),all=Object.assign({rid:id,folder:S.me.folder,nick:S.me.nickname,kind:kind,device:DEVICE,ver:APP_VER,play:u.play,app:u.app,sessions:u.sessions},fields);
   Object.keys(all).forEach(function(k){if(F[k])f.append(F[k],all[k]==null?'':String(all[k]))});
+  if(window.HBcollect&&HBcollect.usesSheet&&HBcollect.usesSheet('builder')){var o={};Object.keys(all).forEach(function(k){if(F[k])o[F[k]]=all[k]});HBcollect.send('builder',o);return id}
   var ok=false;try{ok=navigator.sendBeacon('https://submit.jotform.com/submit/'+FORM,f)}catch(e){}
   if(!ok){try{fetch('https://submit.jotform.com/submit/'+FORM,{method:'POST',body:f,mode:'no-cors',keepalive:true})}catch(e){}}
   return id;
