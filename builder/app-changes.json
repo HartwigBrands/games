@@ -109,6 +109,16 @@
    "decided_by": "Gary (in chat)",
    "done": "2026-12-12T15:00:00Z",
    "notes": "App v22: name, tagline 'Type an idea, get a game', ember spark icon + animations"
+  },
+  {
+   "rid": "gary-20261212-gameicons",
+   "by": "Gary",
+   "area": "app",
+   "title": "Game icon picker",
+   "request": "Give players game icon options so their game icons look unique and their own",
+   "status": "built",
+   "at": "2026-12-12T21:00:00Z",
+   "v": 25
   }
  ]
 }

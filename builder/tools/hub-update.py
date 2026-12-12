@@ -32,6 +32,8 @@ for g in hub['games']:
 order = sorted(hub['games'], key=lambda g: (-g['score'], -g['secs']))
 for i, g in enumerate(order):
     p = f"{B}/games/{g['folder']}/index.json"; d = json.load(open(p))
+    gm = next((x for x in d.get('games', []) if (x.get('id') or x.get('game')) == g['game']), {})
+    if gm.get('icon'): g['icon'] = gm['icon']  # player's chosen game icon (app v25)
     d.setdefault('hub', {}).setdefault(g['game'], {}).update({'status': 'live', 'v': g['v'], 'rank': i + 1, 'pick': bool(g.get('pick'))})
     json.dump(d, open(p, 'w'), indent=1, ensure_ascii=False)
 json.dump(hub, open(f'{B}/hub/hub.json', 'w'), indent=1, ensure_ascii=False)
