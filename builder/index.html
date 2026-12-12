@@ -106,6 +106,7 @@ textarea:focus,input:focus{border-color:var(--acc)}
 #play{background:#000}
 #frameWrap{flex:1;position:relative;background:#000}
 #game{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
+#fsTap{position:absolute;inset:0;z-index:5;display:none;align-items:flex-end;justify-content:center;padding-bottom:18%;background:rgba(0,0,0,.25)}#fsTap.on{display:flex}#fsTap span{background:rgba(0,0,0,.7);color:#fff;font:700 18px system-ui,sans-serif;padding:12px 18px;border-radius:14px;animation:fsp 1.2s ease-in-out infinite alternate}@keyframes fsp{from{transform:scale(1)}to{transform:scale(1.06)}}
 .bar{display:flex;gap:10px;align-items:center;padding:10px 12px;border-top:1px solid var(--line);background:#140d0b}
 .bar .btn{flex:1}
 .notes{display:none;padding:8px 12px 0;background:#140d0b;border-top:1px solid var(--line)}.notes.on{display:block}.notes textarea{width:100%;min-height:54px}
@@ -224,7 +225,7 @@ textarea:focus,input:focus{border-color:var(--acc)}
 
 <section id="play" class="scr">
   <div class="top"><button class="icon" id="homeBtn" aria-label="My games">←</button><h1 id="ptitle">Game</h1><button class="help" id="helpPlay" aria-label="Show me how">?</button><button class="v" id="verBtn">v1</button><button class="icon" id="fsBtn" aria-label="Full screen">⛶</button></div>
-  <div id="frameWrap"><iframe id="game" sandbox="allow-scripts" title="Your game"></iframe><div id="crash"></div><div class="shop" id="shop"></div><button id="fsOut" aria-label="Show buttons">⋯</button></div>
+  <div id="frameWrap"><iframe id="game" sandbox="allow-scripts" title="Your game"></iframe><div id="crash"></div><div class="shop" id="shop"></div><button id="fsOut" aria-label="Show buttons">⋯</button><div id="fsTap"><span>👆 Tap to play full screen</span></div></div>
   <div class="notes" id="notesBox"><div class="row" id="notesRow"><textarea id="notes" maxlength="800" rows="2" placeholder="Ideas while you play ✏️"></textarea></div></div>
   <div class="bar"><button class="btn ghost" id="notesBtn" style="flex:0 0 auto;padding:14px 12px">📝<span id="ncount"></span></button><button class="btn" id="betterBtn">🛠 Make it better</button><div class="left" id="pleft"></div></div>
 </section>
@@ -282,7 +283,7 @@ textarea:focus,input:focus{border-color:var(--acc)}
    - Each request carries how long the player spent in the app since the last request. */
 var FORM='263445001970048';
 var F={rid:'q2_textbox0',folder:'q19_playerFolder',nick:'q3_textbox1',kind:'q4_textbox2',game:'q5_textbox3',base:'q6_textbox4',about:'q7_textarea5',extra:'q8_textarea6',request:'q9_textarea7',hero:'q10_textbox8',action:'q11_textbox9',rating:'q12_textbox10',play:'q13_textbox11',app:'q14_textbox12',sessions:'q15_textbox13',device:'q16_textbox14',ver:'q17_textbox15'};
-var APP_VER='14', DAILY=10;
+var APP_VER='15', DAILY=10;
 var $=function(id){return document.getElementById(id)};
 var store={get:function(k){try{return JSON.parse(localStorage.getItem('gb-'+k))}catch(e){return null}},set:function(k,v){try{localStorage.setItem('gb-'+k,JSON.stringify(v))}catch(e){}},del:function(k){try{localStorage.removeItem('gb-'+k)}catch(e){}}};
 var ua=navigator.userAgent, DEVICE=/Android/i.test(ua)?'Android':/iPhone|iPod/i.test(ua)?'iPhone':(/iPad/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1))?'iPad':/Mobi/i.test(ua)?'Other phone':'Computer';
@@ -549,7 +550,7 @@ function playVersion(v,fresh){
   $('game').srcdoc='<body style="background:#000"></body>';
   fetch('games/'+(S.game._owner||S.me.folder)+'/'+v.file+'?_='+(v.built||''),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(html){
     if(S.ver===v){$('game').srcdoc=wrap(html);setTimeout(function(){try{$('game').focus()}catch(e){}},300)}}).catch(function(){toast('Couldn\'t load that version. Check your internet.')});
-  var phone=matchMedia('(pointer:coarse)').matches;if(phone&&store.get(tutKey('play'))&&store.get('fs')!==0)fsSet(true,1);else $('play').classList.remove('full');
+  var phone=matchMedia('(pointer:coarse)').matches;if(phone&&store.get(tutKey('play'))&&store.get('fs')!==0)fsSet(true,1);else{$('play').classList.remove('full');fsTapCheck()}
   setTimeout(shopNote,1200);
   if(fresh&&v.notes)setTimeout(function(){toast(v.notes.length>160?v.notes.slice(0,157)+'…':v.notes)},400);
 }
@@ -558,13 +559,22 @@ window.addEventListener('message',function(e){
   S.crashMsg=String(e.data.gbError).slice(0,200);$('crash').textContent='Your game hit a bug: '+S.crashMsg+'. Tap Make it better and ask me to fix it.';$('crash').style.display='block';
 });
 $('homeBtn').onclick=function(){$('game').srcdoc='';fsSet(false,1);loadHome()};
+// v15: real full screen on phones. Browsers only allow it right after a tap, and taps inside the game don't reach the app,
+// so when full screen is wanted but not on yet, a see-through layer catches the first tap and turns it on.
+function fsApi(){var el=document.documentElement;return el.requestFullscreen||el.webkitRequestFullscreen}
+function isFs(){return !!(document.fullscreenElement||document.webkitFullscreenElement)}
+function goFs(){var el=document.documentElement,r=fsApi();if(!r||isFs())return;try{var q=r.call(el,{navigationUI:'hide'});if(q&&q.catch)q.catch(function(){})}catch(e){}}
+function fsTapCheck(){var want=$('play').classList.contains('full')&&fsApi()&&!isFs()&&matchMedia('(pointer:coarse)').matches;$('fsTap').classList.toggle('on',!!want)}
+$('fsTap').addEventListener('pointerdown',function(e){e.preventDefault();goFs();$('fsTap').classList.remove('on');setTimeout(function(){try{$('game').focus()}catch(_){}},250)});
+document.addEventListener('fullscreenchange',function(){setTimeout(fsTapCheck,50)});
 // full screen play (Gary 2026-12-11): hide the bars; on Android also hide the browser bars. iPhone: works best from the home-screen app.
 function fsSet(on,keep){$('play').classList.toggle('full',on);if(!keep)store.set('fs',on?1:0);
-  try{var d=document,el=d.documentElement;if(on&&!d.fullscreenElement&&el.requestFullscreen)el.requestFullscreen({navigationUI:'hide'}).catch(function(){});
+  try{var d=document;if(on)goFs();
     if(!on&&d.fullscreenElement&&d.exitFullscreen)d.exitFullscreen().catch(function(){})}catch(e){}
+  setTimeout(fsTapCheck,300);
   setTimeout(function(){try{$('game').focus()}catch(e){}},200)}
 $('fsBtn').onclick=function(){fsSet(true)};$('fsOut').onclick=function(){fsSet(false)};
-document.addEventListener('fullscreenchange',function(){if(!document.fullscreenElement&&$('play').classList.contains('full')&&!store.get('fs'))fsSet(false,1)});
+document.addEventListener('fullscreenchange',function(){if(!document.fullscreenElement&&$('play').classList.contains('full')&&store.get('fs')===0)fsSet(false,1)});
 
 var FACES=['😖','🙁','😐','🙂','🤩'],QUICK=['Make it harder','Make it easier','Better graphics','Add a boss','Add power-ups','Add sounds','More levels','Make it faster','Add a high score'];
 var rated=0;
@@ -713,6 +723,6 @@ $('helpPlay').onclick=function(){tut('play')};
 </script>
 <script src="/collect.js"></script>
 <script src="/alerts.js"></script>
-<script src="/updates.js" data-version="14"></script>
+<script src="/updates.js" data-version="15"></script>
 <script src="/install.js" data-name="Game Builder"></script>
 </body></html>

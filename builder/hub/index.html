@@ -56,9 +56,10 @@ function votes(){return store('votes')||{}}
 function showVote(){var v=votes()[CUR&&CUR.hid];$('up').classList.toggle('on',v===1);$('down').classList.toggle('on',v===-1)}
 function vote(n){if(!CUR)return;var all=votes();if(all[CUR.hid]===n)return;all[CUR.hid]=n;store('votes',all);stat(n>0?'like':'dislike',CUR.hid);showVote()}
 $('up').onclick=function(){vote(1)};$('down').onclick=function(){vote(-1)};
-function play(g){CUR=g;T0=Date.now();showVote();$('pt').textContent=g.title+' · started by '+g.by;$('fr').srcdoc='<body style="background:#000"></body>';$('play').classList.add('on');
+function hbFs(on){try{var d=document,el=d.documentElement,r=el.requestFullscreen||el.webkitRequestFullscreen;if(on&&r&&matchMedia('(pointer:coarse)').matches&&!d.fullscreenElement){var q=r.call(el,{navigationUI:'hide'});if(q&&q.catch)q.catch(function(){})}if(!on&&d.fullscreenElement&&d.exitFullscreen)d.exitFullscreen().catch(function(){})}catch(e){}}
+function play(g){hbFs(true);CUR=g;T0=Date.now();showVote();$('pt').textContent=g.title+' · started by '+g.by;$('fr').srcdoc='<body style="background:#000"></body>';$('play').classList.add('on');
   fetch(g.file+'?_='+encodeURIComponent(g.approved||''),{cache:'no-store'}).then(function(r){return r.text()}).then(function(h){$('fr').srcdoc=wrap(h)})}
-$('back').onclick=function(){endPlay();$('play').classList.remove('on');$('fr').srcdoc=''};
+$('back').onclick=function(){hbFs(false);endPlay();$('play').classList.remove('on');$('fr').srcdoc=''};
 fetch('hub.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){
   var gs=(d.games||[]).slice().sort(function(a,b){return(b.score||0)-(a.score||0)}),medal=['🥇','🥈','🥉'];
   $('lb').innerHTML=gs.length?gs.slice(0,10).map(function(g,i){return'<div><span class="r">'+(medal[i]||i+1)+'</span><b>'+esc(g.title)+'<span>Started by '+esc(g.by)+(g.pick?' · 🏅 Staff Pick':'')+'</span></b><span class="s">'+(g.score||0)+' pts</span></div>'}).join(''):'<div class="empty" style="border:0">No games yet. Be the first! Build one in Game Builder and tap 🌟 Share.</div>';
