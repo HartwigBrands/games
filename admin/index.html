@@ -47,11 +47,12 @@ label{display:block;color:var(--dim);font-size:12px;margin:10px 0 4px}
 #toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#1d1d30;border:1px solid var(--acc);color:var(--txt);padding:10px 16px;border-radius:12px;font-weight:600;z-index:20;max-width:92vw;display:none}
 </style></head><body>
 <header><div class="top"><h1>HB Admin</h1><span><span class="dot" id="dot"></span><span id="ago">starting</span></span><button class="act" id="refresh" title="Check now">↻</button></div>
-<nav id="nav"><button data-s="live" class="on">Live<span class="n" id="newN" hidden></span></button><button data-s="shop">Build shop<span class="n" id="waitN" hidden></span></button><button data-s="games">Games</button><button data-s="setup">Setup</button></nav></header>
+<nav id="nav"><button data-s="live" class="on">Live<span class="n" id="newN" hidden></span></button><button data-s="shop">Build shop<span class="n" id="waitN" hidden></span></button><button data-s="players">Players</button><button data-s="games">Games</button><button data-s="setup">Setup</button></nav></header>
 <main>
 <section id="live" class="on">
 <div class="warn" id="needKey" hidden><b>One step to go live:</b> add your Jotform API key in <a href="#" data-go="setup">Setup</a>. Until then you only see site pushes and finished builds.</div>
 <a href="#" id="youBox" class="you" data-go="shop" hidden></a>
+<div class="box" id="nowBox" style="margin-bottom:10px"><b style="color:var(--acc)">● Playing now</b> <span class="dim" id="nowSub"></span><div id="nowList"></div></div>
 <div class="tiles" id="tiles"></div>
 <div class="chips" id="chips"><button data-f="all" class="on">All</button><button data-f="play">Plays</button><button data-f="feedback">Feedback</button><button data-f="build">Builds</button><button data-f="idea">Ideas</button><button data-f="push">Pushes</button></div>
 <div class="feed" id="feed"></div>
@@ -64,6 +65,9 @@ label{display:block;color:var(--dim);font-size:12px;margin:10px 0 4px}
 <h2>Recent builds pushed live</h2><div class="feed" id="builtList"></div>
 <p class="dim">Full player and game history, play-test any version, and "Change the app itself": <a href="/builder/admin.html">Game Builder dashboard</a>.</p>
 </section>
+<section id="players"><h2>Time played, per player and game</h2><p class="dim" id="plSub">From the play log: one row each time someone plays 10 seconds or more.</p>
+<div class="chips" id="plChips"><button data-d="1" class="on">Today</button><button data-d="7">7 days</button><button data-d="30">30 days</button><button data-d="0">All</button></div>
+<div class="feed" id="plList"></div></section>
 <section id="games"><h2>Live versions</h2><div class="games" id="gameList"></div>
 <h2>Pushes to the live site</h2><div class="feed" id="pushList"></div></section>
 <section id="setup">
@@ -110,6 +114,7 @@ function cut(s,n){s=String(s||'');return s.length>n?s.slice(0,n-1)+'…':s}
 
 function fromJot(r){var f=r.form_id,t=nyTime(r.created_at),e={id:'j'+r.id,sid:r.id,t:t};
   if(f===FP){var g=A(r,'2'),gn=(GAMES.find(function(x){return x[0]===g})||[0,g||'hub'])[1];
+    e.pid=A(r,'4');e.who=A(r,'5')||(A(r,'3')||'?')+' player '+(A(r,'4')||'').slice(0,4);e.game=gn;e.mins=A(r,'7');
     e.type='play';e.ic='🎮';e.h=gn+' · '+(A(r,'7')||'?')+' min on '+(A(r,'3')||'?');
     e.d=[A(r,'5')&&('pilot '+A(r,'5')),A(r,'8')&&('best '+A(r,'8')),A(r,'9'),A(r,'10'),A(r,'13')&&('v'+A(r,'13'))].filter(Boolean).join(' · ');return e}
   if(f===FB){var k=A(r,'4'),nick=A(r,'3')||'?',req=A(r,'9');e.rid=A(r,'2');e.kind=k;
@@ -152,6 +157,34 @@ function pollGit(){return fetch('https://api.github.com/repos/HartwigBrands/game
 function pollVers(){return Promise.all(GAMES.map(function(g){return j('/'+g[0]+'/changes.json').then(function(c){if(!c)return;var old=VERS[g[0]];VERS[g[0]]=c;
   if(old&&old.version!==c.version){var l=(c.log||[])[0]||{};add({id:'v'+g[0]+c.version,t:Date.now(),type:'push',ic:'⬆️',h:g[1]+' v'+c.version+' is live',d:l.title||''},true)}})}))}
 
+/* --- Playing now: live pings from the collector (source=live), else recent play-log rows --- */
+var LIVE=null;
+function pollLive(){var u=colUrl();if(!u||!CODE_OK){LIVE=null;return Promise.resolve()}
+  return fetch(u,{method:'POST',body:new URLSearchParams({action:'read',source:'live',limit:'50',code:$('code').value.trim().toUpperCase(),since:new Date(Date.now()-180000).toISOString()})}).then(function(r){return r.json()}).then(function(j){
+    if(!j||!j.ok){LIVE=null;return}var by={};(j.rows||[]).forEach(function(r){var f=r.fields||{},k=f.q2||r.id,t=Date.parse(r.created)||0;if(!by[k]||by[k].t<t)by[k]={t:t,who:f.q3||((f.q8||'Someone')+' player'),game:f.q5||f.q4||'',v:f.q6,screen:f.q7,mins:f.q9}});
+    LIVE=Object.keys(by).map(function(k){return by[k]}).filter(function(x){return Date.now()-x.t<180000})}).catch(function(){LIVE=null})}
+function renderNow(L){var h='',sub;
+  if(LIVE){sub=LIVE.length?LIVE.length+' right now':'nobody right now';h=LIVE.sort(function(a,b){return b.t-a.t}).map(function(x){return'<div class="ev"><div class="ic">🟢</div><div class="b"><div class="h">'+esc(x.who)+'</div><div class="d">'+esc(x.game)+(x.v?' · v'+esc(x.v):'')+(x.screen?' · '+esc(x.screen):'')+'</div></div><time>'+esc(ago(x.t))+'</time></div>'}).join('')}
+  else{var seen={},rec=L.filter(function(e){return e.type==='play'&&e.pid!=null&&Date.now()-e.t<3600000&&!seen[e.pid+e.game]&&(seen[e.pid+e.game]=1)});
+    sub=(rec.length?rec.length+' played in the last hour':'nobody in the last hour')+' (live "right now" view turns on with the collector)';
+    h=rec.map(function(e){return'<div class="ev"><div class="ic">🎮</div><div class="b"><div class="h">'+esc(e.who)+'</div><div class="d">'+esc(e.game)+' · '+esc(e.mins)+' min</div></div><time>'+esc(ago(e.t))+'</time></div>'}).join('')}
+  $('nowSub').textContent=sub;$('nowList').innerHTML=h}
+
+/* --- Players: play-log history (one bigger read every 10 min) --- */
+var HIST=[],lastHist=0,PLD=1;
+function pollHist(){var k=key();if(!k||Date.now()-lastHist<600000)return Promise.resolve();lastHist=Date.now();
+  return fetch('https://api.jotform.com/form/'+FP+'/submissions?apiKey='+encodeURIComponent(k)+'&limit=1000&orderby=created_at',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
+    if(j.responseCode!==200)return;HIST=(j.content||[]).map(function(r){return fromJot(r)}).filter(Boolean)}).catch(function(){})}
+function renderPlayers(){var rows=HIST.slice();list().forEach(function(e){if(e.type==='play'&&e.pid!=null&&!rows.some(function(x){return x.id===e.id}))rows.push(e)});
+  var from=PLD?Date.now()-PLD*864e5:0;if(PLD===1){var d=new Date();d.setHours(0,0,0,0);from=+d}
+  var P={};rows.filter(function(e){return e.t>=from}).forEach(function(e){var k=e.pid||e.who,p=P[k]||(P[k]={who:e.who,mins:0,n:0,last:0,g:{}});
+    var m=parseFloat(e.mins)||0;p.mins+=m;p.n++;if(e.t>p.last){p.last=e.t;p.who=e.who}var g=p.g[e.game]||(p.g[e.game]={mins:0,n:0,best:0});g.mins+=m;g.n++;g.best=Math.max(g.best,m)});
+  var ks=Object.keys(P).sort(function(a,b){return P[b].mins-P[a].mins});
+  function mm(m){return m<60?m.toFixed(m<10?1:0)+' min':(m/60).toFixed(1)+' h'}
+  $('plList').innerHTML=ks.map(function(k){var p=P[k];return'<div class="ev"><div class="ic">👤</div><div class="b"><div class="h">'+esc(p.who)+' · '+mm(p.mins)+' <span class="dim">in '+p.n+' session'+(p.n===1?'':'s')+'</span></div>'+
+    Object.keys(p.g).map(function(g){var x=p.g[g];return'<div class="d">'+esc(g)+': '+mm(x.mins)+', '+x.n+' session'+(x.n===1?'':'s')+', longest '+mm(x.best)+'</div>'}).join('')+'</div><time>'+esc(ago(p.last))+'</time></div>'}).join('')||'<div class="ev dim">'+(key()?'No plays in this period.':'Add your Jotform key in Setup to see this.')+'</div>'}
+document.querySelectorAll('#plChips button').forEach(function(b){b.onclick=function(){PLD=+b.getAttribute('data-d');document.querySelectorAll('#plChips button').forEach(function(x){x.classList.toggle('on',x===b)});renderPlayers()}});
+
 /* --- alerts --- */
 function notify(e){if(e.type==='play'&&!$('alPlay').checked)return;
   if(document.hidden||$('live').className.indexOf('on')<0){UNSEEN++;badge()}
@@ -184,7 +217,7 @@ function render(){var L=list(),dayAgo=Date.now()-864e5,today=L.filter(function(e
   $('builtList').innerHTML=L.filter(function(e){return e.gb}).slice(0,15).map(row).join('')||'<div class="ev dim">No builds in the last 30 pushes.</div>';
   $('pushList').innerHTML=L.filter(function(e){return e.type==='push'}).slice(0,30).map(row).join('');
   $('gameList').innerHTML=GAMES.map(function(g){var c=VERS[g[0]]||{},l=(c.log||[])[0]||{};return'<a href="/'+g[0]+'/" target="_blank" rel="noopener"><img src="/'+g[0]+'/icon-180.png" alt=""><div><b>'+esc(g[1])+' <span class="tag done">v'+esc(c.version||'?')+'</span></b><span>'+esc(l.title||'')+(l.date?' · '+esc(l.date):'')+'</span></div></a>'}).join('');
-  renderApprovals(L);
+  renderApprovals(L);renderNow(L);renderPlayers();
   if(LAST_OK)$('ago').textContent='live · '+Math.round((Date.now()-LAST_OK)/1000)+'s';else if(!key())$('ago').textContent='not live yet';
   if(LIMIT!=null)$('usage').textContent='Jotform API reads left today: '+LIMIT+' of 1,000 (free plan). The app reads every '+(interval()/1000)+' seconds while open and slows down when reads run low.';
 }
@@ -215,7 +248,7 @@ function renderApprovals(L){var dd=decided(),items=[],seen={};
 function interval(){if(LIMIT!=null&&LIMIT<100)return 300000;if(LIMIT!=null&&LIMIT<300)return 120000;return document.hidden?60000:30000}
 var lastGit=0,timer=null;
 function tick(){clearTimeout(timer);var slow=Date.now()-lastGit>120000;if(slow)lastGit=Date.now();
-  pollSite().then(function(){return Promise.all([pollJot(),slow?pollGit():0,slow?pollVers():0])}).then(function(){if(!key()&&!LAST_OK){LAST_OK=0;setDot('')}render()}).catch(render)
+  pollSite().then(function(){return Promise.all([pollJot(),pollLive(),pollHist(),slow?pollGit():0,slow?pollVers():0])}).then(function(){if(!key()&&!LAST_OK){LAST_OK=0;setDot('')}render()}).catch(render)
   .then(function(){timer=setTimeout(tick,interval())})}
 document.addEventListener('visibilitychange',function(){if(!document.hidden){seen();tick()}});
 
@@ -226,7 +259,7 @@ document.querySelectorAll('[data-go]').forEach(function(a){a.onclick=function(ev
 document.querySelectorAll('#chips button').forEach(function(b){b.onclick=function(){FILTER=b.getAttribute('data-f');document.querySelectorAll('#chips button').forEach(function(x){x.classList.toggle('on',x===b)});render()}});
 $('refresh').onclick=function(){lastGit=0;tick()};
 $('key').value=key();
-$('saveKey').onclick=function(){var k=$('key').value.trim();if(!/^[A-Za-z0-9]{20,64}$/.test(k)){$('keyMsg').textContent='That doesn\'t look like a Jotform API key (letters and numbers, about 32 long).';return}
+$('saveKey').onclick=function(){lastHist=0;var k=$('key').value.trim();if(!/^[A-Za-z0-9]{20,64}$/.test(k)){$('keyMsg').textContent='That doesn\'t look like a Jotform API key (letters and numbers, about 32 long).';return}
   ls('hba-key',k);$('keyMsg').textContent='Testing…';FIRST.jf=true;pollJot().then(function(){$('keyMsg').textContent=LAST_OK?'✓ Live. Reads left today: '+LIMIT:'Didn\'t work: '+$('ago').textContent+'. Check the key and that it has Read access.';render()})};
 $('clearKey').onclick=function(){ls('hba-key',null);$('key').value='';LAST_OK=0;setDot('');$('keyMsg').textContent='Removed from this device.';render()};
 function notifState(){if(!window.Notification){$('notifMsg').textContent='This browser can\'t show alerts; you still get the buzz and badge.';$('notif').hidden=true;return}
