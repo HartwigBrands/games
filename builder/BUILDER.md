@@ -90,7 +90,7 @@ The app finds a finished build by matching `rid` in `versions` or `failed`.
 
 ## How to write each game
 
-Players are mostly kids (about 6 to 14) and family, on phones held in portrait.
+Players are mostly kids (about 5 to 14) and family, up to 95, on phones in portrait or landscape.
 
 - Kid-friendly: cartoon action is fine (bonk, zap, pop), no gore, realistic weapons, horror,
   romance, bullying, real brands or real people. If a request isn't kid-appropriate, build a fun
@@ -98,7 +98,16 @@ Players are mostly kids (about 6 to 14) and family, on phones held in portrait.
 - One self-contained HTML file: inline CSS + JS only. No external files, fonts, images, CDNs,
   network requests, localStorage, cookies, alert or prompt (it runs in a locked sandbox).
 - Draw on a low-resolution `<canvas>` (like 180x320) scaled up with `image-rendering: pixelated`.
-  Fill the viewport, `touch-action: none`, no scrolling, fits any phone in portrait.
+  Fill the viewport, `touch-action: none`, no scrolling.
+- Full screen + rotation (Gary, 2026-12-11): the app plays games full screen on phones and the
+  phone may be turned. New games (and any rebuild) must fill the screen in BOTH portrait and
+  landscape: on resize, pick the play area from the screen's shape (e.g. W=180,H=320 when tall,
+  W=320,H=180 when wide), lay out the HUD and buttons for that shape, and keep the game going.
+  Keep buttons in the corners away from where thumbs cover the action.
+- Never touch `localStorage` directly (the sandbox throws). If a best score should be saved, use
+  this shim first: `const LS=(()=>{try{const s=window.localStorage;s.getItem("x");return s}catch(e){const m={};return{getItem:k=>k in m?m[k]:null,setItem:(k,v)=>{m[k]=String(v)}}}})();`
+- Few words (Gary: people don't read). Title screen: name + at most 3 short lines + "Tap to start".
+  Messages in play: 2-5 words. Show, don't tell.
 - Touch controls (big on-screen buttons, tap, hold, swipe or drag) plus keyboard.
 - Always: title screen with the name and "Tap to start", score or progress, a clear goal,
   game over / win screen, tap to play again. Fun within 10 seconds.
@@ -108,10 +117,10 @@ Players are mostly kids (about 6 to 14) and family, on phones held in portrait.
   action working), clearly their hero and their idea.
 - **Later versions:** start from the base version's file, keep what they liked, do what they
   asked first (fix any bug they mention), then add one small improvement of your own.
-- `notes`: 2-3 short upbeat sentences for the player: what changed, then one idea to ask for
+- `notes`: 2-3 short upbeat sentences (keep them short; kids skim) for the player: what changed, then one idea to ask for
   next. Use their nickname sometimes.
-- Test each file before publishing: open it in headless Chromium (Playwright), tap to start,
-  run a few seconds, and confirm no page errors.
+- Test each file before publishing with `node builder/tools/check-game.cjs <file>`: it runs the game
+  inside a sandboxed iframe like the app, taps to start and fails on any page error.
 
 ## Hub, collab and Builder Stars (Gary, 2026-12-11)
 

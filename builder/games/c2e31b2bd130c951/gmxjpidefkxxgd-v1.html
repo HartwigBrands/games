@@ -5,6 +5,7 @@
 canvas{display:block;margin:0 auto}</style></head>
 <body><canvas id="c" width="360" height="640"></canvas>
 <script>
+const LS=(()=>{try{const s=window.localStorage;s.getItem("x");return s}catch(e){const m={};return{getItem:k=>k in m?m[k]:null,setItem:(k,v)=>{m[k]=String(v)}}}})();
 // Pup Kick: Monkey Cup v1 for Phoebe: the dog takes on a team of monkeys at soccer.
 // Drag to run (the ball sticks to your paws), tap KICK to shoot at the goal, tap JUMP to hop over
 // banana peels and slide tackles. Grab bones for speed and rocket boots to FLY. First to 3 goals wins.
@@ -16,7 +17,7 @@ function R(a,b,w,h,c){x.fillStyle=c;x.fillRect(Math.round(a*2)/2,Math.round(b*2)
 function txt(s,px,py,c,sz,al){x.fillStyle=c||'#fff';x.font='bold '+(sz||9)+'px monospace';x.textAlign=al||'center';x.fillText(s,px,py)}
 const MATCHES=[{n:'Match 1: Jungle Park',g:'#3a9a3a',g2:'#45a845',m:2,spd:.55,peel:.004},{n:'Match 2: Beach Cup',g:'#d8c070',g2:'#e0ca80',m:3,spd:.65,peel:.006},{n:'Match 3: Volcano Final',g:'#6a4a3a',g2:'#7a5a44',m:4,spd:.75,peel:.008}];
 const GOAL={x:65,w:50,y:TOP+4};
-let state='title',mi=0,dog,ball,monks=[],goalie,peels=[],items=[],parts=[],t=0,score=0,mine=0,theirs=0,best=+localStorage.getItem('pk-best')||0,joy=null,keys={},msg='',msgT=0,pause=0,btnK={x:150,y:300,r:13},btnJ={x:120,y:304,r:10};
+let state='title',mi=0,dog,ball,monks=[],goalie,peels=[],items=[],parts=[],t=0,score=0,mine=0,theirs=0,best=+LS.getItem('pk-best')||0,joy=null,keys={},msg='',msgT=0,pause=0,btnK={x:150,y:300,r:13},btnJ={x:120,y:304,r:10};
 function kickoff(){dog.x=90;dog.y=220;ball={x:90,y:205,vx:0,vy:0,own:null,z:0};monks.forEach((m,i)=>{m.x=40+i*100/(Math.max(1,monks.length-1))||90;m.y=120+(i%2)*20;m.stun=0});goalie.x=90;peels=[];pause=60}
 function startMatch(n){mi=n;const M=MATCHES[n];dog={x:90,y:220,walk:0,dir:1,jump:0,fast:0,fly:0,tri:0};monks=[];for(let i=0;i<M.m;i++)monks.push({x:0,y:0,walk:Math.random()*6,stun:0,slide:0,sx:0,sy:0});
   goalie={x:90,y:GOAL.y+12};mine=0;theirs=0;items=[];kickoff();state='play';say(M.n);tone(440,.12)}
@@ -37,7 +38,7 @@ addEventListener('keydown',e=>{keys[e.key]=1;if(e.key===' ')kick();if(e.key==='S
 function goal(us){pause=90;if(us){mine++;score+=100*(mi+1);say('GOOOAL! 🐶');burst(90,GOAL.y+6,40,['#ffd23a','#fff','#ff5a8a']);[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,.12),i*90))}
   else{theirs++;say('Monkey goal! 🐒');tone(160,.3,'sawtooth')}
   setTimeout(()=>{if(state!=='play')return;if(mine>=3){score+=500;if(mi===MATCHES.length-1)end('win');else{state='clear';t=0}}else if(theirs>=3)end('over');else kickoff()},1200)}
-function end(s){state=s;t=0;best=Math.max(best,score);localStorage.setItem('pk-best',best)}
+function end(s){state=s;t=0;best=Math.max(best,score);LS.setItem('pk-best',best)}
 function update(){t++;if(msgT>0)msgT--;parts.forEach(p=>{p.vy+=.08;p.x+=p.vx;p.y+=p.vy;p.l--});parts=parts.filter(p=>p.l>0);
   if(state!=='play')return;if(pause>0){pause--;return}const M=MATCHES[mi];
   let ax=0,ay=0;if(keys.ArrowLeft)ax=-1;if(keys.ArrowRight)ax=1;if(keys.ArrowUp)ay=-1;if(keys.ArrowDown)ay=1;if(joy){const dx=joy.x-joy.ox,dy=joy.y-joy.oy,m=Math.hypot(dx,dy);if(m>4){ax=dx/m;ay=dy/m}}

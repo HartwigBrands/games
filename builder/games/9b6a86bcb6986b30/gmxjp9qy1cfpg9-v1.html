@@ -5,6 +5,7 @@
 canvas{display:block;margin:0 auto}</style></head>
 <body><canvas id="c" width="360" height="640"></canvas>
 <script>
+const LS=(()=>{try{const s=window.localStorage;s.getItem("x");return s}catch(e){const m={};return{getItem:k=>k in m?m[k]:null,setItem:(k,v)=>{m[k]=String(v)}}}})();
 // Lantern Links v1 for Ang: a calm puzzle. Tap tiles to turn them and lead the firefly's light
 // from the glowing jar to every lantern. 15 levels that grow from 3x3 to 7x7. Fewer taps = more stars.
 const W=180,H=320,cv=document.getElementById('c'),x=cv.getContext('2d');
@@ -17,7 +18,7 @@ function txt(s,px,py,c,sz,al){x.fillStyle=c||'#fff';x.font='bold '+(sz||9)+'px m
 const DX={1:0,2:1,4:0,8:-1},DY={1:-1,2:0,4:1,8:0},OPP={1:4,2:8,4:1,8:2};
 function rot(m){return((m<<1)|(m>>3))&15}
 const SIZES=[3,4,4,4,4,5,5,5,5,6,6,6,6,7,7];
-let state='title',lv=0,N,grid,src,lit,taps,par,best=JSON.parse(localStorage.getItem('ll-stars')||'{}'),t=0,parts=[],winT=0,spin={},msg='',msgT=0,flies=[];
+let state='title',lv=0,N,grid,src,lit,taps,par,best=JSON.parse(LS.getItem('ll-stars')||'{}'),t=0,parts=[],winT=0,spin={},msg='',msgT=0,flies=[];
 for(let i=0;i<18;i++)flies.push({x:Math.random()*W,y:Math.random()*H,p:Math.random()*7});
 let seed=1;function rnd(){seed=(seed*16807)%2147483647;return(seed-1)/2147483646}
 function makeLevel(n,tr){tr=tr||0;lv=n;N=SIZES[n];seed=1234+n*977+tr*31;grid=[];for(let y=0;y<N;y++){grid.push([]);for(let i=0;i<N;i++)grid[y].push({m:0,lamp:false,r:0})}
@@ -47,7 +48,7 @@ cv.addEventListener('pointerdown',e=>{e.preventDefault();const p=toG(e);
   const g=geo(),i=Math.floor((p.x-g.ox)/g.sz),y=Math.floor((p.y-g.oy)/g.sz);if(i<0||y<0||i>=N||y>=N)return;
   const c=grid[y][i];c.m=rot(c.m);spin[i+','+y]=8;taps++;tone(300+Math.random()*80,.05,'triangle',.04);
   const before=lampsLit()[0];flow();const after=lampsLit()[0];if(after>before){tone(660+after*40,.12,'sine',.06)}
-  if(won()){state='win';winT=t;const s=stars();best[lv]=Math.max(best[lv]||0,s);localStorage.setItem('ll-stars',JSON.stringify(best));[523,659,784,1047].forEach((f,k)=>setTimeout(()=>tone(f,.15),k*110));
+  if(won()){state='win';winT=t;const s=stars();best[lv]=Math.max(best[lv]||0,s);LS.setItem('ll-stars',JSON.stringify(best));[523,659,784,1047].forEach((f,k)=>setTimeout(()=>tone(f,.15),k*110));
     const g2=geo();for(let k=0;k<60;k++)parts.push({x:W/2,y:150,vx:(Math.random()-.5)*4,vy:-Math.random()*4,l:60+Math.random()*30,c:['#ffd23a','#ff9ad8','#9fffe0','#fff'][k%4]})}},{passive:false});
 function unlocked(){let u=0;while(best[u])u++;return Math.min(u,SIZES.length-1)}
 function pickAt(p){for(let i=0;i<SIZES.length;i++){const c=i%5,r=i/5|0,bx=18+c*30,by=90+r*44;if(p.x>bx&&p.x<bx+26&&p.y>by&&p.y<by+34)return i}return -1}

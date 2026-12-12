@@ -5,6 +5,7 @@
 canvas{display:block;margin:0 auto}</style></head>
 <body><canvas id="c" width="360" height="640"></canvas>
 <script>
+const LS=(()=>{try{const s=window.localStorage;s.getItem("x");return s}catch(e){const m={};return{getItem:k=>k in m?m[k]:null,setItem:(k,v)=>{m[k]=String(v)}}}})();
 // Dino Deep Cuts v1 for Emery: a baby dinosaur (green with pink spikes) flies to answer bubbles.
 // Each round asks for something in a category. The RARER your answer, the more points.
 // But watch out: one bubble is a trick that doesn't fit, and it costs a heart.
@@ -36,7 +37,7 @@ const Q=[
  ['A CANDY',[['Chocolate',40],['Gummy bears',22],['Lollipop',14],['Licorice',5],['Rock candy',2]],'Broccoli bar'],
  ['A JUNGLE ANIMAL',[['Monkey',34],['Tiger',26],['Parrot',14],['Sloth',8],['Okapi',1]],'Polar bear'],
  ['A THING IN SPACE',[['Star',34],['Moon',28],['Comet',12],['Nebula',5],['Quasar',2]],'Cloud']];
-let state='title',deck=[],ri=0,cur=null,bubbles=[],dino,score=0,best=+localStorage.getItem('ddc-best')||0,hearts=3,t=0,parts=[],reveal=0,picked=null,clouds=[],combo=0,msg='',ROUNDS=10;
+let state='title',deck=[],ri=0,cur=null,bubbles=[],dino,score=0,best=+LS.getItem('ddc-best')||0,hearts=3,t=0,parts=[],reveal=0,picked=null,clouds=[],combo=0,msg='',ROUNDS=10;
 for(let i=0;i<6;i++)clouds.push({x:Math.random()*W,y:30+Math.random()*120,s:.1+Math.random()*.2});
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
 function newGame(){deck=shuffle(Q.slice()).slice(0,ROUNDS);ri=0;score=0;hearts=3;combo=0;dino={x:90,y:262,tx:90,ty:262,vy:0,fly:0,dir:1,hop:0};startRound()}
@@ -49,8 +50,8 @@ function pts(b){return b.ok?Math.max(5,100-b.p):0}
 function toG(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H}}
 cv.addEventListener('pointerdown',e=>{e.preventDefault();const p=toG(e);
   if(state==='title'||((state==='over'||state==='win')&&t>40)){newGame();return}
-  if(state==='reveal'&&reveal>50){ri++;if(hearts<=0){state='over';t=0;best=Math.max(best,score);localStorage.setItem('ddc-best',best);return}
-    if(ri>=deck.length){state='win';t=0;best=Math.max(best,score);localStorage.setItem('ddc-best',best);[523,659,784,1047,1319].forEach((f,i)=>setTimeout(()=>tone(f,.15),i*110));return}startRound();return}
+  if(state==='reveal'&&reveal>50){ri++;if(hearts<=0){state='over';t=0;best=Math.max(best,score);LS.setItem('ddc-best',best);return}
+    if(ri>=deck.length){state='win';t=0;best=Math.max(best,score);LS.setItem('ddc-best',best);[523,659,784,1047,1319].forEach((f,i)=>setTimeout(()=>tone(f,.15),i*110));return}startRound();return}
   if(state!=='pick')return;
   const b=bubbles.find(b=>Math.hypot(b.x-p.x,b.y-p.y)<Math.max(16,b.t.length*2.4));if(!b)return;
   picked=b;state='fly';dino.tx=b.x;dino.ty=b.y+4;dino.dir=b.x>dino.x?1:-1;tone(700,.06,'square',.03)},{passive:false});

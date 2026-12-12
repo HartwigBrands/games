@@ -5,6 +5,7 @@
 canvas{display:block;margin:0 auto}</style></head>
 <body><canvas id="c" width="360" height="640"></canvas>
 <script>
+const LS=(()=>{try{const s=window.localStorage;s.getItem("x");return s}catch(e){const m={};return{getItem:k=>k in m?m[k]:null,setItem:(k,v)=>{m[k]=String(v)}}}})();
 // Arena Showdown v1 for Brooklyn: Carson (15, tall, brunette, football player, shy piano player)
 // in a last-one-standing foam-ball showdown on the District High field. Drag to move, Carson throws
 // footballs by himself. Tap FLY to jet over everyone. The arena shrinks. Be the last one standing.
@@ -16,7 +17,7 @@ function R(a,b,w,h,c){x.fillStyle=c;x.fillRect(Math.round(a*2)/2,Math.round(b*2)
 function txt(s,px,py,c,sz,al){x.fillStyle=c||'#fff';x.font='bold '+(sz||9)+'px monospace';x.textAlign=al||'center';x.fillText(s,px,py)}
 const NAMES=['Blaze','Ace','Rex','Juno','Nova','Ziggy','Tank','Pixie','Moose','Echo','Dash'],COLS=['#e8443a','#3a8ae8','#e8a83a','#a83ae8','#3ae8a8','#e83a9a','#8ae83a','#e8e83a','#3ae8e8','#ff8a5a','#c8c8c8'];
 const ROUNDS=[{n:'Round 1: Warm-up',r:5,spd:.35,thr:.004},{n:'Round 2: Pep Rally',r:8,spd:.42,thr:.007},{n:'Round 3: The Big Game',r:11,spd:.5,thr:.01}];
-let state='title',rd=0,me,foes=[],balls=[],pows=[],parts=[],t=0,score=0,best=+localStorage.getItem('as-best')||0,ring,joy=null,keys={},msg='',msgT=0,flash=0,flyBtn={x:150,y:303,r:14};
+let state='title',rd=0,me,foes=[],balls=[],pows=[],parts=[],t=0,score=0,best=+LS.getItem('as-best')||0,ring,joy=null,keys={},msg='',msgT=0,flash=0,flyBtn={x:150,y:303,r:14};
 function startRound(n){rd=n;const L=ROUNDS[n];me={x:90,y:200,hp:3,hurt:0,cd:0,fly:0,flyCd:0,walk:0,dir:1,tri:0};foes=[];balls=[];pows=[];
   for(let i=0;i<L.r;i++){const a=i/L.r*Math.PI*2;foes.push({x:90+Math.cos(a)*65,y:156+Math.sin(a)*95,hp:2,vx:0,vy:0,tgt:null,stun:0,name:NAMES[i],c:COLS[i],walk:Math.random()*6,out:0,dir:1})}
   ring={x:90,y:156,r:120,min:28};state='play';say(L.n);tone(440,.12)}
@@ -34,7 +35,7 @@ cv.addEventListener('pointermove',e=>{if(joy&&joy.id===e.pointerId){const p=toG(
 cv.addEventListener('pointerup',e=>{if(joy&&joy.id===e.pointerId)joy=null});
 addEventListener('keydown',e=>{keys[e.key]=1;if(e.key===' ')tryFly();if(e.key==='Enter'&&state!=='play'){if(state==='clear')startRound(rd+1);else newGame()}});addEventListener('keyup',e=>{keys[e.key]=0});
 function hitMe(){if(me.fly>0||me.hurt>0)return;me.hp--;me.hurt=60;flash=8;tone(130,.25,'sawtooth');burst(me.x,me.y,10,['#ff5a5a','#fff']);if(me.hp<=0)end('over')}
-function end(s){state=s;t=0;best=Math.max(best,score);localStorage.setItem('as-best',best);if(s==='win')[523,659,784,1047,1319].forEach((f,i)=>setTimeout(()=>tone(f,.15),i*110))}
+function end(s){state=s;t=0;best=Math.max(best,score);LS.setItem('as-best',best);if(s==='win')[523,659,784,1047,1319].forEach((f,i)=>setTimeout(()=>tone(f,.15),i*110))}
 function knock(f,pts){f.hp=0;f.out=60;score+=pts;burst(f.x,f.y,16,[f.c,'#fff','#ffd23a']);tone(220,.12,'square',.05);say(f.name+' is OUT! +'+pts)}
 function update(){t++;if(msgT>0)msgT--;if(flash>0)flash--;parts.forEach(p=>{p.vy+=.08;p.x+=p.vx;p.y+=p.vy;p.l--});parts=parts.filter(p=>p.l>0);
   if(state!=='play')return;const L=ROUNDS[rd];
