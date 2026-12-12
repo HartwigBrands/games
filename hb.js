@@ -13,6 +13,8 @@
    - My Hero: players make one cartoon hero once (animal or kid, a hat, a color, a made-up name). It greets them in every
      HB game, sits on their HB Pass, and syncs with it. Games can draw it with HB.hero() / HB.heroHTML(px).
      Cartoon looks and made-up names only (kids), no photos.
+   - HB Level (/level.js, loaded from here): one player level, rank title, streak and leaderboard across all HB games.
+     Level pill on the 🎮 button, level card on the shelf, hero frames and extra hero looks unlocked by level.
    API: HB.boost(), HB.me(), HB.login(nick,pin), HB.tiles(el), HB.open(), HB.hero(), HB.heroHTML(px), HB.makeHero() */
 (function(){
   if(window.HB)return;
@@ -26,16 +28,21 @@
   var T1=180,T2=600,STEP1=.05,STEP2=.10,MAX=.5;
   function ls(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
   var P=ls('hb-pass')||{};P.played=P.played||{};
+  if(!window.HBL&&!d.querySelector('script[src^="/level.js"]')){var lvs=d.createElement('script');lvs.src='/level.js?v=1';lvs.onload=function(){draw()};(d.head||d.documentElement).appendChild(lvs)}
+  function LV(){return window.HBL||null}
   function save(){P.upd=Date.now();ls('hb-pass',P);dirty=1}
   var dirty=0;
   function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-  var HA=['🦊','🐱','🐶','🐼','🐸','🦄','🐯','🐰','🐻','🐵','🐧','🦉','🐙','🐲','🦖','🐝','🦈','🤖','👾','👻','🧒','👧','👦','🧚','🦸'];
-  var HH=['','👑','🎩','🧢','🎀','🕶️','🎓','⛑️','🌸','⭐'];
-  var HC=['#ff6b81','#ffd166','#7dff9b','#6bc5ff','#c38bff','#ff9f43'];
+  var HA=['🦊','🐱','🐶','🐼','🐸','🦄','🐯','🐰','🐻','🐵','🐧','🦉','🐙','🐲','🦖','🐝','🦈','🤖','👾','👻','🧒','👧','👦','🧚','🦸','🦁','🐉','🦚'];
+  var HH=['','👑','🎩','🧢','🎀','🕶️','🎓','⛑️','🌸','⭐','🔥','💎','🪐','🌈','🔱'];
+  var HC=['#ff6b81','#ffd166','#7dff9b','#6bc5ff','#c38bff','#ff9f43','#f2c14e','#2ee6c8','#ff4fd8'];
+  // looks past the first ones unlock with HB Level (level.js REWARDS); 👑 and 🦄 were always free
+  function lockLv(k,v){var L=LV();if(!L||(k==='a'&&v==='🦄')||(k==='h'&&v==='👑'))return 0;var lv=L.lockLv({a:'hero',h:'hat',c:'color'}[k],v);return lv>L.level()?lv:0}
   function okHero(h){return h&&HA.indexOf(h.a)>=0}
   function hero(){return okHero(P.hero)?P.hero:null}
   function heroHTML(px,h){h=h||hero();px=px||40;if(!h)return '';var c=HC.indexOf(h.c)>=0?h.c:HC[0];
-    return '<span class="hb-hero" style="width:'+px+'px;height:'+px+'px;background:'+c+';font-size:'+Math.round(px*.62)+'px">'+esc(h.a)+(h.h?'<i style="font-size:'+Math.round(px*.42)+'px">'+esc(h.h)+'</i>':'')+'</span>'}
+    var fr=LV()?LV().frame():'';
+    return '<span class="hb-hero" style="'+(fr?'box-shadow:'+fr+';':'')+'width:'+px+'px;height:'+px+'px;background:'+c+';font-size:'+Math.round(px*.62)+'px">'+esc(h.a)+(h.h?'<i style="font-size:'+Math.round(px*.42)+'px">'+esc(h.h)+'</i>':'')+'</span>'}
   function cleanName(n){return String(n||'').replace(/[<>"'&]/g,'').replace(/\s+/g,' ').trim().slice(0,14)}
   function sha(s){return crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)).then(function(b){return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,'0')}).join('')})}
 
@@ -57,7 +64,7 @@
   // ---------- play time + boost ----------
   function rec(id){return P.played[id]||(P.played[id]={t:0})}
   function boostFrom(id){var t=(P.played[id]||{}).t||0;return t>=T2?STEP2:t>=T1?STEP1:0}
-  function boost(){var b=0;cat().forEach(function(g){if(g.id!==HERE)b+=boostFrom(g.id)});return 1+Math.min(MAX,b)}
+  function boost(){var b=0;cat().forEach(function(g){if(g.id!==HERE)b+=boostFrom(g.id)});return 1+Math.min(MAX,b)+(LV()?LV().boost():0)} // + small HB Level boost (max +10%)
   var lastAct=Date.now();['pointerdown','keydown','touchstart'].forEach(function(e){d.addEventListener(e,function(){lastAct=Date.now()},{passive:true,capture:true})});
   if(!HUB){var r=rec(HERE);if(!r.first){r.first=Date.now();save()}
     setInterval(function(){if(d.hidden||Date.now()-lastAct>60000)return;var r=rec(HERE),was=boostLevel(r.t);r.t+=5;save();
@@ -67,14 +74,14 @@
   // ---------- sync through the collector (needs Code.gs pass block) ----------
   function merge(o){if(!o||!o.played)return false;var ch=false;
     Object.keys(o.played).forEach(function(id){var a=rec(id),b=o.played[id]||{};if((b.t||0)>(a.t||0)){a.t=b.t;ch=true}if(b.first&&(!a.first||b.first<a.first)){a.first=b.first;ch=true}if(b.seen&&!a.seen){a.seen=1;ch=true}});
-    if(o.av&&!P.av){P.av=o.av;ch=true}if(okHero(o.hero)&&(!hero()||(o.hero.u||0)>(P.hero.u||0))){P.hero=o.hero;ch=true}if(ch)save();return ch}
+    if(o.av&&!P.av){P.av=o.av;ch=true}if(okHero(o.hero)&&(!hero()||(o.hero.u||0)>(P.hero.u||0))){P.hero=o.hero;ch=true}if(o.lv&&LV())LV().merge(o.lv);if(ch)save();return ch}
   function post(p){return fetch(COL,{method:'POST',body:new URLSearchParams(p)}).then(function(r){return r.json()})}
   function sync(){var m=ls('hb-me');if(!m||!m.sync)return Promise.resolve();
     var w=who();if(w&&w.av&&w.av!==P.av)P.av=w.av;
-    return post({action:'passget',k:m.sync}).then(function(j){if(j&&j.ok){merge(j.d);return post({action:'passput',k:m.sync,d:JSON.stringify({played:P.played,av:P.av||'',hero:hero()||''})})}})
+    return post({action:'passget',k:m.sync}).then(function(j){if(j&&j.ok){merge(j.d);return post({action:'passput',k:m.sync,d:JSON.stringify({played:P.played,av:P.av||'',hero:hero()||'',lv:LV()?LV().packet(m.nick):''})})}})
       .then(function(){dirty=0;draw()}).catch(function(){})}
-  setTimeout(sync,2500);setInterval(function(){if(dirty)sync()},120000);
-  d.addEventListener('visibilitychange',function(){if(d.hidden&&dirty)sync()});
+  setTimeout(sync,2500);setInterval(function(){if(dirty||(LV()&&LV().dirty()))sync()},120000);
+  d.addEventListener('visibilitychange',function(){if(d.hidden&&(dirty||(LV()&&LV().dirty())))sync()});
 
   // ---------- catalog ----------
   function cat(){return CAT}
@@ -104,6 +111,7 @@
    '.hb-mk{border:1px dashed #f2c14e;cursor:pointer}.hb-prev{display:flex;flex-direction:column;align-items:center;gap:8px;margin:18px 0 10px}.hb-prev small{color:#c9a58f;font-size:12px}'+
    '.hb-hn{width:70%;text-align:center;border:1px solid #5a2f24;border-radius:10px;background:#140a08;color:#fff;font:700 17px system-ui;padding:8px}'+
    '.hb-row{display:flex;gap:6px;overflow-x:auto;padding:6px 2px;margin-bottom:4px}.hb-row button{flex:none;width:44px;height:44px;border-radius:12px;border:2px solid #5a2f24;background:#2c1611;font-size:24px;padding:0}.hb-row button.on{border-color:#f2c14e;box-shadow:0 0 0 2px #f2c14e66}'+
+   '.hb-row button{position:relative}.hb-row button.lk{opacity:.45}.hb-row button s{position:absolute;right:-2px;bottom:-3px;font:800 9px/1 system-ui;text-decoration:none;background:#000c;color:#ffd166;border-radius:5px;padding:2px 3px}'+
    '.hb-done{width:100%;margin-top:10px;border:0;border-radius:12px;background:#f2c14e;color:#1a0d05;font:800 17px system-ui;padding:12px}'+
    '.hb-tag{display:inline-block;margin-left:6px;background:#ff3b30;color:#fff;font:800 11px/1 system-ui;letter-spacing:.5px;border-radius:6px;padding:3px 6px;vertical-align:3px}';
   d.head.appendChild(css);
@@ -115,7 +123,7 @@
     '<img src="/'+esc(g.id)+'/'+(g.id==='builder'?'spark':'icon')+'-192.png" alt=""><b>'+esc(g.name)+'</b><small>'+esc(g.blurb||'')+'</small>'+chip(g)+'</a>'}
   var tileEls=[];
   function tiles(el){if(el&&tileEls.indexOf(el)<0)tileEls.push(el);drawTiles()}
-  function drawTiles(){tileEls.forEach(function(el){el.innerHTML=boostHTML()+'<div class="hb-tiles">'+others().map(tileHTML).join('')+'</div>';
+  function drawTiles(){tileEls.forEach(function(el){el.innerHTML=(LV()?'<div class="hb-lvl"></div>':'')+boostHTML()+'<div class="hb-tiles">'+others().map(tileHTML).join('')+'</div>';if(LV())LV().card(el.querySelector('.hb-lvl'));
     if(el.hasAttribute('data-blank'))el.querySelectorAll('a').forEach(function(a){a.target='_blank';a.rel='noopener'})})}
 
   var btn,wrap,sheet;
@@ -124,12 +132,12 @@
     if(h)return '<div class="hb-me">'+heroHTML(40,h)+'<div style="flex:1;min-width:0"><b>'+esc(h.n||'My Hero')+'</b><span>Your hero, in every HB game</span></div><button class="gh" data-a="hero">✏️</button></div>';
     return '<div class="hb-me hb-mk" data-a="hero"><div class="hb-av">✨</div><div style="flex:1;min-width:0"><b>Make my hero</b><span>One hero for every HB game</span></div><button data-a="hero">Make</button></div>'}
   function makerHTML(){var h=E;
-    function row(list,k,lab){return '<div class="hb-row">'+list.map(function(v){return '<button data-pick="'+k+'" data-v="'+esc(v)+'" class="'+(h[k]===v?'on':'')+'"'+(k==='c'?' style="background:'+v+'"':'')+'>'+(k==='c'?'':(v||'🚫'))+'</button>'}).join('')+'</div>'}
+    function row(list,k,lab){return '<div class="hb-row">'+list.map(function(v){var lk=lockLv(k,v);return '<button data-pick="'+k+'" data-v="'+esc(v)+'"'+(lk?' data-lock="'+lk+'"':'')+' class="'+(h[k]===v?'on':'')+(lk?' lk':'')+'"'+(k==='c'?' style="background:'+v+'"':'')+'>'+(k==='c'?'':(v||'🚫'))+(lk?'<s>🔒'+lk+'</s>':'')+'</button>'}).join('')+'</div>'}
     return '<div class="hb-top"><h2>✨ My Hero</h2><button class="hb-x" data-a="back" aria-label="Back">×</button></div>'+
       '<div class="hb-prev">'+heroHTML(96,h)+'<input class="hb-hn" maxlength="14" placeholder="Hero name" value="'+esc(h.n||'')+'"><small>Make up a fun name. No real names.</small></div>'+
       row(HA,'a')+row(HH,'h')+row(HC,'c')+'<button class="hb-done" data-a="hsave">✓ Done</button>'}
   var E=null,inMaker=false;
-  function makeHero(){if(!wrap)build();var h=hero(),m=who();E={a:h?h.a:(m&&HA.indexOf(m.av)>=0?m.av:HA[Math.floor(Math.random()*20)]),h:h?h.h:'',c:h?h.c:HC[Math.floor(Math.random()*HC.length)],n:h?h.n:''};
+  function makeHero(){if(!wrap)build();var h=hero(),m=who();E={a:h?h.a:(m&&HA.indexOf(m.av)>=0?m.av:HA[Math.floor(Math.random()*20)]),h:h?h.h:'',c:h?h.c:HC[Math.floor(Math.random()*6)],n:h?h.n:''};
     inMaker=true;sheet.innerHTML=makerHTML();wrap.classList.add('on')}
   function meHTML(){var m=who();
     if(m)return '<div class="hb-me"><div class="hb-av">'+(hero()?heroHTML(36):esc(m.av||'🙂'))+'</div><div style="flex:1;min-width:0"><b>'+esc(m.nick)+'</b><span>Your HB Pass works in every HB game</span></div><button class="gh" data-a="out">Switch</button></div>';
@@ -137,13 +145,13 @@
   function boostHTML(){var b=Math.round((boost()-1)*100);
     return '<div class="hb-boost"><b>+'+b+'%</b><span>'+(HUB||HERE==='builder'?'HB Boost: play each game to power up the others':'HB Boost on earnings here, from your other HB games')+'</span></div>'}
   function draw(){drawTiles();
-    if(btn){var n=others().filter(isNew).length;btn.innerHTML='🎮'+(n?'<i>'+n+'</i>':'')}
+    if(btn){var n=others().filter(isNew).length;btn.innerHTML='🎮'+(n?'<i>'+n+'</i>':'');if(LV())LV().pill(btn)}
     if(sheet&&panelOpen()&&!inMaker)fill()}
-  function fill(){inMaker=false;sheet.innerHTML='<div class="hb-top"><h2>🎮 More HB Games</h2><button class="hb-x" data-a="x" aria-label="Close">×</button></div>'+heroRow()+meHTML()+boostHTML()+'<div class="hb-tl"></div>';
+  function fill(){inMaker=false;sheet.innerHTML='<div class="hb-top"><h2>🎮 More HB Games</h2><button class="hb-x" data-a="x" aria-label="Close">×</button></div>'+'<div class="hb-lvl"></div>'+heroRow()+meHTML()+boostHTML()+'<div class="hb-tl"></div>';if(LV())LV().card(sheet.querySelector('.hb-lvl'));
     var tl=sheet.querySelector('.hb-tl');tl.innerHTML='<div class="hb-tiles">'+others().map(tileHTML).join('')+'</div>'}
   function open(){if(!wrap)build();if(!hero()&&!P.heroAsked){P.heroAsked=1;save();return makeHero()}fill();wrap.classList.add('on')}
   function build(){wrap=d.createElement('div');wrap.className='hb-wrap';sheet=d.createElement('div');sheet.className='hb-sheet';wrap.appendChild(sheet);d.body.appendChild(wrap);
-    wrap.addEventListener('click',function(e){if(e.target===wrap)return wrap.classList.remove('on');var pk=e.target.closest('[data-pick]');if(pk&&E){E.n=cleanName(sheet.querySelector('.hb-hn').value);E[pk.getAttribute('data-pick')]=pk.getAttribute('data-v');sheet.innerHTML=makerHTML();return}var a=e.target.closest('[data-a]');if(!a)return;var k=a.getAttribute('data-a');
+    wrap.addEventListener('click',function(e){if(e.target===wrap)return wrap.classList.remove('on');var pk=e.target.closest('[data-pick]');if(pk&&pk.hasAttribute('data-lock')){toast('🔒 Reach HB Level '+pk.getAttribute('data-lock')+' to unlock this look');return}if(pk&&E){E.n=cleanName(sheet.querySelector('.hb-hn').value);E[pk.getAttribute('data-pick')]=pk.getAttribute('data-v');sheet.innerHTML=makerHTML();return}var a=e.target.closest('[data-a]');if(!a)return;var k=a.getAttribute('data-a');
       if(k==='x')wrap.classList.remove('on');
       if(k==='hero')makeHero();
       if(k==='back')fill();
@@ -165,5 +173,5 @@
     var b=Math.round((boost()-1)*100),h=hero();
     if(HERE!=='builder'&&(b>0||h))setTimeout(function(){toast((h?h.a+(h.h||'')+' '+(h.n||'Your hero')+' is here! ':'')+(b>0?'🎮 HB Boost +'+b+'% from your other HB games':''))},3500);
   });
-  window.HB={boost:boost,me:who,login:login,tiles:tiles,open:open,sync:sync,hero:hero,heroHTML:heroHTML,makeHero:makeHero};
+  window.HB={level:function(){return LV()?LV().info():null},boost:boost,me:who,login:login,tiles:tiles,open:open,sync:sync,hero:hero,heroHTML:heroHTML,makeHero:makeHero};
 })();

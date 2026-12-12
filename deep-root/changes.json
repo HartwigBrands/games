@@ -1,6 +1,15 @@
 {
- "version": 13,
+ "version": "1.14.0",
  "log": [
+  {
+   "v": "1.14.0",
+   "title": "HB Level and rankings",
+   "date": "2026-12-12",
+   "items": [
+    "Gary's idea: you now have one HB Level across every HB game, like the big puzzle apps. Play to earn XP (real play only, so leaving a game open does nothing), keep a daily 🔥 streak, try new HB games, set records and finish the daily 🎯 challenge. Your level shows on the 🎮 button.",
+    "Climb 13 fun ranks from ✨ Fresh Spark to 👑 HB Grand Master. Level-ups unlock new hero looks (lion, dragon, fire hat...), hero frames and a small HB Boost. Tap your level for the 🏆 top players and 🔥 longest streaks (HB Pass nickname only, and you can hide yours)."
+   ]
+  },
   {
    "v": "1.13.0",
    "title": "Phone-style version numbers",
