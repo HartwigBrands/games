@@ -1,1 +1,1 @@
-{"hourlyAt":24,"windows":[{"from":"2026-12-12T00:56:00Z","to":"2026-12-12T02:52:00Z","every":5,"offset":2}],"daily":{"dayFrom":7,"dayTo":22,"tz":"America/New_York","minutes":[9,24,39,54]}}
+{"hourlyAt":24,"windows":[{"from":"2026-12-12T02:03:00Z","to":"2026-12-12T03:03:00Z","every":2,"offset":0}],"daily":{"dayFrom":7,"dayTo":22,"tz":"America/New_York","minutes":[9,24,39,54]}}
