@@ -28,7 +28,7 @@
     txt.innerHTML=l>0?ICON+' 2x earnings <b>'+mm(l)+'</b><small>'+(full?'Boost is full (1 hour max)':'Watch another for +5 min')+'</small>':ICON+' 2x earnings for 5 min<small>Watch a short ad. Stacks up to 1 hour.</small>';
     bar.style.width=(l/CAP*100)+'%';btn.disabled=full;btn.textContent=l>0?'+5 min':'Watch ad'}
   function watch(){if(btn.disabled)return;var o=document.createElement('div');o.className='adb-ad';o.innerHTML='<div>Ad plays here<br><span id="adb-n">3</span></div>';document.body.appendChild(o);
-    var n=3,iv=setInterval(function(){n--;var s=document.getElementById('adb-n');if(s)s.textContent=n;if(n<=0){clearInterval(iv);o.remove();add()}},1000)}
+    var n=3,iv=setInterval(function(){n--;var s=document.getElementById('adb-n');if(s)s.textContent=n;if(n<=0){clearInterval(iv);o.remove();add();if(window.HBtrack)HBtrack.bump('ad')}},1000)}
   function mount(){var m=MOUNT&&(document.getElementById(MOUNT)||document.querySelector(MOUNT));if(!m)return;
     box=document.createElement('div');box.className='adb';
     box.innerHTML='<div style="flex:1"><div class="t"></div><div class="m"><i></i></div></div><button type="button"></button>';

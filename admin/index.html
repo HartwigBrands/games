@@ -45,9 +45,12 @@ label{display:block;color:var(--dim);font-size:12px;margin:10px 0 4px}
 .you{display:flex;align-items:center;gap:10px;background:#2a2410;border:2px solid var(--acc2);border-radius:12px;padding:12px;margin-bottom:10px;color:var(--txt);text-decoration:none;font-weight:600}.you b{font:700 24px var(--mono);color:var(--acc2)}.you span{flex:1}.you[hidden]{display:none}
 .warn{background:#2a1a10;border:1px solid #5a3a1a;border-radius:12px;padding:12px;margin-bottom:10px}
 #toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#1d1d30;border:1px solid var(--acc);color:var(--txt);padding:10px 16px;border-radius:12px;font-weight:600;z-index:20;max-width:92vw;display:none}
+.stt{width:100%;border-collapse:collapse;font-size:13px}.stt th,.stt td{padding:6px 8px;border-bottom:1px solid #1a1a2a;text-align:right;white-space:nowrap}.stt th:first-child,.stt td:first-child{text-align:left}.stt th{color:var(--dim);font-weight:600}
+.scroll{overflow-x:auto}.days{display:flex;gap:3px;align-items:flex-end;height:90px}.bar{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}.bar i{display:block;width:100%;background:var(--acc);border-radius:4px 4px 0 0;opacity:.85}.bar span{font:10px var(--mono);color:var(--dim);margin-top:2px}
+#stPlayers .act{align-self:center}textarea{width:100%;min-height:220px;background:#0b0b12;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:10px;font:12px var(--mono)}
 </style></head><body>
 <header><div class="top"><h1>HB Admin</h1><span><span class="dot" id="dot"></span><span id="ago">starting</span></span><button class="act" id="refresh" title="Check now">↻</button></div>
-<nav id="nav"><button data-s="live" class="on">Live<span class="n" id="newN" hidden></span></button><button data-s="shop">Build shop<span class="n" id="waitN" hidden></span></button><button data-s="players">Players</button><button data-s="games">Games</button><button data-s="setup">Setup</button></nav></header>
+<nav id="nav"><button data-s="live" class="on">Live<span class="n" id="newN" hidden></span></button><button data-s="shop">Build shop<span class="n" id="waitN" hidden></span></button><button data-s="players">Players</button><button data-s="stats">Stats</button><button data-s="games">Games</button><button data-s="setup">Setup</button></nav></header>
 <main>
 <section id="live" class="on">
 <div class="warn" id="needKey" hidden><b>One step to go live:</b> enter your team code in <a href="#" data-go="setup">Setup</a> (and your Jotform key, until Game Builder requests move to our collector).</div>
@@ -68,6 +71,16 @@ label{display:block;color:var(--dim);font-size:12px;margin:10px 0 4px}
 <section id="players"><h2>Time played, per player and game</h2><p class="dim" id="plSub">From the play log: one row each time someone plays 10 seconds or more.</p>
 <div class="chips" id="plChips"><button data-d="1" class="on">Today</button><button data-d="7">7 days</button><button data-d="30">30 days</button><button data-d="0">All</button></div>
 <div class="feed" id="plList"></div></section>
+<section id="stats"><h2>Play stats</h2><p class="dim" id="stSub">Loading…</p>
+<div class="chips" id="stChips"><button data-d="1">Today</button><button data-d="7" class="on">7 days</button><button data-d="30">30 days</button><button data-d="0">All</button> <button class="act" id="stReload" title="Read the collector again">↻ Reload</button></div>
+<label style="margin:0 0 10px"><input type="checkbox" id="stNoTeam" style="width:auto" checked> Leave out team test devices (mark them with "team?" below; this device is marked already)</label>
+<div class="tiles" id="stTiles"></div>
+<h2>Play time per day (last 14 days)</h2><div class="box"><div class="days" id="stDays"></div></div>
+<h2>By game</h2><div class="box scroll"><table class="stt" id="stGames"></table></div>
+<h2>By player (all time; nicknames stay in this app)</h2><div class="feed" id="stPlayers"></div>
+<h2>Export for investors and case studies</h2><div class="box"><p class="dim" style="margin:0 0 8px">Numbers only: no nicknames, no ids. Pick the period above, then copy or save.</p>
+<textarea id="stOut" readonly></textarea><div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button class="go" id="stCopy">Copy summary</button><button class="act" id="stSave">Save as .md file</button></div></div>
+</section>
 <section id="games"><h2>Live versions</h2><div class="games" id="gameList"></div>
 <h2>Pushes to the live site</h2><div class="feed" id="pushList"></div></section>
 <section id="setup">
@@ -310,4 +323,4 @@ document.addEventListener('click',function(ev){var a=ev.target.closest&&ev.targe
   .catch(function(){lastFire=0;toast('Couldn\'t reach the collector. Opening the chat instead.');window.open(a.href,'_blank','noopener')})});
 show(ls('hba-tab')||'live');
 pollSite().then(checkCode);tick();
-</script><script src="/collect.js"></script><script src="/updates.js" data-version="8"></script></body></html>
+</script><script src="/collect.js"></script><script src="stats.js"></script><script src="/updates.js" data-version="9"></script></body></html>
