@@ -17,6 +17,10 @@
   var from=(function(){try{var r=document.referrer;if(!r)return 'direct';var u=new URL(r);if(u.host!==location.host)return 'other site';
     var m=u.pathname.match(/^\/([a-z0-9-]+)\//);return m?(m[1]===game?'same game':m[1]):'hub'}catch(e){return ''}})();
   var app=(function(){try{return(matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone)?'1':'0'}catch(e){return ''}})();
+  /* HB Pass / Game Spark nickname on this device (2026-12-12, Gary: show names in HB Admin, not "iPhone player").
+     Nickname only, the same one players already chose; no real names. */
+  function nick(){try{var m=JSON.parse(localStorage.getItem('hb-me')||'null'),g=JSON.parse(localStorage.getItem('gb-me')||'null');
+    return String((m&&m.nick)||(g&&g.nickname)||'').replace(/[<>]/g,'').slice(0,20)}catch(e){return ''}}
   var C={};window.HBtrack={bump:function(k){C[k]=(C[k]||0)+1}};
 
   function n(x){x=+x||0;if(x<1000)return String(Math.round(x*10)/10);var u=['K','M','B','T','Qa','Qi'],i=-1;while(x>=1000&&i<u.length-1){x/=1000;i++}return x.toFixed(1)+u[i]}
@@ -63,7 +67,7 @@
     var s=stats(),v={},q=function(id,x){v['q'+id+'_f']=x==null?'':String(x)};
     q(2,game);q(3,device);q(4,pid);q(5,s.name||'');q(6,new Date(start).toISOString().replace('T',' ').slice(0,16)+' UTC');
     q(7,(active/60000).toFixed(1));q(8,s.best||'');q(9,s.site||'');q(10,s.ms||'');q(11,s.launches==null?'':s.launches);q(12,s.prog||'');q(13,ver);
-    q(14,from);q(15,app);q(16,C.ad||0);q(17,window.HB&&HB.boost?Math.round((HB.boost()-1)*100):'');q(18,first);
+    q(14,from);q(15,app);q(16,C.ad||0);q(17,window.HB&&HB.boost?Math.round((HB.boost()-1)*100):'');q(18,first);q(19,nick());
     if(window.HBcollect)HBcollect.send('play',v);else{var f=new FormData();f.append('formID',FORM);f.append('simple_spc',FORM+'-'+FORM);Object.keys(v).forEach(function(k){f.append(k,v[k])});try{navigator.sendBeacon('https://submit.jotform.com/submit/'+FORM,f)}catch(e){}}
     active=0;start=Date.now();C={};from='same game';
   }
