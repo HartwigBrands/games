@@ -111,6 +111,8 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 @keyframes up2{0%{transform:scale(.5)}15%{transform:scale(1.25)}30%{transform:scale(1) translateY(-8px)}100%{transform:translateY(-54px);opacity:0}}
 h1{text-shadow:0 2px 0 #000a,0 0 18px #ff5a3c55}
 @media (prefers-reduced-motion:reduce){.twinkle,.sway,.bob,.swim,.money::after{animation:none!important}}
+.wk{animation:wk .9s steps(8) infinite}@keyframes wk{to{transform:translateX(-384px)}}
+@media (prefers-reduced-motion:reduce){.wk{animation:none}}
 </style>
 </head>
 <body>
@@ -237,7 +239,8 @@ function scene(){
  const koi=S.decor.koi?`<ellipse cx="200" cy="237" rx="38" ry="10" fill="#6b4a2e"/><ellipse cx="200" cy="236" rx="34" ry="8" fill="#2b6fa8"/><ellipse cx="200" cy="234" rx="28" ry="5.5" fill="#4aa8ff" class="glow"/><path class="swim" d="M188 234 q4 -3 8 0 q-4 3 -8 0 l-3 -2 v4z" fill="#ff9f1c"/><path class="swim" style="animation-delay:-2s" d="M208 235 q4 -3 8 0 q-4 3 -8 0 l-3 -2 v4z" fill="#fff"/>`:'';
  const fw=S.decor.fw?[[70,40,'#ff7aa8'],[320,34,'#ffc94a'],[200,26,'#7df0ff']].map(([x,y,c],i)=>`<g class="firework" style="animation-delay:${i*.8}s"><circle cx="${x}" cy="${y}" r="18" fill="${c}" opacity=".12"/>${Array.from({length:12},(_,k)=>`<line x1="${x+Math.cos(k*Math.PI/6)*5}" y1="${y+Math.sin(k*Math.PI/6)*5}" x2="${x+Math.cos(k*Math.PI/6)*16}" y2="${y+Math.sin(k*Math.PI/6)*16}" stroke="${c}" stroke-width="1.8" stroke-linecap="round"/><circle cx="${x+Math.cos(k*Math.PI/6)*18}" cy="${y+Math.sin(k*Math.PI/6)*18}" r="1.2" fill="#fff"/>`).join('')}</g>`).join(''):'';
  const nW=Math.min(2+unlocked*2,14),cols=['#ff7aa8','#ffc94a','#36c9a0','#c9a2ff','#ff9f1c','#4aa8ff'],skins=['#f3c9a4','#d9a07a','#a8714f','#f7d9bf','#7a4e33'],hair=['#2a1a44','#5a3a26','#1a1a1a','#b5651d','#e8c170'];
- const walkers=Array.from({length:nW},(_,i)=>{const y=206+(i%3)*9,d=10+(i*7)%9,c=cols[i%cols.length],sk=skins[i%5],hr=hair[(i*3)%5];return `<g class="walker" style="animation-duration:${d}s;animation-delay:-${(i*3.1)%d}s"><ellipse cx="4.5" cy="${y+16}" rx="6" ry="1.8" fill="#000" opacity=".3"/><g class="bob" style="animation-delay:-${i*.13}s"><rect x="1" y="${y+10}" width="2.6" height="6" rx="1.2" fill="#2a1a44"/><rect x="5.4" y="${y+10}" width="2.6" height="6" rx="1.2" fill="#2a1a44"/><rect x="0" y="${y}" width="9" height="12" rx="4" fill="${c}"/><rect x="0" y="${y}" width="3" height="11" rx="1.5" fill="#fff" opacity=".18"/><circle cx="4.5" cy="${y-4}" r="4.6" fill="${sk}"/><path d="M-.2 ${y-4.5} a4.7 4.7 0 0 1 9.4 0 q-4.7 -2 -9.4 0z" fill="${hr}"/>${i%4===1?`<rect x="8" y="${y+3}" width="5" height="4" rx="1" fill="#fff"/><circle cx="10.5" cy="${y+3}" r="1.6" fill="${cols[(i+2)%6]}"/>`:''}</g></g>`}).join('');
+ const ppl=['f1','m1','f2','m2'];
+ const walkers=Array.from({length:nW},(_,i)=>{const y=206+(i%3)*9,d=10+(i*7)%9;return `<g class="walker" style="animation-duration:${d}s;animation-delay:-${(i*3.1)%d}s"><ellipse cx="4.5" cy="${y+15}" rx="6.5" ry="1.8" fill="#000" opacity=".35"/><svg x="-5.5" y="${y-12}" width="20" height="27" viewBox="0 0 48 64"><image class="wk" href="/assets/kenney/people/${ppl[i%4]}.png" width="384" height="64" style="animation-delay:-${(i*.13).toFixed(2)}s"/></svg></g>`}).join('');
  const stars=Array.from({length:34},(_,i)=>`<circle class="twinkle" style="animation-delay:-${(rnd(i)*4).toFixed(2)}s" cx="${(rnd(i+1)*400).toFixed(1)}" cy="${(rnd(i+2)*60).toFixed(1)}" r="${(.5+rnd(i+3)*1.1).toFixed(2)}" fill="#fff"/>`).join('');
  const wins=[];for(let i=0;i<46;i++){const x=Math.floor(rnd(i+50)*390),y=60+Math.floor(rnd(i+90)*24);if(rnd(i+7)>.45)wins.push(`<rect x="${x}" y="${y}" width="3.4" height="4.4" rx=".6" fill="#ffc94a" opacity="${(.35+rnd(i+9)*.55).toFixed(2)}"/>`)}
  const puddles=[[60,226,40],[250,232,52],[350,214,28]].map(([x,y,r])=>`<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r/7}" fill="${lc}" opacity=".13"/><ellipse cx="${x-r/4}" cy="${y-.5}" rx="${r/3}" ry="1" fill="#fff" opacity=".12"/>`).join('');
@@ -336,6 +339,6 @@ scene();setTab();requestAnimationFrame(loop);
 }
 </script>
 <a href="/feedback/?game=night-market" style="position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:9999;font:600 13px system-ui,sans-serif;color:#fff;background:#16403e;border:1px solid #3fd0c9;border-radius:20px;padding:10px 14px;text-decoration:none;box-shadow:0 2px 8px #0006">Send feedback</a>
-<script src="../updates.js" data-version="18" data-save="nmt-save-v1"></script><script src="../track.js"></script><script src="/install.js" data-name="Night Market"></script><script src="/fullscreen.js" data-orient="portrait"></script><script src="/hb.js"></script><script src="/adboost.js" data-key="nmt" data-mount="scene"></script><script src="/fx.js" data-counter="#coins" data-mount="header"></script>
+<script src="../updates.js" data-version="19" data-save="nmt-save-v1"></script><script src="../track.js"></script><script src="/install.js" data-name="Night Market"></script><script src="/fullscreen.js" data-orient="portrait"></script><script src="/hb.js"></script><script src="/adboost.js" data-key="nmt" data-mount="scene"></script><script src="/fx.js" data-counter="#coins" data-mount="header"></script>
 </body>
 </html>
