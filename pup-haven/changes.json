@@ -1,6 +1,14 @@
 {
-  "version": 1,
+  "version": 2,
   "log": [
+    {
+      "v": 2,
+      "title": "Change the game yourself",
+      "date": "2026-12-12",
+      "items": [
+        "New \ud83d\udca1 Change the game button in the corner of the room: type any idea (a new puppy, outfit, contest, color or fix) and we build it, with your name on the update (Gary's idea, for Adriana)."
+      ]
+    },
     {
       "v": 1,
       "title": "Pup Haven is here",
