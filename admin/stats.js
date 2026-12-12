@@ -5,7 +5,7 @@
    Uses globals from index.html: $, esc, ls, colRead, CODE_OK, PROCESSED. */
 (function(){
 'use strict';
-var CK='hba-stats-rows',DK='hba-stats-done',TK='hba-team-pids',R={},DONE={},TEAM={},lastPull=0,pulling=false,OLD_OK=true,PD=7,NOTEAM=true,CAT=[];
+var FAIL=false,CK='hba-stats-rows',DK='hba-stats-done',TK='hba-team-pids',R={},DONE={},TEAM={},lastPull=0,pulling=false,OLD_OK=true,PD=7,NOTEAM=true,CAT=[];
 try{R=JSON.parse(ls(CK)||'{}')||{}}catch(e){R={}}
 try{DONE=JSON.parse(ls(DK)||'{}')||{}}catch(e){DONE={}}
 try{TEAM=JSON.parse(ls(TK)||'{}')||{}}catch(e){TEAM={}}
@@ -20,15 +20,19 @@ function compact(src,f){var o={};(KEEP[src]||[]).forEach(function(k){var v=f[k];
   o[k]=v.slice(0,60)});return o}
 function save(){try{ls(CK,JSON.stringify(R))}catch(e){}}
 function page(src,before,n){var o={source:src,limit:'500'};if(before)o.before=before;
-  return colRead(o).then(function(rows){if(!rows)return false;var fresh=0,minC=null,old=true;
+  return colRead(o).then(function(rows){if(!rows){FAIL=true;return false}var fresh=0,minC=null,old=true;
     rows.forEach(function(x){if(before&&x.created>=before)old=false;if(!R[x.id]){R[x.id]={s:src,t:Date.parse(x.created)||0,f:compact(src,x.fields||{})};fresh++}if(!minC||x.created<minC)minC=x.created});
     if(before&&!old){OLD_OK=false;return true} // collector not updated yet: it ignores before
     if(rows.length<500){DONE[src]=1;return true}
     if((fresh||!DONE[src])&&n<40)return page(src,minC,n+1);return true})}
+/* 2026-12-12 fix (Gary: Stats showed no play time): a read that failed or ran before the team code was checked
+   used to block the next try for 10 minutes and left the tab empty. Now it retries in 30 s, says so on screen,
+   and the first read starts as soon as the code is OK (index.html calls HBstats.pull when CODE_OK turns on). */
 function pull(force){if(pulling||!window.CODE_OK)return Promise.resolve();if(!force&&Date.now()-lastPull<600000)return Promise.resolve();
-  pulling=true;lastPull=Date.now();$('stSub').textContent='Reading the collector…';
+  pulling=true;FAIL=false;lastPull=Date.now();$('stSub').textContent='Reading the collector…';
   var ch=Promise.resolve();['play','feedback','builder','hub'].forEach(function(s){ch=ch.then(function(){return page(s,null,0)})});
-  return ch.then(function(){ls(DK,JSON.stringify(DONE));save()}).catch(function(){}).then(function(){pulling=false;draw()})}
+  return ch.then(function(){ls(DK,JSON.stringify(DONE));save()}).catch(function(){FAIL=true}).then(function(){pulling=false;
+    if(FAIL){lastPull=Date.now()-570000;setTimeout(function(){pull(false)},31000)}draw()})}
 function loadCat(){return fetch('/games.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){CAT=(j&&j.games)||[]}).catch(function(){})}
 
 /* ---------- helpers ---------- */
@@ -86,8 +90,8 @@ function compute(noTeam){var t0=from(),all=Object.keys(R).map(function(k){return
 
 /* ---------- drawing ---------- */
 function tiles(x){return x.map(function(t){return'<div class="tile"><b>'+t[0]+'</b><span>'+t[1]+'</span></div>'}).join('')}
-function draw(){if(!$('stats'))return;var S=compute(NOTEAM),total=compute(false),avg=S.n?S.mins/S.n:0;
-  $('stSub').textContent=(window.CODE_OK?'':'Enter your team code in Setup to load stats. ')+Object.keys(R).length+' rows on this device'+(S.since?', plays since '+new Date(S.since).toLocaleDateString():'')+(OLD_OK?'':'. Older rows need the collector update (see Setup)')+(NOTEAM?'. Team test devices left out.':'. Team devices included.');
+function draw(){if(!$('stats'))return;if($('stNeedCode'))$('stNeedCode').hidden=!!window.CODE_OK;var S=compute(NOTEAM),total=compute(false),avg=S.n?S.mins/S.n:0;
+  $('stSub').textContent=(FAIL?'Could not reach the collector, trying again in 30 seconds (or tap Reload). ':'')+Object.keys(R).length+' rows on this device'+(S.since?', plays since '+new Date(S.since).toLocaleDateString():'')+(OLD_OK?'':'. Older rows need the collector update (see Setup)')+(NOTEAM?'. Team test devices left out.':'. Team devices included.');
   $('stTiles').innerHTML=tiles([[mm(S.mins),'play time, '+periodName()],[S.n,'play sessions'],[S.players,'players (devices)'],[S.newP,'new players'],[mm(avg),'average session'],[mm(med(S.lens)),'typical (median) session'],
     [S.players?mm(S.mins/S.players):'–','time per player'],[pct(S.multi,S.players),'played 2+ HB games'],[pct(S.back,S.players),'came back another day'],
     [pct(S.d1[0],S.d1[1]),'back next day ('+S.d1[1]+' eligible)'],[pct(S.d7[0],S.d7[1]),'back a week later ('+S.d7[1]+' eligible)'],
@@ -139,5 +143,5 @@ $('stSave').onclick=function(){var d=new Date(),n=d.getFullYear()+String(d.getMo
 document.querySelector('nav button[data-s="stats"]').addEventListener('click',function(){draw();pull(false)});
 setInterval(function(){if($('stats').classList.contains('on'))pull(false)},60000);
 window.HBstats={pull:pull,draw:draw,compute:compute,investor:investor,_R:function(){return R}};
-loadCat().then(function(){draw();if(ls('hba-tab')==='stats')setTimeout(function(){pull(false)},2500)});
+loadCat().then(function(){draw();setTimeout(function(){pull(false)},2500)});
 })();
