@@ -1,6 +1,16 @@
 {
-  "version": 14,
+  "version": 15,
   "log": [
+    {
+      "v": 15,
+      "title": "All HB games linked",
+      "date": "2026-12-12",
+      "items": [
+        "New 🎮 button: see all the HB games in one place. NEW marks the ones you haven't tried.",
+        "HB Boost: play any other HB game for 3 minutes and you earn +5% more here (+10% after 10 minutes). Up to +50%.",
+        "Sign in once with your Game Builder name and code, and your HB Pass follows you to every HB game. (Gary asked for this.)"
+      ]
+    },
     {
       "v": 14,
       "title": "Full screen",

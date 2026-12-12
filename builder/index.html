@@ -191,12 +191,12 @@ textarea:focus,input:focus{border-color:var(--acc)}
     </div>
     <div class="tab" id="tab-play">
       <h2>🎮 HB Games</h2>
-      <div class="gtiles">
+      <div id="hbTiles" data-blank>      <div class="gtiles">
         <a class="gtile" href="/scrap-rocket/" target="_blank" rel="noopener"><img src="/scrap-rocket/icon-192.png" alt=""><b>Scrap Rocket</b></a>
         <a class="gtile" href="/lighthouse/" target="_blank" rel="noopener"><img src="/lighthouse/icon-192.png" alt=""><b>Lighthouse Keeper</b></a>
         <a class="gtile" href="/night-market/" target="_blank" rel="noopener"><img src="/night-market/icon-192.png" alt=""><b>Night Market</b></a>
         <a class="gtile" href="/deep-root/" target="_blank" rel="noopener"><img src="/deep-root/icon-192.png" alt=""><b>Deep Root</b></a>
-      </div>
+      </div></div>
       <h2 style="margin-top:20px">🌟 Made by players</h2>
       <div class="gtiles" id="pgTiles"><p class="sub">Loading…</p></div>
       <a class="btn ghost" href="/builder/hub/" target="_blank" rel="noopener" style="display:block;text-align:center;margin-top:12px">🏆 Top Games</a>
@@ -452,7 +452,7 @@ function signIn(returning){
   .then(function(){return ask({placeholder:'Nickname',max:20,noMic:true})}).then(function(v){nick=v.replace(/[<>]/g,'').slice(0,20);
     return returning?say('Your 4-number code?'):say('Pick a secret 4-number code 🔒','Keep it secret.')})
   .then(function(){return ask({pin:true,placeholder:'••••'})})
-  .then(function(pin){return sha('hb-game-builder:'+nick.toLowerCase().replace(/\s+/g,' ')+':'+pin)})
+  .then(function(pin){if(window.HB)HB.login(nick,pin).catch(function(){});return sha('hb-game-builder:'+nick.toLowerCase().replace(/\s+/g,' ')+':'+pin)})
   .then(function(h){S.me={nickname:nick,folder:h.slice(0,16)};store.set('me',S.me);return load()})
   .then(function(d){
     if(d.games.length)return say('Welcome back, '+nick+'! 🎮').then(function(){setTimeout(loadHome,600)});
@@ -736,6 +736,7 @@ $('helpPlay').onclick=function(){tut('play')};
 </script>
 <script src="/collect.js"></script>
 <script src="/alerts.js"></script>
-<script src="/updates.js" data-version="16"></script>
+<script src="/updates.js" data-version="17"></script>
+<script src="/hb.js" data-button="off"></script><script>HB.tiles(document.getElementById('hbTiles'))</script>
 <script src="/install.js" data-name="Game Builder"></script>
 </body></html>
