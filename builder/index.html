@@ -623,7 +623,16 @@ $('tutSay').onclick=function(){T.talk=true;store.set('tut-talk',1);tutSpeak()};
 addEventListener('resize',function(){if($('tut').classList.contains('on'))tutDraw()});
 $('helpHome').onclick=function(){tut('home')};
 $('helpPlay').onclick=function(){tut('play')};
+
+// ---------- live "Playing now" heartbeat for HB Admin (only via the free sheet collector, never Jotform) ----------
+(function(){var t0=Date.now(),hid=0;
+  function beat(){try{if(document.hidden||!S.me||!window.HBcollect||!HBcollect.usesSheet||!HBcollect.usesSheet('live'))return;
+    var on=document.querySelector('.scr.on'),pl=on&&on.id==='play'&&S.game;
+    HBcollect.send('live',{q2:S.me.folder,q3:S.me.nickname,q4:pl?S.game.id:'builder',q5:pl?S.game.title:'Game Builder',q6:pl&&S.ver?String(S.ver.n):APP_VER,q7:on?on.id:'',q8:DEVICE,q9:((Date.now()-t0)/60000).toFixed(1)})}catch(e){}}
+  document.addEventListener('visibilitychange',function(){if(document.hidden)hid=Date.now();else{if(hid&&Date.now()-hid>30*60000)t0=Date.now();beat()}});
+  setTimeout(beat,5000);setInterval(beat,60000)})();
 </script>
+<script src="/collect.js"></script>
 <script src="/updates.js" data-version="10"></script>
 <script src="/install.js" data-name="Game Builder"></script>
 </body></html>
