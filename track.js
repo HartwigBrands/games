@@ -41,6 +41,15 @@
     if(window.HBcollect)HBcollect.send('play',v);else{var f=new FormData();f.append('formID',FORM);f.append('simple_spc',FORM+'-'+FORM);Object.keys(v).forEach(function(k){f.append(k,v[k])});try{navigator.sendBeacon('https://submit.jotform.com/submit/'+FORM,f)}catch(e){}}
     active=0;start=Date.now();
   }
+  /* "Playing now" heartbeat for HB Admin: on open and every 60s while visible. Sheet only, never Jotform. */
+  var sess=0,sessVis=document.hidden?0:Date.now();
+  function beat(){
+    if(document.hidden||!window.HBcollect||!HBcollect.usesSheet('live'))return;
+    var s=stats(),mins=(sess+(sessVis?Date.now()-sessVis:0))/60000;
+    HBcollect.send('live',{q2_id:pid,q3_name:s.name||'',q4_game:game,q5_title:document.title,q6_ver:ver,q7_screen:'',q8_device:device,q9_mins:mins.toFixed(1)});
+  }
+  setTimeout(beat,3000);setInterval(beat,60000);
+  document.addEventListener('visibilitychange',function(){if(document.hidden){if(sessVis){sess+=Date.now()-sessVis;sessVis=0}}else{sessVis=Date.now();beat()}});
   document.addEventListener('visibilitychange',function(){if(document.hidden)send();else{lastVis=Date.now();start=Date.now()}});
   window.addEventListener('pagehide',function(){if(!document.hidden)send()});
 })();

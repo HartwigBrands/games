@@ -7,7 +7,8 @@
    Read access needs a Gary/Erik team code (sha256('hb-team:'+CODE) in builder/team.json). */
 var SHEET = 'rows';
 var TEAM_URL = 'https://raw.githubusercontent.com/HartwigBrands/games/main/builder/team.json';
-var SOURCES = ['play', 'feedback', 'builder', 'hub'];
+var SOURCES = ['play', 'feedback', 'builder', 'hub', 'live'];
+var PRESENCE = 'presence'; // live heartbeats: one row per player id (q2), updated in place
 var HIDE_Q8 = ['app', 'approve', 'teamset'];
 
 function sheet_() {
@@ -28,6 +29,7 @@ function doPost(e) {
     var key = 'q' + m[1], v = p[k].join(' ').slice(0, 5000);
     f[key] = f[key] ? (f[key] + ' ' + v).trim() : v;
   });
+  if (src === 'live') return upsertLive_(f);
   var id = 'r' + String(Date.now()) + String(Math.floor(Math.random() * 1000)).padStart(3, '0');
   var lock = LockService.getScriptLock(); lock.waitLock(10000);
   try { sheet_().appendRow([id, src, new Date().toISOString(), JSON.stringify(f)]); } finally { lock.releaseLock(); }
@@ -50,6 +52,7 @@ function doGet(e) {
   if (!teamOk_(String(p.code || ''))) return out_({ ok: false, error: 'team code needed' });
   if (p.action === 'buildnow') return buildNow_(String(p.name || 'team').slice(0, 40));
   var limit = Math.min(Math.max(parseInt(p.limit, 10) || 60, 1), 500), since = p.since ? new Date(p.since) : null;
+  if (p.source === 'live') return readLive_(limit, since);
   var sh = sheet_(), last = sh.getLastRow(), rows = [];
   if (last > 1) {
     var start = Math.max(2, last - 2000), vals = sh.getRange(start, 1, last - start + 1, 4).getValues();
@@ -82,4 +85,35 @@ function buildNow_(name) {
     cache.remove('buildnow');
     return out_({ ok: false, error: 'fire returned ' + c });
   } catch (err) { cache.remove('buildnow'); return out_({ ok: false, error: String(err).slice(0, 120) }); }
+}
+
+function presence_() {
+  var ss = SpreadsheetApp.getActive(), sh = ss.getSheetByName(PRESENCE);
+  if (!sh) { sh = ss.insertSheet(PRESENCE); sh.appendRow(['id', 'last ping', 'fields']); sh.setFrozenRows(1); }
+  return sh;
+}
+function upsertLive_(f) {
+  var key = String(f.q2 || '').slice(0, 64); if (!key) return out_({ ok: false, error: 'q2 needed' });
+  var lock = LockService.getScriptLock(); lock.waitLock(10000);
+  try {
+    var sh = presence_(), now = new Date().toISOString(), hit = sh.getRange('A:A').createTextFinder(key).matchEntireCell(true).findNext();
+    if (hit) sh.getRange(hit.getRow(), 2, 1, 2).setValues([[now, JSON.stringify(f)]]);
+    else sh.appendRow([key, now, JSON.stringify(f)]);
+    if (sh.getLastRow() > 600) { // keep it small: drop rows quiet for 2+ days
+      var vals = sh.getRange(2, 1, sh.getLastRow() - 1, 2).getValues(), cut = Date.now() - 2 * 864e5;
+      for (var i = vals.length - 1; i >= 0; i--) if (new Date(vals[i][1]).getTime() < cut) sh.deleteRow(i + 2);
+    }
+  } finally { lock.releaseLock(); }
+  return out_({ ok: true });
+}
+function readLive_(limit, since) {
+  var sh = presence_(), last = sh.getLastRow(), rows = [];
+  if (last > 1) sh.getRange(2, 1, last - 1, 3).getValues().forEach(function (r) {
+    var created = r[1] instanceof Date ? r[1].toISOString() : String(r[1]);
+    if (since && new Date(created) <= since) return;
+    var f = {}; try { f = JSON.parse(r[2]); } catch (err) {}
+    rows.push({ id: String(r[0]), source: 'live', created: created, fields: f });
+  });
+  rows.sort(function (a, b) { return a.created < b.created ? 1 : -1; });
+  return out_({ ok: true, rows: rows.slice(0, limit) });
 }
