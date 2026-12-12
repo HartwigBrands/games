@@ -130,6 +130,18 @@ textarea:focus,input:focus{border-color:var(--acc)}
 .btn.ghost{box-shadow:none}
 .hbmark{position:absolute;left:0;right:0;bottom:calc(16px + env(safe-area-inset-bottom));text-align:center;font:700 11px system-ui,sans-serif;letter-spacing:3px;color:var(--dim);opacity:.8;text-decoration:none}
 .hbmark i{font-style:normal;color:#ffd9a8}
+/* v10 tutorials: big, few words, read aloud */
+#tut{position:fixed;inset:0;z-index:60;display:none}
+#tut.on{display:block}
+#tutHole{position:fixed;border-radius:16px;box-shadow:0 0 0 9999px #000c;border:3px solid var(--acc);transition:all .3s;pointer-events:none;animation:tp 1.2s infinite}
+@keyframes tp{50%{border-color:#ffd9a8}}
+#tutCard{position:fixed;left:12px;right:12px;max-width:460px;margin:0 auto;background:var(--panel);border:2px solid var(--acc);border-radius:20px;padding:18px 18px 16px;text-align:center}
+#tutPic{font-size:56px;line-height:1.1;margin-bottom:6px}
+#tutTxt{font-size:24px;font-weight:700;line-height:1.3;margin:0 0 14px}
+#tutDots{color:var(--dim);font-size:14px;letter-spacing:4px;margin-bottom:12px}
+#tutRow{display:flex;gap:10px}#tutRow .btn{flex:1;font-size:20px;padding:16px}
+#tutSay{flex:0 0 auto!important;font-size:24px!important;padding:12px 16px!important}
+.help{font-size:20px;font-weight:800;width:44px;height:44px;border-radius:50%;border:2px solid var(--acc);background:none;color:var(--acc);flex:none;padding:0}
 </style></head>
 <body>
 <canvas id="stars"></canvas>
@@ -149,7 +161,7 @@ textarea:focus,input:focus{border-color:var(--acc)}
 </section>
 
 <section id="home" class="scr">
-  <div class="prof"><canvas id="pav" width="8" height="8"></canvas><div style="flex:1;min-width:0"><b id="hi">Hi!</b><span id="starsLine">Signed in · your name + code work on any device</span></div><button class="btn ghost sm" id="outBtn">Switch</button></div>
+  <div class="prof"><canvas id="pav" width="8" height="8"></canvas><div style="flex:1;min-width:0"><b id="hi">Hi!</b><span id="starsLine">Signed in · your name + code work on any device</span></div><button class="help" id="helpHome" aria-label="Show me how">?</button><button class="btn ghost sm" id="outBtn">Switch</button></div>
   <div class="body">
     <div class="tab on" id="tab-games">
       <div class="th"><h2>My Games</h2><span id="slots" class="slots"></span></div>
@@ -189,11 +201,13 @@ textarea:focus,input:focus{border-color:var(--acc)}
 </section>
 
 <section id="play" class="scr">
-  <div class="top"><button class="icon" id="homeBtn" aria-label="My games">←</button><h1 id="ptitle">Game</h1><button class="v" id="verBtn">v1</button></div>
+  <div class="top"><button class="icon" id="homeBtn" aria-label="My games">←</button><h1 id="ptitle">Game</h1><button class="help" id="helpPlay" aria-label="Show me how">?</button><button class="v" id="verBtn">v1</button></div>
   <div id="frameWrap"><iframe id="game" sandbox="allow-scripts" title="Your game"></iframe><div id="crash"></div><div class="shop" id="shop"></div></div>
   <div class="notes" id="notesBox"><div class="row" id="notesRow"><textarea id="notes" maxlength="800" rows="2" placeholder="Jot ideas while you play. They go into Make it better."></textarea></div></div>
   <div class="bar"><button class="btn ghost" id="notesBtn" style="flex:0 0 auto;padding:14px 12px">📝<span id="ncount"></span></button><button class="btn" id="betterBtn">🛠 Make it better</button><div class="left" id="pleft"></div></div>
 </section>
+
+<div id="tut"><div id="tutHole"></div><div id="tutCard"><div id="tutPic"></div><p id="tutTxt"></p><div id="tutDots"></div><div id="tutRow"><button class="btn ghost" id="tutSay" aria-label="Read it to me">🔊</button><button class="btn ghost" id="tutSkip">Skip</button><button class="btn" id="tutNext">Next ▸</button></div></div></div>
 
 <div id="party"><canvas id="confetti"></canvas><div class="pcard" id="pcard"></div></div>
 
@@ -237,7 +251,7 @@ textarea:focus,input:focus{border-color:var(--acc)}
    - Each request carries how long the player spent in the app since the last request. */
 var FORM='263445001970048';
 var F={rid:'q2_textbox0',folder:'q19_playerFolder',nick:'q3_textbox1',kind:'q4_textbox2',game:'q5_textbox3',base:'q6_textbox4',about:'q7_textarea5',extra:'q8_textarea6',request:'q9_textarea7',hero:'q10_textbox8',action:'q11_textbox9',rating:'q12_textbox10',play:'q13_textbox11',app:'q14_textbox12',sessions:'q15_textbox13',device:'q16_textbox14',ver:'q17_textbox15'};
-var APP_VER='9', DAILY=10;
+var APP_VER='10', DAILY=10;
 var $=function(id){return document.getElementById(id)};
 var store={get:function(k){try{return JSON.parse(localStorage.getItem('gb-'+k))}catch(e){return null}},set:function(k,v){try{localStorage.setItem('gb-'+k,JSON.stringify(v))}catch(e){}},del:function(k){try{localStorage.removeItem('gb-'+k)}catch(e){}}};
 var ua=navigator.userAgent, DEVICE=/Android/i.test(ua)?'Android':/iPhone|iPod/i.test(ua)?'iPhone':(/iPad/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1))?'iPad':/Mobi/i.test(ua)?'Other phone':'Computer';
@@ -245,7 +259,8 @@ var S={me:store.get('me'),data:null,game:null,ver:null,mode:'menu',crashMsg:null
 
 function toast(t){var d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(function(){d.remove()},3600)}
 function show(id){document.querySelectorAll('.scr').forEach(function(s){s.classList.toggle('on',s.id===id)});
-  S.mode=id==='play'?'play':'menu';$('stars').style.display=id==='play'?'none':'block'}
+  S.mode=id==='play'?'play':'menu';$('stars').style.display=id==='play'?'none':'block';
+  if(window.TUT&&TUT[id]&&!store.get('tut-'+id))setTimeout(function(){if($(id).classList.contains('on')&&!$('tut').classList.contains('on'))tut(id)},id==='chat'?2600:900)}
 function rid(p){return p+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 function sha(s){return crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)).then(function(b){return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,'0')}).join('')})}
 
@@ -572,7 +587,43 @@ welcome();
 if(S.me)load().catch(function(){});
 </script>
 <script src="mic.js?v=7"></script>
-<script>if(window.addMic){document.getElementById("fbRow").appendChild(addMic(document.getElementById("fb"),{label:true}));document.getElementById("sugRow").appendChild(addMic(document.getElementById("sug"),{label:true}));document.getElementById("notesRow").appendChild(addMic(document.getElementById("notes")))}</script>
-<script src="/updates.js" data-version="9"></script>
+<script>if(window.addMic){document.getElementById("fbRow").appendChild(addMic(document.getElementById("fb"),{label:true}));document.getElementById("sugRow").appendChild(addMic(document.getElementById("sug"),{label:true}));document.getElementById("notesRow").appendChild(addMic(document.getElementById("notes")))}
+// ---------- tutorials (v10): big pictures, few words, 🔊 reads it out loud ----------
+var TUT={
+  home:[{p:'🎮',t:'These are your games. Tap ▶ to play!',el:'#glist'},
+        {p:'➕',t:'Want a new game? Tap Build New.',el:'.tabs [data-t=new]'},
+        {p:'🏆',t:'Your badges and stars live here.',el:'.tabs [data-t=me]'},
+        {p:'❓',t:'Tap ? any time to see this again.',el:'#helpHome'}],
+  chat:[{p:'💬',t:'I ask, you answer. Tap a button or type.',el:'#ask'},
+        {p:'🎤',t:'Don\'t want to type? Tap 🎤 and talk.',el:'#ask'}],
+  build:[{p:'🛠️',t:'I\'m building your game now!',el:'#bgrid'},
+         {p:'🎉',t:'You can play while you wait. I\'ll cheer when it\'s ready.',el:'#bplayBtn'}],
+  play:[{p:'🕹️',t:'Your game! Tap or swipe to play.',el:'#frameWrap'},
+        {p:'📝',t:'Got an idea while playing? Tap 📝.',el:'#notesBtn'},
+        {p:'🛠',t:'Tap Make it better. I\'ll build the next version!',el:'#betterBtn'},
+        {p:'❓',t:'Tap ? any time to see this again.',el:'#helpPlay'}]};
+var T={id:null,i:0,talk:false};
+function tutSpeak(){try{if(!T.talk||!window.speechSynthesis)return;speechSynthesis.cancel();var st=TUT[T.id][T.i];
+  var u=new SpeechSynthesisUtterance(st.t.replace(/[^\w\s'!?.,]/g,' '));u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
+function tutDraw(){var st=TUT[T.id][T.i],n=TUT[T.id].length,el=document.querySelector(st.el),h=$('tutHole'),c=$('tutCard');
+  $('tutPic').textContent=st.p;$('tutTxt').textContent=st.t;
+  $('tutDots').textContent=TUT[T.id].map(function(_,k){return k===T.i?'●':'○'}).join(' ');
+  $('tutNext').textContent=T.i<n-1?'Next ▸':'Got it! 👍';$('tutSkip').style.display=T.i<n-1?'':'none';
+  var r=el&&el.offsetParent!==null?el.getBoundingClientRect():null;
+  if(r&&r.height<4)r={left:r.left,top:r.top,width:Math.max(r.width,120),height:60};
+  if(r){var pad=6;h.style.display='block';h.style.left=(r.left-pad)+'px';h.style.top=(r.top-pad)+'px';h.style.width=(r.width+pad*2)+'px';h.style.height=(Math.min(r.height,innerHeight*.55)+pad*2)+'px';
+    var mid=r.top+Math.min(r.height,innerHeight*.55)/2;if(mid>innerHeight*.5){c.style.top='calc(14px + env(safe-area-inset-top))';c.style.bottom=''}else{c.style.bottom='calc(14px + env(safe-area-inset-bottom))';c.style.top=''}}
+  else{h.style.display='block';h.style.left='50%';h.style.top='50%';h.style.width='0';h.style.height='0';c.style.top='30%';c.style.bottom=''}
+  tutSpeak()}
+function tut(id){if(!TUT[id])return;T.id=id;T.i=0;T.talk=!!store.get('tut-talk');$('tut').classList.add('on');$('tutSay').classList.toggle('on',T.talk);tutDraw()}
+function tutEnd(){$('tut').classList.remove('on');store.set('tut-'+T.id,1);try{speechSynthesis.cancel()}catch(e){}}
+$('tutNext').onclick=function(){if(T.i<TUT[T.id].length-1){T.i++;tutDraw()}else tutEnd()};
+$('tutSkip').onclick=tutEnd;
+$('tutSay').onclick=function(){T.talk=true;store.set('tut-talk',1);tutSpeak()};
+addEventListener('resize',function(){if($('tut').classList.contains('on'))tutDraw()});
+$('helpHome').onclick=function(){tut('home')};
+$('helpPlay').onclick=function(){tut('play')};
+</script>
+<script src="/updates.js" data-version="10"></script>
 <script src="/install.js" data-name="Game Builder"></script>
 </body></html>
