@@ -221,7 +221,7 @@ function pickWx(not){const o=condsOpen();if(S.launches<3||o.length<2)return 'cle
 const wxInt=()=>1+.12*Math.max(0,msReached()-1);
 const bpMult=()=>1+BPV*S.bp;const rushOn=()=>(S.rush||0)>Date.now();const rushMult=()=>rushOn()?2:1;
 const msReached=()=>MS.filter(m=>S.best>=m[0]).length;
-const income=()=>(1+S.up.crane*1.5)*Math.pow(1.08,S.up.crane)*Math.pow(1.25,msReached())*bpMult()*rushMult()*(window.HB?HB.boost():1);
+const income=()=>(1+S.up.crane*1.5)*Math.pow(1.08,S.up.crane)*Math.pow(1.25,msReached())*bpMult()*rushMult()*(window.HB?HB.boost():1)*(window.ADB?ADB.mult():1);
 const imbal=()=>{const v=['e','f','n'].map(k=>S.slots[k]||0);return Math.max(...v)-Math.min(...v)};
 const balMult=()=>Math.max(.5,1-0.1*Math.max(0,imbal()-2));
 const baseDist=()=>{const{e,f,n}=S.slots;if(!e||!f||!n)return 0;return Math.max(.25,Math.min(1,fuelRatio()))*balMult()*2*Math.pow(3,e-1)*Math.pow(2,f-1)*Math.pow(1.5,n-1)*bpMult()*(1-S.dmg.e/200)};
@@ -601,6 +601,6 @@ $('skipB').onclick=()=>{S.tut=STEPS.length;save();coach()};
 renderGrid();renderPanel();coach();
 }
 </script>
-<script src="../updates.js" data-version="14" data-save="scrapRocket.v1"></script><script src="../track.js"></script><script src="/fullscreen.js" data-orient="portrait"></script><script src="/hb.js"></script><script src="/install.js" data-name="Scrap Rocket"></script>
+<script src="../updates.js" data-version="16" data-save="scrapRocket.v1"></script><script src="../track.js"></script><script src="/fullscreen.js" data-orient="portrait"></script><script src="/hb.js"></script><script src="/adboost.js" data-key="scrap-rocket" data-mount="#scene"></script><script src="/install.js" data-name="Scrap Rocket"></script>
 </body>
 </html>

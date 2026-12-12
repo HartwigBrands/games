@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Critter Cup</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#123a5a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Critter Cup">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+/* Critter Cup: pet hurdle races. Tap to jump hurdles, grab bones to fill your boost, beat 3 rivals to the line.
+   Train your team between races; your coach earns coins while you're away. */
+:root{color-scheme:dark;--bg:#0f2438;--panel:#173350;--panel2:#20456a;--ink:#f3f8ff;--soft:#a8c2dc;--coin:#ffd25a;--line:#2d5378;--red:#ff6b6b;--grn:#7bdc8f}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:560px;margin:0 auto;padding:calc(6px + env(safe-area-inset-top)) 10px 80px}
+.top{display:flex;align-items:center;gap:10px;padding:4px 2px 6px}
+.top h1{font-size:20px;margin:0}
+.top .lg{color:var(--soft);font-size:13px}
+.top .st{margin-left:auto;color:var(--coin);font-weight:800;white-space:nowrap}
+.hud{display:flex;align-items:center;gap:10px;background:var(--panel);border-radius:14px;padding:8px 12px}
+.co{font:800 28px/1 system-ui;color:var(--coin);white-space:nowrap}
+.rate{color:var(--soft);font-size:13px;white-space:nowrap}
+.rk{margin-left:auto;text-align:right;font-size:12px;color:var(--soft);line-height:1.25}
+.rk b{display:block;color:var(--ink);font-size:15px}
+.goal{margin:6px 0;background:var(--panel);border-radius:12px;padding:6px 10px;font-size:14px}
+.goal .bar{height:6px;background:#081624;border-radius:4px;margin-top:5px;overflow:hidden}
+.goal .bar i{display:block;height:100%;background:var(--coin);width:0}
+.goal .close{color:var(--coin);font-weight:800}
+.stage{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+canvas#cv{display:block;width:100%;height:clamp(260px,44dvh,440px);touch-action:manipulation}
+.toast{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:#000c;color:#fff;padding:7px 12px;border-radius:18px;font-size:14px;font-weight:700;pointer-events:none;opacity:0;transition:opacity .25s;white-space:nowrap;max-width:86%;overflow:hidden;text-overflow:ellipsis}
+.toast.on{opacity:1}
+.row{display:flex;gap:6px;margin-top:8px}
+.jump{flex:1.4;padding:16px 6px;border:0;border-radius:14px;background:var(--grn);color:#0b2a14;font:800 20px system-ui}
+.boost{flex:1;padding:12px 6px;border:2px solid var(--coin);border-radius:14px;background:var(--panel2);color:var(--ink);font:800 16px system-ui;position:relative;overflow:hidden}
+.boost i{position:absolute;left:0;bottom:0;height:5px;background:var(--coin)}
+.boost.ready{background:var(--coin);color:#2a1a00;animation:pulse .6s infinite}
+.boost:disabled{opacity:.6}
+.pulse{animation:pulse 1s infinite;border-color:var(--coin)!important}
+@keyframes pulse{50%{box-shadow:0 0 0 5px #ffd25a66}}
+.tabs{display:flex;gap:6px;margin:8px 0 6px}
+.tabs button{flex:1;padding:9px 4px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--soft);font-weight:700;font-size:14px}
+.tabs button.on{background:var(--panel2);color:var(--ink);border-color:var(--coin)}
+.tabs .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--coin);margin-left:4px;vertical-align:middle}
+.pane{display:none}.pane.on{display:block}
+.up{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:6px;font:inherit}
+.up .ic{font-size:26px}
+.up b{display:block;font-size:15px}.up span{color:var(--soft);font-size:13px}
+.up .cost{margin-left:auto;font-weight:800;color:var(--coin);white-space:nowrap}
+.up:disabled{opacity:.5}
+.up.on{border-color:var(--grn)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:6px;font-size:14px}
+.card h3{margin:0 0 4px;font-size:15px}
+.card ul{margin:4px 0;padding-left:18px}
+.big{width:100%;padding:13px;border:0;border-radius:12px;background:var(--coin);color:#2a1a00;font-weight:800;font-size:16px}
+.big:disabled{background:#2c3a4a;color:#7d8b9b}
+.sec{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid #ffffff10}
+.sec .i{font-size:20px;width:26px;text-align:center}
+.sec small{display:block;color:var(--soft)}
+.modal{position:fixed;inset:0;background:#000b;display:none;place-items:center;padding:16px;z-index:50}
+.modal.on{display:grid}
+.modal .box{background:#13283e;border:2px solid var(--coin);border-radius:16px;padding:16px;max-width:400px;width:100%;max-height:calc(100dvh - 32px);overflow-y:auto;text-align:center}
+.modal h2{margin:0 0 8px;font-size:21px}
+.lst{text-align:left}
+.keep{color:var(--grn)}.gain{color:var(--coin)}.reset{color:#f0a3a3}
+.pod{font-size:15px;text-align:left;margin:8px auto;max-width:260px}
+.pod div{padding:3px 0}
+#diffB button{border:1px solid var(--line);background:var(--panel2);color:var(--soft);border-radius:8px;padding:6px 7px;font:700 12px system-ui}#diffB button.on{border-color:var(--coin);color:var(--ink);background:#2a5070}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><h1>🏁 Critter Cup</h1><span class="lg" id="lgN">Backyard Dash</span><span class="st" id="stN">🏅 0</span></div>
+  <div class="hud"><div><div class="co" id="co">0</div><div class="rate" id="rate">🪙 coins</div></div><div class="rk" id="rk"></div></div>
+  <div class="goal"><span id="goalT"></span><div class="bar"><i id="goalB"></i></div></div>
+  <div class="stage"><canvas id="cv"></canvas><div class="toast" id="toast"></div></div>
+  <div class="row"><button class="jump" id="bJump">⬆ JUMP</button><button class="boost" id="bBoost">⚡ BOOST<i id="bm"></i></button></div>
+  <div class="tabs"><button data-t="train" class="on">Train</button><button data-t="team" id="tTeam">Team</button><button data-t="fame" id="tFame">Hall of Fame</button></div>
+  <div class="pane on" id="p-train">
+    <button class="up" id="uShoes"><span class="ic">👟</span><div><b>Speed Shoes</b><span>Run faster</span></div><span class="cost"></span></button>
+    <button class="up" id="uSpring"><span class="ic">🦘</span><div><b>Spring Paws</b><span>Bigger jumps, easier Perfects</span></div><span class="cost"></span></button>
+    <button class="up" id="uStam"><span class="ic">⚡</span><div><b>Stamina</b><span>Boost lasts longer</span></div><span class="cost"></span></button>
+    <button class="up" id="uCoach"><span class="ic">📋</span><div><b>Coach</b><span>Coins every second, even when you're away</span></div><span class="cost"></span></button>
+    <button class="up" id="uAd"><span class="ic">▶️</span><div><b>Golden Whistle</b><span>Watch an ad: 2x coins for 3 races (free while we test)</span></div><span class="cost"></span></button>
+    <div class="card" style="display:flex;gap:6px;align-items:center">Rivals<span style="margin-left:auto;display:flex;gap:4px" id="diffB"><button data-d="0">😌 Easy</button><button data-d="1">🙂 Normal</button><button data-d="2">😤 Hard x1.5</button></span></div>
+  </div>
+  <div class="pane" id="p-team"></div>
+  <div class="pane" id="p-fame"></div>
+</div>
+<div class="modal" id="modal"><div class="box" id="mbox"></div></div>
+
+<script>
+const KEY='ccup-save-v1',W=360,H=280,LEN=260,PX=8; // PX = pixels per meter
+const LEAGUES=[['Backyard Dash','🏡',4.3,'#7ec850'],['Park Sprint','🌳',5.9,'#5fb048'],['Sandy Shore','🏖️',7.5,'#e9c46a'],['Mountain Trail','⛰️',9.1,'#9aa5a0'],['Star Stadium','🏟️',11.2,'#3d6f9e']];
+const RACERS=[
+ {id:'pup',e:'🐶',n:'Biscuit',d:'All-rounder',c:0},
+ {id:'bun',e:'🐰',n:'Hops',d:'Huge jumps',c:400,jmp:1.3},
+ {id:'turt',e:'🐢',n:'Shelly',d:'Never stumbles badly',c:2500,tough:1},
+ {id:'cat',e:'🐱',n:'Zoom',d:'Fastest runner',c:15000,spd:1.12},
+ {id:'roo',e:'🦘',n:'Bounce',d:'Double jump',c:80000,dbl:1}];
+const RIVALS=['🦊','🐹','🐷','🐸','🐼','🐨','🐯','🐔'];
+const SECRETS=[
+ ['clean','Clean Run','✨','Finish without a single stumble.'],
+ ['photo','Photo Finish','📸','Win by a whisker.'],
+ ['comeback','Comeback Kid','🔥','Be last at halfway, first at the end.'],
+ ['triple','Triple Perfect','🎯','Three perfect jumps in a row.'],
+ ['bones','Bone Collector','🦴','Grab every bone in one race.'],
+ ['sun','Sunny Wish','☀️','Say hi to the sun three times.']];
+function n(x){x=+x||0;if(x<1000)return String(Math.floor(x));const u=['K','M','B','T','Qa'];let i=-1;while(x>=1000&&i<u.length-1){x/=1000;i++}return x.toFixed(x<10?2:1)+u[i]}
+function fresh(){return{coins:0,total:0,league:0,leagueMax:0,wins:{},stars:0,shoes:0,spring:0,stam:0,coach:0,racers:['pup'],racer:'pup',secrets:{},races:0,losses:0,tail:0,whistle:0,adAt:0,diff:1,tut:0,sunTaps:0,best:{},last:Date.now()}}
+let S=fresh();
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)S=Object.assign(fresh(),s)}catch(e){}
+window.__S=()=>S;
+function save(){S.last=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+window.__save=save;
+const $=id=>document.getElementById(id);
+let tt=0;function toast(t,ms){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),ms||1800)}
+
+// ---------- numbers ----------
+const RC=()=>RACERS.find(r=>r.id===S.racer)||RACERS[0];
+const secretMult=()=>1+0.15*Object.keys(S.secrets).length;
+const mult=()=>(window.HB?HB.boost():1)*(window.ADB?ADB.mult():1)*(1+0.25*S.stars)*secretMult()*Math.pow(3,S.league)*(S.whistle>0?2:1)*(S.diff===2?1.5:1);
+const coachRate=()=>S.coach*0.6*Math.pow(3,S.leagueMax)*(1+0.25*S.stars)*secretMult();
+const COST={shoes:()=>Math.floor(20*Math.pow(1.55,S.shoes)),spring:()=>Math.floor(30*Math.pow(1.6,S.spring)),stam:()=>Math.floor(40*Math.pow(1.65,S.stam)),coach:()=>Math.floor(50*Math.pow(1.6,S.coach))};
+const winsHere=()=>S.wins[S.league]||0;
+function earn(x){S.coins+=x;S.total+=x}
+function secret(id){if(S.secrets[id])return;S.secrets[id]=1;const s=SECRETS.find(a=>a[0]===id);toast('🔓 Secret: '+s[1]+'! +15% coins',3200);uiDirty=1;save()}
+
+// ---------- race ----------
+let R=null;
+function newRace(){const L=LEAGUES[S.league],base=L[2]*[0.9,1,1.08][S.diff];
+  const riv=[];const pool=RIVALS.slice().sort(()=>Math.random()-.5);
+  for(let k=0;k<3;k++)riv.push({e:pool[k],d:0,v:base*(0.9+Math.random()*0.16)*(1+k*0.03),wob:Math.random()*6});
+  const hur=[],bones=[];let x=60;while(x<LEN-30){x+=22+Math.random()*22;hur.push({x,hit:0,done:0})}
+  for(let k=0;k<12;k++)bones.push({x:40+Math.random()*(LEN-80),air:Math.random()<0.4,got:0});
+  R={st:S.tut===0?'go':'count',cd:3,t:0,me:{d:0,y:0,vy:0,air:0,jumps:0,stun:0,boost:0},riv,hur,bones,meter:0,stumbles:0,perf:0,perfRow:0,boneN:0,half:null,over:0,slow:S.tut===0};
+}
+function myV(){const sp=(4.6+0.55*S.shoes)*(RC().spd||1)*(S.tail?1.15:1);let v=sp;if(R.me.stun>0)v*=RC().tough?0.75:0.4;if(R.me.boost>0)v*=1.6;return v}
+function jump(){if(!R||R.over||R.st==='count')return;const me=R.me;const can=!me.air||(RC().dbl&&me.jumps<2);if(!can)return;
+  me.vy=-(260+18*S.spring)*(RC().jmp||1)*(me.air?0.8:1);me.air=1;me.jumps++;
+  const next=R.hur.find(h=>!h.done&&h.x>me.d);if(next&&me.jumps===1){const gap=(next.x-me.d);const win=2.2+0.25*S.spring;if(gap>0&&gap<win){R.perf++;R.perfRow++;me.boost=Math.max(me.boost,0.6);pop('PERFECT!','#ffd25a');if(R.perfRow>=3)secret('triple')}else R.perfRow=0}
+  if(S.tut===0){S.tut=1;R.slow=false}}
+function useBoost(){if(!R||R.over||R.meter<1)return;R.meter=0;R.me.boost=1.2+0.3*S.stam;pop('⚡ BOOST!','#ffd25a')}
+let pops=[];function pop(s,c){pops.push({s,c,t:0})}
+$('bJump').onclick=jump;$('bBoost').onclick=useBoost;
+const cv=$('cv'),cx=cv.getContext('2d');let DPR=1,SC=1,OX=0,OY=0;
+function fit(){DPR=Math.min(2,window.devicePixelRatio||1);const r=cv.getBoundingClientRect();cv.width=r.width*DPR;cv.height=r.height*DPR;SC=Math.min(r.width/W,r.height/H);OX=(r.width/SC-W)/2;OY=(r.height/SC-H)/2}
+window.addEventListener('resize',fit);
+cv.addEventListener('pointerdown',e=>{const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/SC-OX,y=(e.clientY-r.top)/SC-OY;
+  if(Math.hypot(x-(W-34),y-30)<22){S.sunTaps++;if(S.sunTaps>=3)secret('sun');return}jump()});
+document.addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();jump()}if(e.key==='b')useBoost()});
+
+function update(dt){earn(coachRate()*dt);if(!R||R.over)return;
+  if(R.st==='count'){R.cd-=dt;if(R.cd<=0)R.st='go';return}
+  const me=R.me;let sdt=dt;
+  // teach: slow motion right before the first hurdle until the first jump
+  const nh=R.hur.find(h=>!h.done&&h.x>me.d);if(R.slow&&nh&&nh.x-me.d<6)sdt=dt*0.15;
+  R.t+=sdt;me.d+=myV()*sdt;me.stun=Math.max(0,me.stun-sdt);me.boost=Math.max(0,me.boost-sdt);
+  if(me.air){me.vy+=900*sdt;me.y+=me.vy*sdt;if(me.y>=0){me.y=0;me.vy=0;me.air=0;me.jumps=0}}
+  R.hur.forEach(h=>{if(h.done)return;if(me.d>=h.x-0.3&&me.d<=h.x+0.6){if(me.y>-22){h.hit=1;h.done=1;R.stumbles++;R.perfRow=0;me.stun=0.8;pop('Oops!','#ff6b6b')}}else if(me.d>h.x+0.6)h.done=1});
+  R.bones.forEach(b=>{if(b.got)return;if(Math.abs(me.d-b.x)<1.2&&(b.air?me.y<-30:me.y>-30)){b.got=1;R.boneN++;R.meter=Math.min(1,R.meter+0.25);if(R.boneN===R.bones.length)secret('bones')}});
+  R.riv.forEach(r=>{r.d+=r.v*(1+Math.sin(R.t*0.8+r.wob)*0.06)*sdt});
+  if(R.half==null&&me.d>LEN/2)R.half=R.riv.filter(r=>r.d>me.d).length;
+  if(me.d>=LEN)finish();
+}
+function finish(){R.over=1;const me=R.me,tMe=R.t;
+  const places=[{e:RC().e,me:1,d:LEN}].concat(R.riv.map(r=>({e:r.e,d:r.d})));
+  // rivals finish time estimate: who's ahead at the moment we cross
+  places.sort((a,b)=>b.d-a.d);const pos=places.findIndex(p=>p.me)+1;
+  const pay=[0,3,2,1.5,1][pos]*25*mult();earn(pay);S.races++;if(S.whistle>0)S.whistle--;
+  const gap=pos===1?LEN-Math.max(...R.riv.map(r=>r.d)):0;
+  if(pos===1){S.wins[S.league]=winsHere()+1;S.losses=0;S.tail=0;if(gap<5)secret('photo');if(R.half===3)secret('comeback');if(!R.stumbles)secret('clean')}
+  else{S.losses++;if(S.losses>=3){S.tail=1;toast('🌬️ Tailwind! Next race +15% speed',2600)}}
+  if(!S.best[S.league]||tMe<S.best[S.league])S.best[S.league]=Math.round(tMe*10)/10;
+  if(S.league===S.leagueMax&&winsHere()>=3&&S.leagueMax<LEAGUES.length-1){S.leagueMax++;setTimeout(()=>toast('🎉 '+LEAGUES[S.leagueMax][1]+' '+LEAGUES[S.leagueMax][0]+' unlocked!',3000),400)}
+  save();
+  const med=['','🥇','🥈','🥉','4th'][pos];
+  showModal('<h2>'+med+' '+(pos===1?'You won!':pos===2?'So close! 2nd place':'Finished '+['','1st','2nd','3rd','4th'][pos])+'</h2><div class="pod">'+places.map((p,i)=>'<div>'+['🥇','🥈','🥉','4️⃣'][i]+' '+p.e+(p.me?' <b>'+RC().n+' (you)</b>':'')+'</div>').join('')+'</div>'+
+    '<p>+'+n(pay)+' 🪙 · '+R.perf+' perfect jumps · '+R.boneN+'/'+R.bones.length+' bones</p><button class="big" id="mOk">Next race 🏁</button>');
+  $('mOk').onclick=()=>{closeModal();newRace()};uiDirty=1}
+
+// ---------- draw ----------
+function draw(now){const g=cx;g.setTransform(DPR*SC,0,0,DPR*SC,DPR*SC*OX,DPR*SC*OY);const tm=now/1000;const L=LEAGUES[S.league];
+  const sky=g.createLinearGradient(0,0,0,H);sky.addColorStop(0,S.league===4?'#1b2a5a':'#7ec8ff');sky.addColorStop(1,S.league===4?'#3d5a8a':'#d6f0ff');g.fillStyle=sky;g.fillRect(-OX,-OY,W+2*OX,H+2*OY);
+  g.fillStyle='#ffd25a';g.beginPath();g.arc(W-34,30,14,0,7);g.fill();g.font='14px serif';g.textAlign='center';g.textBaseline='middle';g.fillText('😊',W-34,31);
+  const cam=R?R.me.d*PX-90:0;
+  // far hills / scenery parallax
+  g.fillStyle=S.league===2?'#f4e1a6':S.league===3?'#7b8a86':'#8fd17a';for(let k=-1;k<6;k++){const x=k*110-(cam*0.2)%110;g.beginPath();g.arc(x,150,70,Math.PI,0);g.fill()}
+  // crowd stand
+  g.fillStyle='#3d5a80';g.fillRect(-OX,100,W+2*OX,34);for(let k=0;k<40;k++){const x=((k*23-cam*0.5)%(W+40)+W+40)%(W+40)-20;g.fillStyle=['#ff6b6b','#ffd166','#06d6a0','#118ab2','#ef476f'][k%5];g.beginPath();g.arc(x,112+(k%2)*10+Math.abs(Math.sin(tm*6+k))*-3,5,0,7);g.fill()}
+  // track lanes
+  const lanes=[150,180,210,244];g.fillStyle='#c4553b';g.fillRect(-OX,136,W+2*OX,124);
+  g.strokeStyle='#ffffffaa';g.lineWidth=2;lanes.forEach((y,i)=>{g.beginPath();g.moveTo(-OX,y+14);g.lineTo(W+OX,y+14);g.stroke()});
+  // distance marks
+  g.fillStyle='#ffffff55';for(let m=0;m<=LEN;m+=50){const x=m*PX-cam;if(x>-20&&x<W+20){g.fillRect(x,136,2,124);g.font='700 9px system-ui';g.fillText(m+'m',x,262)}}
+  // finish line
+  const fx=LEN*PX-cam;if(fx<W+20){for(let k=0;k<12;k++){g.fillStyle=k%2?'#fff':'#111';g.fillRect(fx,136+k*10.3,6,10.3);g.fillStyle=k%2?'#111':'#fff';g.fillRect(fx+6,136+k*10.3,6,10.3)}}
+  if(!R)return;
+  // hurdles and bones (my lane)
+  R.hur.forEach(h=>{const x=h.x*PX-cam;if(x<-20||x>W+20)return;g.fillStyle=h.hit?'#888':'#fff';g.fillRect(x-1,lanes[3]-6,3,22);g.fillRect(x+9,lanes[3]-6,3,22);g.fillStyle=h.hit?'#666':'#ff6b6b';g.fillRect(x-3,lanes[3]-8,17,5)});
+  R.bones.forEach(b=>{if(b.got)return;const x=b.x*PX-cam;if(x<-20||x>W+20)return;g.font='16px serif';g.fillText('🦴',x,lanes[3]+(b.air?-44:0)+Math.sin(tm*5+b.x)*2)});
+  // rivals
+  R.riv.forEach((r,i)=>{const x=r.d*PX-cam;if(x<-30||x>W+30){g.font='700 11px system-ui';g.fillStyle='#fff';g.fillText(x>W?r.e+'▶':'◀'+r.e,x>W?W-14:14,lanes[i]);return}
+    g.font='26px serif';g.fillText(r.e,x,lanes[i]-2+Math.abs(Math.sin(tm*12+i))*-4)});
+  // me
+  const me=R.me,mx=me.d*PX-cam;g.save();g.translate(mx,lanes[3]-2+me.y);if(me.stun>0)g.rotate(Math.sin(tm*30)*0.3);g.scale(-1,1);g.font='32px serif';g.fillText(RC().e,0,me.air?0:Math.abs(Math.sin(tm*14))*-4);g.restore();
+  if(me.boost>0){g.fillStyle='#ffd25a88';for(let k=0;k<4;k++)g.fillRect(mx-30-k*10,lanes[3]-10+k*5+me.y,18,2)}
+  g.fillStyle='#0004';g.beginPath();g.ellipse(mx,lanes[3]+14,12,3,0,0,7);g.fill();
+  // progress bar
+  g.fillStyle='#0006';g.fillRect(20,62,W-40,8);g.fillStyle='#ffd25a';g.fillRect(20,62,(W-40)*Math.min(1,me.d/LEN),8);
+  R.riv.forEach(r=>{g.font='10px serif';g.fillText(r.e,20+(W-40)*Math.min(1,r.d/LEN),56)});g.font='12px serif';g.fillText(RC().e,20+(W-40)*Math.min(1,me.d/LEN),78);
+  // countdown / teach
+  if(R.st==='count'){g.font='800 46px system-ui';g.fillStyle='#fff';g.strokeStyle='#000';g.lineWidth=5;const t=Math.ceil(R.cd);g.strokeText(t>0?t:'GO!',W/2,190);g.fillText(t>0?t:'GO!',W/2,190)}
+  if(R.slow){const nh=R.hur.find(h=>!h.done&&h.x>me.d);if(nh&&nh.x-me.d<6){g.font='800 22px system-ui';g.fillStyle='#fff';g.strokeStyle='#000';g.lineWidth=4;g.strokeText('TAP to jump!',W/2,170);g.fillText('TAP to jump!',W/2,170);g.font='34px serif';g.fillText('👆',W/2,205+Math.sin(tm*8)*5)}}
+  pops=pops.filter(p=>(p.t+=0.016)<1);pops.forEach(p=>{g.globalAlpha=1-p.t;g.font='800 20px system-ui';g.fillStyle=p.c;g.strokeStyle='#000';g.lineWidth=3;g.strokeText(p.s,mx,lanes[3]-50-p.t*30+me.y);g.fillText(p.s,mx,lanes[3]-50-p.t*30+me.y);g.globalAlpha=1});
+}
+
+// ---------- UI ----------
+let tab='train',uiDirty=1;
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='p-'+tab));uiDirty=1;hud()});
+function buy(k){const c=COST[k]();if(S.coins<c)return;S.coins-=c;S[k]++;if(S.tut===2)S.tut=3;uiDirty=1;save();hud()}
+$('uShoes').onclick=()=>buy('shoes');$('uSpring').onclick=()=>buy('spring');$('uStam').onclick=()=>buy('stam');$('uCoach').onclick=()=>buy('coach');
+$('uAd').onclick=()=>{if(Date.now()<S.adAt)return;S.adAt=Date.now()+600000;S.whistle=3;toast('📯 Golden Whistle: 2x coins for 3 races!',2200);hud()};
+document.querySelectorAll('#diffB button').forEach(b=>b.onclick=()=>{S.diff=+b.dataset.d;save();hud()});
+function coach(){if(S.tut===0)return'Tap the screen to jump the hurdles!';if(S.tut===1&&S.races>0){S.tut=2}if(S.tut===2)return'Buy 👟 Speed Shoes to run faster';return null}
+function hud(){
+  $('co').textContent=n(S.coins);$('rate').textContent='🪙 '+n(coachRate())+'/s'+(S.whistle?' · 📯 x2 ('+S.whistle+')':'');
+  if(R&&R.st==='go'&&!R.over){const ahead=R.riv.filter(r=>r.d>R.me.d).length;$('rk').innerHTML='<b>'+['🥇 1st','🥈 2nd','🥉 3rd','4th'][ahead]+'</b>'+Math.max(0,Math.ceil(LEN-R.me.d))+' m to go'}else $('rk').innerHTML='<b>🏁 Race '+(S.races+1)+'</b>'+LEAGUES[S.league][0];
+  const c=coach();
+  if(c){$('goalT').textContent=c;$('goalB').style.width='0'}
+  else if(S.league<S.leagueMax){$('goalT').innerHTML='Best time here: '+(S.best[S.league]||'-')+'s. Try the next league in Team ›';$('goalB').style.width='100%'}
+  else if(S.leagueMax<LEAGUES.length-1){const w=winsHere();$('goalT').innerHTML='Win 3 races to unlock '+LEAGUES[S.leagueMax+1][1]+' '+LEAGUES[S.leagueMax+1][0]+': '+w+'/3'+(w===2?' <span class="close">One more!</span>':'');$('goalB').style.width=(Math.min(3,w)/3*100)+'%'}
+  else{$('goalT').innerHTML='🏟️ Star Stadium! Enter the Hall of Fame for medals';$('goalB').style.width='100%'}
+  $('lgN').textContent=LEAGUES[S.league][1]+' '+LEAGUES[S.league][0];$('stN').textContent='🏅 '+S.stars;
+  [['uShoes','shoes'],['uSpring','spring'],['uStam','stam'],['uCoach','coach']].forEach(([id,k])=>{const c=COST[k]();$(id).querySelector('.cost').textContent=n(c)+' 🪙';$(id).disabled=S.coins<c});
+  $('uShoes').classList.toggle('pulse',S.tut===2&&S.coins>=COST.shoes());
+  const ad=S.adAt-Date.now();$('uAd').querySelector('.cost').textContent=S.whistle?'On!':ad>0?Math.ceil(ad/60000)+'m':'Free';$('uAd').disabled=ad>0;
+  const m=R?R.meter:0;$('bm').style.width=(m*100)+'%';$('bBoost').classList.toggle('ready',m>=1);
+  document.querySelectorAll('#diffB button').forEach(b=>b.classList.toggle('on',+b.dataset.d===S.diff));
+  $('tFame').innerHTML='Hall of Fame'+(S.leagueMax>=2?'<span class="dot"></span>':'');
+  if(uiDirty)render()}
+function render(){uiDirty=0;
+  if(tab==='team'){let h='<div class="card"><h3>🏆 Leagues</h3>Win 3 races to unlock the next one. Harder rivals, bigger prizes.</div>';
+    LEAGUES.forEach((L,i)=>{const open=i<=S.leagueMax;h+='<button class="up'+(i===S.league?' on':'')+'" data-l="'+i+'"'+(open?'':' disabled')+'><span class="ic">'+(open?L[1]:'❓')+'</span><div><b>'+(open?L[0]:'???')+'</b><span>'+(open?'Prizes x'+n(Math.pow(3,i))+(S.best[i]?' · best '+S.best[i]+'s':''):'Locked')+'</span></div><span class="cost">'+(i===S.league?'Here':open?'Go':'')+'</span></button>'});
+    h+='<div class="card"><h3>🐾 Racers</h3>Pick who runs. New racers are kept forever.</div>';
+    RACERS.forEach(r=>{const own=S.racers.includes(r.id);h+='<button class="up'+(S.racer===r.id?' on':'')+'" data-r="'+r.id+'"'+(own||S.coins>=r.c?'':' disabled')+'><span class="ic">'+r.e+'</span><div><b>'+r.n+'</b><span>'+r.d+'</span></div><span class="cost">'+(S.racer===r.id?'Racing':own?'Pick':n(r.c)+' 🪙')+'</span></button>'});
+    $('p-team').innerHTML=h;
+    $('p-team').querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{S.league=+b.dataset.l;save();newRace();closeModal();uiDirty=1;hud()});
+    $('p-team').querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const r=RACERS.find(x=>x.id===b.dataset.r);if(!S.racers.includes(r.id)){if(S.coins<r.c)return;S.coins-=r.c;S.racers.push(r.id);toast(r.e+' '+r.n+' joined the team!',2000)}S.racer=r.id;save();uiDirty=1;hud()})}
+  if(tab==='fame'){const ok=S.leagueMax>=2,gain=Math.max(1,S.leagueMax-1+Math.floor(Math.log10(Math.max(1,S.total))/3));
+    $('p-fame').innerHTML='<div class="card"><h3>🏅 Enter the Hall of Fame</h3>Retire this season as a champ and start a new one, stronger.<ul class="lst">'+
+      '<li class="keep">Keep: your racers ('+S.racers.length+'), secrets, best times</li><li class="gain">Gain: +'+gain+' 🏅 medals (+25% coins each), Speed Shoes 2, and a Golden Whistle (2x for 3 races)</li><li class="reset">Reset: coins, leagues, training</li></ul>'+
+      '<button class="big" id="bFame"'+(ok?'':' disabled')+'>'+(ok?'🏅 Enter the Hall of Fame':'Unlock 🏖️ Sandy Shore first')+'</button></div>'+
+      '<div class="card"><h3>🔒 Secrets ('+Object.keys(S.secrets).length+'/'+SECRETS.length+')</h3>'+SECRETS.map(s=>'<div class="sec"><span class="i">'+(S.secrets[s[0]]?s[2]:'❔')+'</span><div>'+(S.secrets[s[0]]?'<b>'+s[1]+'</b> +15% coins':'<b>???</b>')+'<small>'+s[3]+'</small></div></div>').join('')+'</div>';
+    if(ok)$('bFame').onclick=()=>{S.stars+=gain;Object.assign(S,{coins:0,league:0,leagueMax:0,wins:{},shoes:2,spring:0,stam:0,coach:0,whistle:3});save();newRace();
+      showModal('<h2>🏅 Hall of Fame!</h2><p class="gain">+'+gain+' 🏅 · Golden Whistle for 3 races</p><p>New season, same champ. Go win it all again!</p><button class="big" id="mOk">Let\'s race 🏁</button>');$('mOk').onclick=closeModal;document.querySelector('[data-t=train]').click()}}}
+function showModal(h){$('mbox').innerHTML=h;$('modal').classList.add('on')}
+function closeModal(){$('modal').classList.remove('on')}
+
+// ---------- start ----------
+newRace();
+(function(){const away=Math.min(7200000,Date.now()-(S.last||Date.now()));if(away>60000&&S.coach>0){const g=coachRate()*away/1000*0.5;earn(g);setTimeout(()=>{showModal('<h2>📋 Your coach kept training!</h2><p>While you were away: <b style="color:var(--coin)">+'+n(g)+' 🪙</b></p><button class="big" id="mOk">Back to the track</button>');$('mOk').onclick=closeModal},300)}})();
+let last=performance.now(),acc=0;
+function loop(now){const dt=Math.min(0.05,(now-last)/1000);last=now;if(!$('modal').classList.contains('on'))update(dt);draw(now);acc+=dt;if(acc>0.2){acc=0;hud()}requestAnimationFrame(loop)}
+setInterval(save,10000);document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
+fit();hud();requestAnimationFrame(loop);
+</script>
+<a href="/feedback/?game=critter-cup" style="position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:40;font:600 13px system-ui,sans-serif;color:#fff;background:#20456a;border:1px solid #ffd25a;border-radius:20px;padding:10px 14px;text-decoration:none;box-shadow:0 2px 8px #0006">Send feedback</a>
+<script src="../updates.js" data-version="2" data-save="ccup-save-v1"></script><script src="../track.js"></script><script src="/install.js" data-name="Critter Cup"></script><script src="/fullscreen.js" data-orient="portrait"></script><script src="/hb.js"></script><script src="/adboost.js" data-key="critter-cup" data-mount=".stage" data-icon="🌟"></script>
+</body>
+</html>

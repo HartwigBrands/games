@@ -65,6 +65,7 @@ canvas#cv{display:block;width:100%;height:clamp(320px,58dvh,600px);touch-action:
 .modal .box{background:#13222e;border:2px solid var(--snack);border-radius:16px;padding:16px;max-width:400px;width:100%;max-height:calc(100dvh - 32px);overflow-y:auto;text-align:center}
 .modal h2{margin:0 0 8px;font-size:21px}
 .lst{text-align:left}
+#diffB button{border:1px solid var(--line);background:var(--panel2);color:var(--soft);border-radius:8px;padding:6px 7px;font:700 12px system-ui}#diffB button.on{border-color:var(--snack);color:var(--ink);background:#2a4a5f}
 .keep{color:var(--green)}.gain{color:var(--gold)}.reset{color:#f0a3a3}
 </style>
 </head>
@@ -81,6 +82,7 @@ canvas#cv{display:block;width:100%;height:clamp(320px,58dvh,600px);touch-action:
     <button class="up" id="uFeet"><span class="ic">💨</span><div><b>Quick Feet</b><span>Sneak and run faster</span></div><span class="cost"></span></button>
     <button class="up" id="uNose"><span class="ic">👃</span><div><b>Sniffer</b><span>Snacks are worth more. Finds golden snacks</span></div><span class="cost"></span></button>
     <button class="up" id="uBud"><span class="ic">🦝</span><div><b>Raccoon Buddy</b><span>Brings snacks every second, even when you're away</span></div><span class="cost"></span></button>
+    <div class="card" style="display:flex;gap:6px;align-items:center">Rangers<span style="margin-left:auto;display:flex;gap:4px" id="diffB"><button data-d="0">😌 Easy</button><button data-d="1">🙂 Normal</button><button data-d="2">😤 Hard x1.5</button></span></div>
     <button class="up" id="uAd"><span class="ic">▶️</span><div><b>Snack Rush</b><span>Watch an ad: 2x snacks for 3 min (free while we test)</span></div><span class="cost"></span></button>
   </div>
   <div class="pane" id="p-camps"></div>
@@ -100,7 +102,7 @@ const SECRETS=[
  ['bush','Bush Hopper','🌿','Hop from bush to bush in one night.'],
  ['hat','Undercover','🎩','Dress like them and they won\'t mind.']];
 function n(x){x=+x||0;if(x<1000)return String(Math.floor(x));const u=['K','M','B','T','Qa'];let i=-1;while(x>=1000&&i<u.length-1){x/=1000;i++}return x.toFixed(x<10?2:1)+u[i]}
-function fresh(){return{snacks:0,total:0,camp:0,campMax:0,stars:0,belly:0,quiet:0,feet:0,nose:0,bud:0,bear:0,secrets:{},nights:0,best:0,tut:0,rushEnd:0,adAt:0,last:Date.now()}}
+function fresh(){return{snacks:0,total:0,camp:0,campMax:0,stars:0,belly:0,quiet:0,feet:0,nose:0,bud:0,bear:0,secrets:{},nights:0,best:0,tut:0,diff:1,rushEnd:0,adAt:0,last:Date.now()}}
 let S=fresh();
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)S=Object.assign(fresh(),s)}catch(e){}
 window.__S=()=>S;
@@ -111,8 +113,9 @@ let tt=0;function toast(t,ms){const e=$('toast');e.textContent=t;e.classList.add
 
 // ---------- numbers ----------
 const secretMult=()=>1+0.15*Object.keys(S.secrets).length;
-const mult=()=>(1+0.25*S.stars)*secretMult()*(1+0.25*S.nose)*(Date.now()<S.rushEnd?2:1);
-const snackVal=()=>Math.pow(4,S.camp)*mult();
+const mult=()=>(1+0.25*S.stars)*secretMult()*(1+0.25*S.nose)*(Date.now()<S.rushEnd?2:1)*(window.HB?HB.boost():1)*(window.ADB?ADB.mult():1);
+const snackVal=()=>Math.pow(4,S.camp)*mult()*(S.diff===2?1.5:1);
+const DF=()=>[0.8,1,1.15][S.diff];
 const cap=()=>3+S.belly;
 const budRate=()=>S.bud*0.35*Math.pow(4,S.camp)*mult();
 const COST={belly:()=>Math.floor(15*Math.pow(1.6,S.belly)),quiet:()=>Math.floor(25*Math.pow(1.7,S.quiet)),feet:()=>Math.floor(20*Math.pow(1.6,S.feet)),
@@ -194,7 +197,7 @@ function update(dt){
     if(me.carry>=5&&me.carry>=cap())secret('full');me.carry=0;if(S.tut===1){S.tut=2;toast('Banked! Buy a Bigger Belly to carry more 🍽️',3000)}uiDirty=1}
   // rangers
   R.rangers.forEach(g=>{
-    const sp=34+S.camp*3;
+    const sp=(34+S.camp*3)*[0.85,1,1.1][S.diff];
     if(g.flee>0){g.flee-=dt;const a=Math.atan2(g.y-me.y,g.x-me.x);g.x+=Math.cos(a)*sp*1.8*dt;g.y+=Math.sin(a)*sp*1.8*dt;g.a=a;g.x=Math.max(5,Math.min(W-5,g.x));g.y=Math.max(30,Math.min(H-60,g.y));return}
     let tx,ty;if(g.st==='look'){tx=g.tx;ty=g.ty}else{const p=g.pts[g.wp];tx=p.x;ty=p.y}
     const dx=tx-g.x,dy=ty-g.y,d=Math.hypot(dx,dy);
@@ -202,7 +205,7 @@ function update(dt){
     else if(g.st==='look'){g.look-=dt;g.a+=Math.sin(Date.now()/300)*dt*2;if(g.look<=0)g.st='walk'}
     else g.wp=(g.wp+1)%g.pts.length;
     // flashlight
-    const range=(110+S.camp*8)*(yawn?0.7:1),dm=Math.hypot(me.x-g.x,me.y-g.y),am=Math.atan2(me.y-g.y,me.x-g.x);
+    const range=(110+S.camp*8)*(yawn?0.7:1)*DF(),dm=Math.hypot(me.x-g.x,me.y-g.y),am=Math.atan2(me.y-g.y,me.x-g.x);
     const inCone=dm<range&&Math.abs(angDiff(am,g.a))<0.45&&!me.hidden&&me.dis<=0&&!inDen();
     if(inCone){g.spot+=dt;if(g.spot>0.35){caught(g)}}else g.spot=Math.max(0,g.spot-dt*2);
     if(dm<24&&Math.abs(angDiff(am,g.a))>2.4&&!me.hidden)secret('close');
@@ -211,7 +214,7 @@ function update(dt){
 function inDen(){return Math.hypot(R.me.x-DEN.x,R.me.y-DEN.y)<32}
 function caught(g){const me=R.me;R.caught++;R.seen++;g.spot=0;R.pops.push({s:'❗',x:g.x,y:g.y-20,big:1});
   if(me.carry)R.pops.push({s:'-'+me.carry+' dropped',x:me.x,y:me.y-20});me.carry=0;me.x=DEN.x;me.y=DEN.y-20;ptr=null;flash=0.6;
-  toast(R.caught===3?'😴 The rangers are getting sleepy...':'Spotted! Back to the den',2000)}
+  toast(R.caught===3?'😴 The rangers are getting sleepy...':R.caught===5&&S.diff>0?'Tricky? Try 😌 Easy rangers in the Den tab':'Spotted! Back to the den',2400)}
 function endNight(){R.over=1;S.nights++;const b=R.banked;if(b>S.best)S.best=b;if(R.seen===0&&b>=10*Math.pow(4,S.camp))secret('ghost');save();
   const nx=CAMPS[S.campMax+1];let close='';if(nx&&S.snacks<nx[2]){const p=S.snacks/nx[2];if(p>0.8)close='<p class="gain">So close to '+nx[1]+' '+nx[0]+'!</p>'}
   showModal('<h2>🌅 Dawn! Night '+S.nights+' done</h2><p style="font-size:44px;margin:4px">🦝💤</p><p>Brought home <b style="color:var(--snack)">'+n(b)+' 🍪</b>'+(b>=S.best&&b>0?' · new best!':'')+'</p><p style="color:var(--soft);font-size:14px">Spotted '+R.seen+' times</p>'+close+'<button class="big" id="mOk">Next night 🌙</button>');
@@ -251,12 +254,12 @@ function draw(now){const g=cx;g.setTransform(DPR*SC,0,0,DPR*SC,DPR*SC*OX,DPR*SC*
   hole(R.fire.x,R.fire.y,90+fl*2);hole(me.x,me.y,55);hole(DEN.x,DEN.y,50);
   R.snacks.forEach(s=>hole(s.x,s.y,22));
   const yawn=R.caught>=3;
-  R.rangers.forEach(r=>{if(r.flee>0)return;const range=(110+S.camp*8)*(yawn?0.7:1);dk.fillStyle='#000';dk.beginPath();dk.moveTo(r.x,r.y);dk.arc(r.x,r.y,range,r.a-0.45,r.a+0.45);dk.closePath();dk.fill()});
+  R.rangers.forEach(r=>{if(r.flee>0)return;const range=(110+S.camp*8)*(yawn?0.7:1)*DF();dk.fillStyle='#000';dk.beginPath();dk.moveTo(r.x,r.y);dk.arc(r.x,r.y,range,r.a-0.45,r.a+0.45);dk.closePath();dk.fill()});
   g.drawImage(dark,0,0);
   // snacks glow on top of the dark so the goal is always easy to see
   R.snacks.forEach(s=>{const y=s.y+Math.sin(tm*3+s.bob)*2;g.fillStyle=s.k==='gold'?'#ffd25a55':'#ffb34744';g.beginPath();g.arc(s.x,y,13,0,7);g.fill();g.font=(s.k==='gold'?22:18)+'px serif';g.fillText(s.e,s.x,y)});
   // cone tint
-  R.rangers.forEach(r=>{if(r.flee>0)return;const range=(110+S.camp*8)*(yawn?0.7:1);g.fillStyle=r.spot>0?'rgba(255,90,60,0.25)':'rgba(255,240,160,0.13)';g.beginPath();g.moveTo(r.x,r.y);g.arc(r.x,r.y,range,r.a-0.45,r.a+0.45);g.closePath();g.fill();
+  R.rangers.forEach(r=>{if(r.flee>0)return;const range=(110+S.camp*8)*(yawn?0.7:1)*DF();g.fillStyle=r.spot>0?'rgba(255,90,60,0.25)':'rgba(255,240,160,0.13)';g.beginPath();g.moveTo(r.x,r.y);g.arc(r.x,r.y,range,r.a-0.45,r.a+0.45);g.closePath();g.fill();
     if(r.st==='look'){g.font='800 16px system-ui';g.fillStyle='#ffd25a';g.fillText('?',r.x,r.y-22)}
     if(r.spot>0){g.font='800 18px system-ui';g.fillStyle='#ff5a3c';g.fillText('!',r.x+12,r.y-22)}});
   // teach: a hand drags from the raccoon to the first snack, then to the den
@@ -294,6 +297,7 @@ document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{tab=b.datase
 function buy(k){const c=COST[k]();if(S.snacks<c)return;S.snacks-=c;S[k]++;if(k==='belly'&&S.tut===2)S.tut=3;uiDirty=1;save();hud()}
 ['belly','quiet','feet','nose','bud'].forEach(k=>$('u'+k[0].toUpperCase()+k.slice(1)).onclick=()=>buy(k));
 $('uAd').onclick=()=>{if(Date.now()<S.adAt)return;S.adAt=Date.now()+600000;S.rushEnd=Date.now()+180000;toast('⚡ Snack Rush: 2x for 3 min!',2000);hud()};
+document.querySelectorAll('#diffB button').forEach(b=>b.onclick=()=>{S.diff=+b.dataset.d;save();hud()});
 function coach(){if(S.tut===0)return'Drag Rascal to the snack 🌭';if(S.tut===1)return'Bring snacks home to the den 🪵. Stay out of the flashlights!';if(S.tut===2)return'Tap Bigger Belly to carry more 🍽️';return null}
 function hud(){
   $('sn').textContent=n(S.snacks);$('rate').textContent='🍪 '+n(budRate())+'/s · '+n(snackVal())+' each';
@@ -304,6 +308,7 @@ function hud(){
   else{$('goalT').innerHTML='🏆 You reached the Ranger HQ Pantry! Start a New Forest for ⭐';$('goalB').style.width='100%'}
   $('campN').textContent=CAMPS[S.camp][1]+' '+CAMPS[S.camp][0];$('starN').textContent='⭐ '+S.stars;
   [['uBelly','belly'],['uQuiet','quiet'],['uFeet','feet'],['uNose','nose'],['uBud','bud']].forEach(([id,k])=>{const c=COST[k]();$(id).querySelector('.cost').textContent=n(c)+' 🍪';$(id).disabled=S.snacks<c});
+  document.querySelectorAll('#diffB button').forEach(b=>b.classList.toggle('on',+b.dataset.d===S.diff));
   $('uBelly').classList.toggle('pulse',S.tut===2);
   const ad=S.adAt-Date.now();$('uAd').querySelector('.cost').textContent=Date.now()<S.rushEnd?'On!':ad>0?Math.ceil(ad/60000)+'m':'Free';$('uAd').disabled=ad>0;
   $('bBear').classList.toggle('on',!!S.bear);$('bBear').disabled=!!R.bearUsed;
@@ -337,6 +342,6 @@ setInterval(save,10000);document.addEventListener('visibilitychange',()=>{if(doc
 fit();hud();requestAnimationFrame(loop);
 </script>
 <a href="/feedback/?game=snack-raid" style="position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:40;font:600 13px system-ui,sans-serif;color:#fff;background:#1f3a4d;border:1px solid #ffb347;border-radius:20px;padding:10px 14px;text-decoration:none;box-shadow:0 2px 8px #0006">Send feedback</a>
-<script src="../updates.js" data-version="1" data-save="sraid-save-v1"></script><script src="../track.js"></script><script src="/install.js" data-name="Snack Raid"></script><script src="/fullscreen.js" data-orient="portrait"></script>
+<script src="../updates.js" data-version="4" data-save="sraid-save-v1"></script><script src="../track.js"></script><script src="/install.js" data-name="Snack Raid"></script><script src="/fullscreen.js" data-orient="portrait"></script><script src="/hb.js"></script><script src="/adboost.js" data-key="snack-raid" data-mount=".stage"></script>
 </body>
 </html>

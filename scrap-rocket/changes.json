@@ -1,6 +1,23 @@
 {
- "version": 14,
+ "version": 16,
  "log": [
+  {
+   "v": 16,
+   "title": "Boost meter",
+   "date": "2026-12-12",
+   "items": [
+    "⚡ New Boost bar under the launch scene: watch a short ad for 2x earnings for 5 minutes. Stack up to 1 hour. Always optional. (Gary's idea, from studying what makes idle games fun.)"
+   ]
+  },
+  {
+   "v": 15,
+   "title": "My Hero + 2 new games",
+   "date": "2026-12-12",
+   "items": [
+    "✨ My Hero: tap 🎮 to make one cartoon hero (animal or kid, a hat, a color, a made-up name). It greets you in every HB game. (Gary asked for this.)",
+    "Two new HB games on the 🎮 shelf: Critter Couture and Midnight Snack Raid. Play each one 3 minutes for +5% here."
+   ]
+  },
   {
    "v": 14,
    "title": "All HB games linked",

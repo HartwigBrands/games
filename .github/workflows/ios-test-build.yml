@@ -1,0 +1,41 @@
+# Free check that the iPhone app shell builds. Runs only when started by hand
+# (Actions tab > "iPhone test build" > Run workflow). Mac runners are free for public repos.
+# Builds for the iPhone simulator with no signing, so it needs no Apple account.
+# A signed TestFlight upload gets added after the Apple Developer account exists.
+name: iPhone test build
+on:
+  workflow_dispatch:
+    inputs:
+      game:
+        description: Game folder to bundle
+        default: scrap-rocket
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: store/ios
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm install --no-audit --no-fund
+      - run: bash build-www.sh "${{ inputs.game }}"
+      - run: npx cap add ios
+      - run: npx cap sync ios
+      - name: Build for simulator (unsigned)
+        run: |
+          cd ios/App
+          if [ -d App.xcworkspace ]; then TARGET="-workspace App.xcworkspace"; else TARGET="-project App.xcodeproj"; fi
+          xcodebuild $TARGET -scheme App -configuration Debug -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.game }}-ios-simulator-app
+          path: store/ios/ios/App/build/Build/Products/Debug-iphonesimulator/*.app
+          retention-days: 7

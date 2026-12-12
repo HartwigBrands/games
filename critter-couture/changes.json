@@ -1,6 +1,32 @@
 {
-  "version": 1,
+  "version": 4,
   "log": [
+    {
+      "v": 4,
+      "title": "Boost meter",
+      "date": "2026-12-12",
+      "items": [
+        "⚡ New Boost bar under the play area: watch a short ad for 2x earnings for 5 minutes. Stack up to 1 hour. Always optional. (Gary's idea, from studying what makes idle games fun.)"
+      ]
+    },
+    {
+      "v": 3,
+      "title": "Easier or harder, your pick",
+      "date": "2026-12-12",
+      "items": [
+        "New Pose timing setting in the Studio tab: 😌 Easy gives a wider gold ring and a slower countdown, and 😤 Hard pays x1.5. Players asked to pick their own difficulty (thanks Nyx and Emery)."
+      ]
+    },
+    {
+      "v": 2,
+      "title": "Linked to all HB games",
+      "date": "2026-12-12",
+      "items": [
+        "New 🎮 button: see all the HB games in one place. NEW marks the ones you haven't tried.",
+        "HB Boost: play any other HB game for 3 minutes and you earn +5% more here (+10% after 10 minutes). Up to +50%.",
+        "✨ My Hero: make one cartoon hero and it shows up in every HB game. (Gary asked for this.)"
+      ]
+    },
     {
       "v": 1,
       "title": "Critter Couture is here",

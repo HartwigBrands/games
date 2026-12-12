@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Island Siege</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b1530">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Island Siege">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#0b1530;color:#fff;font:15px/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;touch-action:none}
+canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
+button{font:inherit;color:inherit;cursor:pointer}
+.hide{display:none!important}
+input,textarea{user-select:text;-webkit-user-select:text;font:inherit}
+/* ---------- screens ---------- */
+.scr{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:calc(14px + env(safe-area-inset-top)) 16px calc(14px + env(safe-area-inset-bottom));overflow-y:auto;touch-action:pan-y;background:radial-gradient(ellipse at 50% 30%,#1b3a7acc,#0b1530f0 70%)}
+.scr.clear{background:linear-gradient(#0b153000,#0b1530cc 60%)}
+.logo{font:900 54px/0.86 "Arial Black",Impact,system-ui;letter-spacing:1px;text-align:center;background:linear-gradient(#fff,#9fd8ff 55%,#4ea8ff);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 #0a2a66) drop-shadow(0 8px 18px #0008);transform:rotate(-3deg)}
+.logo span{display:block;font-size:72px;background:linear-gradient(#ffe48a,#ff9f43 60%,#ff5a4e);-webkit-background-clip:text;background-clip:text}
+.tag{color:#cfe3ff;font-weight:700;letter-spacing:.5px}
+.dsg{font-size:13px;color:#ffd166;background:#ffd16614;border:1px solid #ffd16655;border-radius:20px;padding:4px 12px}
+.big{width:min(320px,86vw);padding:15px;border:0;border-radius:16px;font:900 20px system-ui;letter-spacing:.5px;background:linear-gradient(#ffcf4a,#ff9f1c);color:#3a1800;box-shadow:0 5px 0 #b45f00,0 10px 20px #0006;text-transform:uppercase}
+.big:active{transform:translateY(3px);box-shadow:0 2px 0 #b45f00}
+.big.alt{background:linear-gradient(#6fd0ff,#3b8cff);color:#04163a;box-shadow:0 5px 0 #1d4fb0,0 10px 20px #0006}
+.big.alt:active{box-shadow:0 2px 0 #1d4fb0}
+.big.grey{background:linear-gradient(#e6ecf5,#a8b4c8);color:#1a2333;box-shadow:0 5px 0 #6b778c}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.chip{border:1px solid #ffffff33;background:#ffffff14;border-radius:12px;padding:9px 13px;font-weight:700}
+.chip.on{background:#ffd166;color:#2a1800;border-color:#ffd166}
+.prof{display:flex;align-items:center;gap:10px;background:#0006;border:1px solid #ffffff22;border-radius:14px;padding:8px 12px;width:min(320px,86vw)}
+.lv{font:900 18px system-ui;background:#4ea8ff;color:#021335;border-radius:10px;padding:4px 8px}
+.xpb{flex:1;height:8px;background:#ffffff22;border-radius:6px;overflow:hidden}.xpb i{display:block;height:100%;background:linear-gradient(90deg,#55d36a,#c8ff6a)}
+.daily{font-size:13px;color:#cfe3ff;width:min(320px,86vw);background:#0005;border-radius:12px;padding:8px 12px;border:1px dashed #ffffff33}
+.daily b{color:#c8ff6a}
+.clue{font-size:12px;color:#9fb6d8;max-width:320px;text-align:center;font-style:italic}
+.small{font-size:12px;color:#9fb6d8}
+a{color:#9fd8ff}
+.card{background:#132550f2;border:1px solid #ffffff2a;border-radius:18px;padding:16px;width:min(420px,92vw);box-shadow:0 14px 40px #000a}
+.card h2{margin:0 0 8px;font:900 22px system-ui}
+.code{font:900 44px/1 "Arial Black",system-ui;letter-spacing:8px;color:#ffd166;text-align:center;margin:6px 0}
+.codein{width:100%;font:900 34px "Arial Black",system-ui;text-align:center;letter-spacing:8px;text-transform:uppercase;background:#0b1530;color:#ffd166;border:2px solid #ffffff33;border-radius:12px;padding:8px}
+.teams{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.team{border-radius:12px;padding:8px;min-height:74px;border:2px solid;background:#0006;text-align:left}
+.team b{display:block;font-size:13px;text-transform:uppercase;letter-spacing:1px}
+.team div{font-size:14px;padding:2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.err{color:#ff8a8a;font-size:14px;min-height:18px;text-align:center}
+textarea.in,input.in{width:100%;background:#0b1530;color:#fff;border:1px solid #ffffff33;border-radius:10px;padding:10px;font-size:16px}
+textarea.in{min-height:84px;resize:none}
+.x{position:absolute;right:10px;top:8px;background:none;border:0;font-size:24px;color:#fff;padding:4px 8px}
+.modal{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:#000a;padding:12px;touch-action:pan-y}
+.modal .card{position:relative;max-height:92vh;overflow-y:auto}
+.hats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.hat{border:2px solid #ffffff22;border-radius:12px;padding:8px 2px;text-align:center;background:#0006;font-size:12px}
+.hat i{display:block;font-style:normal;font-size:26px}
+.hat.on{border-color:#ffd166}.hat.lock{opacity:.45}
+.idea{font-size:13px;border-left:3px solid #ffd166;padding:4px 8px;margin:6px 0;background:#0004;border-radius:0 8px 8px 0}
+.idea s{text-decoration:none;color:#9fb6d8;font-size:11px;display:block}
+.mA,.mB{display:flex;flex-direction:column;align-items:center;gap:10px}
+@media (orientation:landscape) and (max-height:560px){
+ #menu{flex-direction:row;gap:5vw;justify-content:center}
+ .mB{gap:7px}.logo{font-size:44px}.logo span{font-size:60px}
+ .big{padding:11px;font-size:18px}.prof{padding:6px 10px}.daily{padding:6px 10px}
+ .scr .card{max-height:94vh;overflow-y:auto}
+}
+/* ---------- HUD ---------- */
+#hud{position:fixed;inset:0;z-index:10;pointer-events:none}
+#hud .top{position:absolute;left:0;right:0;top:calc(6px + env(safe-area-inset-top));display:flex;justify-content:center;gap:6px;align-items:flex-start}
+.core{display:flex;align-items:center;gap:4px;background:#0009;border-radius:10px;padding:4px 7px;font:800 13px system-ui;border-bottom:3px solid}
+.core.dead{opacity:.5}.core.me{outline:2px solid #fff}
+.core .ppl{font-size:10px;letter-spacing:-1px}
+#timer{position:absolute;left:50%;top:calc(40px + env(safe-area-inset-top));transform:translateX(-50%);font:800 12px system-ui;background:#0008;border-radius:8px;padding:3px 8px;color:#cfe3ff;white-space:nowrap}
+#timer.storm{color:#ffb4b4;background:#5a0a0acc}
+#res{position:absolute;left:calc(8px + env(safe-area-inset-left));top:calc(6px + env(safe-area-inset-top));display:flex;flex-direction:column;gap:3px}
+#res div{background:#0009;border-radius:9px;padding:3px 8px;font:800 14px system-ui;min-width:64px}
+#res .g{color:#cfe3ff;font-size:11px;font-weight:700}
+#feed{position:absolute;right:calc(8px + env(safe-area-inset-right));top:calc(6px + env(safe-area-inset-top));display:flex;flex-direction:column;align-items:flex-end;gap:3px;max-width:46vw}
+#feed div{background:#000a;border-radius:8px;padding:3px 8px;font:700 12px system-ui;border-right:3px solid #fff;animation:fin .25s}
+@keyframes fin{from{transform:translateX(30px);opacity:0}}
+#coach{position:absolute;left:50%;top:calc(64px + env(safe-area-inset-top));transform:translateX(-50%);background:linear-gradient(#ffd166,#ffb020);color:#2a1800;font:900 15px system-ui;padding:8px 14px;border-radius:14px;box-shadow:0 4px 0 #a86a00;max-width:80vw;text-align:center;animation:pop .3s}
+@keyframes pop{from{transform:translateX(-50%) scale(.6)}}
+#alarm{position:absolute;inset:0;box-shadow:inset 0 0 80px #ff2a2a;opacity:0;transition:opacity .3s}
+#banner{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);font:900 34px "Arial Black",system-ui;text-align:center;text-shadow:0 4px 0 #0008,0 0 20px #000;white-space:nowrap;animation:pop2 .4s}
+@keyframes pop2{from{transform:translate(-50%,-50%) scale(1.8);opacity:0}}
+#banner small{display:block;font:800 15px system-ui;color:#cfe3ff}
+#dead{position:absolute;left:50%;top:55%;transform:translate(-50%,-50%);font:900 20px system-ui;text-align:center;background:#000a;padding:10px 18px;border-radius:14px}
+@media (orientation:portrait){
+ .core{font-size:11px;padding:3px 5px}
+ #res{top:calc(40px + env(safe-area-inset-top))}
+ #feed{top:calc(40px + env(safe-area-inset-top))}
+ #timer{top:calc(40px + env(safe-area-inset-top))}
+ #coach{top:calc(128px + env(safe-area-inset-top))}
+}
+/* controls */
+#ctl{position:fixed;inset:0;z-index:11}
+#stickZone{position:absolute;left:0;top:0;bottom:0;width:48%}
+#stick{position:absolute;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;background:#ffffff18;border:2px solid #ffffff40;pointer-events:none}
+#knob{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:#ffffffcc;box-shadow:0 3px 8px #0008}
+.btns{position:absolute;right:calc(14px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));width:190px;height:190px}
+.btn{position:absolute;border-radius:50%;border:3px solid #ffffff66;display:flex;align-items:center;justify-content:center;flex-direction:column;font:900 11px system-ui;color:#fff;text-shadow:0 1px 2px #000;box-shadow:0 4px 0 #0007}
+.btn i{font-style:normal;font-size:30px;line-height:1}
+.btn.down{transform:scale(.92);filter:brightness(1.25)}
+#bAtk{right:0;bottom:0;width:96px;height:96px;background:radial-gradient(#ff7a5a,#d8322a)}
+#bAtk i{font-size:40px}
+#bBld{right:104px;bottom:2px;width:72px;height:72px;background:radial-gradient(#d9a066,#8a5a2b)}
+#bBoom{right:22px;bottom:106px;width:62px;height:62px;background:radial-gradient(#b884ff,#5b2bb0)}
+#bShop{right:104px;bottom:86px;width:66px;height:66px;background:radial-gradient(#6fe07f,#1f8a35);animation:pulse 1s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 8px #55d36a55,0 4px 0 #0007}}
+.cnt{position:absolute;top:-4px;right:-4px;background:#000;border-radius:10px;padding:1px 6px;font:900 12px system-ui}
+#bMenu{position:absolute;left:calc(8px + env(safe-area-inset-left));bottom:calc(64px + env(safe-area-inset-bottom));width:40px;height:40px;border-radius:12px;background:#0008;border:1px solid #ffffff33;font-size:18px}
+#ping{position:absolute;left:calc(56px + env(safe-area-inset-left));bottom:calc(74px + env(safe-area-inset-bottom));font:700 11px system-ui;color:#9fb6d8}
+/* shop */
+#shop{position:fixed;left:50%;bottom:calc(8px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:30;width:min(560px,96vw);background:#132550f2;border:1px solid #ffffff33;border-radius:18px;padding:10px;box-shadow:0 10px 30px #000b}
+#shop h3{margin:0 0 6px;font:900 16px system-ui;display:flex;justify-content:space-between}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:6px;max-height:42vh;overflow-y:auto;touch-action:pan-y}
+.item{border:2px solid #ffffff22;border-radius:12px;background:#0b1530;padding:6px;text-align:left;display:flex;gap:6px;align-items:center}
+.item i{font-style:normal;font-size:26px}
+.item b{display:block;font-size:12.5px}.item span{font-size:12px;color:#ffd166;font-weight:800}
+.item.no{opacity:.45}.item.done{opacity:.35}
+.item.flash{animation:fl .4s}@keyframes fl{50%{background:#55d36a}}
+/* floating text */
+.ft{position:fixed;z-index:12;pointer-events:none;font:900 16px system-ui;text-shadow:0 2px 0 #000;transform:translate(-50%,-50%);animation:up 1s forwards;white-space:nowrap}
+@keyframes up{to{transform:translate(-50%,-160%);opacity:0}}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;background:#000d;padding:10px 16px;border-radius:12px;font-weight:700;max-width:90vw;text-align:center}
+.end h1{margin:0;font:900 40px "Arial Black",system-ui;text-align:center}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0}
+.stats div{background:#0006;border-radius:10px;padding:6px;text-align:center;font-size:12px;color:#9fb6d8}.stats b{display:block;font-size:20px;color:#fff}
+.close{color:#c8ff6a;font-weight:800;text-align:center;font-size:14px;margin:6px 0}
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+
+<!-- HUD -->
+<div id="hud" class="hide">
+  <div id="alarm"></div>
+  <div class="top" id="cores"></div>
+  <div id="timer"></div>
+  <div id="res"></div>
+  <div id="feed"></div>
+  <div id="coach" class="hide"></div>
+  <div id="banner" class="hide"></div>
+  <div id="dead" class="hide"></div>
+</div>
+<div id="ctl" class="hide">
+  <div id="stickZone"></div>
+  <div id="stick" class="hide"><div id="knob"></div></div>
+  <div class="btns">
+    <div class="btn" id="bAtk"><i>⚔️</i>HIT</div>
+    <div class="btn" id="bBld"><i>🧱</i>BUILD<span class="cnt" id="cBld">0</span></div>
+    <div class="btn hide" id="bBoom"><i>💣</i><span class="cnt" id="cBoom">0</span></div>
+    <div class="btn hide" id="bShop"><i>🛒</i>SHOP</div>
+  </div>
+  <button id="bMenu" aria-label="Pause">⏸</button>
+  <div id="ping"></div>
+</div>
+<div id="shop" class="hide"><h3><span>🛒 Island Shop</span><span id="shopRes"></span></h3><div class="items" id="items"></div><div class="small" style="margin-top:6px">Shop is open while you stand next to it. Watch your back!</div></div>
+
+<!-- Title -->
+<div id="menu" class="scr">
+ <div class="mA">
+  <div class="logo">ISLAND<span>SIEGE</span></div>
+  <div class="tag">Guard your Core. Break theirs.</div>
+  <div class="dsg" id="dsg"></div>
+  <div class="clue" id="clue"></div>
+ </div>
+ <div class="mB">
+  <div class="prof" id="prof"></div>
+  <button class="big" id="bSolo">▶ Play vs Bots</button>
+  <div class="row" id="skillRow"></div>
+  <button class="big alt" id="bFriends">👥 Play with Friends</button>
+  <div class="daily" id="daily"></div>
+  <div class="row">
+    <button class="chip" id="bLocker">🎩 Locker</button>
+    <button class="chip" id="bIdeas">💡 Ideas</button>
+    <button class="chip" id="bHow">❓ How to play</button>
+  </div>
+  <a class="small" href="/feedback/?game=island-siege">Send feedback</a>
+ </div>
+</div>
+
+<!-- Friends -->
+<div id="friends" class="scr hide">
+  <div class="card">
+    <h2>👥 Play with Friends</h2>
+    <p class="small" style="margin-top:0">One phone hosts a room. Friends type its 4-letter code (or tap your link). Bots fill empty spots. Works best when everyone is on Wi-Fi.</p>
+    <button class="big alt" id="bHost" style="width:100%">Host a room</button>
+    <p class="small" style="text-align:center;margin:12px 0 4px">or join a friend</p>
+    <input class="codein" id="codeIn" maxlength="4" placeholder="CODE" autocomplete="off" autocapitalize="characters" spellcheck="false">
+    <button class="big" id="bJoin" style="width:100%;margin-top:8px">Join</button>
+    <div class="err" id="fErr"></div>
+    <button class="chip" id="bFBack" style="width:100%">← Back</button>
+  </div>
+</div>
+
+<!-- Lobby -->
+<div id="lobby" class="scr hide">
+  <div class="card">
+    <h2 id="lTitle">Room</h2>
+    <div class="code" id="lCode">----</div>
+    <div class="row"><button class="chip" id="bShare">📤 Send invite link</button></div>
+    <div class="small" style="text-align:center;margin-top:6px">Tap a team to join it. Two per team.</div>
+    <div class="teams" id="lTeams"></div>
+    <div id="lHost">
+      <div class="row" id="lSkill"></div>
+      <label class="small" style="display:flex;gap:8px;align-items:center;justify-content:center;margin:8px 0"><input type="checkbox" id="lFill" checked> Fill empty spots with bots</label>
+      <button class="big" id="bStart" style="width:100%">Start match</button>
+    </div>
+    <div id="lWait" class="small hide" style="text-align:center;padding:10px">Waiting for the host to start…</div>
+    <div class="err" id="lErr"></div>
+    <button class="chip" id="bLLeave" style="width:100%">Leave room</button>
+  </div>
+</div>
+
+<!-- End -->
+<div id="end" class="scr clear hide">
+  <div class="card end">
+    <h1 id="eTitle">VICTORY!</h1>
+    <div class="small" id="eSub" style="text-align:center"></div>
+    <div class="stats" id="eStats"></div>
+    <div id="eXp"></div>
+    <div class="close" id="eClose"></div>
+    <div class="row" style="margin:8px 0"><span class="small">Fun match?</span><button class="chip" data-r="5">👍</button><button class="chip" data-r="2">👎</button><button class="chip" id="eIdea">💡 Idea</button></div>
+    <button class="big" id="bAgain" style="width:100%">Play again</button>
+    <button class="chip" id="bHome" style="width:100%;margin-top:8px">Main menu</button>
+  </div>
+</div>
+
+<!-- Modals -->
+<div id="mName" class="modal hide"><div class="card">
+  <h2>Pick a player name</h2>
+  <p class="small" style="margin-top:0">A nickname only, please (no real names). Friends see it over your head.</p>
+  <input class="in" id="nameIn" maxlength="12" autocomplete="off" placeholder="e.g. SkyRaider">
+  <div class="err" id="nErr"></div>
+  <button class="big" id="bName" style="width:100%">Let's go</button>
+</div></div>
+
+<div id="mIdeas" class="modal hide"><div class="card">
+  <button class="x" data-close>×</button>
+  <h2>💡 Shape this game</h2>
+  <p class="small" style="margin-top:0">You and your friends are the design team. Send any idea: new items, maps, modes, fixes. Gary and Erik read every one, and the ones we build show up below with your name on them.</p>
+  <div class="row" id="ideaKinds" style="justify-content:flex-start"></div>
+  <textarea class="in" id="ideaIn" maxlength="600" placeholder="My idea is…" style="margin-top:8px"></textarea>
+  <div class="err" id="iErr"></div>
+  <button class="big" id="bIdeaSend" style="width:100%">Send idea</button>
+  <h2 style="margin-top:14px;font-size:16px">Built from player ideas</h2>
+  <div id="ideaList" class="small">Loading…</div>
+</div></div>
+
+<div id="mLocker" class="modal hide"><div class="card">
+  <button class="x" data-close>×</button>
+  <h2>🎩 Locker</h2>
+  <p class="small" style="margin-top:0">Level up by playing to unlock hats. Everyone in the match sees yours.</p>
+  <div class="hats" id="hats"></div>
+  <div class="stats" id="lStats"></div>
+</div></div>
+
+<div id="mHow" class="modal hide"><div class="card">
+  <button class="x" data-close>×</button>
+  <h2>❓ How to play</h2>
+  <div class="small" style="font-size:14px;color:#dbe8ff;line-height:1.45">
+  💎 Every team has a <b>Core</b>. While it stands, you come back when you fall.<br>
+  🔶 Stand on your <b>forge</b> to grab shards. 🛒 Spend them at your <b>shop</b>.<br>
+  🧱 Hold <b>BUILD</b> while walking off an edge to make a bridge. Stand still + BUILD makes a wall.<br>
+  ⚔️ <b>HIT</b> aims for you: players, Cores, walls and enemy bridges.<br>
+  🌀 Knock enemies into the clouds to steal their stuff.<br>
+  ⛈️ At 5:00 the Storm shatters every Core. Last team standing wins!<br><br>
+  On a computer: WASD to move, J hit, K build, L boom, E shop.
+  </div>
+</div></div>
+
+<div id="mPause" class="modal hide"><div class="card" style="text-align:center">
+  <h2>Paused</h2>
+  <p class="small" id="pNote"></p>
+  <button class="big" id="bResume" style="width:100%">Resume</button>
+  <button class="chip" id="bQuit" style="width:100%;margin-top:10px">Leave match</button>
+</div></div>
+
+<div id="toast" class="hide"></div>
+
+<script type="module" src="game.js?v=3"></script>
+<script src="../updates.js" data-version="3" data-save="isg-save-v1"></script><script src="../track.js"></script><script src="/collect.js"></script><script src="/install.js" data-name="Island Siege"></script><script src="/fullscreen.js" data-orient="landscape"></script>
+</body>
+</html>

@@ -25,9 +25,9 @@ h1{font-family:var(--mono);color:var(--acc);font-size:24px;margin:0}h2{font-fami
 .pmtag{display:inline-block;font:700 11px system-ui,sans-serif;letter-spacing:.5px;background:#3a6a8a;color:#e8f6ff;border-radius:8px;padding:1px 7px;margin-right:4px;vertical-align:2px}
 .empty{color:var(--dim);background:var(--panel);border:1px dashed var(--line);border-radius:14px;padding:16px;text-align:center}
 </style></head><body><main>
-<p style="margin:0 0 10px"><a href="/">← HB Games</a> · <a href="../">Game Builder</a></p>
+<p style="margin:0 0 10px"><a href="/">← HB Games</a> · <a href="../">Game Spark</a></p>
 <h1>🌟 Player Games</h1>
-<p class="sub">These games are <b>player-made</b> in Game Builder, not made by the HB Games team. Gary and Erik check each one first. Every game shows the player who started it. Hub games are play-only: only that player and the friends they invite can change them.</p>
+<p class="sub">These games are <b>player-made</b> in Game Spark, not made by the HB Games team. Gary and Erik check each one first. Every game shows the player who started it. Hub games are play-only: only that player and the friends they invite can change them.</p>
 <h2>🏆 Top Games</h2>
 <p class="sub">Ranked by players: total time played counts most, then how many times it's played, then 👍 likes minus 👎 dislikes. Top 3 each week get 100 ⭐ Builder Stars.</p>
 <div class="lb" id="lb"></div>
@@ -62,7 +62,7 @@ function play(g){hbFs(true);CUR=g;T0=Date.now();showVote();$('pt').textContent=g
 $('back').onclick=function(){hbFs(false);endPlay();$('play').classList.remove('on');$('fr').srcdoc=''};
 fetch('hub.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){
   var gs=(d.games||[]).slice().sort(function(a,b){return(b.score||0)-(a.score||0)}),medal=['🥇','🥈','🥉'];
-  $('lb').innerHTML=gs.length?gs.slice(0,10).map(function(g,i){return'<div><span class="r">'+(medal[i]||i+1)+'</span><b>'+esc(g.title)+'<span>Started by '+esc(g.by)+(g.pick?' · 🏅 Staff Pick':'')+'</span></b><span class="s">'+(g.score||0)+' pts</span></div>'}).join(''):'<div class="empty" style="border:0">No games yet. Be the first! Build one in Game Builder and tap 🌟 Share.</div>';
+  $('lb').innerHTML=gs.length?gs.slice(0,10).map(function(g,i){return'<div><span class="r">'+(medal[i]||i+1)+'</span><b>'+esc(g.title)+'<span>Started by '+esc(g.by)+(g.pick?' · 🏅 Staff Pick':'')+'</span></b><span class="s">'+(g.score||0)+' pts</span></div>'}).join(''):'<div class="empty" style="border:0">No games yet. Be the first! Build one in Game Spark and tap 🌟 Share.</div>';
   var all=$('all');if(!gs.length)all.innerHTML='<div class="empty">Nothing on the hub yet.</div>';
   gs.slice().sort(function(a,b){return(b.approved||'')>(a.approved||'')?1:-1}).forEach(function(g){var e=document.createElement('div');e.className='g';
     e.innerHTML='<canvas width="8" height="8"></canvas><div><b></b><span></span></div><button class="btn">▶ Play</button>';icon(e.querySelector('canvas'),g.game||g.hid);

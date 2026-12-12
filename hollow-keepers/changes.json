@@ -1,0 +1,25 @@
+{
+  "version": 2,
+  "log": [
+    {
+      "v": 2,
+      "title": "Boost meter",
+      "date": "2026-12-12",
+      "items": [
+        "⚡ New Boost bar under the play area: watch a short ad for 2x earnings for 5 minutes. Stack up to 1 hour. Always optional. (Gary's idea, from studying what makes idle games fun.)"
+      ]
+    },
+    {
+      "v": 1,
+      "title": "Hollow Keepers is here",
+      "date": "2026-12-12",
+      "items": [
+        "A new forest game, built from what players asked for in Game Builder (thanks Nyx for the fox-in-the-woods idea that inspired it).",
+        "Rub the gloom away with your fox's lantern and watch flowers bloom.",
+        "Free trapped animal friends. They keep clearing gloom, even while you're away.",
+        "Light up 5 groves to learn the forest's dark secret, one story chapter at a time.",
+        "New Moon reset: keep your friends and story, gain moonstones. 6 hidden secrets, plus Easy and Hard gloom."
+      ]
+    }
+  ]
+}

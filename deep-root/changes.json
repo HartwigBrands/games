@@ -1,8 +1,8 @@
 {
-  "version": 5,
+  "version": 6,
   "log": [
     {
-      "v": 5,
+      "v": 6,
       "title": "A faster start",
       "date": "2026-12-12",
       "items": [
@@ -12,11 +12,20 @@
       ]
     },
     {
+      "v": 5,
+      "title": "My Hero + 2 new games",
+      "date": "2026-12-12",
+      "items": [
+        "✨ My Hero: tap 🎮 to make one cartoon hero (animal or kid, a hat, a color, a made-up name). It greets you in every HB game. (Gary asked for this.)",
+        "Two new HB games on the 🎮 shelf: Critter Couture and Midnight Snack Raid. Play each one 3 minutes for +5% here."
+      ]
+    },
+    {
       "v": 4,
       "title": "All HB games linked",
       "date": "2026-12-12",
       "items": [
-        "New \ud83c\udfae button: see all the HB games in one place. NEW marks the ones you haven't tried.",
+        "New 🎮 button: see all the HB games in one place. NEW marks the ones you haven't tried.",
         "HB Boost: play any other HB game for 3 minutes and you earn +5% more here (+10% after 10 minutes). Up to +50%.",
         "Sign in once with your Game Builder name and code, and your HB Pass follows you to every HB game. (Gary asked for this.)"
       ]
@@ -26,7 +35,7 @@
       "title": "Full screen",
       "date": "2026-12-12",
       "items": [
-        "Gary asked for games to fill the screen like normal phone games. On Android, your first tap now hides the browser bars so the game fills the screen. The \u26f6 button in the bottom-left corner turns it on or off.",
+        "Gary asked for games to fill the screen like normal phone games. On Android, your first tap now hides the browser bars so the game fills the screen. The ⛶ button in the bottom-left corner turns it on or off.",
         "On iPhone, Safari can't hide its bars, so add Deep Root to your Home Screen and open it from there to play full screen.",
         "Turn the phone sideways and it asks you to turn it back upright."
       ]

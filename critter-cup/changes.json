@@ -1,0 +1,25 @@
+{
+  "version": 2,
+  "log": [
+    {
+      "v": 2,
+      "title": "Boost meter",
+      "date": "2026-12-12",
+      "items": [
+        "🌟 New Boost bar under the play area: watch a short ad for 2x earnings for 5 minutes. Stack up to 1 hour. Always optional. (Gary's idea, from studying what makes idle games fun.)"
+      ]
+    },
+    {
+      "v": 1,
+      "title": "Critter Cup is here",
+      "date": "2026-12-12",
+      "items": [
+        "A new pet racing game, built from what players picked most in Game Builder: race, jump and animal heroes (thanks Phoebe and Emery).",
+        "Tap to jump the hurdles, grab bones to fill your boost, and beat 3 rivals to the line.",
+        "Win 3 races to unlock the next league, from the Backyard Dash to the Star Stadium.",
+        "Train your racer, collect 5 racers with their own powers, and your coach earns coins while you're away.",
+        "Hall of Fame reset for medals. 6 hidden secrets, plus Easy and Hard rivals."
+      ]
+    }
+  ]
+}

@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
-<title>Game Builder</title><meta name="robots" content="noindex">
+<title>Game Spark</title><meta name="robots" content="noindex">
 <meta name="theme-color" content="#0c0807">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Game Builder"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-title" content="Game Spark"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="favicon-48.png" sizes="48x48"><link rel="icon" href="icon-192.png" sizes="192x192">
 <style>
 :root{--bg:#0c0807;--panel:#1b1210;--line:#3d2820;--txt:#f6e8da;--dim:#b89a86;--acc:#7dff9b;--acc2:#ffd166;--bad:#ff6b81;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 *{box-sizing:border-box}
@@ -77,6 +77,7 @@ textarea:focus,input:focus{border-color:var(--acc)}
 .card b{display:block;font-size:17px}
 .card span{color:var(--dim);font-size:13px}
 .newg{width:100%;margin:6px 0 18px}
+.surp{width:100%;margin:-8px 0 18px}.scards{display:grid;gap:10px;margin-bottom:12px}.scard{display:flex;align-items:center;gap:12px;text-align:left;background:#22160f;border:2px solid #3a2a20;border-radius:14px;padding:12px;color:inherit;font:inherit;cursor:pointer}.scard:active{border-color:var(--acc)}.scard .em{font-size:34px;letter-spacing:2px;flex:0 0 auto}.scard b{display:block;font-size:17px}.scard span{font-size:14px;opacity:.75}
 .demo{background:#2a2410;border:1px solid #6b5a1c;color:#ffd166;border-radius:10px;padding:9px 12px;font-size:13px;margin-bottom:14px}
 .foot{color:var(--dim);font-size:13px;text-align:center;margin-top:20px}
 .foot button{background:none;border:0;color:var(--dim);text-decoration:underline;font-size:13px}
@@ -92,6 +93,24 @@ textarea:focus,input:focus{border-color:var(--acc)}
 .shop{position:absolute;left:8px;right:8px;top:8px;z-index:5;background:#1a1a10ee;border:1px dashed #ffd166;color:#ffd166;border-radius:10px;padding:7px 10px;font:600 13px/1.3 system-ui,sans-serif;display:none;pointer-events:none}
 .shop i{display:inline-block;animation:hammer .6s ease-in-out infinite;font-style:normal}@keyframes hammer{50%{transform:rotate(-30deg)}}
 #party{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:#000b;padding:20px}#party.on{display:flex}
+
+/* v21 Game Spark: an idea starts as a tiny spark and grows (Gary) */
+.spk{display:block;margin:0 auto;overflow:visible}
+.spk .core{transform-origin:50% 50%;transform-box:fill-box}
+.spkGrow .core{animation:spGrow 2.6s cubic-bezier(.3,1.4,.5,1) both,spIdle 2.4s ease-in-out 2.6s infinite}
+.spkGrow .glo{animation:spGlo 2.6s ease-out both,spPulse 2.4s ease-in-out 2.6s infinite}
+@keyframes spGrow{0%{transform:scale(.04) rotate(-270deg)}22%{transform:scale(.16) rotate(-200deg)}38%{transform:scale(.16) rotate(-170deg)}58%{transform:scale(.45) rotate(-90deg)}72%{transform:scale(.45) rotate(-60deg)}100%{transform:scale(1) rotate(0)}}
+@keyframes spIdle{0%,100%{transform:scale(1) rotate(0) translateY(0)}50%{transform:scale(1.05) rotate(5deg) translateY(-3%)}}
+@keyframes spGlo{0%{opacity:0}60%{opacity:.4}100%{opacity:.9}}
+@keyframes spPulse{0%,100%{opacity:.75}50%{opacity:1}}
+.spkLoop .core{animation:spLoop 4.2s ease-in-out infinite}
+.spkLoop .glo{animation:spLoopG 4.2s ease-in-out infinite}
+@keyframes spLoop{0%{transform:scale(.05) rotate(-180deg)}30%{transform:scale(.25) rotate(-110deg)}60%{transform:scale(.6) rotate(-40deg)}85%{transform:scale(1) rotate(0);opacity:1}100%{transform:scale(1.25) rotate(10deg);opacity:0}}
+@keyframes spLoopG{0%,20%{opacity:0}85%{opacity:.9}100%{opacity:0}}
+.spkPop .core{animation:spGrow 1.2s cubic-bezier(.3,1.5,.5,1) both,spIdle 2.4s ease-in-out 1.2s infinite}
+.spkPop .glo{animation:spGlo 1.2s ease-out both,spPulse 2.4s ease-in-out 1.2s infinite}
+#bwrap{position:relative;width:192px;margin:0 auto}#bwrap .spk{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none}
+@media (prefers-reduced-motion:reduce){.spk .core,.spk .glo{animation:none!important}}
 #confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:61}
 .pcard{position:relative;z-index:62;background:#170f0c;border:2px solid var(--acc);border-radius:18px;padding:20px;max-width:360px;width:100%;text-align:center;animation:pop2 .5s cubic-bezier(.2,1.6,.4,1)}
 @keyframes pop2{from{transform:scale(.6);opacity:0}}
@@ -157,7 +176,7 @@ textarea:focus,input:focus{border-color:var(--acc)}
 <canvas id="stars"></canvas>
 
 <section id="welcome" class="scr on">
-  <canvas id="bot" width="16" height="16"></canvas>
+  <canvas id="bot" width="16" height="16" style="display:none"></canvas><div id="wspark"></div>
   <div id="hello"></div>
   <div id="hello2"></div>
   <button id="goBtn" class="btn">Let's build ▸</button>
@@ -185,6 +204,7 @@ textarea:focus,input:focus{border-color:var(--acc)}
       <h2>Build a new game</h2>
       <p class="sub" id="newInfo"></p>
       <button class="btn newg" id="newBtn">✨ Start a new game</button>
+      <button class="btn ghost surp" id="surpBtn">🎲 No idea? Surprise me!</button>
       <p class="sub"><span id="quota"></span></p>
       <h2 style="margin-top:22px">🤝 Friends</h2>
       <button class="btn ghost" id="joinBtn" style="width:100%">🤝 Join a friend's game</button>
@@ -208,7 +228,7 @@ textarea:focus,input:focus{border-color:var(--acc)}
       <button class="btn ghost" id="slotBtn" style="width:100%;margin-bottom:10px"></button>
       <button class="btn ghost" id="hubBtn" style="width:100%;margin-bottom:18px">🌟 Player Games hub &amp; Top Games</button>
       <h2>Ideas</h2>
-      <button class="btn ghost" id="sugBtn" style="width:100%;margin-bottom:16px">💡 Idea to make Game Builder better</button>
+      <button class="btn ghost" id="sugBtn" style="width:100%;margin-bottom:16px">💡 Idea to make Game Spark better</button>
       <div data-install-slot></div>
     </div>
   </div>
@@ -216,7 +236,7 @@ textarea:focus,input:focus{border-color:var(--acc)}
 </section>
 
 <section id="build" class="scr">
-  <canvas id="bgrid" width="24" height="24"></canvas>
+  <div id="bwrap"><canvas id="bgrid" width="24" height="24"></canvas><div id="bspark"></div></div>
   <div id="bphase">Sent to the builder!</div>
   <div id="bstat"></div>
   <div id="bnotes"></div>
@@ -245,6 +265,11 @@ textarea:focus,input:focus{border-color:var(--acc)}
   <div class="row"><button class="btn ghost" id="fbCancel">Cancel</button><button class="btn" id="fbGo" style="flex:1">Send to the builder ▸</button></div>
 </div></div>
 
+<div class="sheet" id="surpSheet"><div class="in">
+  <h3>🎲 Pick one!</h3>
+  <div class="scards" id="scards"></div>
+  <div class="row"><button class="btn ghost" id="surpNew" style="flex:1">🔀 New ones</button><button class="btn ghost" id="surpNo">✕</button></div>
+</div></div>
 <div class="sheet" id="avSheet"><div class="in">
   <h3>✏️ Pick your picture</h3>
   <div class="avs" id="avGrid"></div>
@@ -257,7 +282,7 @@ textarea:focus,input:focus{border-color:var(--acc)}
 <div id="adBox"><div class="adin"><div class="adtag">AD</div><div class="adart">🎮✨</div><b>Your ad could be here!</b><span>(This is a pretend ad for testing.)</span><div class="adbar"><i id="adFill"></i></div><div id="adLeft">15</div><button class="btn ghost sm" id="adNo">✕ No thanks</button></div></div>
 
 <div class="sheet" id="sugSheet"><div class="in">
-  <h3>💡 An idea for Game Builder</h3>
+  <h3>💡 An idea for Game Spark</h3>
   <p class="sub" style="margin-bottom:10px">For the app, not your game.</p>
   <div class="row" id="sugRow" style="margin-bottom:10px"><textarea id="sug" maxlength="600" style="min-height:80px" placeholder="Type or 🎤 say it"></textarea></div>
   <div class="row"><button class="btn ghost" id="sugCancel">Cancel</button><button class="btn" id="sugGo" style="flex:1">Send my idea ▸</button></div>
@@ -278,16 +303,16 @@ textarea:focus,input:focus{border-color:var(--acc)}
 
 <script>
 'use strict';
-/* Game Builder, free version.
+/* Game Spark, free version.
    - Sign in = nickname + 4-digit code. They're hashed into a private folder name, so the same
      nickname + code opens the same games on any phone. Nothing is stored on a server about the player.
-   - Ideas and change requests go to the "Game Builder Requests" Jotform form.
+   - Ideas and change requests go to the "Game Spark Requests" Jotform form.
    - Claude checks that form on a schedule, builds each version, and publishes it to
      /builder/games/<folder>/ on this site. The app watches that folder and shows "ready" when it lands.
    - Each request carries how long the player spent in the app since the last request. */
 var FORM='263445001970048';
 var F={rid:'q2_textbox0',folder:'q19_playerFolder',nick:'q3_textbox1',kind:'q4_textbox2',game:'q5_textbox3',base:'q6_textbox4',about:'q7_textarea5',extra:'q8_textarea6',request:'q9_textarea7',hero:'q10_textbox8',action:'q11_textbox9',rating:'q12_textbox10',play:'q13_textbox11',app:'q14_textbox12',sessions:'q15_textbox13',device:'q16_textbox14',ver:'q17_textbox15'};
-var APP_VER='18', DAILY=10;
+var APP_VER='21', DAILY=10;
 var $=function(id){return document.getElementById(id)};
 var store={get:function(k){try{return JSON.parse(localStorage.getItem('gb-'+k))}catch(e){return null}},set:function(k,v){try{localStorage.setItem('gb-'+k,JSON.stringify(v))}catch(e){}},del:function(k){try{localStorage.removeItem('gb-'+k)}catch(e){}}};
 var ua=navigator.userAgent, DEVICE=/Android/i.test(ua)?'Android':/iPhone|iPod/i.test(ua)?'iPhone':(/iPad/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1))?'iPad':/Mobi/i.test(ua)?'Other phone':'Computer';
@@ -345,7 +370,7 @@ function newBadges(){var have=store.get('badges-'+S.me.folder)||[],st=builderSta
 function renderBadges(){var have=store.get('badges-'+S.me.folder)||[],r=$('badgeRow');r.innerHTML='';
   BADGES.forEach(function(b){var e=document.createElement('span');e.textContent=b[1]+' '+b[2];e.title=b[3];if(have.indexOf(b[0])<0)e.className='off';r.appendChild(e)})}
 function celebrate(g,v){
-  S.game=g;var got=newBadges(),c=$('pcard');c.innerHTML='';
+  S.game=g;var got=newBadges(),c=$('pcard');c.innerHTML=sparkSVG(96,'spkPop');
   var h=document.createElement('h2');h.textContent=v.n===1?'🎉 Your game is ready!':'🎉 Version '+v.n+' is ready!';c.appendChild(h);
   var a=document.createElement('p');a.className='asked';a.textContent=v.n===1?(g.title||'')+': your idea is now a real game.':'You asked: “'+(v.request||'')+'”';c.appendChild(a);
   if(v.notes){var n=document.createElement('p');n.className='nt';n.textContent=v.notes;c.appendChild(n)}
@@ -413,9 +438,14 @@ function type(el,text,speed){return new Promise(function(res){var i=0;el.innerHT
   (function step(){span.textContent=text.slice(0,++i);if(i<text.length)setTimeout(step,speed||45);else res()})()})}
 
 // ---------- welcome ----------
+function sparkSVG(sz,cls){var id='sg'+Math.random().toString(36).slice(2,7);
+  return '<svg class="spk '+cls+'" width="'+sz+'" height="'+sz+'" viewBox="0 0 200 200" aria-hidden="true"><defs><radialGradient id="'+id+'" cx="45%" cy="35%" r="70%"><stop offset="0" stop-color="#fffbe0"/><stop offset=".4" stop-color="#ffe066"/><stop offset=".85" stop-color="#ffab2e"/><stop offset="1" stop-color="#ff7a1a"/></radialGradient></defs>'+
+  '<circle class="glo" cx="100" cy="100" r="70" fill="#ffcf4a" opacity=".5" style="filter:blur(14px)"/>'+
+  '<g class="core"><path d="M100 10C106 70 120 86 190 100C120 114 106 130 100 190C94 130 80 114 10 100C80 86 94 70 100 10Z" fill="url(#'+id+')" stroke="#fff3b0" stroke-width="3" stroke-linejoin="round"/>'+
+  '<g fill="none" stroke="#5a2a10" stroke-width="6" stroke-linecap="round"><path d="M80 98q7-10 14 0"/><path d="M106 98q7-10 14 0"/><path d="M90 110q10 8 20 0"/></g><ellipse cx="74" cy="110" rx="6" ry="3.5" fill="#ff5f9e" opacity=".7"/><ellipse cx="126" cy="110" rx="6" ry="3.5" fill="#ff5f9e" opacity=".7"/></g></svg>'}
 function welcome(){
-  show('welcome');var back=!!S.me;
-  type($('hello'),back?'Hi '+S.me.nickname+', welcome back to your game build.':'Hi, welcome to your game build.',55).then(function(){
+  show('welcome');var back=!!S.me;$('wspark').innerHTML=sparkSVG(150,'spkGrow');
+  type($('hello'),back?'Hi '+S.me.nickname+', welcome back to Game Spark ✨':'Hi, welcome to Game Spark ✨',55).then(function(){
     var c=$('hello').querySelector('.cur');if(c)c.remove();
     return type($('hello2'),back?'Your games are waiting.':'Your idea. Your game.',30)}).then(function(){$('goBtn').classList.add('show')});
   $('goBtn').textContent=back?'Go to my games ▸':'✨ I\'m new, let\'s build ▸';
@@ -481,7 +511,7 @@ function newGameChat(first){
 
 // ---------- waiting screen ----------
 function queued(what,detail){
-  show('build');$('bphase').textContent='Building! 🛠';
+  show('build');$('bspark').innerHTML=sparkSVG(120,'spkLoop');$('bphase').textContent='Building! 🛠';
   $('bstat').textContent=what;
   $('bnotes').textContent='Ready in a few minutes. 🎉 when it\'s done!';alertsOn('alertSlot2','🔔 Ding me when it\'s ready');
   var pb=$('bplayBtn');if(S.ver){pb.textContent='▶ Play while you wait';pb.onclick=function(){playVersion(S.ver)}}else{pb.textContent='▶ Play other games';pb.onclick=function(){location.href='/'}}
@@ -513,7 +543,7 @@ function renderHome(){
   var used=slotsUsed(),full=used>=maxG();
   $('slots').textContent=used+' of '+maxG()+' game slots used';
   if(!d.games.length){var p=document.createElement('p');p.className='sub';p.textContent=pending().length?'Your first game is being built. It shows up here when it\'s ready.':'No games yet. Let\'s make your first one!';gl.appendChild(p);
-    if(!pending().length){var nb=document.createElement('button');nb.className='btn newg';nb.textContent='✨ Build my first game';nb.onclick=function(){newGameChat(false)};$('emptyNew').appendChild(nb)}}
+    if(!pending().length){var nb=document.createElement('button');nb.className='btn newg';nb.textContent='✨ Build my first game';nb.onclick=function(){newGameChat(false)};$('emptyNew').appendChild(nb);var sb=document.createElement('button');sb.className='btn ghost surp';sb.textContent='🎲 No idea? Surprise me!';sb.onclick=openSurprise;$('emptyNew').appendChild(sb)}}
   var all=d.games.slice().sort(function(a,b){return(b.updated||'')>(a.updated||'')?1:-1}).concat(sharedGames()),seen=seenV(all),fresh=0;
   all.forEach(function(g){
     var vs=g.versions||[],n=vs.length?vs[vs.length-1].n:0,wait=pending().some(function(p){return p.game===g.id}),isNew=n>(seen[g.id]||0);if(isNew)fresh++;
@@ -529,7 +559,7 @@ function renderHome(){
     gl.appendChild(c)});
   redDot(fresh);
   $('newInfo').textContent=full?'All slots full. Make a game better! 🛠':(maxG()-used)+' of '+maxG()+' slots free';
-  $('newBtn').disabled=full;
+  $('newBtn').disabled=full;$('surpBtn').disabled=full;
   renderStars();renderBadges();var left=DAILY-todayCount();$('quota').textContent=left+' request'+(left===1?'':'s')+' left today';
 }
 /* red counters: versions the player hasn't opened yet (first visit counts everything as seen) */
@@ -543,6 +573,19 @@ function pixelIcon(cv,seed){var x=cv.getContext('2d'),h=0;for(var i=0;i<seed.len
   var cols=['#7dff9b','#ffd166','#ff6b81','#6bc5ff','#c38bff'],c=cols[Math.abs(h)%5];x.fillStyle='#16162a';x.fillRect(0,0,8,8);x.fillStyle=c;
   for(var y=0;y<8;y++)for(var k=0;k<4;k++){h=(h*1103515245+12345)|0;if((h>>>16)&1){x.fillRect(k,y,1,1);x.fillRect(7-k,y,1,1)}}}
 $('newBtn').onclick=function(){newGameChat(false)};
+// v19 (Gary 2026-12-12, from player data): kids with no idea pick one of 3 surprise cards.
+var SA=[['🐱','Cat'],['🐶','Puppy'],['🦊','Fox'],['🐸','Frog'],['🐧','Penguin'],['🦖','Dino'],['🐼','Panda'],['🐰','Bunny'],['🦄','Unicorn'],['🐙','Octopus'],['🐝','Bee'],['🐢','Turtle'],['🤖','Robot'],['🐲','Dragon'],['🦉','Owl']],
+ SB=[['🏃','runs and jumps','run and jump'],['🛹','skates','skate and do tricks'],['🚀','flies','fly and dodge'],['🧺','collects','collect treasure'],['🫣','hides and sneaks','sneak past guards'],['⚽','plays ball','score goals'],['🍳','cooks','cook food fast'],['🧩','solves puzzles','solve puzzles'],['🏁','races','race to the finish'],['🎈','bounces','bounce higher and higher']],
+ SW=[['🌋','on a volcano'],['🌊','under the sea'],['🌌','in space'],['🍭','in Candy Land'],['🏰','in a castle'],['🌲','in a magic forest'],['❄️','on an ice mountain'],['🏙️','in a big city'],['🏜️','in the desert'],['☁️','in the clouds']];
+function pickN(a,n){a=a.slice();var o=[];while(o.length<n&&a.length)o.push(a.splice(Math.floor(Math.random()*a.length),1)[0]);return o}
+function dealSurprise(){var a=pickN(SA,3),b=pickN(SB,3),w=pickN(SW,3),box=$('scards');box.innerHTML='';
+  for(var i=0;i<3;i++)(function(A,B,W){var c=document.createElement('button');c.className='scard';c.innerHTML='<div class="em"></div><div><b></b><span></span></div>';
+    c.querySelector('.em').textContent=A[0]+B[0]+W[0];c.querySelector('b').textContent=A[1]+' '+B[1];c.querySelector('span').textContent=W[1];
+    c.onclick=function(){surprisePick(A,B,W)};box.appendChild(c)})(a[i],b[i],w[i])}
+function openSurprise(){if(slotsUsed()>=maxG())return toast('All slots full. Make a game better! 🛠');if(todayCount()>=DAILY)return toast('That\'s all for today. Come back tomorrow! 🌙');dealSurprise();$('surpSheet').classList.add('on')}
+function surprisePick(A,B,W){var g={game:rid('g'),about:'A '+A[1].toLowerCase()+' who '+B[1]+' '+W[1],hero:'A cute '+A[1].toLowerCase()+' '+A[0],action:B[2],extra:'🎲 Surprise pick: you choose the fun details'};
+  var id=queue('new',g,'New game: '+g.about);$('surpSheet').classList.remove('on');if(!id)return;queued('Version 1 of your new game',g.about+' '+A[0]+B[0]+W[0])}
+$('surpBtn').onclick=openSurprise;$('surpNew').onclick=dealSurprise;$('surpNo').onclick=function(){$('surpSheet').classList.remove('on')};
 $('outBtn').onclick=function(){if(confirm('Switch player? Get back in any time with your nickname and secret code.')){store.del('me');S.me=null;S.data=null;welcome()}};
 
 // ---------- play ----------
@@ -734,13 +777,13 @@ $('helpPlay').onclick=function(){tut('play')};
 (function(){var t0=Date.now(),hid=0;
   function beat(){try{if(document.hidden||!S.me||!window.HBcollect||!HBcollect.usesSheet||!HBcollect.usesSheet('live'))return;
     var on=document.querySelector('.scr.on'),pl=on&&on.id==='play'&&S.game;
-    HBcollect.send('live',{q2:S.me.folder,q3:S.me.nickname,q4:pl?S.game.id:'builder',q5:pl?S.game.title:'Game Builder',q6:pl&&S.ver?String(S.ver.n):APP_VER,q7:on?on.id:'',q8:DEVICE,q9:((Date.now()-t0)/60000).toFixed(1)})}catch(e){}}
+    HBcollect.send('live',{q2:S.me.folder,q3:S.me.nickname,q4:pl?S.game.id:'builder',q5:pl?S.game.title:'Game Spark',q6:pl&&S.ver?String(S.ver.n):APP_VER,q7:on?on.id:'',q8:DEVICE,q9:((Date.now()-t0)/60000).toFixed(1)})}catch(e){}}
   document.addEventListener('visibilitychange',function(){if(document.hidden)hid=Date.now();else{if(hid&&Date.now()-hid>30*60000)t0=Date.now();beat()}});
   setTimeout(beat,5000);setInterval(beat,60000)})();
 </script>
 <script src="/collect.js"></script>
 <script src="/alerts.js"></script>
-<script src="/updates.js" data-version="18"></script>
+<script src="/updates.js" data-version="21"></script>
 <script src="/hb.js" data-button="off"></script><script>HB.tiles(document.getElementById('hbTiles'))</script>
-<script src="/install.js" data-name="Game Builder"></script>
+<script src="/install.js" data-name="Game Spark"></script>
 </body></html>

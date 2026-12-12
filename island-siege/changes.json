@@ -1,0 +1,34 @@
+{
+  "version": 3,
+  "log": [
+    {
+      "v": 3,
+      "title": "Meet our Lead Designer",
+      "date": "2026-12-12",
+      "items": [
+        "Addy is Island Siege's Lead Designer! Her name is on the title screen now. Send her your ideas with the 💡 button."
+      ]
+    },
+    {
+      "v": 2,
+      "title": "Tougher bots, fair respawns",
+      "date": "2026-12-12",
+      "items": [
+        "Bots now go home to buy better blades and armor, so mid-game fights hit harder.",
+        "When you come back after falling, you get a 2.5-second shield (you glow blue) so nobody can camp your spawn."
+      ]
+    },
+    {
+      "v": 1,
+      "title": "Island Siege is here",
+      "date": "2026-12-12",
+      "items": [
+        "Four teams on floating islands. Guard your Core, bridge across, and break everyone else's. Last team standing wins.",
+        "Play with friends: one phone hosts a room, friends join with a 4-letter code or your invite link. Bots fill empty spots.",
+        "Shop for planks, stone walls, better blades, armor, Boom Berries and team upgrades. Sky chests land on lonely rocks.",
+        "Level up to unlock hats, and beat a new daily challenge every day.",
+        "Tap 💡 Ideas on the main menu to shape the game. Ideas we build get your name here."
+      ]
+    }
+  ]
+}
