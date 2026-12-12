@@ -43,6 +43,10 @@
     {
      "hash": "69e0e2ab18c932267ffcb2b663b170466b293eb7d274e9aa68f8b08b840726df",
      "at": "2026-12-12T00:39:47Z"
+    },
+    {
+     "hash": "f3bd509f8254b4cfcc8fa37ff29830d1baf6f72f1ee364594eee9853704d40ca",
+     "at": "2026-12-12T00:42:32Z"
     }
    ]
   },
@@ -210,11 +214,25 @@
    "result": "built v3 (from v2)"
   }
  ],
- "stars": 5,
+ "stars": 105,
  "hub": {
   "gmxj8xztzp6mnm": {
-   "status": "pending",
-   "v": 3
+   "status": "live",
+   "v": 3,
+   "rank": 1,
+   "pick": false
+  },
+  "gmxjj1d2zgvcj8": {
+   "status": "live",
+   "v": 4,
+   "rank": 2,
+   "pick": false
   }
+ },
+ "awards": {
+  "hub": 2,
+  "collab": 0,
+  "picks": 0,
+  "top3": 0
  }
 }

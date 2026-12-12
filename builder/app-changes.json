@@ -14,7 +14,29 @@
     "v": 3
    },
    "at": "2026-12-12T00:39:41Z",
-   "status": "pending"
+   "status": "done",
+   "decided_by": "Gary (in chat)",
+   "done": "2026-12-12T00:55:00Z",
+   "note": "Approved by Gary in the Game Builder chat"
+  },
+  {
+   "rid": "rmxjp8ruuev7qi",
+   "sid": "6728458843221711984",
+   "by": "bing bong Masters",
+   "area": "hub",
+   "title": "Squatch Snack Dash",
+   "request": "Put Squatch Snack Dash v4 on the HB Games hub",
+   "play": "games/b420d1b5cd40d64d/gmxjj1d2zgvcj8-v4.html",
+   "hub": {
+    "folder": "b420d1b5cd40d64d",
+    "game": "gmxjj1d2zgvcj8",
+    "v": 4
+   },
+   "at": "2026-12-12T00:51:24Z",
+   "status": "done",
+   "decided_by": "Gary (in chat)",
+   "done": "2026-12-12T00:55:00Z",
+   "note": "Approved by Gary in the Game Builder chat"
   }
  ]
 }

@@ -1,4 +1,41 @@
 {
  "updated": "2026-12-11T23:40:00Z",
- "games": []
+ "games": [
+  {
+   "hid": "b420d1zp6mnm",
+   "folder": "b420d1b5cd40d64d",
+   "game": "gmxj8xztzp6mnm",
+   "v": 3,
+   "title": "Squatch Runway",
+   "by": "bing bong Masters",
+   "collab": [],
+   "file": "g/b420d1b5cd40d64d-gmxj8xztzp6mnm.html",
+   "approved": "2026-12-12T00:55:00Z",
+   "approved_by": "Gary",
+   "pick": false,
+   "plays": 0,
+   "secs": 0,
+   "likes": 0,
+   "dislikes": 0,
+   "score": 0
+  },
+  {
+   "hid": "b420d1zgvcj8",
+   "folder": "b420d1b5cd40d64d",
+   "game": "gmxjj1d2zgvcj8",
+   "v": 4,
+   "title": "Squatch Snack Dash",
+   "by": "bing bong Masters",
+   "collab": [],
+   "file": "g/b420d1b5cd40d64d-gmxjj1d2zgvcj8.html",
+   "approved": "2026-12-12T00:55:00Z",
+   "approved_by": "Gary",
+   "pick": false,
+   "plays": 0,
+   "secs": 0,
+   "likes": 0,
+   "dislikes": 0,
+   "score": 0
+  }
+ ]
 }
