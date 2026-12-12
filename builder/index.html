@@ -602,7 +602,7 @@ function playVersion(v,fresh){
   $('game').srcdoc='<body style="background:#000"></body>';
   fetch('games/'+(S.game._owner||S.me.folder)+'/'+v.file+'?_='+(v.built||''),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(html){
     if(S.ver===v){$('game').srcdoc=wrap(html);setTimeout(function(){try{$('game').focus()}catch(e){}},300)}}).catch(function(){toast('Couldn\'t load that version. Check your internet.')});
-  var phone=matchMedia('(pointer:coarse)').matches;if(phone&&store.get(tutKey('play'))&&store.get('fs')!==0)fsSet(true,1);else{$('play').classList.remove('full');fsTapCheck()}
+  fsTried=false;var phone=matchMedia('(pointer:coarse)').matches;if(phone&&store.get(tutKey('play'))&&store.get('fs')!==0)fsSet(true,1);else{$('play').classList.remove('full');fsTapCheck()}
   setTimeout(shopNote,1200);
   if(fresh&&v.notes)setTimeout(function(){toast(v.notes.length>160?v.notes.slice(0,157)+'…':v.notes)},400);
 }
@@ -613,20 +613,23 @@ window.addEventListener('message',function(e){
 $('homeBtn').onclick=function(){$('game').srcdoc='';fsSet(false,1);loadHome()};
 // v15: real full screen on phones. Browsers only allow it right after a tap, and taps inside the game don't reach the app,
 // so when full screen is wanted but not on yet, a see-through layer catches the first tap and turns it on.
-function fsApi(){var el=document.documentElement;return el.requestFullscreen||el.webkitRequestFullscreen}
+// v24 (Gary 2026-12-12): Android shows its own "To exit full screen..." message each time a page enters full screen, and sites
+// can't hide it. So: ask at most once per game open, stay in full screen when the buttons come back or you go home,
+// and never ask inside the installed app (its manifest is display "fullscreen": no browser bars, no message).
+var fsTried=false,fsApp=(function(){try{return matchMedia('(display-mode: fullscreen)').matches&&!document.fullscreenElement}catch(e){return false}})();
+function fsApi(){if(fsApp)return null;var el=document.documentElement;return el.requestFullscreen||el.webkitRequestFullscreen}
 function isFs(){return !!(document.fullscreenElement||document.webkitFullscreenElement)}
-function goFs(){var el=document.documentElement,r=fsApi();if(!r||isFs())return;try{var q=r.call(el,{navigationUI:'hide'});if(q&&q.catch)q.catch(function(){})}catch(e){}}
-function fsTapCheck(){var want=$('play').classList.contains('full')&&fsApi()&&!isFs()&&matchMedia('(pointer:coarse)').matches;$('fsTap').classList.toggle('on',!!want)}
+function goFs(){var el=document.documentElement,r=fsApi();if(!r||isFs())return;try{var q=r.call(el,{navigationUI:'hide'});if(q&&q.then)q.then(function(){fsTried=true},function(){});else fsTried=true}catch(e){}}
+function fsTapCheck(){var want=!fsTried&&$('play').classList.contains('full')&&fsApi()&&!isFs()&&matchMedia('(pointer:coarse)').matches;$('fsTap').classList.toggle('on',!!want)}
 $('fsTap').addEventListener('pointerdown',function(e){e.preventDefault();goFs();$('fsTap').classList.remove('on');setTimeout(function(){try{$('game').focus()}catch(_){}},250)});
 document.addEventListener('fullscreenchange',function(){setTimeout(fsTapCheck,50)});
 // full screen play (Gary 2026-12-11): hide the bars; on Android also hide the browser bars. iPhone: works best from the home-screen app.
 function fsSet(on,keep){$('play').classList.toggle('full',on);if(!keep)store.set('fs',on?1:0);
-  try{var d=document;if(on)goFs();
-    if(!on&&d.fullscreenElement&&d.exitFullscreen)d.exitFullscreen().catch(function(){})}catch(e){}
+  try{if(on&&!keep)fsTried=false;if(on)goFs()}catch(e){} // leaving full-screen play keeps the phone in full screen (no new message next time)
   setTimeout(fsTapCheck,300);
   setTimeout(function(){try{$('game').focus()}catch(e){}},200)}
 $('fsBtn').onclick=function(){fsSet(true)};$('fsOut').onclick=function(){fsSet(false)};
-document.addEventListener('fullscreenchange',function(){if(!document.fullscreenElement&&$('play').classList.contains('full')&&store.get('fs')===0)fsSet(false,1)});
+
 
 var FACES=['😖','🙁','😐','🙂','🤩'],QUICK=['Make it harder','Make it easier','Better graphics','Add a boss','Add power-ups','Add sounds','More levels','Make it faster','Add a high score'];
 var rated=0;
@@ -786,7 +789,7 @@ $('helpPlay').onclick=function(){tut('play')};
 </script>
 <script src="/collect.js"></script>
 <script src="/alerts.js"></script>
-<script src="/updates.js" data-version="23"></script>
+<script src="/updates.js" data-version="24"></script>
 <script src="/hb.js" data-button="off"></script><script>HB.tiles(document.getElementById('hbTiles'))</script>
 <script src="/install.js" data-name="Game Spark Builder"></script>
 </body></html>

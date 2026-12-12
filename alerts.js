@@ -12,7 +12,7 @@
   var COL='https://script.google.com/macros/s/AKfycbxsiTSM1IgCLcqzo4pVlKYNQQCeCy4KhI3GWFUHaASggJOnXzRgQmq61OKS0-H4ctNq/exec';
   var LS='hb-alerts',mounts=[];
   var ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
-  var standalone=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+  var standalone=(window.matchMedia&&(matchMedia('(display-mode: standalone)').matches||(matchMedia('(display-mode: fullscreen)').matches&&!document.fullscreenElement)))||navigator.standalone===true;
   var DEV=/Android/i.test(ua)?'Android':/iPhone|iPod/i.test(ua)?'iPhone':/iPad/i.test(ua)||ios?'iPad':/Mobi/i.test(ua)?'Other phone':'Computer';
   function st(){try{return JSON.parse(localStorage.getItem(LS))||{}}catch(e){return{}}}
   function save(s){try{localStorage.setItem(LS,JSON.stringify(s))}catch(e){}}
