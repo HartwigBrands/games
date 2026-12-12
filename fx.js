@@ -1,5 +1,5 @@
 /* HB FX kit v1 — shared "game feel" for every HB game. Free: no files, no libraries.
-   Tag: <script src="/fx.js"></script>  (options: data-counter="#coins" data-sound="on|off" data-pos="tl|tr|bl|br" data-mount="#header" puts the 🔊 inside an element)
+   Tag: <script src="/fx.js"></script>  (options: data-counter="#coins" data-sound="on|off" data-pos="tl|tr|bl|br" data-mount="#header" puts the 🔊 inside an element, data-tap=".stage" sparkles + pops on taps in the play area)
    Auto (no code needed): every button squashes and clicks; any button that spends from the data-counter
    (or any .buy/.big/[data-fx=buy] button when there is no counter) chimes + sparkles; the data-counter element pumps when its number goes up; a 🔊 toggle (saved per device).
    Calls for games (all safe to skip if fx.js is missing: use window.HBFX&&HBFX.x(...)):
@@ -102,7 +102,8 @@ function parseNum(s){if(!s)return null;s=String(s).replace(/[,\s]/g,'');const m=
 function counterVal(){const el=D.counter&&document.querySelector(D.counter);return el?parseNum(el.textContent):null}
 function watchCounter(){const el=D.counter&&document.querySelector(D.counter);if(!el)return;let last=parseNum(el.textContent),lastT=0;
  new MutationObserver(()=>{const v=parseNum(el.textContent);if(v!=null&&last!=null&&v>last*1.02+0.5&&performance.now()-lastT>400){lastT=performance.now();punch(el)}last=v}).observe(el,{childList:true,characterData:true,subtree:true})}
-function init(){mount();if(D.toggle!=='off')toggle();watchCounter()}
+function tapFx(){if(!D.tap)return;document.addEventListener('pointerdown',e=>{const t=e.target.closest&&e.target.closest(D.tap);if(!t||e.target.closest('button'))return;audio();sfx('pop');burst(e.clientX,e.clientY,{n:7,speed:150,size:3.5,g:300})},true)}
+function init(){mount();if(D.toggle!=='off')toggle();watchCounter();tapFx()}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 
 window.HBFX={sfx,burst,coins,text,shake,punch,squash,flash,confetti,ring,at,get sound(){return soundOn}};

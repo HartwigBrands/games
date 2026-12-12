@@ -89,6 +89,7 @@ h3{margin:0 0 6px;font-size:16px}
 .ov textarea,.ov input{width:100%;font-size:16px;font-family:inherit;border:2px solid var(--line);border-radius:12px;padding:10px;margin:6px 0;color:var(--ink);background:#fff9fb}.ov textarea{min-height:90px;resize:vertical}
 .hbfs-btn{bottom:auto!important;top:calc(env(safe-area-inset-top) + 108px)!important;left:auto!important;right:8px!important;width:34px!important;height:34px!important;font-size:16px!important}
 </style>
+<link rel="stylesheet" href="/ui-kit.css">
 </head>
 <body>
 <div id="hud">
@@ -693,6 +694,7 @@ setTimeout(()=>{resize();offline();if(!S.call&&S.resTotal===0)newCall();render(t
 addEventListener('visibilitychange',()=>{if(document.hidden)save()});addEventListener('pagehide',save);
 requestAnimationFrame(loop);
 </script>
-<script src="../updates.js" data-version="4" data-save="pup-haven-save-v1"></script><script src="../track.js"></script><script src="/install.js" data-name="Pup Haven"></script><script src="/fullscreen.js" data-orient="portrait"></script><script src="/hb.js" data-button="off"></script>
+<script src="../updates.js" data-version="5" data-save="pup-haven-save-v1"></script><script src="../track.js"></script><script src="/install.js" data-name="Pup Haven"></script><script src="/fullscreen.js" data-orient="portrait"></script><script src="/hb.js" data-button="off"></script>
+<script src="/fx.js" data-counter="#hv" data-mount="#hud .row"></script>
 </body>
 </html>
