@@ -1,0 +1,40 @@
+{
+ "nickname": "kenna",
+ "stars": 5,
+ "slots": 3,
+ "games": [
+  {
+   "id": "gmxl0fiiiuify6",
+   "title": "Dare Duel",
+   "about": "truth or dare",
+   "hero": "caped bat hero girl",
+   "action": "teleport",
+   "extra": "you win by tricking them",
+   "created": "2026-12-12T23:10:00Z",
+   "updated": "2026-12-12T23:10:00Z",
+   "versions": [
+    {
+     "n": 1,
+     "rid": "rmxl0fiiihw6yh",
+     "file": "gmxl0fiiiuify6-v1.html",
+     "request": "truth or dare, batman but she's a woman, teleport, win by tricking them",
+     "notes": "Dare Duel v1, kenna! You're a caped bat hero girl (our own character). Spin the bottle: pick Truth (or fib to trick everyone!) or Dare (teleport to grab stars). When the bottle picks a friend, hide in a smoke cloud and trick them. First to 15 ⭐ wins. Next idea: ask for new dares or a new friend!",
+     "rating": null,
+     "built": "2026-12-12T23:10:00Z"
+    }
+   ]
+  }
+ ],
+ "failed": [],
+ "log": [
+  {
+   "at": "2026-12-12T23:10:00Z",
+   "sid": "r1797115941154139",
+   "kind": "new",
+   "game": "gmxl0fiiiuify6",
+   "request": "truth or dare",
+   "device": "iPhone",
+   "result": "built v1"
+  }
+ ]
+}

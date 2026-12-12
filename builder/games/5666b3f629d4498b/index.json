@@ -21,10 +21,31 @@
      "built": "2026-12-12T22:55:00Z"
     }
    ]
+  },
+  {
+   "id": "gmxl0brzifqp5k",
+   "title": "Shark Surf 2",
+   "about": "escape the shark",
+   "hero": "surfer dude",
+   "action": "surf",
+   "extra": "escape the shark",
+   "created": "2026-12-12T23:10:00Z",
+   "updated": "2026-12-12T23:10:00Z",
+   "versions": [
+    {
+     "n": 1,
+     "rid": "rmxl0brzimjpdn",
+     "file": "gmxl0brzifqp5k-v1.html",
+     "request": "escape the shark",
+     "notes": "Your shark game is ready (same as Shark Surf, so you have a spare copy to change in a different way). Ask for a change on either one!",
+     "rating": null,
+     "built": "2026-12-12T23:10:00Z"
+    }
+   ]
   }
  ],
  "failed": [],
- "stars": 5,
+ "stars": 10,
  "log": [
   {
    "at": "2026-12-12T22:55:00Z",
@@ -35,6 +56,19 @@
    "request": "escape a shark",
    "device": "iPhone",
    "result": "built v1"
+  },
+  {
+   "at": "2026-12-12T23:10:00Z",
+   "sid": "r1797115766810149",
+   "kind": "new",
+   "game": "gmxl0brzifqp5k",
+   "result": "built v1 (copy of Shark Surf)"
+  },
+  {
+   "at": "2026-12-12T23:10:00Z",
+   "sid": "r1797115835716156",
+   "kind": "boost",
+   "result": "already built"
   }
  ],
  "slots": 3

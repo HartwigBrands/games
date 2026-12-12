@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Dare Duel</title>
+<style>html,body{margin:0;height:100%;background:#160c24;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+canvas{display:block;margin:0 auto}</style></head>
+<body><canvas id="c" width="360" height="640"></canvas>
+<script>
+// Dare Duel v1 for kenna: truth or dare with a caped bat-hero girl who can teleport. Spin the bottle, do truths and dares, and win by tricking the others (hide in smoke, fib). Original characters.
+// HB Game Builder shell (assets/shell.html): sandbox-safe storage, crisp 2x canvas that fits any phone
+// and rotation, sounds, particles, title -> play -> over states, drag-anywhere stick + action button.
+const LS=(()=>{try{const s=window.localStorage;s.getItem("x");return s}catch(e){const m={};return{getItem:k=>k in m?m[k]:null,setItem:(k,v)=>{m[k]=String(v)}}}})();
+// Easier / Harder buttons (app v19 rule, Gary 2026-12-12). Paste into every game's <script>.
+// Needs the LS shim. Gives DIFF.lvl (-2..+2), DIFF.spd (speed multiplier), DIFF.more (extra enemies, can be negative).
+// Use: enemySpeed = base * DIFF.spd;  enemyCount = Math.max(1, base + DIFF.more);  call DIFF.onchange = () => {...} to re-apply live.
+const DIFF=(()=>{const K=(document.title||'game')+'-diff';let lvl=+(LS.getItem(K)||0)||0;
+  const d={box:null,get lvl(){return lvl},get spd(){return 1+lvl*0.18},get more(){return lvl},onchange:null};
+  const box=document.createElement('div');box.style.cssText='position:fixed;left:6px;bottom:calc(6px + env(safe-area-inset-bottom));z-index:9;display:flex;gap:6px;opacity:.75;font:16px system-ui';
+  const mk=(t,dl,lab)=>{const b=document.createElement('button');b.textContent=t;b.setAttribute('aria-label',lab);
+    b.style.cssText='border:0;border-radius:10px;padding:4px 7px;background:#0008;color:#fff;font:inherit;touch-action:manipulation';
+    b.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();lvl=Math.max(-2,Math.min(2,lvl+dl));LS.setItem(K,lvl);show();d.onchange&&d.onchange(lvl)});return b};
+  const tag=document.createElement('span');tag.style.cssText='color:#fff;background:#0008;border-radius:10px;padding:4px 7px;font-size:13px;align-self:center';
+  const show=()=>{tag.textContent=['Super easy','Easier','Normal','Harder','Super hard'][lvl+2]};
+  box.append(mk('😌',-1,'Easier'),tag,mk('😤',1,'Harder'));show();d.box=box;
+  (document.body?box:null)?document.body.appendChild(box):addEventListener('DOMContentLoaded',()=>document.body.appendChild(box));
+  return d})();
+
+
+const W=180,H=320,cv=document.getElementById('c'),x=cv.getContext('2d');
+function fit(){const s=Math.min(innerWidth/W,innerHeight/H);cv.style.width=W*s+'px';cv.style.height=H*s+'px';cv.style.marginTop=(innerHeight-H*s)/2+'px'}
+fit();addEventListener('resize',fit);
+let ac=null;function tone(f,d,ty,v){try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=ty||'sine';o.frequency.value=f;g.gain.value=v||.05;o.connect(g);g.connect(ac.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.stop(ac.currentTime+d)}catch(e){}}
+function chime(){[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,.14),i*90))}
+function poof(){[900,600,1200].forEach((f,i)=>setTimeout(()=>tone(f,.07,'triangle'),i*40))}
+function R(a,b,w,h,c){x.fillStyle=c;x.fillRect(a,b,w,h)}
+function txt(s,px,py,c,sz,al){x.font='bold '+(sz||9)+'px monospace';x.textAlign=al||'center';x.lineJoin='round';x.lineWidth=2.5;x.strokeStyle='#1a0a2a';x.strokeText(s,px,py);x.fillStyle=c||'#fff';x.fillText(s,px,py)}
+function el(cx,cy,rx,ry,c,rot,ol){x.beginPath();x.ellipse(cx,cy,Math.abs(rx),Math.abs(ry),rot||0,0,7);x.fillStyle=c;x.fill();if(ol){x.lineWidth=.7;x.strokeStyle='#1a0a2a';x.stroke()}}
+function rr(a,b,w,h,r,c,ol){x.beginPath();x.roundRect(a,b,w,h,r);x.fillStyle=c;x.fill();if(ol){x.lineWidth=1;x.strokeStyle=ol;x.stroke()}}
+let parts=[];function burst(px,py,n,cols){for(let i=0;i<n;i++)parts.push({x:px,y:py,vx:(Math.random()-.5)*2.6,vy:-Math.random()*2.4,l:30+Math.random()*30,c:cols[i%cols.length]})}
+const GOAL=15;
+const P=[{n:'You',c:'#7a4ad8',x:90,y:250},{n:'Mox',c:'#e8803a',x:28,y:150,kind:'fox'},{n:'Pip',c:'#ff9ac8',x:90,y:78,kind:'bun'},{n:'Zed',c:'#4ac8a0',x:152,y:150,kind:'bot'}];
+const TRUTHS=[['Ever eaten a crayon?','Yes','No way'],['Sing in the shower?','Every day','Never'],['Scared of the dark?','A little','Nope'],['Pick: pizza or tacos?','Pizza','Tacos'],['Ever tripped on nothing?','Yes lol','Never'],['Talk to your pets?','All the time','No'],['Ever laughed so hard you snorted?','Yes!','No'],['Pick: cats or dogs?','Cats','Dogs']];
+const RDARES=['does a chicken dance!','sings like a pirate!','balances a spoon!','talks like a robot!','hops on one foot!','makes a monkey face!'];
+const RTRUTH=['once ate a whole lemon!','still has a nightlight!','sings to their plants!','named their sock "Steve"!'];
+let state='title',t=0,stars=[0,0,0,0],ang=0,spinV=0,turn=0,msg='',msgT=0,tq=null,fibbed=0,dare=null,trick=null,last=-1,best=+LS.getItem('dd-wins')||0,lastHide=1,shake=0;
+function say(s){msg=s;msgT=130}
+function newGame(){stars=[0,0,0,0];state='spin';t=0;say('Tap to spin!')}
+function spin(){if(state!=='spin'||spinV>0)return;spinV=.42+Math.random()*.25;tone(400,.1)}
+function pointsTo(){const a=((ang%(Math.PI*2))+Math.PI*2)%(Math.PI*2);// 0=down(you),1=left,2=up,3=right
+  const k=Math.round(a/(Math.PI/2))%4;return [0,1,2,3][k]}
+function add(i,n){stars[i]+=n;const p=P[i];burst(p.x,p.y-10,6+n*2,['#ffe060','#fff',p.c]);if(stars[i]>=GOAL){state='win';t=0;if(i===0){best++;LS.setItem('dd-wins',best);chime()}else tone(220,.4,'triangle')}}
+function landed(){turn=pointsTo();if(turn===0){state='choose';say('Truth or dare?');tone(660,.1)}
+  else{const p=P[turn];const dr=Math.random()<.5;say(p.n+(dr?' '+RDARES[Math.random()*RDARES.length|0]:' '+RTRUTH[Math.random()*RTRUTH.length|0]));add(turn,1+(Math.random()<.4?1:0));if(state==='win')return;
+    setTimeout(()=>{if(state==='spin'||state==='wait'){state='trick';trick={who:turn,hide:-1,guess:-1,t:0};say('Trick '+p.n+'! Hide!')}},1600);state='wait'}}
+function nextRound(){if(state==='win')return;state='spin';say('Tap to spin!')}
+// dare minigame: teleport to stars
+function startDare(){state='dare';dare={t:0,got:0,s:[],me:{x:90,y:200},trail:[]};for(let i=0;i<3;i++)addStar();say('Tap stars to teleport!')}
+function addStar(){dare.s.push({x:20+Math.random()*140,y:60+Math.random()*190,l:0})}
+// input
+function toG(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H}}
+const BT={a:{x:14,y:268,w:72,h:30},b:{x:94,y:268,w:72,h:30}};const inB=(p,b)=>p.x>=b.x&&p.x<=b.x+b.w&&p.y>=b.y&&p.y<=b.y+b.h;
+cv.addEventListener('pointerdown',e=>{e.preventDefault();const p=toG(e);
+  if(state==='title'){newGame();return}
+  if(state==='win'&&t>50){state='title';t=0;return}
+  if(state==='spin'){spin();return}
+  if(state==='choose'){if(inB(p,BT.a)){tq=TRUTHS[Math.random()*TRUTHS.length|0];state='truth';fibbed=0;tone(520,.08)}else if(inB(p,BT.b)){startDare();tone(780,.08)}return}
+  if(state==='truth'){const bs=[{x:14,y:236,w:72,h:24},{x:94,y:236,w:72,h:24},{x:40,y:270,w:100,h:24}];const k=bs.findIndex(b=>inB(p,b));if(k<0)return;
+    if(k<2){add(0,1);say('Honest! +1 ⭐');tone(700,.1);state='result';t=0}
+    else{const caught=Math.random()<.35;if(caught){const r=1+(Math.random()*3|0);add(r,2);say(P[r].n+' saw the fib! +2 them');tone(200,.25,'triangle')}else{add(0,3);say('Tricked them all! +3 ⭐');chime();burst(90,200,20,['#b08aff','#fff'])}state=state==='win'?'win':'result';t=0}return}
+  if(state==='dare'){const s=dare.s.find(s=>Math.hypot(s.x-p.x,s.y-p.y)<16);if(s){dare.trail.push({x:dare.me.x,y:dare.me.y,l:20});burst(dare.me.x,dare.me.y,10,['#7a4ad8','#2a1a4a','#fff']);dare.me={x:s.x,y:s.y};burst(s.x,s.y,12,['#ffe060','#fff']);poof();dare.got++;dare.s=dare.s.filter(q=>q!==s);addStar()}return}
+  if(state==='trick'&&trick.hide<0){for(let i=0;i<3;i++){const cx=40+i*50,cy=200;if(Math.hypot(p.x-cx,p.y-cy)<22){trick.hide=i;trick.t=0;poof();
+        // rival guesses: smarter rivals lean toward your last hiding spot
+        const smart=[0,.25,.35,.45][trick.who]+DIFF.lvl*.08;trick.guess=Math.random()<smart?lastHide:(Math.random()*3|0);lastHide=i;return}}}
+  if(state==='result'&&t>20){nextRound()}},{passive:false});
+addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter')cv.dispatchEvent(new PointerEvent('pointerdown',{clientX:-999,clientY:-999}))});
+function update(){t++;parts.forEach(p=>{p.vy+=.08;p.x+=p.vx;p.y+=p.vy;p.l--});parts=parts.filter(p=>p.l>0);if(msgT>0)msgT--;if(shake>0)shake--;
+  if(spinV>0){ang+=spinV;spinV*=.975;if(t%Math.max(2,Math.round(.1/spinV*3))===0)tone(900,.02,'square',.02);if(spinV<.004){spinV=0;landed()}}
+  if(state==='dare'){dare.t++;dare.trail.forEach(q=>q.l--);dare.trail=dare.trail.filter(q=>q.l>0);if(dare.t>=Math.round(360/DIFF.spd)){const n=dare.got>=8?3:dare.got>=5?2:dare.got>=2?1:0;say(n?'Dare done! +'+n+' ⭐':'Dare flopped!');if(n)add(0,n);if(state!=='win'){state='result';t=0}}}
+  if(state==='trick'&&trick.hide>=0){trick.t++;if(trick.t===70){const p=P[trick.who];if(trick.guess===trick.hide){add(trick.who,2);say(p.n+' found you! +2 them');tone(220,.3,'triangle');shake=8}else{add(0,3);say('Tricked '+p.n+'! +3 ⭐');chime()}if(state!=='win'){state='result';t=0}}}}
+// ---- art ----
+function bat(px,py,s,face){x.save();x.translate(px,py);x.scale(s,s);const fl=Math.sin(t/12)*.15;
+  // cape
+  x.fillStyle='#2a1a4a';x.beginPath();x.moveTo(-5,-6);x.quadraticCurveTo(-12,6+fl*10,-9,12);x.lineTo(-4,9);x.lineTo(0,12);x.lineTo(4,9);x.lineTo(9,12);x.quadraticCurveTo(12,6-fl*10,5,-6);x.closePath();x.fill();x.strokeStyle='#120a20';x.lineWidth=.7;x.stroke();
+  R(-3,6,2.4,5,'#3a2a5a');R(.6,6,2.4,5,'#3a2a5a');el(-1.8,11,1.8,1,'#ffe060',0,1);el(1.8,11,1.8,1,'#ffe060',0,1);
+  el(0,1,4.6,6,'#7a4ad8',0,1);R(-4.4,3,8.8,1.4,'#ffe060');// suit + gold belt
+  x.fillStyle='#ffe060';x.beginPath();x.moveTo(-3,-1);x.quadraticCurveTo(0,-3.2,3,-1);x.quadraticCurveTo(0,1,-3,-1);x.fill();// bat emblem
+  el(0,-8,5,5,'#f2c9a8',0,1);
+  // long dark hair
+  x.fillStyle='#2a1630';x.beginPath();x.arc(0,-8.6,5.4,Math.PI*1.05,-Math.PI*.05);x.fill();el(-4.8,-5,1.6,4,'#2a1630');el(4.8,-5,1.6,4,'#2a1630');
+  // mask with bat ears
+  x.fillStyle='#3a2a5a';x.beginPath();x.moveTo(-5,-9);x.lineTo(-4.4,-14);x.lineTo(-2.6,-10.6);x.lineTo(2.6,-10.6);x.lineTo(4.4,-14);x.lineTo(5,-9);x.quadraticCurveTo(0,-6.4,-5,-9);x.fill();
+  el(-2,-8.4,1.1,.9,'#fff');el(2,-8.4,1.1,.9,'#fff');if(face!=='wink')el(-2,-8.3,.5,.6,'#7a4ad8');else{x.strokeStyle='#120a20';x.beginPath();x.moveTo(-3,-8.3);x.lineTo(-1,-8.3);x.stroke()}el(2,-8.3,.5,.6,'#7a4ad8');
+  x.strokeStyle='#8a2a4a';x.lineWidth=.6;x.beginPath();x.arc(0,-5.6,1.4,.2,Math.PI-.2);x.stroke();
+  x.restore()}
+function rival(i,px,py,s){const p=P[i];x.save();x.translate(px,py);x.scale(s,s);const b=Math.sin(t/14+i)*.6;x.translate(0,b);
+  el(0,10,6,2,'rgba(0,0,0,.25)');el(0,3,5,6,p.c,0,1);el(0,-6,5.4,5,p.kind==='bot'?'#c8d8e0':p.kind==='bun'?'#fff0f6':'#f2b080',0,1);
+  if(p.kind==='fox'){x.fillStyle='#e8803a';[[-1,1]].forEach(()=>{});x.beginPath();x.moveTo(-5,-8);x.lineTo(-4,-14);x.lineTo(-1,-10);x.fill();x.beginPath();x.moveTo(5,-8);x.lineTo(4,-14);x.lineTo(1,-10);x.fill();el(0,-4,2.4,1.6,'#fff')}
+  if(p.kind==='bun'){el(-2.4,-13,1.4,4,'#fff0f6',-.2,1);el(2.4,-13,1.4,4,'#fff0f6',.2,1);el(-2.4,-13,.6,2.6,'#ff9ac8',-.2);el(2.4,-13,.6,2.6,'#ff9ac8',.2)}
+  if(p.kind==='bot'){R(-.4,-14,.8,3,'#889');el(0,-14.4,1,1,(t>>4)%2?'#ff5a5a':'#5aff8a');R(-4,-8,8,3,'#1a2a3a');R(-3,-7.4,2,1.6,'#5affd8');R(1,-7.4,2,1.6,'#5affd8')}
+  else{el(-2,-6.4,.8,1,'#1a0a2a');el(2,-6.4,.8,1,'#1a0a2a');el(-1.7,-6.8,.3,.3,'#fff');el(2.3,-6.8,.3,.3,'#fff')}
+  x.strokeStyle='#5a2a2a';x.lineWidth=.5;x.beginPath();x.arc(0,-3.4,1,.2,Math.PI-.2);x.stroke();x.restore()}
+function room(){const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#2a1846');g.addColorStop(1,'#120a20');x.fillStyle=g;x.fillRect(0,0,W,H);
+  for(let i=0;i<20;i++){const sx=(i*47)%W,sy=(i*31)%120+10;if((t+i*13)%80<40)R(sx,sy,1,1,'#fff8')}
+  // moon window
+  el(150,40,10,10,'#fff6d0');el(146,37,9,9,'#2a1846');
+  // rug
+  el(90,165,78,70,'#3a2060');el(90,165,70,62,'#4a2a78');for(let i=0;i<12;i++){const a=i/12*Math.PI*2;R(90+Math.cos(a)*64,165+Math.sin(a)*56,2,2,'#ffe06088')}}
+function bottle(){x.save();x.translate(90,165);x.rotate(ang);el(0,2,6,2,'rgba(0,0,0,.3)');el(0,4,4.6,9,'#4ac860',0,1);R(-1.8,-12,3.6,8,'#4ac860');R(-2,-14,4,2.4,'#c8a060');el(-1.4,4,1,6,'rgba(255,255,255,.4)');x.restore();
+  // the neck points "down" at angle 0 => rotate so 0 means pointing to you(down)
+}
+function scoreboard(){R(0,0,W,24,'#120a20cc');P.forEach((p,i)=>{const sx=6+i*44;txt((i?p.n:'You'),sx+18,9,p.c,6);R(sx,13,36,5,'#0006');R(sx,13,36*Math.min(1,stars[i]/GOAL),5,i?p.c:'#ffe060');txt(stars[i]+'⭐',sx+18,22,'#fff',5)})}
+function draw(){x.save();if(shake)x.translate((Math.random()-.5)*shake*.5,0);room();
+  if(state==='title'){txt('DARE',W/2,60,'#ffe060',24);txt('DUEL',W/2,86,'#b08aff',24);bat(90,160,3.2,(t%120)<20?'wink':'');rival(1,30,230,1.6);rival(2,90,232,1.6);rival(3,150,230,1.6);
+    txt('Spin · truth or dare',W/2,262,'#fff',8);txt('Trick them to win!',W/2,276,'#ffd0f0',8);if(best)txt('🏆 Wins: '+best,W/2,110,'#ffe060',7);if((t>>4)%2)txt('Tap to start',W/2,304,'#fff',10);x.restore();return}
+  // seats
+  if(state!=='dare'){x.save();x.translate(90,165);x.rotate(ang+Math.PI);x.restore();
+    rival(1,P[1].x,P[1].y,1.5);rival(2,P[2].x,P[2].y,1.5);rival(3,P[3].x,P[3].y,1.5);bat(P[0].x,P[0].y-4,1.5,'');
+    // bottle: angle 0 = neck pointing down to you
+    x.save();x.translate(90,165);x.rotate(ang+Math.PI);el(0,2,6,2,'rgba(0,0,0,.3)');el(0,4,4.6,9,'#4ac860',0,1);R(-1.8,-12,3.6,8,'#4ac860');R(-2,-14,4,2.4,'#c8a060');el(-1.4,4,1,6,'rgba(255,255,255,.4)');x.restore();
+    if(state==='spin'&&!spinV&&(t>>4)%2)txt('TAP TO SPIN',90,200,'#fff',8)}
+  if(state==='choose'){rr(BT.a.x,BT.a.y,BT.a.w,BT.a.h,8,'#4a8ae8','#fff');txt('TRUTH',BT.a.x+BT.a.w/2,BT.a.y+19,'#fff',10);rr(BT.b.x,BT.b.y,BT.b.w,BT.b.h,8,'#e84a8a','#fff');txt('DARE',BT.b.x+BT.b.w/2,BT.b.y+19,'#fff',10)}
+  if(state==='truth'){rr(10,190,160,110,10,'#1a0a2aee','#b08aff');txt(tq[0],90,212,'#fff',7);txt('Tell the truth or fib?',90,226,'#b08aff',6);
+    rr(14,236,72,24,6,'#4a8ae8');txt(tq[1],50,252,'#fff',7);rr(94,236,72,24,6,'#4a8ae8');txt(tq[2],130,252,'#fff',7);rr(40,270,100,24,6,'#7a4ad8','#ffe060');txt('🤥 Fib! (+3?)',90,286,'#ffe060',7)}
+  if(state==='dare'){R(0,24,W,H-24,'#0a0614aa');const left=Math.max(0,Math.ceil((Math.round(360/DIFF.spd)-dare.t)/60));txt('TELEPORT DARE',90,44,'#ffe060',9);txt('⏱ '+left+'   ⭐ '+dare.got,90,58,'#fff',8);
+    dare.trail.forEach(q=>{x.globalAlpha=q.l/20;el(q.x,q.y,8,8,'#7a4ad8');x.globalAlpha=1});
+    dare.s.forEach(s=>{s.l++;const r=6+Math.sin(s.l/6)*1.5;el(s.x,s.y,r+4,r+4,'rgba(255,224,96,.2)');x.fillStyle='#ffe060';x.beginPath();for(let i=0;i<10;i++){const rr2=i%2?r*.45:r,a=i*Math.PI/5-Math.PI/2;x.lineTo(s.x+Math.cos(a)*rr2,s.y+Math.sin(a)*rr2)}x.closePath();x.fill()});
+    bat(dare.me.x,dare.me.y,1.4,'')}
+  if(state==='trick'){R(0,24,W,H-24,'#0a0614ee');const p=P[trick.who];rival(trick.who,90,90,2.2);txt(trick.hide<0?'Tap a smoke cloud to hide!':p.n+' is guessing...',90,140,'#fff',7);
+    for(let i=0;i<3;i++){const cx=40+i*50,cy=200,w=Math.sin(t/10+i)*1.5;[[-8,0,9],[6,-2,10],[0,-8,9],[-2,6,10],[9,6,8]].forEach(([dx,dy,r])=>el(cx+dx,cy+dy+w,r,r,'#6a5a8a'));el(cx,cy,12,10,'#8a7aaa');
+      if(trick.hide===i&&trick.t>=70)bat(cx,cy+4,1.2,'wink');
+      if(trick.hide>=0&&trick.t>30&&trick.guess===i){txt('👉',cx,cy-22+Math.sin(t/4)*2,'#fff',12)}}}
+  parts.forEach(p=>R(p.x,p.y,2,2,p.c));
+  if(msgT>0&&state!=='title'){const w=Math.min(W-8,msg.length*4.6+12);rr(90-w/2,108,w,16,8,'#fff');x.fillStyle='#2a1846';x.font='bold 7px monospace';x.textAlign='center';x.fillText(msg,90,119)}
+  scoreboard();
+  if(state==='result'&&t>20&&(t>>4)%2)txt('Tap to keep going',90,310,'#fff',7);
+  if(state==='win'){const w=stars.findIndex(s=>s>=GOAL);rr(14,110,152,96,10,'#1a0a2aee','#ffe060');if(w===0){txt('YOU WIN!',90,138,'#ffe060',14);txt('Master trickster! 🦇',90,158,'#fff',8)}else{txt(P[w].n+' WINS!',90,138,P[w].c,13);txt('Trick more next time!',90,158,'#fff',8)}if(t>50&&(t>>4)%2)txt('Tap to play again',90,190,'#fff',8)}
+  x.restore()}
+window.__S={get state(){return state},get stars(){return stars},get trick(){return trick},get dare(){return dare},spinNow(){spin()}};
+(function loop(){try{update();x.setTransform(2,0,0,2,0,0);draw()}catch(e){console.error(e)}requestAnimationFrame(loop)})();
+</script></body></html>
