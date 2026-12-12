@@ -98,6 +98,8 @@ textarea:focus,input:focus{border-color:var(--acc)}
 .pcard h2{font-family:var(--mono);color:var(--acc);margin:0 0 6px;font-size:24px}.pcard .asked{color:var(--dim);font-size:14px;margin:0 0 10px}.pcard .nt{font-size:15px;margin:0 0 14px}
 .badge{display:flex;gap:10px;align-items:center;text-align:left;background:#2a2410;border:1px solid #6b5a1c;border-radius:12px;padding:10px;margin:0 0 14px}.badge b{color:var(--acc2);display:block}.badge span{font-size:13px;color:#e8d9a8}.badge .ic{font-size:30px}
 .badges{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 14px}.badges span{background:#22160f;border:1px solid var(--line);border-radius:14px;padding:4px 9px;font-size:13px}.badges span.off{opacity:.35}
+.boostb{display:block;width:100%;margin-top:8px;font-size:15px}.boostb:disabled{opacity:.8}
+#adBox{position:fixed;inset:0;z-index:40;background:#000e;display:none;align-items:center;justify-content:center}#adBox.on{display:flex}.adin{width:min(86vw,360px);background:linear-gradient(160deg,#2a1a3a,#5a2a4a);border:2px solid #ffd166;border-radius:18px;padding:22px;text-align:center;color:#fff;position:relative}.adtag{position:absolute;top:8px;left:10px;background:#ffd166;color:#000;font:800 11px system-ui;padding:2px 6px;border-radius:6px}.adart{font-size:64px;animation:adb 1s ease-in-out infinite alternate}@keyframes adb{to{transform:scale(1.12) rotate(4deg)}}.adin b{display:block;font-size:20px;margin:8px 0 4px}.adin span{color:#e8c8d8;font-size:13px}.adbar{height:8px;background:#0006;border-radius:6px;margin:16px 0 8px;overflow:hidden}.adbar i{display:block;height:100%;width:0;background:#7dff9b;transition:width 1s linear}#adLeft{font:800 22px var(--mono);color:#7dff9b;margin-bottom:10px}
 .pend{background:#1a1a10;border:1px dashed #6b5a1c;color:#ffd166;border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:14px}
 #bcode{margin-top:14px;width:100%;max-width:380px;height:120px;overflow:hidden;font:11px/1.35 var(--mono);color:#3fae5c;text-align:left;white-space:pre;opacity:.75;mask-image:linear-gradient(transparent,#000 40%)}
 #bhint{color:var(--dim);font-size:13px;margin-top:12px}
@@ -252,6 +254,8 @@ textarea:focus,input:focus{border-color:var(--acc)}
   <button class="btn" id="avDone" style="width:100%">Done</button>
 </div></div>
 
+<div id="adBox"><div class="adin"><div class="adtag">AD</div><div class="adart">🎮✨</div><b>Your ad could be here!</b><span>(This is a pretend ad for testing.)</span><div class="adbar"><i id="adFill"></i></div><div id="adLeft">15</div><button class="btn ghost sm" id="adNo">✕ No thanks</button></div></div>
+
 <div class="sheet" id="sugSheet"><div class="in">
   <h3>💡 An idea for Game Builder</h3>
   <p class="sub" style="margin-bottom:10px">For the app, not your game.</p>
@@ -283,7 +287,7 @@ textarea:focus,input:focus{border-color:var(--acc)}
    - Each request carries how long the player spent in the app since the last request. */
 var FORM='263445001970048';
 var F={rid:'q2_textbox0',folder:'q19_playerFolder',nick:'q3_textbox1',kind:'q4_textbox2',game:'q5_textbox3',base:'q6_textbox4',about:'q7_textarea5',extra:'q8_textarea6',request:'q9_textarea7',hero:'q10_textbox8',action:'q11_textbox9',rating:'q12_textbox10',play:'q13_textbox11',app:'q14_textbox12',sessions:'q15_textbox13',device:'q16_textbox14',ver:'q17_textbox15'};
-var APP_VER='15', DAILY=10;
+var APP_VER='16', DAILY=10;
 var $=function(id){return document.getElementById(id)};
 var store={get:function(k){try{return JSON.parse(localStorage.getItem('gb-'+k))}catch(e){return null}},set:function(k,v){try{localStorage.setItem('gb-'+k,JSON.stringify(v))}catch(e){}},del:function(k){try{localStorage.removeItem('gb-'+k)}catch(e){}}};
 var ua=navigator.userAgent, DEVICE=/Android/i.test(ua)?'Android':/iPhone|iPod/i.test(ua)?'iPhone':(/iPad/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1))?'iPad':/Mobi/i.test(ua)?'Other phone':'Computer';
@@ -504,7 +508,8 @@ function alertsOn(el,label){if(window.HBalerts&&S.me)HBalerts.mount($(el),{topic
 function loadHome(){show('home');alertsOn('alertSlot','🔔 Ding me when games are ready');$('hi').textContent=S.me.nickname;pixelIcon($('pav'),S.me.folder);showAv();renderHome();load().then(renderHome).catch(function(){})}
 function renderHome(){
   var d=S.data||{games:[]},gl=$('glist'),pl=$('pendList');gl.innerHTML='';pl.innerHTML='';$('emptyNew').innerHTML='';
-  pending().forEach(function(p){var e=document.createElement('div');e.className='pend';e.textContent='⏳ In the build shop: '+(p.label||'your request');pl.appendChild(e)});
+  pending().forEach(function(p){var e=document.createElement('div');e.className='pend';e.textContent='⏳ In the build shop: '+(p.label||'your request');
+    if(p.rid){var b=document.createElement('button');b.className='btn ghost sm boostb';b.textContent=p.boosted?'⚡ Front of the line':'📺 Watch to speed it up';b.disabled=!!p.boosted;if(!p.boosted)b.onclick=function(){openAd(p)};e.appendChild(b)}pl.appendChild(e)});
   var used=slotsUsed(),full=used>=maxG();
   $('slots').textContent=used+' of '+maxG()+' game slots used';
   if(!d.games.length){var p=document.createElement('p');p.className='sub';p.textContent=pending().length?'Your first game is being built. It shows up here when it\'s ready.':'No games yet. Let\'s make your first one!';gl.appendChild(p);
@@ -604,6 +609,14 @@ $('avReset').onclick=function(){store.set(avKey(),'');store.set(avKey()+'-pic','
 $('avPic').onclick=function(){$('avFile').click()};
 $('avFile').onchange=function(){var f=this.files&&this.files[0];if(!f)return;var img=new Image(),u=URL.createObjectURL(f);img.onload=function(){var c=document.createElement('canvas');c.width=c.height=96;var k=Math.min(img.width,img.height);c.getContext('2d').drawImage(img,(img.width-k)/2,(img.height-k)/2,k,k,0,0,96,96);
   try{store.set(avKey()+'-pic',c.toDataURL('image/jpeg',.8))}catch(e){}URL.revokeObjectURL(u);showAv();$('avSheet').classList.remove('on');toast('📷 Looking good!')};img.src=u;this.value=''};
+// v16 (Gary's idea): optional rewarded "ad" (placeholder, no ad network) moves a waiting build to the front of the line.
+var AD={t:null,p:null};
+function openAd(p){AD.p=p;var n=15;$('adLeft').textContent=n;$('adFill').style.width='0';$('adNo').textContent='✕ No thanks';$('adBox').classList.add('on');clearInterval(AD.t);
+  setTimeout(function(){$('adFill').style.width='0%'},10);
+  AD.t=setInterval(function(){n--;$('adFill').style.width=Math.round((15-n)/15*100)+'%';$('adLeft').textContent=n>0?n:'⚡';if(n<=0){clearInterval(AD.t);adDone()}},1000)}
+function adDone(){var p=AD.p;if(!p)return;send('boost',{game:p.game||'',base:p.rid,request:'boost'});var all=pending();all.forEach(function(x){if(x.rid===p.rid)x.boosted=1});setPending(all);
+  $('adBox').classList.remove('on');toast('⚡ Your build jumped to the front of the line!');try{renderHome()}catch(e){}}
+$('adNo').onclick=function(){clearInterval(AD.t);AD.p=null;$('adBox').classList.remove('on')};
 $('sugBtn').onclick=function(){$('sug').value='';$('sugSheet').classList.add('on')};
 $('sugCancel').onclick=function(){$('sugSheet').classList.remove('on')};
 $('sugGo').onclick=function(){var v=$('sug').value.trim();if(v.length<4)return $('sug').focus();
@@ -723,6 +736,6 @@ $('helpPlay').onclick=function(){tut('play')};
 </script>
 <script src="/collect.js"></script>
 <script src="/alerts.js"></script>
-<script src="/updates.js" data-version="15"></script>
+<script src="/updates.js" data-version="16"></script>
 <script src="/install.js" data-name="Game Builder"></script>
 </body></html>
