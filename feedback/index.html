@@ -14,7 +14,7 @@ textarea{min-height:76px;resize:vertical}.stars{display:flex;gap:6px}.stars butt
 <form id="f">
 <h1>Send feedback</h1><p class="sub">Quick notes help us make the games better. Thanks for playing!</p>
 <label for="game">Which game</label>
-<select id="game"><option value="Scrap Rocket">Scrap Rocket</option><option value="Night Market Tycoon">Night Market Tycoon</option><option value="Lighthouse Keeper">Lighthouse Keeper</option><option value="Deep Root">Deep Root</option><option value="Critter Couture">Critter Couture</option><option value="Midnight Snack Raid">Midnight Snack Raid</option><option value="Island Siege">Island Siege</option><option value="Game Builder">Game Builder</option><option value="HB Games hub">The games hub</option><option value="Other">Something else</option></select>
+<select id="game"><option value="Scrap Rocket">Scrap Rocket</option><option value="Night Market Tycoon">Night Market Tycoon</option><option value="Lighthouse Keeper">Lighthouse Keeper</option><option value="Deep Root">Deep Root</option><option value="Critter Couture">Critter Couture</option><option value="Midnight Snack Raid">Midnight Snack Raid</option><option value="Hollow Keepers">Hollow Keepers</option><option value="Critter Cup">Critter Cup</option><option value="Island Siege">Island Siege</option><option value="Game Builder">Game Builder</option><option value="HB Games hub">The games hub</option><option value="Other">Something else</option></select>
 <label>Overall fun</label><div class="stars" id="stars"></div>
 <label for="fun">What felt fun?</label><textarea id="fun"></textarea>
 <label for="slow">What felt slow, confusing or boring?</label><textarea id="slow"></textarea>
@@ -29,7 +29,7 @@ textarea{min-height:76px;resize:vertical}.stars{display:flex;gap:6px}.stars butt
 <script>
 (function(){
 var $=function(i){return document.getElementById(i)},q=new URLSearchParams(location.search);
-var GAMES={'scrap-rocket':'Scrap Rocket','night-market':'Night Market Tycoon','lighthouse':'Lighthouse Keeper','deep-root':'Deep Root','critter-couture':'Critter Couture','snack-raid':'Midnight Snack Raid','pup-haven':'Pup Haven','island-siege':'Island Siege','builder':'Game Builder','hub':'HB Games hub'};
+var GAMES={'scrap-rocket':'Scrap Rocket','night-market':'Night Market Tycoon','lighthouse':'Lighthouse Keeper','deep-root':'Deep Root','critter-couture':'Critter Couture','snack-raid':'Midnight Snack Raid','hollow-keepers':'Hollow Keepers','critter-cup':'Critter Cup','pup-haven':'Pup Haven','island-siege':'Island Siege','builder':'Game Builder','hub':'HB Games hub'};
 var slug=q.get('game')||'';if(GAMES[slug])$('game').value=GAMES[slug];
 var home=GAMES[slug]&&slug!=='hub'?'/'+slug+'/':'/';$('back').href=$('back2').href=home;
 var ua=navigator.userAgent,device=/Android/i.test(ua)?'Android phone':/iPhone|iPod/i.test(ua)?'iPhone':(/iPad/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1))?'iPad':/Mobi/i.test(ua)?'Other phone':'Computer';
