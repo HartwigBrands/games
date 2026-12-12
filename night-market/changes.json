@@ -1,6 +1,14 @@
 {
-  "version": 11,
+  "version": 12,
   "log": [
+    {
+      "v": 12,
+      "title": "Easy 2nd stall",
+      "date": "2026-12-12",
+      "items": [
+        "Your 2nd stall (Grilled skewers) now opens for just 30, and a glowing hand points to it once you can afford it. (From player data: nobody was opening a 2nd stall.)"
+      ]
+    },
     {
       "v": 11,
       "title": "All HB games linked",

@@ -1,6 +1,17 @@
 {
-  "version": 15,
+  "version": 16,
   "log": [
+    {
+      "v": 16,
+      "title": "Faster first win, difficulty choice",
+      "date": "2026-12-12",
+      "items": [
+        "The first ship now sails right into the channel, so your first win comes in a few seconds.",
+        "A glowing hand points at your first upgrade as soon as you can afford it.",
+        "New Channel buttons under the tips: Easier (wider gap, slower ships), Normal, or Harder (+30% pay).",
+        "Hit the rocks 4 times in a row and the channel opens wider for a minute. (From player data and Nyx and Emery asking for difficulty changes.)"
+      ]
+    },
     {
       "v": 15,
       "title": "All HB games linked",
