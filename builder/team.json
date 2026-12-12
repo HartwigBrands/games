@@ -1,7 +1,7 @@
 {
  "note": "sha256('hb-team:'+CODE) per member, set by Gary/Erik themselves from the dashboard (kind=teamset). Raw codes are never stored.",
  "members": {
-  "Gary": "",
+  "Gary": "a2ab80a3188f636e03453e8616e13a2b93f521c685dfa16921c67e38c59cf6e1",
   "Erik": ""
  }
 }
