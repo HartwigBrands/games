@@ -1,6 +1,14 @@
 {
-  "version": 7,
+  "version": 8,
   "log": [
+    {
+      "v": 8,
+      "title": "Studio intro",
+      "date": "2026-12-12",
+      "items": [
+        "Gary's idea: like the big studios, the game now opens with a short animated HB Games sting (a spark lands and lights up the HB logo), then the game's title card with a loading bar and a tip. The full intro plays once a day; after that it is a quick title card. Tap anywhere to skip."
+      ]
+    },
     {
       "v": 7,
       "title": "Easier first rub",
