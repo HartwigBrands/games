@@ -1,6 +1,15 @@
 {
-  "version": 18,
+  "version": 19,
   "log": [
+    {
+      "v": 19,
+      "title": "📱 Fewer full-screen pop-ups",
+      "date": "2026-12-12",
+      "items": [
+        "Full screen comes on once when you start, and no longer keeps bringing back Android's \"To exit full screen\" message after you swipe out. Tap the corner ⛶ button to go full screen again.",
+        "Installed from the home screen? It now opens full screen with no message at all. Thanks Gary for spotting it."
+      ]
+    },
     {
       "v": 18,
       "title": "Boost meter + coast goals",

@@ -1,12 +1,21 @@
 {
-  "version": 2,
+  "version": 3,
   "log": [
+    {
+      "v": 3,
+      "title": "📱 Fewer full-screen pop-ups",
+      "date": "2026-12-12",
+      "items": [
+        "Full screen comes on once when you start, and no longer keeps bringing back Android's \"To exit full screen\" message after you swipe out. Tap the corner ⛶ button to go full screen again.",
+        "Installed from the home screen? It now opens full screen with no message at all. Thanks Gary for spotting it."
+      ]
+    },
     {
       "v": 2,
       "title": "Change the game yourself",
       "date": "2026-12-12",
       "items": [
-        "New \ud83d\udca1 Change the game button in the corner of the room: type any idea (a new puppy, outfit, contest, color or fix) and we build it, with your name on the update (Gary's idea, for Adriana)."
+        "New 💡 Change the game button in the corner of the room: type any idea (a new puppy, outfit, contest, color or fix) and we build it, with your name on the update (Gary's idea, for Adriana)."
       ]
     },
     {

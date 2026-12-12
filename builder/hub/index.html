@@ -56,7 +56,7 @@ function votes(){return store('votes')||{}}
 function showVote(){var v=votes()[CUR&&CUR.hid];$('up').classList.toggle('on',v===1);$('down').classList.toggle('on',v===-1)}
 function vote(n){if(!CUR)return;var all=votes();if(all[CUR.hid]===n)return;all[CUR.hid]=n;store('votes',all);stat(n>0?'like':'dislike',CUR.hid);showVote()}
 $('up').onclick=function(){vote(1)};$('down').onclick=function(){vote(-1)};
-function hbFs(on){try{var d=document,el=d.documentElement,r=el.requestFullscreen||el.webkitRequestFullscreen;if(on&&r&&matchMedia('(pointer:coarse)').matches&&!d.fullscreenElement){var q=r.call(el,{navigationUI:'hide'});if(q&&q.catch)q.catch(function(){})}if(!on&&d.fullscreenElement&&d.exitFullscreen)d.exitFullscreen().catch(function(){})}catch(e){}}
+function hbFs(on){try{var d=document,el=d.documentElement,r=el.requestFullscreen||el.webkitRequestFullscreen;if(on&&r&&matchMedia('(pointer:coarse)').matches&&!matchMedia('(display-mode: fullscreen)').matches&&!d.fullscreenElement){var q=r.call(el,{navigationUI:'hide'});if(q&&q.catch)q.catch(function(){})}/* stay full screen on Back: entering again would bring back Android's exit message */}catch(e){}}
 function play(g){hbFs(true);CUR=g;T0=Date.now();showVote();$('pt').textContent=g.title+' · started by '+g.by;$('fr').srcdoc='<body style="background:#000"></body>';$('play').classList.add('on');
   fetch(g.file+'?_='+encodeURIComponent(g.approved||''),{cache:'no-store'}).then(function(r){return r.text()}).then(function(h){$('fr').srcdoc=wrap(h)})}
 $('back').onclick=function(){hbFs(false);endPlay();$('play').classList.remove('on');$('fr').srcdoc=''};
