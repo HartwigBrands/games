@@ -1,0 +1,17 @@
+{
+  "name": "hb-games-ios",
+  "private": true,
+  "description": "iPhone app shell for HB Games (Capacitor). Bundles a game's web files so it plays offline.",
+  "scripts": {
+    "www": "bash build-www.sh scrap-rocket",
+    "sync": "npm run www && npx cap sync ios"
+  },
+  "dependencies": {
+    "@capacitor/core": "^9.2.0",
+    "@capacitor/ios": "^9.2.0",
+    "@capacitor/haptics": "^9.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.2.0"
+  }
+}
