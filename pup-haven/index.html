@@ -84,6 +84,9 @@ h3{margin:0 0 6px;font-size:16px}
 #mgc{width:100%;aspect-ratio:36/28;display:block;border-radius:14px;touch-action:none;background:#bfe6ff}
 #mgTip{font-weight:800;margin:6px 0;min-height:20px}
 .fb{display:inline-block;margin-top:8px;color:var(--pinkd);font-weight:800;text-decoration:none}
+#idea{position:absolute;left:8px;bottom:8px;border:0;border-radius:18px;background:linear-gradient(#fff6c4,#ffd96b);box-shadow:0 3px 0 #e0a92a;font:800 12px/1 inherit;color:#6b4300;padding:6px 10px 6px 6px;display:flex;align-items:center;gap:4px}#idea span{font-size:11px}
+#idea{font-size:18px}
+.ov textarea,.ov input{width:100%;font-size:16px;font-family:inherit;border:2px solid var(--line);border-radius:12px;padding:10px;margin:6px 0;color:var(--ink);background:#fff9fb}.ov textarea{min-height:90px;resize:vertical}
 .hbfs-btn{bottom:auto!important;top:calc(env(safe-area-inset-top) + 108px)!important;left:auto!important;right:8px!important;width:34px!important;height:34px!important;font-size:16px!important}
 </style>
 </head>
@@ -97,7 +100,7 @@ h3{margin:0 0 6px;font-size:16px}
   </div>
   <div id="goal"></div>
 </div>
-<div id="roomWrap"><canvas id="room"></canvas><div id="boost"></div></div>
+<div id="roomWrap"><canvas id="room"></canvas><div id="boost"></div><button id="idea" aria-label="Change the game">💡<span>Change the game</span></button></div>
 <div id="panel"></div>
 <nav id="tabs"></nav>
 <div id="toast"></div>
@@ -551,7 +554,7 @@ const popQ=[];const popOpen=()=>$('#pop').style.display==='flex';
 function popup(html,now_){if(!now_&&(MG||popOpen())){popQ.push(html);return}$('#popB').innerHTML=html;$('#pop').style.display='flex'}
 function closePop(){$('#pop').style.display='none';flushPop()}
 function flushPop(){if(!MG&&!popOpen()&&popQ.length)popup(popQ.shift())}
-$('#pop').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;if(b.dataset.a==='close')closePop();if(b.dataset.a==='doadopt'){closePop();adoptDay()}});
+$('#pop').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;if(b.dataset.a==='close')closePop();if(b.dataset.a==='doadopt'){closePop();adoptDay()}if(b.dataset.a==='sendidea')sendIdea()});
 
 /* ---------- competitions: mini-games ---------- */
 const mc=$('#mgc'),mx=mc.getContext('2d'),MW=360,MH=280;let MG=null;
@@ -636,6 +639,22 @@ function mgEnd(score){MG.done=true;MG.tip="";MG.score=score;const C=MG.C,p=MG.p,
 $('#mgB').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;if(b.dataset.a==='mgclose'){$('#mg').style.display='none';$('#mgTip').innerHTML='';MG=null;render(true);flushPop()}
   if(b.dataset.a==='mgad'){const C=MG.C,p=MG.p;$('#mg').style.display='none';MG=null;watchAd('retry',()=>{$('#mgTip').innerHTML='';startMG(C,p,true)})}});
 
+/* ---------- player change ideas (Gary 2026-12-12: Adriana can change Pup Haven) ---------- */
+function myNick(){try{const m=window.HB&&HB.me&&HB.me();if(m&&m.nick)return m.nick}catch(e){}try{return localStorage.getItem('fb-name')||''}catch(e){return ''}}
+function ideaBox(){const mine=(S.ideas||[]).slice(-3).reverse();
+  popup(`<div class="big">💡</div><h2>Change the game!</h2><p class="sub">Tell us anything: a new puppy, an outfit, a contest, a color, a fix. We build it and put your name on the update.</p>
+  <textarea id="ideaT" placeholder="I want..."></textarea><input id="ideaN" placeholder="Your name" value="${myNick().replace(/"/g,'')}" autocomplete="nickname">
+  <button class="btn g" data-a="sendidea" style="width:100%">Send my idea</button><button class="btn m" data-a="close" style="width:100%;margin-top:8px">Not now</button>
+  ${mine.length?'<div class="sub" style="margin-top:10px;text-align:left"><b>Your ideas</b><br>'+mine.map(i=>'✓ '+i.t.replace(/[<>&]/g,'').slice(0,60)).join('<br>')+'</div>':''}`,1)}
+function sendIdea(){const t=($('#ideaT').value||'').trim(),n=($('#ideaN').value||'').trim().slice(0,20);if(!t){toast('Type your idea first');return}
+  try{localStorage.setItem('fb-name',n)}catch(e){}
+  const ua=navigator.userAgent,dev=/Android/i.test(ua)?'Android phone':/iPhone|iPod|iPad/i.test(ua)?'iPhone':'Computer';const sp=n.split(/\s+/);
+  const f={'q2_name[first]':sp[0]||'','q2_name[last]':sp.slice(1).join(' '),q3_game:'Pup Haven',q4_rating:'',q5_fun:'',q6_slow:'CHANGE IDEA: '+t,q7_bugs:'',q8_best:'',q9_device:dev};
+  if(window.HBcollect)HBcollect.send('feedback',f);else{const s=document.createElement('script');s.src='/collect.js';s.onload=()=>HBcollect.send('feedback',f);document.head.appendChild(s)}
+  S.ideas=(S.ideas||[]).concat([{t,at:now()}]);save();closePop();
+  popup(`<div class="big">🐶💌</div><h2>Idea sent!</h2><p>Thanks${n?' '+n.replace(/[<>&]/g,''):''}! Watch for the yellow <b>Update ready</b> bar. Your idea will be in it.</p><button class="btn g" data-a="close">Yay!</button>`)}
+$('#idea').addEventListener('click',ideaBox);
+
 /* ---------- main loop ---------- */
 function rotate(){const t=now();
   if(t>=S.ev.end){S.ev={i:S.evNext,end:t+EVLEN};const ok=EVS.map((e,i)=>i).filter(i=>i!==S.ev.i&&(!EVS[i].lock||EVS[i].lock()));S.evNext=ok[Math.floor(R()*ok.length)];toast(EVS[S.ev.i].i+' '+EVS[S.ev.i].n+'! '+EVS[S.ev.i].d,2600);dirty=1}
@@ -674,6 +693,6 @@ setTimeout(()=>{resize();offline();if(!S.call&&S.resTotal===0)newCall();render(t
 addEventListener('visibilitychange',()=>{if(document.hidden)save()});addEventListener('pagehide',save);
 requestAnimationFrame(loop);
 </script>
-<script src="../updates.js" data-version="1" data-save="pup-haven-save-v1"></script><script src="../track.js"></script><script src="/install.js" data-name="Pup Haven"></script><script src="/fullscreen.js" data-orient="portrait"></script><script src="/hb.js" data-button="off"></script>
+<script src="../updates.js" data-version="2" data-save="pup-haven-save-v1"></script><script src="../track.js"></script><script src="/install.js" data-name="Pup Haven"></script><script src="/fullscreen.js" data-orient="portrait"></script><script src="/hb.js" data-button="off"></script>
 </body>
 </html>
