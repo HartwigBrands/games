@@ -72,6 +72,7 @@
     var w=document.createElement('div');w.className='upd-wrap';
     w.innerHTML='<div class="upd-card" role="dialog" aria-label="What’s new">'+h+'</div>';
     w.querySelector('button').onclick=function(){w.remove()};
-    document.body.appendChild(w);
+    // wait until any game popup (welcome back, etc.) is closed, so popups never stack
+    (function show(){if(document.querySelector('dialog[open]'))return setTimeout(show,500);document.body.appendChild(w)})();
   });
 })();

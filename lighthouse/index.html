@@ -334,10 +334,12 @@ function loop(now){const dt=Math.min((now-lastT)/1000,.1);lastT=now;
  requestAnimationFrame(loop)}
 setInterval(()=>{if(!document.hidden)save()},5000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save();else offline()});
-offline();scene();setTab();requestAnimationFrame(loop);
+scene();setTab();requestAnimationFrame(loop);
+/* show the welcome-back popup only when no other popup is up */
+(function wb(){if(document.querySelector('.upd-wrap'))return setTimeout(wb,500);offline()})();
 }
 </script>
 <a href="/feedback/?game=lighthouse" style="position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:9999;font:600 13px system-ui,sans-serif;color:#fff;background:#16403e;border:1px solid #3fd0c9;border-radius:20px;padding:10px 14px;text-decoration:none;box-shadow:0 2px 8px #0006">Send feedback</a>
-<script src="../updates.js" data-version="11" data-save="lhk-save-v1"></script><script src="../track.js"></script><script src="/install.js" data-name="Lighthouse"></script>
+<script src="../updates.js" data-version="12" data-save="lhk-save-v1"></script><script src="../track.js"></script><script src="/install.js" data-name="Lighthouse"></script>
 </body>
 </html>
