@@ -1,6 +1,14 @@
 {
-  "version": 8,
+  "version": 9,
   "log": [
+    {
+      "v": 9,
+      "title": "Whole street fits",
+      "date": "2026-12-12",
+      "items": [
+        "All eight stall spots now fit on screen. The far-right stalls were cut off before."
+      ]
+    },
     {
       "v": 8,
       "title": "One popup at a time",
