@@ -1,6 +1,16 @@
 {
-  "version": 5,
+  "version": 6,
   "log": [
+    {
+      "v": 6,
+      "title": "A faster start",
+      "date": "2026-12-12",
+      "items": [
+        "The play log showed players leaving before their first root reached water. Now one tap anywhere grows the first root straight to the water, or it grows on its own after a few seconds. Your first sap bonus lands right away.",
+        "A glowing hand then points at Leaves, your next step.",
+        "New Pace buttons on the Grow tab: Easier (cheaper roots, more sap) or Harder (pricier roots, but 1.5x seeds)."
+      ]
+    },
     {
       "v": 5,
       "title": "My Hero + 2 new games",
