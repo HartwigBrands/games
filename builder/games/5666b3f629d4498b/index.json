@@ -9,7 +9,7 @@
    "action": "surf",
    "extra": "escape the shark",
    "created": "2026-12-12T22:55:00Z",
-   "updated": "2026-12-12T22:55:00Z",
+   "updated": "2026-12-12T23:30:00Z",
    "versions": [
     {
      "n": 1,
@@ -19,6 +19,15 @@
      "notes": "Shark Surf v1! Drag to surf, dodge rocks and buoys, hit wave ramps for big air, grab shells, and tap ⚡ CARVE to leave the shark behind. Find a dolphin buddy for help. Next idea: ask for new boards or a boss wave!",
      "rating": null,
      "built": "2026-12-12T22:55:00Z"
+    },
+    {
+     "n": 2,
+     "rid": "rmxl0jmp3bi57k",
+     "file": "gmxl06cerrr4w9-v2.html",
+     "request": "make the movement of the surfer more responsive, sharpen the movement curve, make the gem hitboxes larger",
+     "notes": "Shark Surf v2: steering is way snappier (your surfer turns almost right away), small drags move you more, and shells are much easier to grab. Rated it 3? Tell us what would make it a 5!",
+     "rating": "3",
+     "built": "2026-12-12T23:30:00Z"
     }
    ]
   },
@@ -66,7 +75,7 @@
   }
  ],
  "failed": [],
- "stars": 15,
+ "stars": 20,
  "log": [
   {
    "at": "2026-12-12T22:55:00Z",
@@ -97,6 +106,23 @@
    "kind": "new",
    "game": "gmxl0hohh3v7rd",
    "result": "built v1 (original, not a copy)"
+  },
+  {
+   "at": "2026-12-12T23:30:00Z",
+   "sid": "r1797116133470496",
+   "kind": "change",
+   "game": "gmxl06cerrr4w9",
+   "base": 1,
+   "rating": "3",
+   "result": "built v2"
+  },
+  {
+   "at": "2026-12-12T23:30:00Z",
+   "sid": "r1797116501550673",
+   "kind": "checkin",
+   "game": "gmxl0brzifqp5k",
+   "play_min": 5.8,
+   "result": "checkin"
   }
  ],
  "slots": 3
