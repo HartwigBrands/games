@@ -55,8 +55,11 @@ textarea:focus,input:focus{border-color:var(--acc)}
 /* home */
 .prof{display:flex;gap:10px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);background:#140d0b}
 .prof canvas{width:40px;height:40px;border-radius:10px;image-rendering:pixelated;flex:none}
+.pavb{position:relative;width:44px;height:44px;padding:0;border:2px solid var(--line);border-radius:12px;background:#2a1a14;flex:none;overflow:visible}.pavb canvas,.pavb img{width:40px;height:40px;border-radius:10px;display:block;object-fit:cover}.pavb i{font-style:normal;font-size:28px;line-height:40px;display:none}.pavb img{display:none}.pavb em{position:absolute;right:-6px;bottom:-6px;font-style:normal;font-size:12px;background:var(--panel);border-radius:8px;padding:1px 2px}
+.avs{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:12px}.avs button{font-size:30px;padding:8px 0;background:var(--panel);border:2px solid var(--line);border-radius:12px}.avs button.on{border-color:var(--acc)}
 .prof b{display:block;font-family:var(--mono);color:var(--acc);font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.prof span{color:var(--dim);font-size:12px}
 .tab{display:none}.tab.on{display:block}
+.gtiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}.gtile{display:flex;flex-direction:column;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 8px;color:var(--txt);text-decoration:none;text-align:center}.gtile:active{transform:translateY(2px)}.gtile img{width:64px;height:64px;border-radius:14px}.gtile .pgi{width:64px;height:64px;border-radius:14px;background:#2a1a14;display:flex;align-items:center;justify-content:center;font-size:34px}.gtile b{font-size:15px;line-height:1.2}.gtile span{color:var(--dim);font-size:12px}
 .th{display:flex;align-items:baseline;justify-content:space-between;gap:8px}.slots{font-family:var(--mono);font-size:12px;color:var(--acc2)}
 .tabs{display:flex;border-top:1px solid var(--line);background:#140d0b}
 .tabs button{flex:1;background:none;border:0;color:var(--dim);padding:8px 0 10px;font-size:20px;display:flex;flex-direction:column;align-items:center;gap:2px}
@@ -165,7 +168,7 @@ textarea:focus,input:focus{border-color:var(--acc)}
 </section>
 
 <section id="home" class="scr">
-  <div class="prof"><canvas id="pav" width="8" height="8"></canvas><div style="flex:1;min-width:0"><b id="hi">Hi!</b><span id="starsLine"></span></div><button class="help" id="helpHome" aria-label="Show me how">?</button><button class="btn ghost sm" id="outBtn">Switch</button></div>
+  <div class="prof"><button id="pavBtn" class="pavb" aria-label="Change my picture"><canvas id="pav" width="8" height="8"></canvas><i id="pavE"></i><img id="pavP" alt=""><em>✏️</em></button><div style="flex:1;min-width:0"><b id="hi">Hi!</b><span id="starsLine"></span></div><button class="help" id="helpHome" aria-label="Show me how">?</button><button class="btn ghost sm" id="outBtn">Switch</button></div>
   <div class="body">
     <div class="tab on" id="tab-games">
       <div class="th"><h2>My Games</h2><span id="slots" class="slots"></span></div>
@@ -183,6 +186,18 @@ textarea:focus,input:focus{border-color:var(--acc)}
       <h2 style="margin-top:22px">🤝 Friends</h2>
       <button class="btn ghost" id="joinBtn" style="width:100%">🤝 Join a friend's game</button>
     </div>
+    <div class="tab" id="tab-play">
+      <h2>🎮 HB Games</h2>
+      <div class="gtiles">
+        <a class="gtile" href="/scrap-rocket/" target="_blank" rel="noopener"><img src="/scrap-rocket/icon-192.png" alt=""><b>Scrap Rocket</b></a>
+        <a class="gtile" href="/lighthouse/" target="_blank" rel="noopener"><img src="/lighthouse/icon-192.png" alt=""><b>Lighthouse Keeper</b></a>
+        <a class="gtile" href="/night-market/" target="_blank" rel="noopener"><img src="/night-market/icon-192.png" alt=""><b>Night Market</b></a>
+        <a class="gtile" href="/deep-root/" target="_blank" rel="noopener"><div class="pgi">🌳</div><b>Deep Root</b></a>
+      </div>
+      <h2 style="margin-top:20px">🌟 Made by players</h2>
+      <div class="gtiles" id="pgTiles"><p class="sub">Loading…</p></div>
+      <a class="btn ghost" href="/builder/hub/" target="_blank" rel="noopener" style="display:block;text-align:center;margin-top:12px">🏆 Top Games</a>
+    </div>
     <div class="tab" id="tab-me">
       <h2>My Badges</h2>
       <div id="badgeRow" class="badges"></div>
@@ -194,7 +209,7 @@ textarea:focus,input:focus{border-color:var(--acc)}
       <div data-install-slot></div>
     </div>
   </div>
-  <nav class="tabs"><button data-t="games" class="on">🎮<span>My Games</span></button><button data-t="new">➕<span>Build New</span></button><button data-t="me">🏆<span>Badges &amp; Ideas</span></button></nav>
+  <nav class="tabs"><button data-t="games" class="on">🎮<span>My Games</span></button><button data-t="new">➕<span>Build New</span></button><button data-t="play">🕹️<span>Play More</span></button><button data-t="me">🏆<span>Badges &amp; Ideas</span></button></nav>
 </section>
 
 <section id="build" class="scr">
@@ -225,6 +240,15 @@ textarea:focus,input:focus{border-color:var(--acc)}
   <div class="chips" id="fbChips"></div>
   <div class="row" id="fbRow" style="margin-bottom:10px"><textarea id="fb" maxlength="800" placeholder="Type or 🎤 say it: higher jump, a dragon boss…"></textarea></div>
   <div class="row"><button class="btn ghost" id="fbCancel">Cancel</button><button class="btn" id="fbGo" style="flex:1">Send to the builder ▸</button></div>
+</div></div>
+
+<div class="sheet" id="avSheet"><div class="in">
+  <h3>✏️ Pick your picture</h3>
+  <div class="avs" id="avGrid"></div>
+  <div class="row"><button class="btn ghost" id="avPic" style="flex:1">📷 Use a photo</button><button class="btn ghost" id="avReset">🎲 Default</button></div>
+  <p class="sub" style="margin:8px 0 10px">📷 A photo stays on this phone only. Nobody else sees it.</p>
+  <input type="file" id="avFile" accept="image/*" style="display:none">
+  <button class="btn" id="avDone" style="width:100%">Done</button>
 </div></div>
 
 <div class="sheet" id="sugSheet"><div class="in">
@@ -258,7 +282,7 @@ textarea:focus,input:focus{border-color:var(--acc)}
    - Each request carries how long the player spent in the app since the last request. */
 var FORM='263445001970048';
 var F={rid:'q2_textbox0',folder:'q19_playerFolder',nick:'q3_textbox1',kind:'q4_textbox2',game:'q5_textbox3',base:'q6_textbox4',about:'q7_textarea5',extra:'q8_textarea6',request:'q9_textarea7',hero:'q10_textbox8',action:'q11_textbox9',rating:'q12_textbox10',play:'q13_textbox11',app:'q14_textbox12',sessions:'q15_textbox13',device:'q16_textbox14',ver:'q17_textbox15'};
-var APP_VER='13', DAILY=10;
+var APP_VER='14', DAILY=10;
 var $=function(id){return document.getElementById(id)};
 var store={get:function(k){try{return JSON.parse(localStorage.getItem('gb-'+k))}catch(e){return null}},set:function(k,v){try{localStorage.setItem('gb-'+k,JSON.stringify(v))}catch(e){}},del:function(k){try{localStorage.removeItem('gb-'+k)}catch(e){}}};
 var ua=navigator.userAgent, DEVICE=/Android/i.test(ua)?'Android':/iPhone|iPod/i.test(ua)?'iPhone':(/iPad/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1))?'iPad':/Mobi/i.test(ua)?'Other phone':'Computer';
@@ -469,11 +493,14 @@ $('bbackBtn').onclick=function(){loadHome()};
 function maxG(){return Math.min(5,(S.data&&S.data.slots)||3)}
 function sharedGames(){var out=[];((S.data&&S.data.shared)||[]).forEach(function(x){var o=S.shared[x.folder];if(!o)return;(o.games||[]).forEach(function(g){if(g.id===x.game){g._owner=x.folder;g._by=o.nickname||x.by;out.push(g)}})});return out}
 function tab(t){document.querySelectorAll('.tabs button').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-t')===t)});
-  document.querySelectorAll('#home .tab').forEach(function(e){e.classList.toggle('on',e.id==='tab-'+t)})}
+  document.querySelectorAll('#home .tab').forEach(function(e){e.classList.toggle('on',e.id==='tab-'+t)});if(t==='play')loadPlayers()}
+var pgDone=0;function loadPlayers(){if(pgDone)return;pgDone=1;fetch('/builder/hub/hub.json?'+Date.now()).then(function(r){return r.json()}).then(function(h){var el=document.getElementById('pgTiles'),gs=(h.games||[]).filter(function(g){return g.file});
+  if(!gs.length){el.innerHTML='<p class="sub">None yet. Share yours with 🌟 Hub!</p>';return}var em=['🦶','🍔','🎲','🏮','🦖','⚽','🏈','🧟','🦊','🍓'];
+  el.innerHTML=gs.map(function(g,i){return '<a class="gtile" target="_blank" rel="noopener" href="/builder/hub/#'+encodeURIComponent(g.hid)+'"><div class="pgi">'+(g.pick?'⭐':em[(g.title.length+i)%em.length])+'</div><b>'+esc(g.title)+'</b><span>by '+esc(g.by)+'</span></a>'}).join('')}).catch(function(){pgDone=0;document.getElementById('pgTiles').innerHTML='<p class="sub">Can\'t load right now.</p>'})}
 document.querySelectorAll('.tabs button').forEach(function(b){b.onclick=function(){tab(b.getAttribute('data-t'))}});
 function slotsUsed(){var d=S.data||{games:[]},ids={};d.games.forEach(function(g){ids[g.id]=1});pending().forEach(function(p){if(p.kind==='new')ids[p.game||p.rid]=1});return Object.keys(ids).length}
 function alertsOn(el,label){if(window.HBalerts&&S.me)HBalerts.mount($(el),{topics:['f:'+S.me.folder,'news:builder'],label:label,cls:'btn ghost',hideOn:true})}
-function loadHome(){show('home');alertsOn('alertSlot','🔔 Ding me when games are ready');$('hi').textContent=S.me.nickname;pixelIcon($('pav'),S.me.folder);renderHome();load().then(renderHome).catch(function(){})}
+function loadHome(){show('home');alertsOn('alertSlot','🔔 Ding me when games are ready');$('hi').textContent=S.me.nickname;pixelIcon($('pav'),S.me.folder);showAv();renderHome();load().then(renderHome).catch(function(){})}
 function renderHome(){
   var d=S.data||{games:[]},gl=$('glist'),pl=$('pendList');gl.innerHTML='';pl.innerHTML='';$('emptyNew').innerHTML='';
   pending().forEach(function(p){var e=document.createElement('div');e.className='pend';e.textContent='⏳ In the build shop: '+(p.label||'your request');pl.appendChild(e)});
@@ -557,6 +584,16 @@ function showNotesCount(){var n=getNotes();$('ncount').textContent=n?'•':'';$(
 $('notesBtn').onclick=function(){var on=$('notesBox').classList.toggle('on');if(on){$('notes').value=getNotes();$('notes').focus()}};
 $('notes').oninput=function(){store.set(nkey(),$('notes').value);$('ncount').textContent=$('notes').value.trim()?'•':''};
 $('fbCancel').onclick=function(){$('fbSheet').classList.remove('on')};
+var AVS=['🦊','🐱','🐶','🦖','🐼','🐸','🦄','🐯','🐰','🐻','🐵','🐧','🦉','🐙','🐲','🤖','👾','👻','🦸','🧚','⚽','🏀','🎮','🌟','🍓','🍕','🌈','🚀','🐝','🦈'];
+function avKey(){return 'av-'+((S.me&&S.me.folder)||'')}
+function showAv(){var a=store.get(avKey())||'',pic=store.get(avKey()+'-pic')||'';$('pav').style.display=a||pic?'none':'block';$('pavE').style.display=a&&!pic?'block':'none';$('pavE').textContent=a;$('pavP').style.display=pic?'block':'none';if(pic)$('pavP').src=pic}
+$('pavBtn').onclick=function(){var cur=store.get(avKey())||'';$('avGrid').innerHTML=AVS.map(function(e){return '<button class="'+(e===cur?'on':'')+'">'+e+'</button>'}).join('');
+  [].forEach.call($('avGrid').children,function(b){b.onclick=function(){store.set(avKey(),b.textContent);store.set(avKey()+'-pic','');[].forEach.call($('avGrid').children,function(o){o.classList.toggle('on',o===b)});showAv()}});$('avSheet').classList.add('on')};
+$('avDone').onclick=function(){$('avSheet').classList.remove('on')};
+$('avReset').onclick=function(){store.set(avKey(),'');store.set(avKey()+'-pic','');showAv();$('avSheet').classList.remove('on')};
+$('avPic').onclick=function(){$('avFile').click()};
+$('avFile').onchange=function(){var f=this.files&&this.files[0];if(!f)return;var img=new Image(),u=URL.createObjectURL(f);img.onload=function(){var c=document.createElement('canvas');c.width=c.height=96;var k=Math.min(img.width,img.height);c.getContext('2d').drawImage(img,(img.width-k)/2,(img.height-k)/2,k,k,0,0,96,96);
+  try{store.set(avKey()+'-pic',c.toDataURL('image/jpeg',.8))}catch(e){}URL.revokeObjectURL(u);showAv();$('avSheet').classList.remove('on');toast('📷 Looking good!')};img.src=u;this.value=''};
 $('sugBtn').onclick=function(){$('sug').value='';$('sugSheet').classList.add('on')};
 $('sugCancel').onclick=function(){$('sugSheet').classList.remove('on')};
 $('sugGo').onclick=function(){var v=$('sug').value.trim();if(v.length<4)return $('sug').focus();
@@ -631,6 +668,8 @@ var TUT={
         {p:'🤝',t:'Tap Build with a friend to make it together.',el:'.gcard .fr'},
         {p:'🔑',t:'Friend gave you a code? Tap Join!',el:'#joinBtn2'},
         {p:'🌟',t:'Tap Hub to let everyone play your game.',el:'.gcard .sh'},
+        {p:'✏️',t:'Tap your picture to change it.',el:'#pavBtn'},
+        {p:'🕹️',t:'More games to play are here.',el:'.tabs [data-t=play]'},
         {p:'🏆',t:'Your badges and stars live here.',el:'.tabs [data-t=me]'},
         {p:'❓',t:'Tap ? any time to see this again.',el:'#helpHome'}],
   chat:[{p:'💬',t:'I ask, you answer. Tap a button or type.',el:'#ask'},
@@ -674,6 +713,6 @@ $('helpPlay').onclick=function(){tut('play')};
 </script>
 <script src="/collect.js"></script>
 <script src="/alerts.js"></script>
-<script src="/updates.js" data-version="13"></script>
+<script src="/updates.js" data-version="14"></script>
 <script src="/install.js" data-name="Game Builder"></script>
 </body></html>
