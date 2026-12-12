@@ -30,6 +30,27 @@
      "built": "2026-12-11T22:50:00Z"
     }
    ]
+  },
+  {
+   "id": "gmxjqv6jnnuxpf",
+   "title": "Strawberry Escape",
+   "about": "Could you do a yandere type game?",
+   "hero": "The hero would be a boy with short brown hair and would be a feline type boy",
+   "action": "They are trying to escape someone who is a yandere",
+   "extra": "The bad guy is a girl with light pink and white hair and light pink eyes with small cow horns and cow ears that are like a strawberry cow and you have to collect three keys to ove",
+   "created": "2026-12-12T01:48:00Z",
+   "updated": "2026-12-12T01:48:00Z",
+   "versions": [
+    {
+     "n": 1,
+     "rid": "rmxjqv6jpnd7ev",
+     "file": "gmxjqv6jnnuxpf-v1.html",
+     "request": "",
+     "notes": "Strawberry Escape is ready, Nyx! Your cat boy (short brown hair, cat ears and tail) has to find 3 keys and get out the door while Berry, the strawberry-cow girl with pink and white hair, pink eyes, little horns and cow ears, chases him around wanting to keep him forever. Drag to move, hide in bushes, closets and hay, and tap DASH to zip away. There are 3 stages: the Strawberry Garden, the Pink Mansion and the Moo-Moo Barn, and she gets faster each time. Next you could ask for more stages, a map, or a way to trick her.",
+     "rating": null,
+     "built": "2026-12-12T01:48:00Z"
+    }
+   ]
   }
  ],
  "failed": [],
@@ -61,6 +82,21 @@
    "sessions": 0,
    "device": "iPhone",
    "result": "built v2"
+  },
+  {
+   "at": "2026-12-12T01:48:00Z",
+   "sid": "6728486094214287075",
+   "kind": "new",
+   "game": "gmxjqv6jnnuxpf",
+   "base": "",
+   "request": "",
+   "rating": "",
+   "play_min": 0.0,
+   "app_min": 7.3,
+   "sessions": 1,
+   "device": "iPhone",
+   "result": "built v1"
   }
- ]
+ ],
+ "stars": 5
 }
