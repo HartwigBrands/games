@@ -17,3 +17,4 @@ Then Claude puts the URL in `/collect.js` and pushes. Nothing changes for player
 - Read: `GET <exec>?code=<team code>&limit=60[&source=play|feedback|builder|hub][&since=ISO]` returns `{ok, rows:[{id, source, created, fields}]}` newest first. Needs a Gary/Erik team code from `builder/team.json`. q8 is removed on builder app/approve/teamset rows.
 - `GET <exec>?ping=1` is a health check.
 - If you edit Code.gs later: Deploy > Manage deployments > edit > Version: New version (keeps the same URL).
+- `GET <exec>?code=<team code>&action=buildnow&name=Gary` fires the builder scheduled task (HB Admin "Build now"). Needs Script Properties `BUILD_FIRE_URL` and `BUILD_FIRE_TOKEN`, which Gary pastes in Apps Script > Project Settings > Script Properties. Limited to once per 2 minutes.

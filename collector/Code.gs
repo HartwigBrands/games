@@ -45,6 +45,7 @@ function doGet(e) {
   var p = (e && e.parameter) || {};
   if (p.ping) return out_({ ok: true, now: new Date().toISOString() });
   if (!teamOk_(String(p.code || ''))) return out_({ ok: false, error: 'team code needed' });
+  if (p.action === 'buildnow') return buildNow_(String(p.name || 'team').slice(0, 40));
   var limit = Math.min(Math.max(parseInt(p.limit, 10) || 60, 1), 500), since = p.since ? new Date(p.since) : null;
   var sh = sheet_(), last = sh.getLastRow(), rows = [];
   if (last > 1) {
@@ -59,4 +60,23 @@ function doGet(e) {
     }
   }
   return out_({ ok: true, rows: rows });
+}
+
+/* "Build now" relay for HB Admin: fires the builder scheduled task. Gary sets Script Properties
+   BUILD_FIRE_URL and BUILD_FIRE_TOKEN himself (Project Settings > Script Properties); never in code. */
+function buildNow_(name) {
+  var props = PropertiesService.getScriptProperties(), url = props.getProperty('BUILD_FIRE_URL'), token = props.getProperty('BUILD_FIRE_TOKEN');
+  if (!url || !token) return out_({ ok: false, error: 'build fire not set up' });
+  var cache = CacheService.getScriptCache();
+  if (cache.get('buildnow')) return out_({ ok: false, error: 'pressed in the last 2 minutes, try again soon' });
+  cache.put('buildnow', '1', 120);
+  try {
+    var r = UrlFetchApp.fetch(url, { method: 'post', contentType: 'application/json', muteHttpExceptions: true,
+      headers: { Authorization: 'Bearer ' + token, 'anthropic-version': '2026-10-21' },
+      payload: JSON.stringify({ text: 'Build now pressed in HB Admin by ' + name }) });
+    var c = r.getResponseCode();
+    if (c >= 200 && c < 300) return out_({ ok: true });
+    cache.remove('buildnow');
+    return out_({ ok: false, error: 'fire returned ' + c });
+  } catch (err) { cache.remove('buildnow'); return out_({ ok: false, error: String(err).slice(0, 120) }); }
 }
