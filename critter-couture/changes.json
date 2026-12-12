@@ -1,84 +1,93 @@
 {
-  "version": 9,
-  "log": [
-    {
-      "v": 9,
-      "title": "Studio intro",
-      "date": "2026-12-12",
-      "items": [
-        "Gary's idea: like the big studios, the game now opens with a short animated HB Games sting (a spark lands and lights up the HB logo), then the game's title card with a loading bar and a tip. The full intro plays once a day; after that it is a quick title card. Tap anywhere to skip."
-      ]
-    },
-    {
-      "v": 8,
-      "title": "Real sounds",
-      "date": "2026-12-12",
-      "items": [
-        "🎵 Real game sounds: clicks, coin chimes, a cheerful jingle and a proper boom, plus glowing sparkle effects. Free CC0 art and sound from Kenney.nl. (Gary asked to use the free packs to make the games better.)"
-      ]
-    },
-    {
-      "v": 7,
-      "title": "Sound and sparkle",
-      "date": "2026-12-12",
-      "items": [
-        "🔊 Sound and sparkle: buttons bounce and click, buying chimes with a burst of stars, and your counter pumps when it grows. Taps in the play area sparkle. Tap 🔊 at the top to mute. (Gary asked for game feel closer to the best idle games.)"
-      ]
-    },
-    {
-      "v": 6,
-      "title": "Quicker feedback",
-      "date": "2026-12-12",
-      "items": [
-        "💬 Send feedback is now just stars and one note. Tap 🎤 Say it to talk instead of typing. The game, version and play time fill in by themselves. (Gary's idea, from testing Critter Cup.)"
-      ]
-    },
-    {
-      "v": 5,
-      "title": "📱 Fewer full-screen pop-ups",
-      "date": "2026-12-12",
-      "items": [
-        "Full screen comes on once when you start, and no longer keeps bringing back Android's \"To exit full screen\" message after you swipe out. Tap the corner ⛶ button to go full screen again.",
-        "Installed from the home screen? It now opens full screen with no message at all. Thanks Gary for spotting it."
-      ]
-    },
-    {
-      "v": 4,
-      "title": "Boost meter",
-      "date": "2026-12-12",
-      "items": [
-        "⚡ New Boost bar under the play area: watch a short ad for 2x earnings for 5 minutes. Stack up to 1 hour. Always optional. (Gary's idea, from studying what makes idle games fun.)"
-      ]
-    },
-    {
-      "v": 3,
-      "title": "Easier or harder, your pick",
-      "date": "2026-12-12",
-      "items": [
-        "New Pose timing setting in the Studio tab: 😌 Easy gives a wider gold ring and a slower countdown, and 😤 Hard pays x1.5. Players asked to pick their own difficulty (thanks Nyx and Emery)."
-      ]
-    },
-    {
-      "v": 2,
-      "title": "Linked to all HB games",
-      "date": "2026-12-12",
-      "items": [
-        "New 🎮 button: see all the HB games in one place. NEW marks the ones you haven't tried.",
-        "HB Boost: play any other HB game for 3 minutes and you earn +5% more here (+10% after 10 minutes). Up to +50%.",
-        "✨ My Hero: make one cartoon hero and it shows up in every HB game. (Gary asked for this.)"
-      ]
-    },
-    {
-      "v": 1,
-      "title": "Critter Couture is here",
-      "date": "2026-12-12",
-      "items": [
-        "A new idle fashion show, built from what players asked for most in Game Builder (thanks bing bong Masters, Nyx and the Squatch Runway fans).",
-        "Animal models walk the runway in your outfit. Tap POSE when the ring hits gold for a Perfect.",
-        "Open Mystery Boxes to collect 100 outfit pieces. Match a theme from head to toe for a big style bonus.",
-        "End each season with a photo shoot: you keep your closet and models, gain trophies, and the photo goes in your Album.",
-        "6 hidden secrets with clues on the Season tab."
-      ]
-    }
-  ]
+ "version": 10,
+ "log": [
+  {
+   "v": "1.10.0",
+   "title": "Phone-style version numbers",
+   "date": "2026-12-12",
+   "quiet": true,
+   "items": [
+    "Gary's idea: version numbers now look like phone apps, like v1.10.0. The first number is a big overhaul, the middle one is new stuff, and the last one is a small fix. Your old v9 is now v1.9.0, so nothing went backward."
+   ]
+  },
+  {
+   "v": "1.9.0",
+   "title": "Studio intro",
+   "date": "2026-12-12",
+   "items": [
+    "Gary's idea: like the big studios, the game now opens with a short animated HB Games sting (a spark lands and lights up the HB logo), then the game's title card with a loading bar and a tip. The full intro plays once a day; after that it is a quick title card. Tap anywhere to skip."
+   ]
+  },
+  {
+   "v": "1.8.0",
+   "title": "Real sounds",
+   "date": "2026-12-12",
+   "items": [
+    "🎵 Real game sounds: clicks, coin chimes, a cheerful jingle and a proper boom, plus glowing sparkle effects. Free CC0 art and sound from Kenney.nl. (Gary asked to use the free packs to make the games better.)"
+   ]
+  },
+  {
+   "v": "1.7.0",
+   "title": "Sound and sparkle",
+   "date": "2026-12-12",
+   "items": [
+    "🔊 Sound and sparkle: buttons bounce and click, buying chimes with a burst of stars, and your counter pumps when it grows. Taps in the play area sparkle. Tap 🔊 at the top to mute. (Gary asked for game feel closer to the best idle games.)"
+   ]
+  },
+  {
+   "v": "1.6.0",
+   "title": "Quicker feedback",
+   "date": "2026-12-12",
+   "items": [
+    "💬 Send feedback is now just stars and one note. Tap 🎤 Say it to talk instead of typing. The game, version and play time fill in by themselves. (Gary's idea, from testing Critter Cup.)"
+   ]
+  },
+  {
+   "v": "1.5.0",
+   "title": "📱 Fewer full-screen pop-ups",
+   "date": "2026-12-12",
+   "items": [
+    "Full screen comes on once when you start, and no longer keeps bringing back Android's \"To exit full screen\" message after you swipe out. Tap the corner ⛶ button to go full screen again.",
+    "Installed from the home screen? It now opens full screen with no message at all. Thanks Gary for spotting it."
+   ]
+  },
+  {
+   "v": "1.4.0",
+   "title": "Boost meter",
+   "date": "2026-12-12",
+   "items": [
+    "⚡ New Boost bar under the play area: watch a short ad for 2x earnings for 5 minutes. Stack up to 1 hour. Always optional. (Gary's idea, from studying what makes idle games fun.)"
+   ]
+  },
+  {
+   "v": "1.3.0",
+   "title": "Easier or harder, your pick",
+   "date": "2026-12-12",
+   "items": [
+    "New Pose timing setting in the Studio tab: 😌 Easy gives a wider gold ring and a slower countdown, and 😤 Hard pays x1.5. Players asked to pick their own difficulty (thanks Nyx and Emery)."
+   ]
+  },
+  {
+   "v": "1.2.0",
+   "title": "Linked to all HB games",
+   "date": "2026-12-12",
+   "items": [
+    "New 🎮 button: see all the HB games in one place. NEW marks the ones you haven't tried.",
+    "HB Boost: play any other HB game for 3 minutes and you earn +5% more here (+10% after 10 minutes). Up to +50%.",
+    "✨ My Hero: make one cartoon hero and it shows up in every HB game. (Gary asked for this.)"
+   ]
+  },
+  {
+   "v": "1.1.0",
+   "title": "Critter Couture is here",
+   "date": "2026-12-12",
+   "items": [
+    "A new idle fashion show, built from what players asked for most in Game Builder (thanks bing bong Masters, Nyx and the Squatch Runway fans).",
+    "Animal models walk the runway in your outfit. Tap POSE when the ring hits gold for a Perfect.",
+    "Open Mystery Boxes to collect 100 outfit pieces. Match a theme from head to toe for a big style bonus.",
+    "End each season with a photo shoot: you keep your closet and models, gain trophies, and the photo goes in your Album.",
+    "6 hidden secrets with clues on the Season tab."
+   ]
+  }
+ ]
 }

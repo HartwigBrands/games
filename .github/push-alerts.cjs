@@ -72,15 +72,24 @@ function builderEvents(before, after) {
     m = f.match(/^([a-z0-9-]+)\/changes\.json$/);
     if (m) {
       const dir = m[1], o = at(before, f) || {}, n = at(after, f) || {};
-      if (!(n.version > (o.version || 0))) continue;
-      const entry = (n.log || []).find(e => e.v === n.version) || {};
+      if (!(vcmp(n.version, o.version || 0) > 0)) continue;
+      const entry = (n.log || []).find(e => vcmp(e.v, n.version) === 0) || {};
+      if (entry.quiet) continue; // e.g. a plumbing-only version bump
+
       const man = at(after, dir + '/manifest.webmanifest') || {};
       const name = man.short_name || man.name || dir;
       const topic = dir === 'admin' ? 'admin' : 'news:' + dir;
-      ev(topic, `✨ ${name} v${n.version} is ready!`, entry.title || 'Tap to see what\'s new.', '/' + dir + '/', 'v-' + dir, '/' + dir + '/icon-192.png');
+      ev(topic, `✨ ${name} v${vfmt(n.version)} is ready!`, entry.title || 'Tap to see what\'s new.', '/' + dir + '/', 'v-' + dir, '/' + dir + '/icon-192.png');
     }
   }
 }
+
+/* Versions are MAJOR.MINOR.PATCH ("1.24.0"); old whole numbers N count as 1.N.0. Same rule as /updates.js. */
+function vparse(x) { const s = String(x == null ? '' : x).trim().replace(/^v/i, '');
+  if (/^\d+$/.test(s)) return +s > 0 ? [1, +s, 0] : [0, 0, 0];
+  const m = s.split('.'); return [0, 1, 2].map(i => parseInt(m[i], 10) || 0); }
+function vcmp(a, b) { a = vparse(a); b = vparse(b); for (let i = 0; i < 3; i++) if (a[i] !== b[i]) return a[i] > b[i] ? 1 : -1; return 0; }
+function vfmt(x) { return vparse(x).join('.'); }
 
 function adminEvent(counts) {
   const k = counts || {}, parts = [];
