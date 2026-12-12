@@ -74,6 +74,7 @@ canvas#cv{display:block;width:100%;height:clamp(260px,44dvh,440px);touch-action:
 .pod div{padding:3px 0}
 #diffB button{border:1px solid var(--line);background:var(--panel2);color:var(--soft);border-radius:8px;padding:6px 7px;font:700 12px system-ui}#diffB button.on{border-color:var(--coin);color:var(--ink);background:#2a5070}
 </style>
+<link rel="stylesheet" href="/ui-kit.css">
 </head>
 <body>
 <div class="wrap">
@@ -273,6 +274,7 @@ setInterval(save,10000);document.addEventListener('visibilitychange',()=>{if(doc
 fit();hud();requestAnimationFrame(loop);
 </script>
 <a href="/feedback/?game=critter-cup" style="position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:40;font:600 13px system-ui,sans-serif;color:#fff;background:#20456a;border:1px solid #ffd25a;border-radius:20px;padding:10px 14px;text-decoration:none;box-shadow:0 2px 8px #0006">Send feedback</a>
-<script src="../updates.js" data-version="2" data-save="ccup-save-v1"></script><script src="../track.js"></script><script src="/install.js" data-name="Critter Cup"></script><script src="/fullscreen.js" data-orient="portrait"></script><script src="/hb.js"></script><script src="/adboost.js" data-key="critter-cup" data-mount=".stage" data-icon="🌟"></script>
+<script src="../updates.js" data-version="3" data-save="ccup-save-v1"></script><script src="../track.js"></script><script src="/install.js" data-name="Critter Cup"></script><script src="/fullscreen.js" data-orient="portrait"></script><script src="/hb.js"></script><script src="/adboost.js" data-key="critter-cup" data-mount=".stage" data-icon="🌟"></script>
+<script src="/fx.js" data-counter="#co" data-mount=".top" data-tap=".stage"></script>
 </body>
 </html>
