@@ -1,6 +1,16 @@
 {
- "version": 23,
+ "version": 24,
  "log": [
+  {
+   "v": "1.24.0",
+   "title": "Easier to follow",
+   "date": "2026-12-12",
+   "items": [
+    "Gary's note: a big bouncing arrow now shows what to do with your parts: match two of the same to upgrade, or move a better part onto the rocket.",
+    "Gary's note: bigger text and fewer words on phones, so there's less to read.",
+    "Gary's note: the boost bar is easier. Your first 3 flights have a slower line and a wider gold box, with a tip: tap when the white line is in the GOLD box."
+   ]
+  },
   {
    "v": "1.23.0",
    "title": "Phone-style version numbers",
