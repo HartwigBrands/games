@@ -67,6 +67,8 @@ textarea:focus,input:focus{border-color:var(--acc)}
 .tabs button span{font-size:12px;font-weight:600}.tabs button.on{color:var(--acc)}
 .gcard{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
 .gcard .top2{display:flex;gap:12px;align-items:center}.gcard canvas{width:52px;height:52px;border-radius:10px;image-rendering:pixelated;flex:none}
+.gcard .gic{position:relative;width:56px;height:56px;flex:none;border:0;background:none;padding:0;cursor:pointer}.gcard .gic svg{width:56px;height:56px;display:block;filter:drop-shadow(0 3px 4px rgba(0,0,0,.4))}.gcard .gic em{position:absolute;right:-6px;bottom:-6px;font-style:normal;font-size:12px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:1px 3px}
+.icp{text-align:center}.icp .big svg{width:120px;height:120px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.5))}.icp h4{margin:12px 0 6px;font-size:14px;color:var(--dim);text-align:left}.icrow{display:flex;flex-wrap:wrap;gap:6px}.icrow button{border:2px solid transparent;background:#2a1a14;border-radius:12px;padding:3px;min-width:44px;min-height:44px;font-size:24px;line-height:1;cursor:pointer}.icrow button.on{border-color:var(--acc)}.icrow button svg{width:38px;height:38px;display:block}.icrow .sw{width:38px;height:38px;border-radius:50%;display:block}
 .gcard b{display:block;font-size:17px}.gcard span{color:var(--dim);font-size:13px}
 .gcard .acts{display:flex;gap:8px;margin-top:10px}.gcard .acts .btn{flex:1;padding:11px}
 #home .body{flex:1;overflow-y:auto;padding:18px 16px}
@@ -303,6 +305,7 @@ textarea:focus,input:focus{border-color:var(--acc)}
   <button class="btn ghost" id="verClose" style="width:100%">Close</button>
 </div></div>
 
+<script src="gicon.js?v=25"></script>
 <script>
 'use strict';
 /* Game Spark Builder, free version.
@@ -314,7 +317,7 @@ textarea:focus,input:focus{border-color:var(--acc)}
    - Each request carries how long the player spent in the app since the last request. */
 var FORM='263445001970048';
 var F={rid:'q2_textbox0',folder:'q19_playerFolder',nick:'q3_textbox1',kind:'q4_textbox2',game:'q5_textbox3',base:'q6_textbox4',about:'q7_textarea5',extra:'q8_textarea6',request:'q9_textarea7',hero:'q10_textbox8',action:'q11_textbox9',rating:'q12_textbox10',play:'q13_textbox11',app:'q14_textbox12',sessions:'q15_textbox13',device:'q16_textbox14',ver:'q17_textbox15'};
-var APP_VER='23', DAILY=10;
+var APP_VER='25', DAILY=10;
 var $=function(id){return document.getElementById(id)};
 var store={get:function(k){try{return JSON.parse(localStorage.getItem('gb-'+k))}catch(e){return null}},set:function(k,v){try{localStorage.setItem('gb-'+k,JSON.stringify(v))}catch(e){}},del:function(k){try{localStorage.removeItem('gb-'+k)}catch(e){}}};
 var ua=navigator.userAgent, DEVICE=/Android/i.test(ua)?'Android':/iPhone|iPod/i.test(ua)?'iPhone':(/iPad/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1))?'iPad':/Mobi/i.test(ua)?'Other phone':'Computer';
@@ -551,8 +554,8 @@ function renderHome(){
   all.forEach(function(g){
     var vs=g.versions||[],n=vs.length?vs[vs.length-1].n:0,wait=pending().some(function(p){return p.game===g.id}),isNew=n>(seen[g.id]||0);if(isNew)fresh++;
     var c=document.createElement('div');c.className='gcard';
-    c.innerHTML='<div class="top2"><canvas width="8" height="8"></canvas><div style="flex:1;min-width:0"><b></b><span></span></div></div><div class="acts"><button class="btn pl">▶ Play</button>'+(vs.length>1?'<button class="btn ghost vv">Versions ('+vs.length+')</button>':'')+(vs.length?'<button class="btn ghost shn" style="flex:0 0 auto">✨ Shinier</button>':'')+'</div>'+(g._owner?'':'<div class="acts"><button class="btn ghost fr">🤝 Build with a friend</button><button class="btn ghost sh" style="flex:0 0 auto">🌟 Hub</button></div>');
-    pixelIcon(c.querySelector('canvas'),g.id);c.querySelector('b').textContent=g.title||'My game';if(isNew){var nt=document.createElement('em');nt.className='newtag';nt.textContent='NEW';c.querySelector('b').appendChild(nt)}
+    c.innerHTML='<div class="top2"><button class="gic" aria-label="Change game icon"></button><div style="flex:1;min-width:0"><b></b><span></span></div></div><div class="acts"><button class="btn pl">▶ Play</button>'+(vs.length>1?'<button class="btn ghost vv">Versions ('+vs.length+')</button>':'')+(vs.length?'<button class="btn ghost shn" style="flex:0 0 auto">✨ Shinier</button>':'')+'</div>'+(g._owner?'':'<div class="acts"><button class="btn ghost fr">🤝 Build with a friend</button><button class="btn ghost sh" style="flex:0 0 auto">🌟 Hub</button></div>');
+    var gi=c.querySelector('.gic');gi.innerHTML=GICON.svg(iconOf(g),56)+(g._owner?'':'<em>🎨</em>');if(g._owner)gi.disabled=true;else gi.onclick=function(){openIcon(g)};c.querySelector('b').textContent=g.title||'My game';if(isNew){var nt=document.createElement('em');nt.className='newtag';nt.textContent='NEW';c.querySelector('b').appendChild(nt)}
     c.querySelector('span').textContent=(g._owner?'🤝 '+g._by+'\'s game · ':'')+'Version '+n+(wait?' · 🛠 building':'');if(g._owner)c.querySelector('span').className='shtag';
     var hs=hubStatus(g);if(hs){var h2=document.createElement('div');h2.className='hubst';h2.textContent=hs;c.querySelector('.top2 div').appendChild(h2)}
     var shb=c.querySelector('.sh');if(shb)shb.onclick=function(){openShare(g,'hub')};var frb=c.querySelector('.fr');if(frb)frb.onclick=function(){openShare(g,'friend')};
@@ -572,6 +575,24 @@ function renderHomeLater(){setTimeout(function(){if(S.me&&S.data)renderHome()},5
 function redDotCount(){if(!S.data)return;var all=S.data.games.concat(sharedGames()),s=seenV(all),n=0;all.forEach(function(g){if(lastN(g)>(s[g.id]||0))n++});redDot(n)}
 function redDot(n){var b=document.querySelector('.tabs button[data-t="games"]');if(!b)return;var r=b.querySelector('.rdot');if(!n){if(r)r.remove();return}if(!r){r=document.createElement('i');r.className='rdot';b.appendChild(r)}r.textContent=n>9?'9+':n}
 function lastN(g){var vs=g.versions||[];return vs.length?vs[vs.length-1].n:0}
+/* game icons (app v25, Gary): pick shape + colors + emblem + pattern; saved on this device and sent to the builder (kind icon) so it follows the game */
+function icKey(){return 'gicon-'+(S.me?S.me.folder:'')}
+function iconOf(g){var m=store.get(icKey())||{};return GICON.ok(m[g.id])?m[g.id]:GICON.get(g)}
+function openIcon(g){var sp=Object.assign({},iconOf(g));
+  function row(name,items,cur,fn,key){return '<h4>'+name+'</h4><div class="icrow" data-k="'+key+'">'+items.map(function(it,i){return '<button data-i="'+i+'" class="'+(i===cur?'on':'')+'">'+fn(it,i)+'</button>'}).join('')+'</div>'}
+  function draw(){var ei=GICON.EM.indexOf(sp.e);
+    $('shBody').innerHTML='<div class="icp"><div class="big">'+GICON.svg(sp,120)+'</div>'+
+      row('Shape',GICON.SH,+sp.s,function(x,i){return GICON.svg({s:i,c:sp.c,e:'',p:0},38)},'s')+
+      row('Colors',GICON.CO,+sp.c,function(c){return '<i class="sw" style="background:linear-gradient(135deg,'+c[0]+','+c[1]+')"></i>'},'c')+
+      row('Picture',GICON.EM,ei,function(e){return e},'e')+
+      row('Pattern',GICON.PA,+sp.p,function(x,i){return GICON.svg({s:0,c:sp.c,e:'',p:i},38)},'p')+
+      '<div class="row" style="margin-top:14px;gap:8px"><button class="btn ghost" id="icMix" style="flex:1">🎲 Mix it up</button><button class="btn" id="icSave" style="flex:1">✅ Use this icon</button></div></div>';
+    [].forEach.call($('shBody').querySelectorAll('.icrow button'),function(b){b.onclick=function(){var k=b.parentNode.getAttribute('data-k'),i=+b.getAttribute('data-i');sp[k]=k==='e'?GICON.EM[i]:i;draw()}});
+    $('icMix').onclick=function(){var r=function(n){return Math.floor(Math.random()*n)};sp={s:r(GICON.SH.length),c:r(GICON.CO.length),e:GICON.EM[r(GICON.EM.length)],p:r(GICON.PA.length)};draw()};
+    $('icSave').onclick=function(){var m=store.get(icKey())||{};m[g.id]=sp;store.set(icKey(),m);g.icon=sp;
+      send('icon',{game:g.id,about:'icon',extra:JSON.stringify(sp),request:'🎨 New icon for '+(g.title||'my game')});
+      $('shareSheet').classList.remove('on');renderHome();toast('🎨 New icon saved!')}}
+  sheet('🎨 Make your game icon','');draw()}
 function pixelIcon(cv,seed){var x=cv.getContext('2d'),h=0;for(var i=0;i<seed.length;i++)h=(h*31+seed.charCodeAt(i))|0;
   var cols=['#7dff9b','#ffd166','#ff6b81','#6bc5ff','#c38bff'],c=cols[Math.abs(h)%5];x.fillStyle='#16162a';x.fillRect(0,0,8,8);x.fillStyle=c;
   for(var y=0;y<8;y++)for(var k=0;k<4;k++){h=(h*1103515245+12345)|0;if((h>>>16)&1){x.fillRect(k,y,1,1);x.fillRect(7-k,y,1,1)}}}
@@ -789,7 +810,7 @@ $('helpPlay').onclick=function(){tut('play')};
 </script>
 <script src="/collect.js"></script>
 <script src="/alerts.js"></script>
-<script src="/updates.js" data-version="24"></script>
+<script src="/updates.js" data-version="25"></script>
 <script src="/hb.js" data-button="off"></script><script>HB.tiles(document.getElementById('hbTiles'))</script>
 <script src="/install.js" data-name="Game Spark Builder"></script>
 </body></html>
