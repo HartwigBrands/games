@@ -70,4 +70,23 @@
   document.addEventListener('visibilitychange',function(){if(document.hidden){if(sessVis){sess+=Date.now()-sessVis;sessVis=0}}else{sessVis=Date.now();beat()}});
   document.addEventListener('visibilitychange',function(){if(document.hidden)send();else{lastVis=Date.now();start=Date.now()}});
   window.addEventListener('pagehide',function(){if(!document.hidden)send()});
+  /* Quick vote (player data insights): after 5 minutes of real play, ask once a day per game
+     "Play again tomorrow? 👍 👎". One tap, no typing. Goes to the sheet as a feedback row named "Quick vote". */
+  (function(){
+    if(game==='hub'||game==='admin'||game==='builder'||game==='feedback')return;
+    var day=new Date().toISOString().slice(0,10),K='hb-vote:'+game;
+    try{if(localStorage.getItem(K)===day)return}catch(e){return}
+    var played=0,t0=document.hidden?0:Date.now();
+    document.addEventListener('visibilitychange',function(){if(document.hidden){if(t0){played+=Date.now()-t0;t0=0}}else t0=Date.now()});
+    var iv=setInterval(function(){var m=played+(t0?Date.now()-t0:0);if(m<300000)return;clearInterval(iv);show()},15000);
+    function show(){
+      var b=document.createElement('div');
+      b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(64px + env(safe-area-inset-bottom));z-index:60;background:#111d;color:#fff;border:1px solid #fff4;border-radius:22px;padding:6px 8px 6px 14px;font:700 14px system-ui,sans-serif;display:flex;gap:6px;align-items:center;box-shadow:0 4px 14px #0008';
+      b.innerHTML='Play again tomorrow? <button data-v="yes">👍</button><button data-v="no">👎</button><button data-v="x" aria-label="Close">✕</button>';
+      [].forEach.call(b.querySelectorAll('button'),function(x){x.style.cssText='border:0;background:#fff2;color:#fff;border-radius:16px;padding:6px 10px;font:16px system-ui';x.onclick=function(){
+        var v=x.getAttribute('data-v');try{localStorage.setItem(K,day)}catch(e){}
+        if(v!=='x'&&window.HBcollect)HBcollect.send('feedback',{'q2_name[first]':'Quick vote','q2_name[last]':'',q3_game:document.title,q4_rating:'',q5_fun:v==='yes'?'Quick vote: yes, would play again tomorrow':'',q6_slow:v==='no'?'Quick vote: no, would not play again tomorrow':'',q7_bugs:'',q8_best:(stats().best||''),q9_device:device});
+        b.innerHTML=v==='x'?'':'Thanks! 🙌';setTimeout(function(){b.remove()},v==='x'?0:1200)}});
+      document.body.appendChild(b);setTimeout(function(){if(b.parentNode)b.remove()},20000)}
+  })();
 })();
