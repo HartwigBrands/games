@@ -60,6 +60,7 @@ textarea:focus,input:focus{border-color:var(--acc)}
 .th{display:flex;align-items:baseline;justify-content:space-between;gap:8px}.slots{font-family:var(--mono);font-size:12px;color:var(--acc2)}
 .tabs{display:flex;border-top:1px solid var(--line);background:#140d0b}
 .tabs button{flex:1;background:none;border:0;color:var(--dim);padding:8px 0 10px;font-size:20px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.tabs button{position:relative}.rdot{position:absolute;top:2px;left:calc(50% + 6px);background:#e5484d;color:#fff;font:700 11px/16px system-ui,sans-serif;min-width:16px;height:16px;padding:0 4px;border-radius:9px;box-sizing:border-box}.newtag{font-style:normal;display:inline-block;background:#e5484d;color:#fff;font:700 11px/1 system-ui,sans-serif;padding:3px 6px;border-radius:8px;margin-left:6px;vertical-align:middle}
 .tabs button span{font-size:12px;font-weight:600}.tabs button.on{color:var(--acc)}
 .gcard{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
 .gcard .top2{display:flex;gap:12px;align-items:center}.gcard canvas{width:52px;height:52px;border-radius:10px;image-rendering:pixelated;flex:none}
@@ -168,6 +169,7 @@ textarea:focus,input:focus{border-color:var(--acc)}
   <div class="body">
     <div class="tab on" id="tab-games">
       <div class="th"><h2>My Games</h2><span id="slots" class="slots"></span></div>
+      <div id="alertSlot"></div>
       <div id="pendList"></div>
       <div id="glist"></div>
       <div id="emptyNew"></div>
@@ -200,6 +202,7 @@ textarea:focus,input:focus{border-color:var(--acc)}
   <div id="bphase">Sent to the builder!</div>
   <div id="bstat"></div>
   <div id="bnotes"></div>
+  <div id="alertSlot2" style="max-width:360px;margin:0 auto"></div>
   <div id="bhint">You can close the app.</div>
   <div style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><button class="btn" id="bplayBtn">Play while you wait</button><button class="btn ghost" id="bbackBtn">My games</button></div>
 </section>
@@ -255,7 +258,7 @@ textarea:focus,input:focus{border-color:var(--acc)}
    - Each request carries how long the player spent in the app since the last request. */
 var FORM='263445001970048';
 var F={rid:'q2_textbox0',folder:'q19_playerFolder',nick:'q3_textbox1',kind:'q4_textbox2',game:'q5_textbox3',base:'q6_textbox4',about:'q7_textarea5',extra:'q8_textarea6',request:'q9_textarea7',hero:'q10_textbox8',action:'q11_textbox9',rating:'q12_textbox10',play:'q13_textbox11',app:'q14_textbox12',sessions:'q15_textbox13',device:'q16_textbox14',ver:'q17_textbox15'};
-var APP_VER='12', DAILY=10;
+var APP_VER='13', DAILY=10;
 var $=function(id){return document.getElementById(id)};
 var store={get:function(k){try{return JSON.parse(localStorage.getItem('gb-'+k))}catch(e){return null}},set:function(k,v){try{localStorage.setItem('gb-'+k,JSON.stringify(v))}catch(e){}},del:function(k){try{localStorage.removeItem('gb-'+k)}catch(e){}}};
 var ua=navigator.userAgent, DEVICE=/Android/i.test(ua)?'Android':/iPhone|iPod/i.test(ua)?'iPhone':(/iPad/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1))?'iPad':/Mobi/i.test(ua)?'Other phone':'Computer';
@@ -451,7 +454,7 @@ function newGameChat(first){
 function queued(what,detail){
   show('build');$('bphase').textContent='Building! 🛠';
   $('bstat').textContent=what;
-  $('bnotes').textContent='Ready in a few minutes. 🎉 when it\'s done!';
+  $('bnotes').textContent='Ready in a few minutes. 🎉 when it\'s done!';alertsOn('alertSlot2','🔔 Ding me when it\'s ready');
   var pb=$('bplayBtn');if(S.ver){pb.textContent='▶ Play while you wait';pb.onclick=function(){playVersion(S.ver)}}else{pb.textContent='▶ Play other games';pb.onclick=function(){location.href='/'}}
   var f=0;(function anim(){if(!$('build').classList.contains('on'))return;f=(f+.004)%1;drawGrid(f);setTimeout(anim,80)})();
 }
@@ -469,7 +472,8 @@ function tab(t){document.querySelectorAll('.tabs button').forEach(function(b){b.
   document.querySelectorAll('#home .tab').forEach(function(e){e.classList.toggle('on',e.id==='tab-'+t)})}
 document.querySelectorAll('.tabs button').forEach(function(b){b.onclick=function(){tab(b.getAttribute('data-t'))}});
 function slotsUsed(){var d=S.data||{games:[]},ids={};d.games.forEach(function(g){ids[g.id]=1});pending().forEach(function(p){if(p.kind==='new')ids[p.game||p.rid]=1});return Object.keys(ids).length}
-function loadHome(){show('home');$('hi').textContent=S.me.nickname;pixelIcon($('pav'),S.me.folder);renderHome();load().then(renderHome).catch(function(){})}
+function alertsOn(el,label){if(window.HBalerts&&S.me)HBalerts.mount($(el),{topics:['f:'+S.me.folder,'news:builder'],label:label,cls:'btn ghost',hideOn:true})}
+function loadHome(){show('home');alertsOn('alertSlot','🔔 Ding me when games are ready');$('hi').textContent=S.me.nickname;pixelIcon($('pav'),S.me.folder);renderHome();load().then(renderHome).catch(function(){})}
 function renderHome(){
   var d=S.data||{games:[]},gl=$('glist'),pl=$('pendList');gl.innerHTML='';pl.innerHTML='';$('emptyNew').innerHTML='';
   pending().forEach(function(p){var e=document.createElement('div');e.className='pend';e.textContent='⏳ In the build shop: '+(p.label||'your request');pl.appendChild(e)});
@@ -477,21 +481,29 @@ function renderHome(){
   $('slots').textContent=used+' of '+maxG()+' game slots used';
   if(!d.games.length){var p=document.createElement('p');p.className='sub';p.textContent=pending().length?'Your first game is being built. It shows up here when it\'s ready.':'No games yet. Let\'s make your first one!';gl.appendChild(p);
     if(!pending().length){var nb=document.createElement('button');nb.className='btn newg';nb.textContent='✨ Build my first game';nb.onclick=function(){newGameChat(false)};$('emptyNew').appendChild(nb)}}
-  d.games.slice().sort(function(a,b){return(b.updated||'')>(a.updated||'')?1:-1}).concat(sharedGames()).forEach(function(g){
-    var vs=g.versions||[],n=vs.length?vs[vs.length-1].n:0,wait=pending().some(function(p){return p.game===g.id});
+  var all=d.games.slice().sort(function(a,b){return(b.updated||'')>(a.updated||'')?1:-1}).concat(sharedGames()),seen=seenV(all),fresh=0;
+  all.forEach(function(g){
+    var vs=g.versions||[],n=vs.length?vs[vs.length-1].n:0,wait=pending().some(function(p){return p.game===g.id}),isNew=n>(seen[g.id]||0);if(isNew)fresh++;
     var c=document.createElement('div');c.className='gcard';
     c.innerHTML='<div class="top2"><canvas width="8" height="8"></canvas><div style="flex:1;min-width:0"><b></b><span></span></div></div><div class="acts"><button class="btn pl">▶ Play</button>'+(vs.length>1?'<button class="btn ghost vv">Versions ('+vs.length+')</button>':'')+'</div>'+(g._owner?'':'<div class="acts"><button class="btn ghost fr">🤝 Build with a friend</button><button class="btn ghost sh" style="flex:0 0 auto">🌟 Hub</button></div>');
-    pixelIcon(c.querySelector('canvas'),g.id);c.querySelector('b').textContent=g.title||'My game';
+    pixelIcon(c.querySelector('canvas'),g.id);c.querySelector('b').textContent=g.title||'My game';if(isNew){var nt=document.createElement('em');nt.className='newtag';nt.textContent='NEW';c.querySelector('b').appendChild(nt)}
     c.querySelector('span').textContent=(g._owner?'🤝 '+g._by+'\'s game · ':'')+'Version '+n+(wait?' · 🛠 building':'');if(g._owner)c.querySelector('span').className='shtag';
     var hs=hubStatus(g);if(hs){var h2=document.createElement('div');h2.className='hubst';h2.textContent=hs;c.querySelector('.top2 div').appendChild(h2)}
     var shb=c.querySelector('.sh');if(shb)shb.onclick=function(){openShare(g,'hub')};var frb=c.querySelector('.fr');if(frb)frb.onclick=function(){openShare(g,'friend')};
-    c.querySelector('.pl').onclick=function(){S.game=g;if(vs.length)playVersion(vs[vs.length-1])};
-    var vv=c.querySelector('.vv');if(vv)vv.onclick=function(){S.game=g;S.ver=vs[vs.length-1];showVersions()};
+    c.querySelector('.pl').onclick=function(){S.game=g;markSeen(g);if(vs.length)playVersion(vs[vs.length-1])};
+    var vv=c.querySelector('.vv');if(vv)vv.onclick=function(){S.game=g;markSeen(g);S.ver=vs[vs.length-1];showVersions()};
     gl.appendChild(c)});
+  redDot(fresh);
   $('newInfo').textContent=full?'All slots full. Make a game better! 🛠':(maxG()-used)+' of '+maxG()+' slots free';
   $('newBtn').disabled=full;
   renderStars();renderBadges();var left=DAILY-todayCount();$('quota').textContent=left+' request'+(left===1?'':'s')+' left today';
 }
+/* red counters: versions the player hasn't opened yet (first visit counts everything as seen) */
+function seenV(all){var k='seenv-'+S.me.folder,s=store.get(k);if(!s){s={};all.forEach(function(g){s[g.id]=lastN(g)});store.set(k,s)}return s}
+function markSeen(g){var k='seenv-'+S.me.folder,s=store.get(k)||{};s[g.id]=lastN(g);store.set(k,s);renderHomeLater()}
+function renderHomeLater(){setTimeout(function(){if(S.me&&S.data)renderHome()},50)}
+function redDotCount(){if(!S.data)return;var all=S.data.games.concat(sharedGames()),s=seenV(all),n=0;all.forEach(function(g){if(lastN(g)>(s[g.id]||0))n++});redDot(n)}
+function redDot(n){var b=document.querySelector('.tabs button[data-t="games"]');if(!b)return;var r=b.querySelector('.rdot');if(!n){if(r)r.remove();return}if(!r){r=document.createElement('i');r.className='rdot';b.appendChild(r)}r.textContent=n>9?'9+':n}
 function lastN(g){var vs=g.versions||[];return vs.length?vs[vs.length-1].n:0}
 function pixelIcon(cv,seed){var x=cv.getContext('2d'),h=0;for(var i=0;i<seed.length;i++)h=(h*31+seed.charCodeAt(i))|0;
   var cols=['#7dff9b','#ffd166','#ff6b81','#6bc5ff','#c38bff'],c=cols[Math.abs(h)%5];x.fillStyle='#16162a';x.fillRect(0,0,8,8);x.fillStyle=c;
@@ -504,6 +516,7 @@ var CSP='<meta http-equiv="Content-Security-Policy" content="default-src \'none\
 var CATCH='<script>window.addEventListener("error",function(e){try{parent.postMessage({gbError:String(e.message||"error")+(e.lineno?" (line "+e.lineno+")":"")},"*")}catch(_){}});<\/script>';
 function wrap(html){var inj=CSP+CATCH;if(/<head[^>]*>/i.test(html))return html.replace(/<head[^>]*>/i,function(m){return m+inj});return inj+html}
 function playVersion(v,fresh){
+  if(S.me&&S.game&&v.n===lastN(S.game)){var sk='seenv-'+S.me.folder,sv=store.get(sk)||{};sv[S.game.id]=v.n;store.set(sk,sv);redDotCount()}
   S.ver=v;S.crashMsg=null;$('crash').style.display='none';show('play');$('notesBox').classList.remove('on');showNotesCount();
   $('ptitle').textContent=S.game.title||'My game';$('verBtn').textContent='v'+v.n;var left=DAILY-todayCount();$('pleft').textContent=left+' left';
   $('game').srcdoc='<body style="background:#000"></body>';
@@ -660,6 +673,7 @@ $('helpPlay').onclick=function(){tut('play')};
   setTimeout(beat,5000);setInterval(beat,60000)})();
 </script>
 <script src="/collect.js"></script>
-<script src="/updates.js" data-version="12"></script>
+<script src="/alerts.js"></script>
+<script src="/updates.js" data-version="13"></script>
 <script src="/install.js" data-name="Game Builder"></script>
 </body></html>
