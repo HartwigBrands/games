@@ -1,6 +1,14 @@
 {
-  "version": 2,
+  "version": 3,
   "log": [
+    {
+      "v": 3,
+      "title": "Meet our Lead Designer",
+      "date": "2026-12-12",
+      "items": [
+        "Addy is Island Siege's Lead Designer! Her name is on the title screen now. Send her your ideas with the 💡 button."
+      ]
+    },
     {
       "v": 2,
       "title": "Tougher bots, fair respawns",

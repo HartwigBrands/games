@@ -1,6 +1,17 @@
 {
   "note": "Player ideas that Gary or Erik approved. Nicknames only. status: shipped | building | approved",
   "ideas": [
-    { "by": "Gary", "idea": "A team base-battle game on floating islands that you can play with friends.", "status": "shipped", "v": 1 }
+    {
+      "by": "Addy",
+      "idea": "Lead Designer of Island Siege. Her ideas (and her friends') shape every update.",
+      "status": "shipped",
+      "v": 3
+    },
+    {
+      "by": "Gary",
+      "idea": "A team base-battle game on floating islands that you can play with friends.",
+      "status": "shipped",
+      "v": 1
+    }
   ]
 }
