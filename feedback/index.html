@@ -1,47 +1,60 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Send feedback · HB Games</title><meta name="theme-color" content="#0d1b2a">
+<title>Make it better · HB Games</title><meta name="theme-color" content="#0d1b2a">
 <link rel="icon" href="/icon-192.png"><link rel="apple-touch-icon" href="/icon-180.png">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#0d1b2a;color:#e8eef5;font:16px/1.4 system-ui,-apple-system,sans-serif;padding:16px 16px calc(24px + env(safe-area-inset-bottom))}
-main{max-width:520px;margin:0 auto}h1{font-size:22px;margin:4px 0 2px}.sub{color:#9fb3c8;margin:0 0 14px;font-size:14px}
-label{display:block;font-weight:600;margin:14px 0 6px}input,select,textarea{width:100%;font:inherit;color:#e8eef5;background:#13283d;border:1px solid #2b4a66;border-radius:10px;padding:11px 12px}
-textarea{min-height:76px;resize:vertical}.stars{display:flex;gap:6px}.stars button{flex:1;font-size:28px;background:#13283d;border:1px solid #2b4a66;border-radius:10px;color:#4b6580;padding:6px 0}
-.stars button.on{color:#ffd166;border-color:#ffd166}.go{margin-top:20px;width:100%;font:700 17px system-ui;background:#3fd0c9;color:#062a28;border:0;border-radius:12px;padding:14px}
+main{max-width:520px;margin:0 auto}h1{font-size:23px;margin:10px 0 14px}
+input,select,textarea{width:100%;font:inherit;color:#e8eef5;background:#13283d;border:1px solid #2b4a66;border-radius:12px;padding:12px}
+textarea{min-height:120px;resize:vertical}.row{display:flex;gap:8px;align-items:flex-start;margin-top:14px}.row textarea{flex:1}
+.stars{display:flex;gap:6px}.stars button{flex:1;font-size:32px;background:#13283d;border:1px solid #2b4a66;border-radius:12px;color:#4b6580;padding:6px 0}
+.stars button.on{color:#ffd166;border-color:#ffd166}.go{margin-top:16px;width:100%;font:700 18px system-ui;background:#3fd0c9;color:#062a28;border:0;border-radius:12px;padding:15px}
 .done{text-align:center;padding:40px 0}.done a{color:#3fd0c9}.err{color:#ff8a8a;font-size:14px;margin-top:8px}a.back{color:#9fb3c8;font-size:14px}
+#pick{margin-bottom:12px}details{margin-top:14px;color:#9fb3c8;font-size:14px}summary{cursor:pointer}details input{margin-top:8px}
+.auto{color:#6f8aa5;font-size:12px;margin-top:10px}
 </style></head><body><main>
 <a class="back" id="back" href="/">← Back</a>
 <form id="f">
-<h1>Send feedback</h1><p class="sub">Quick notes help us make the games better. Thanks for playing!</p>
-<label for="game">Which game</label>
-<select id="game"><option value="Scrap Rocket">Scrap Rocket</option><option value="Night Market Tycoon">Night Market Tycoon</option><option value="Lighthouse Keeper">Lighthouse Keeper</option><option value="Deep Root">Deep Root</option><option value="Critter Couture">Critter Couture</option><option value="Midnight Snack Raid">Midnight Snack Raid</option><option value="Hollow Keepers">Hollow Keepers</option><option value="Critter Cup">Critter Cup</option><option value="Island Siege">Island Siege</option><option value="Game Builder">Game Spark Builder</option><option value="HB Games hub">The games hub</option><option value="Other">Something else</option></select>
-<label>Overall fun</label><div class="stars" id="stars"></div>
-<label for="fun">What felt fun?</label><textarea id="fun"></textarea>
-<label for="slow">What felt slow, confusing or boring?</label><textarea id="slow"></textarea>
-<label for="bugs">Bugs or anything broken</label><textarea id="bugs"></textarea>
-<label for="best">Best score or distance (optional)</label><input id="best" autocomplete="off">
-<label for="name">Your name or nickname (optional)</label><input id="name" autocomplete="nickname">
+<h1 id="ttl">Make it better</h1>
+<select id="game" aria-label="Which game" hidden><option value="Scrap Rocket">Scrap Rocket</option><option value="Night Market Tycoon">Night Market Tycoon</option><option value="Lighthouse Keeper">Lighthouse Keeper</option><option value="Deep Root">Deep Root</option><option value="Critter Couture">Critter Couture</option><option value="Midnight Snack Raid">Midnight Snack Raid</option><option value="Hollow Keepers">Hollow Keepers</option><option value="Critter Cup">Critter Cup</option><option value="Pup Haven">Pup Haven</option><option value="Island Siege">Island Siege</option><option value="Game Builder">Game Spark Builder</option><option value="HB Games hub">The games hub</option><option value="Other">Something else</option></select>
+<div class="stars" id="stars" aria-label="How fun is it?"></div>
+<div class="row"><textarea id="note" maxlength="2000" placeholder="What would make it better? Fun parts, boring parts, bugs, ideas… anything."></textarea></div>
 <button class="go" type="submit">Send</button><div class="err" id="err"></div>
+<details><summary>Add your name or best score (optional)</summary>
+<input id="name" autocomplete="nickname" placeholder="Name or nickname"><input id="best" autocomplete="off" placeholder="Best score or distance"></details>
+<p class="auto" id="auto"></p>
 </form>
-<div class="done" id="done" hidden><h1>Thanks! 🙌</h1><p class="sub">Got it. We read every note.</p><p><a id="back2" href="/">Back to the game</a></p></div>
+<div class="done" id="done" hidden><h1>Thanks! 🙌</h1><p>Got it. We read every note.</p><p><a id="back2" href="/">Back to the game</a></p></div>
 </main>
 <script src="/collect.js"></script>
+<script src="/builder/mic.js?v=7"></script>
 <script>
+/* One-tap feedback (2026-12-12, Gary): stars + one note with a mic. Game, version, device and play time fill in by themselves.
+   Same collector fields as before: q2 name, q3 game, q4 rating, q6 note ("make it better"), q8 best, q9 device, plus q10 version, q11 minutes played. */
 (function(){
 var $=function(i){return document.getElementById(i)},q=new URLSearchParams(location.search);
 var GAMES={'scrap-rocket':'Scrap Rocket','night-market':'Night Market Tycoon','lighthouse':'Lighthouse Keeper','deep-root':'Deep Root','critter-couture':'Critter Couture','snack-raid':'Midnight Snack Raid','hollow-keepers':'Hollow Keepers','critter-cup':'Critter Cup','pup-haven':'Pup Haven','island-siege':'Island Siege','builder':'Game Builder','hub':'HB Games hub'};
-var slug=q.get('game')||'';if(GAMES[slug])$('game').value=GAMES[slug];
+var slug=q.get('game')||'';
+if(GAMES[slug]&&slug!=='hub'){$('game').value=GAMES[slug];$('ttl').textContent='Make '+(slug==='builder'?'Game Spark':GAMES[slug])+' better'}
+else{$('game').hidden=false;if(slug==='hub')$('game').value='HB Games hub';$('ttl').textContent='Make HB Games better'}
 var home=GAMES[slug]&&slug!=='hub'?'/'+slug+'/':'/';$('back').href=$('back2').href=home;
 var ua=navigator.userAgent,device=/Android/i.test(ua)?'Android phone':/iPhone|iPod/i.test(ua)?'iPhone':(/iPad/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1))?'iPad':/Mobi/i.test(ua)?'Other phone':'Computer';
-try{$('name').value=localStorage.getItem('fb-name')||''}catch(e){}
+var ctx={};try{ctx=JSON.parse(localStorage.getItem('fb-ctx:'+slug)||'{}')||{}}catch(e){}
+if(ctx.at&&Date.now()-ctx.at>6*3600e3)ctx.mins='';
+try{$('name').value=localStorage.getItem('fb-name')||ctx.name||''}catch(e){}
+if(ctx.best)$('best').placeholder='Best: '+ctx.best+' (filled in for you)';
+function autoLine(){var a=[device];if(ctx.ver)a.push('version '+ctx.ver);if(ctx.mins)a.push(Math.round(ctx.mins)+' min played');$('auto').textContent='Sent with: '+a.join(' · ')}
+autoLine();
+if(!ctx.ver&&GAMES[slug]&&slug!=='hub'&&slug!=='builder')fetch('/'+slug+'/changes.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(j&&j.version){ctx.ver=j.version;autoLine()}}).catch(function(){});
+if(window.addMic){var m=addMic($('note'),{label:true});$('note').parentNode.appendChild(m)}
 var rating=0,st=$('stars');for(var i=1;i<=5;i++){var b=document.createElement('button');b.type='button';b.textContent='★';b.setAttribute('aria-label',i+' stars');b.dataset.v=i;st.appendChild(b)}
 st.onclick=function(e){var v=+e.target.dataset.v;if(!v)return;rating=v;[].forEach.call(st.children,function(c){c.classList.toggle('on',+c.dataset.v<=v)})};
 $('f').onsubmit=function(e){e.preventDefault();
-  var fun=$('fun').value.trim(),slow=$('slow').value.trim(),bugs=$('bugs').value.trim();
-  if(!rating&&!fun&&!slow&&!bugs){$('err').textContent='Add a star rating or a note first.';return}
-  var name=$('name').value.trim();try{localStorage.setItem('fb-name',name)}catch(e){}
+  var note=$('note').value.trim();
+  if(!rating&&!note){$('err').textContent='Tap a star or add a note first.';return}
+  var name=$('name').value.trim();try{if(name)localStorage.setItem('fb-name',name)}catch(e){}
   var sp=name.split(/\s+/);
-  HBcollect.send('feedback',{'q2_name[first]':sp[0]||'','q2_name[last]':sp.slice(1).join(' '),q3_game:$('game').value,q4_rating:rating||'',q5_fun:fun,q6_slow:slow,q7_bugs:bugs,q8_best:$('best').value.trim(),q9_device:device});
+  HBcollect.send('feedback',{'q2_name[first]':sp[0]||'','q2_name[last]':sp.slice(1).join(' '),q3_game:$('game').value,q4_rating:rating||'',q5_fun:'',q6_slow:note,q7_bugs:'',q8_best:$('best').value.trim()||ctx.best||'',q9_device:device,q10_ver:ctx.ver||'',q11_mins:ctx.mins==null?'':ctx.mins});
   $('f').hidden=true;$('done').hidden=false;scrollTo(0,0)};
 })();
 </script></body></html>

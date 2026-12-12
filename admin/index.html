@@ -157,7 +157,7 @@ function pollJot(){var k=key();$('needKey').hidden=!!k||!!(colUrl()&&CODE_OK);if
   .catch(function(err){setDot('err');$('ago').textContent='Jotform: '+cut(err.message,40)})}
 
 /* --- our own collector (Google Sheet): plays, feedback, hub, later builder. Needs the team code. --- */
-var SRCF={play:FP,feedback:FF,builder:FB},FBL={q2:'Name',q3:'Game',q4:'Rating',q5:'Fun',q6:'Slow',q7:'Bugs',q8:'Best part',q9:'Device'},COL_OK=0;
+var SRCF={play:FP,feedback:FF,builder:FB},FBL={q2:'Name',q3:'Game',q4:'Rating',q5:'Fun',q6:'Make it better',q7:'Bugs',q8:'Best',q9:'Device',q10:'Version',q11:'Minutes played'},COL_OK=0;
 function colRow(x){var f=x.fields||{},a={},imp=/^j/.test(x.id);Object.keys(f).forEach(function(k){if(!/^q\d+/.test(k))return;var n=k.replace(/^q(\d+).*$/,'$1');a[n]={answer:f[k],text:x.source==='feedback'&&!imp?FBL['q'+n]:'',order:n,type:''}});
   var r={id:x.id,form_id:SRCF[x.source]||x.source,_t:Date.parse(x.created)||Date.now(),_c:1,answers:a};var e=fromJot(r);
   if(e&&x.source==='hub'){e.type='idea';e.ic='🌟';e.h='Game Hub activity'}return e}
@@ -323,4 +323,4 @@ document.addEventListener('click',function(ev){var a=ev.target.closest&&ev.targe
   .catch(function(){lastFire=0;toast('Couldn\'t reach the collector. Opening the chat instead.');window.open(a.href,'_blank','noopener')})});
 show(ls('hba-tab')||'live');
 pollSite().then(checkCode);tick();
-</script><script src="/collect.js"></script><script src="stats.js"></script><script src="/updates.js" data-version="9"></script></body></html>
+</script><script src="/collect.js"></script><script src="stats.js"></script><script src="/updates.js" data-version="10"></script></body></html>
