@@ -13,7 +13,7 @@ NOTEAM=ls('hba-stats-noteam')!=='0';
 /* this device's own game id is a team device (same site, same storage) */
 (function(){var me=ls('play-id');if(me&&TEAM[me]==null){TEAM[me]=1;saveTeam()}})();
 function saveTeam(){ls(TK,JSON.stringify(TEAM))}
-var KEEP={play:['q2','q3','q4','q5','q7','q13','q14','q15','q16','q17','q18'],feedback:['q2','q3','q4','q5','q6'],builder:['q3','q4','q5','q13','q14','q17','q19'],hub:['q2','q3','q4','q5']};
+var KEEP={play:['q2','q3','q4','q5','q7','q13','q14','q15','q16','q17','q18','q19'],feedback:['q2','q3','q4','q5','q6'],builder:['q3','q4','q5','q13','q14','q17','q19'],hub:['q2','q3','q4','q5']};
 function compact(src,f){var o={};(KEEP[src]||[]).forEach(function(k){var v=f[k];if(v==null||v==='')return;v=String(v);
   if(src==='feedback'&&(k==='q5'||k==='q6'))v=v.slice(0,40);
   if(src==='feedback'&&k==='q2'&&v!=='Quick vote')return; // tester names aren't needed for stats
@@ -54,7 +54,7 @@ function compute(noTeam){var t0=from(),all=Object.keys(R).map(function(k){return
   var first={},daysBy={};plays.forEach(function(r){var p=r.f.q4,d=day(r.t);var f=r.f.q18&&/^\d{4}-\d\d-\d\d$/.test(r.f.q18)?r.f.q18:d;if(!first[p]||f<first[p])first[p]=f;if(!first[p]||d<first[p])first[p]=d;(daysBy[p]||(daysBy[p]={}))[d]=1});
   var P=plays.filter(function(r){return r.t>=t0}),S={mins:0,n:P.length,pl:{},g:{},days:{},app:0,appN:0,ads:0,fromHB:0,boostSum:0,boostN:0,lens:[]};
   P.forEach(function(r){var m=parseFloat(r.f.q7)||0,p=r.f.q4,g=r.f.q2,d=day(r.t);S.mins+=m;S.lens.push(m);S.days[d]=(S.days[d]||0)+m;
-    var pl=S.pl[p]||(S.pl[p]={mins:0,n:0,g:{},d:{},last:0,name:'',dev:r.f.q3||''});pl.mins+=m;pl.n++;pl.g[g]=(pl.g[g]||0)+m;pl.d[d]=1;if(r.t>pl.last){pl.last=r.t;if(r.f.q5)pl.name=r.f.q5}
+    var pl=S.pl[p]||(S.pl[p]={mins:0,n:0,g:{},d:{},last:0,name:'',dev:r.f.q3||''});pl.mins+=m;pl.n++;pl.g[g]=(pl.g[g]||0)+m;pl.d[d]=1;if(!pl.first||r.t<pl.first)pl.first=r.t;if(r.t>pl.last){pl.last=r.t;if(r.f.q19||r.f.q5)pl.name=r.f.q19||r.f.q5}if(window.seeName)seeName(p,r.f.q19||r.f.q5,r.t,r.f.q3)
     var G=S.g[g]||(S.g[g]={mins:0,n:0,pl:{},yes:0,no:0,rs:0,rn:0,ads:0,lens:[]});G.mins+=m;G.n++;G.pl[p]=1;G.lens.push(m);
     if(r.f.q15!=null){S.appN++;if(r.f.q15==='1')S.app++}
     var a=+r.f.q16||0;S.ads+=a;G.ads+=a;
@@ -111,7 +111,8 @@ function draw(){if(!$('stats'))return;if($('stNeedCode'))$('stNeedCode').hidden=
   /* per player (admin only: nicknames stay in this app, never in exports) */
   var ps=Object.keys(total.pl).sort(function(a,b){return total.pl[b].mins-total.pl[a].mins}).slice(0,60);
   $('stPlayers').innerHTML=ps.map(function(p){var x=total.pl[p],tm=!!TEAM[p];
-    return'<div class="ev"><div class="ic">'+(tm?'🛠️':'👤')+'</div><div class="b"><div class="h">'+esc(x.name||(x.dev+' player '+p.slice(0,4)))+' · '+mm(x.mins)+' <span class="dim">'+x.n+' sessions, '+Object.keys(x.d).length+' day'+(Object.keys(x.d).length===1?'':'s')+'</span></div><div class="d">'+
+    var nm=window.pname?pname(p,x.name):(x.name||(x.dev+' player '+p.slice(0,4)));
+    return'<div class="ev"><div class="ic">'+(tm?'🛠️':'👤')+'</div><div class="b"><div class="h">'+esc(nm)+' · '+mm(x.mins)+' <span class="dim">'+x.n+' sessions, '+Object.keys(x.d).length+' day'+(Object.keys(x.d).length===1?'':'s')+'</span> <button class="act" data-lbl="'+esc(p)+'" title="Name this device">✏️</button></div><div class="d dim">'+esc(x.dev||'?')+' · first seen '+(window.day0?day0(x.first):'')+' · last '+(window.day0?day0(x.last):'')+'</div><div class="d">'+
     Object.keys(x.g).sort(function(a,b){return x.g[b]-x.g[a]}).map(function(g){return esc(gname(g))+' '+mm(x.g[g])}).join(' · ')+'</div></div><button class="act'+(tm?' ok':'')+'" data-team="'+esc(p)+'">'+(tm?'team ✓':'team?')+'</button></div>'}).join('')||'<div class="ev dim">No plays in this period.</div>';
   $('stNoTeam').checked=NOTEAM;
   $('stOut').value=investor(S);

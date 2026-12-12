@@ -123,11 +123,28 @@ function nyTime(s){var m=/^(\d+)-(\d+)-(\d+) (\d+):(\d+):(\d+)/.exec(s||'');if(!
 function ago(t){var s=Math.round((Date.now()-t)/1000);if(s<60)return'just now';if(s<3600)return Math.round(s/60)+' min ago';
   var d=new Date(t),today=new Date().toDateString()===d.toDateString();return(today?'':d.toLocaleDateString([],{month:'short',day:'numeric'})+' ')+d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}
 function A(r,q){var a=r.answers&&r.answers[q];if(!a)return'';var v=a.prettyFormat||a.answer;if(v&&typeof v==='object')v=Object.keys(v).map(function(k){return v[k]}).join(' ');return String(v==null?'':v).trim()}
+/* Player names (v12, Gary 2026-12-12): plays are anonymous per device (play-id). Name shown =
+   your own label for that device > HB Pass / Game Spark nickname sent with plays (q19) > name typed in a game (q5) > "Android player d2ad".
+   Labels live on this device and sync to your other HB Admin devices through the collector's pass tab, keyed by a hash of the team code. */
+var LBL={},NK={},DEVN={},FIRSTS={};try{LBL=JSON.parse(ls('hba-labels')||'{}')||{}}catch(e){LBL={}}
+function seeName(pid,n,t,dev){if(!pid)return;if(dev)DEVN[pid]=dev;if(!FIRSTS[pid]||t<FIRSTS[pid])FIRSTS[pid]=t;if(!n)return;var o=NK[pid];if(!o||t>=o.t)NK[pid]={n:n,t:t}}
+function label(pid){var x=LBL[pid];return x&&x.l||''}
+function pname(pid,fb){return label(pid)||(NK[pid]&&NK[pid].n)||fb||((DEVN[pid]||'?')+' player '+String(pid||'').slice(0,4))}
+function syncLabels(){var u=colUrl(),c=$('code').value.trim().toUpperCase();if(!u||!CODE_OK||!c)return Promise.resolve();
+  return sha('hb-pass:hba-labels:'+c).then(function(k){return fetch(u,{method:'POST',body:new URLSearchParams({action:'passget',k:k})}).then(function(r){return r.json()}).then(function(j){
+    var d=(j&&j.ok&&j.d&&j.d.played)||{},ch=false,up=false;Object.keys(d).forEach(function(p){var x=d[p];if(x&&typeof x.u==='number'&&(!LBL[p]||x.u>LBL[p].u)){LBL[p]={l:String(x.l||'').replace(/[<>]/g,'').slice(0,24),u:x.u};ch=true}});
+    Object.keys(LBL).forEach(function(p){if(!d[p]||LBL[p].u>d[p].u)up=true});
+    if(ch){ls('hba-labels',JSON.stringify(LBL));render();if(window.HBstats)HBstats.draw()}
+    if(up)return fetch(u,{method:'POST',body:new URLSearchParams({action:'passput',k:k,d:JSON.stringify({played:LBL})})})})}).catch(function(){})}
+function editLabel(pid){var v=prompt('Name this device (for example "Gary phone" or "Erik iPhone"). Kids: nickname only. Leave empty to go back to the automatic name.',label(pid));if(v==null)return;
+  v=v.replace(/[<>]/g,'').trim().slice(0,24);LBL[pid]={l:v,u:Date.now()};ls('hba-labels',JSON.stringify(LBL));syncLabels();render();if(window.HBstats)HBstats.draw()}
+document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-lbl]');if(b){ev.preventDefault();editLabel(b.getAttribute('data-lbl'))}});
+function day0(t){return t?new Date(t).toLocaleDateString([],{month:'short',day:'numeric'}):'?'}
 function cut(s,n){s=String(s||'');return s.length>n?s.slice(0,n-1)+'…':s}
 
 function fromJot(r){var f=r.form_id,t=r._t||nyTime(r.created_at),imp=r._c&&/^j\d+$/.test(r.id),e={id:imp?r.id:(r._c?'c':'j')+r.id,sid:imp?r.id.slice(1):r.id,t:t};
   if(f===FP){var g=A(r,'2'),gn=(GAMES.find(function(x){return x[0]===g})||[0,g||'hub'])[1];
-    e.pid=A(r,'4');e.who=A(r,'5')||(A(r,'3')||'?')+' player '+(A(r,'4')||'').slice(0,4);e.game=gn;e.mins=A(r,'7');
+    e.pid=A(r,'4');e.dev=A(r,'3');seeName(e.pid,A(r,'19')||A(r,'5'),t,e.dev);e.who=A(r,'19')||A(r,'5')||(A(r,'3')||'?')+' player '+(A(r,'4')||'').slice(0,4);e.game=gn;e.mins=A(r,'7');
     e.type='play';e.ic='🎮';e.h=gn+' · '+(A(r,'7')||'?')+' min on '+(A(r,'3')||'?');
     e.d=[A(r,'5')&&('pilot '+A(r,'5')),A(r,'8')&&(/best/.test(A(r,'8'))?A(r,'8'):'best '+A(r,'8')),A(r,'9'),A(r,'10'),A(r,'13')&&('v'+A(r,'13'))].filter(Boolean).join(' · ');return e}
   if(f===FB){var k=A(r,'4'),nick=A(r,'3')||'?',req=A(r,'9');e.rid=A(r,'2');e.kind=k;
@@ -202,11 +219,13 @@ function pollHist(){if(Date.now()-lastHist<600000)return Promise.resolve();lastH
     if(j.responseCode!==200)return;HJ=(j.content||[]).map(function(r){return fromJot(r)}).filter(Boolean);HIST=HJ.concat(HC)}).catch(function(){})}
 function renderPlayers(){var rows=HIST.slice();list().forEach(function(e){if(e.type==='play'&&e.pid!=null&&!rows.some(function(x){return x.id===e.id}))rows.push(e)});
   var from=PLD?Date.now()-PLD*864e5:0;if(PLD===1){var d=new Date();d.setHours(0,0,0,0);from=+d}
+  rows.forEach(function(e){if(e.type==='play'&&e.pid)seeName(e.pid,'',e.t,e.dev)});
   var P={};rows.filter(function(e){return e.t>=from&&e.type==='play'&&e.pid!=null}).forEach(function(e){var k=e.pid||e.who,p=P[k]||(P[k]={who:e.who,mins:0,n:0,last:0,g:{}});
     var m=parseFloat(e.mins)||0;p.mins+=m;p.n++;if(e.t>p.last){p.last=e.t;p.who=e.who}var g=p.g[e.game]||(p.g[e.game]={mins:0,n:0,best:0});g.mins+=m;g.n++;g.best=Math.max(g.best,m)});
   var ks=Object.keys(P).sort(function(a,b){return P[b].mins-P[a].mins});
   function mm(m){return m<60?m.toFixed(m<10?1:0)+' min':(m/60).toFixed(1)+' h'}
-  $('plList').innerHTML=ks.map(function(k){var p=P[k];return'<div class="ev"><div class="ic">👤</div><div class="b"><div class="h">'+esc(p.who)+' · '+mm(p.mins)+' <span class="dim">in '+p.n+' session'+(p.n===1?'':'s')+'</span></div>'+
+  $('plList').innerHTML=ks.map(function(k){var p=P[k];return'<div class="ev"><div class="ic">👤</div><div class="b"><div class="h">'+esc(pname(k,p.who))+' · '+mm(p.mins)+' <span class="dim">in '+p.n+' session'+(p.n===1?'':'s')+'</span> <button class="act" data-lbl="'+esc(k)+'" title="Name this device">✏️</button></div>'+
+    '<div class="d dim">'+esc(DEVN[k]||'?')+' · first seen '+day0(FIRSTS[k])+' · last '+day0(p.last)+' · id '+esc(String(k).slice(0,4))+'</div>'+
     Object.keys(p.g).map(function(g){var x=p.g[g];return'<div class="d">'+esc(g)+': '+mm(x.mins)+', '+x.n+' session'+(x.n===1?'':'s')+', longest '+mm(x.best)+'</div>'}).join('')+'</div><time>'+esc(ago(p.last))+'</time></div>'}).join('')||'<div class="ev dim">'+(key()?'No plays in this period.':'Add your Jotform key in Setup to see this.')+'</div>'}
 document.querySelectorAll('#plChips button').forEach(function(b){b.onclick=function(){PLD=+b.getAttribute('data-d');document.querySelectorAll('#plChips button').forEach(function(x){x.classList.toggle('on',x===b)});renderPlayers()}});
 
@@ -258,7 +277,7 @@ function sha(t){return crypto.subtle.digest('SHA-256',new TextEncoder().encode(t
 var CODE_OK=false;
 function checkCode(){var c=$('code').value.trim().toUpperCase(),w=$('who').value,h=TEAM[w]||'';ls('hba-who',w);
   if(!c||!h){CODE_OK=false;$('codeMsg').textContent=h?'':'No code set for '+w+' yet.';render();return}
-  sha('hb-team:'+c).then(function(x){var was=CODE_OK;CODE_OK=x===h;if(CODE_OK&&!was){lastHist=0;setTimeout(tick,50);if(window.HBstats)setTimeout(function(){HBstats.pull(false)},800)}$('codeMsg').textContent=CODE_OK?'✓ Code accepted. Stats, Players and approvals are on.':'✗ Not the code for '+w+'. Check the number, and that "I am" shows your name.';$('codeMsg').style.color=CODE_OK?'var(--acc)':'var(--bad)';if(CODE_OK)ls('gb-teamcode',c);render()})}
+  sha('hb-team:'+c).then(function(x){var was=CODE_OK;CODE_OK=x===h;if(CODE_OK&&!was){lastHist=0;setTimeout(tick,50);if(window.HBstats)setTimeout(function(){HBstats.pull(false)},800);setTimeout(syncLabels,1500)}$('codeMsg').textContent=CODE_OK?'✓ Code accepted. Stats, Players and approvals are on.':'✗ Not the code for '+w+'. Check the number, and that "I am" shows your name.';$('codeMsg').style.color=CODE_OK?'var(--acc)':'var(--bad)';if(CODE_OK)ls('gb-teamcode',c);render()})}
 function decided(){try{return JSON.parse(ls('gb-decided')||'{}')}catch(e){return{}}}
 function renderApprovals(L){var dd=decided(),items=[],seen={};
   APPCH.filter(function(c){return c.status==='pending'}).forEach(function(c){seen[c.rid]=1;items.push({rid:c.rid,by:c.by,req:c.area==='hub'?'Wants "'+(c.title||'their game')+'" in the Game Hub'+(c.request?': '+c.request:''):c.request,t:Date.parse(c.at)||0,hub:c.area==='hub',play:c.play})});
@@ -322,4 +341,4 @@ document.addEventListener('click',function(ev){var a=ev.target.closest&&ev.targe
   .catch(function(){lastFire=0;toast('Couldn\'t reach the collector. Opening the chat instead.');window.open(a.href,'_blank','noopener')})});
 show(ls('hba-tab')||'live');
 pollSite().then(checkCode);tick();
-</script><script src="/collect.js"></script><script src="stats.js?v=11"></script><script src="/updates.js" data-version="11"></script></body></html>
+</script><script src="/collect.js"></script><script src="stats.js?v=12"></script><script src="/updates.js" data-version="12"></script></body></html>
