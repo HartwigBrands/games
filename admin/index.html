@@ -111,7 +111,7 @@ var $=function(id){return document.getElementById(id)};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}}
 var FB='263445001970048',FP='263440850989065',FF='263439363302051';
-var RUN={at:24,day:[9,24,39,54],dayFrom:7,dayTo:22}; /* Game Spark Builder checks: :24 every hour, plus every 15 min 7am-10pm ET (Gary, 2026-12-11). Change here if the schedule changes. */
+var RUN={at:24,day:[],times:["7:09","7:54","8:39","9:24","10:09","10:54","11:39","12:24","13:09","13:54","14:39","15:24","16:09","16:54","17:39","18:24","19:09","19:54","20:39","21:24"],dayFrom:7,dayTo:22}; /* Game Spark Builder checks: :24 every hour, plus every 45 min 7am-10pm ET starting 7:09 (Gary, 2026-12-12). builder/schedule.json overrides this. */
 var GAMES=[['scrap-rocket','Scrap Rocket'],['night-market','Night Market Tycoon'],['deep-root','Deep Root'],['pup-haven','Pup Haven'],['lighthouse','Lighthouse Keeper'],['builder','Game Spark Builder']];
 var EV={},PROCESSED={},APPCH=[],TEAM={},VERS={},FIRST={jf:true,gh:true,ver:true,col:true},LAST_OK=0,LIMIT=null,FILTER='all',UNSEEN=0,BUILT_TODAY=0;
 
@@ -253,7 +253,7 @@ function isRun(d){var m=d.getMinutes(),h=etHour(d),S=SCHED||{};
   if(m===(S.hourlyAt!=null?S.hourlyAt:RUN.at))return true;
   var w=(S.windows||[]).filter(function(x){return d>=new Date(x.from)&&d<=new Date(x.to)})[0];
   if(w)return((m-(w.offset||0))%(w.every||5)+(w.every||5))%(w.every||5)===0;
-  var D=S.daily||{dayFrom:RUN.dayFrom,dayTo:RUN.dayTo,minutes:RUN.day};return h>=D.dayFrom&&h<D.dayTo&&(D.minutes||[]).indexOf(m)>=0}
+  var D=S.daily||{dayFrom:RUN.dayFrom,dayTo:RUN.dayTo,minutes:RUN.day,times:RUN.times};if(h<D.dayFrom||h>=D.dayTo)return false;if(D.times&&D.times.length)return D.times.indexOf(h+':'+(m<10?'0':'')+m)>=0;return(D.minutes||[]).indexOf(m)>=0}
 function nextRun(){var t=new Date();t.setSeconds(0,0);for(var i=1;i<=120;i++){var d=new Date(t.getTime()+i*60000);if(isRun(d))return d}return new Date(t.getTime()+3600000)}
 function render(){var L=list(),dayAgo=Date.now()-864e5,today=L.filter(function(e){return e.t>dayAgo});
   var T={play:0,feedback:0,build:0,idea:0,mins:0};today.forEach(function(e){if(e.type==='play'&&e.pid!=null)T.play++;if(T[e.type]!=null&&e.type!=='play')T[e.type]++});
@@ -341,4 +341,4 @@ document.addEventListener('click',function(ev){var a=ev.target.closest&&ev.targe
   .catch(function(){lastFire=0;toast('Couldn\'t reach the collector. Opening the chat instead.');window.open(a.href,'_blank','noopener')})});
 show(ls('hba-tab')||'live');
 pollSite().then(checkCode);tick();
-</script><script src="/collect.js"></script><script src="stats.js?v=12"></script><script src="/updates.js" data-version="12"></script></body></html>
+</script><script src="/collect.js"></script><script src="stats.js?v=12"></script><script src="/updates.js" data-version="13"></script></body></html>
