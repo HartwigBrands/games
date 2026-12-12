@@ -64,6 +64,15 @@
      "notes": "Glimmerwood v6: anime time, Nyx! Everyone has big shiny anime eyes and blush, friends pop up in your talk bubbles, and you get hearts, sweat drops and sparkle flashes. Next idea: ask for a new outfit or a pet for your fox!",
      "rating": "",
      "built": "2026-12-12T15:35:00Z"
+    },
+    {
+     "n": 7,
+     "rid": "rmxkwwx57zjhe7",
+     "file": "gmxjggq6q48mj1-v7.html",
+     "request": "Make the quality more realistic and make it so you can talk to the animals",
+     "notes": "Glimmerwood v7, Nyx! Now you can really chat: bump into a friend and pick what to say (Ollie, Pip, Bun and Rusty all answer and give you friendship hearts). The woods look more real too: grassy ground, tree shadows, shiny water and soft forest light.",
+     "rating": "6",
+     "built": "2026-12-12T21:40:00Z"
     }
    ]
   },
@@ -112,6 +121,15 @@
      "notes": "Strawberry Escape v4, Nyx! Everyone has big anime eyes now, and Rosie's right eye is all black with a yellow skull pupil. Meet Fawn, a cool deer girl: touch her and she distracts Rosie for a few seconds. Use 😌/😤 to make it easier or harder.",
      "rating": null,
      "built": "2026-12-12T03:40:00Z"
+    },
+    {
+     "n": 5,
+     "rid": "rmxkwvusp8o7d9",
+     "file": "gmxjqv6jnnuxpf-v5.html",
+     "request": "✨ Shinier + Even better graphics and when in hiding she can't get you at all also the deer girls name is ivy and she dresses grunge. Rosie swipes, 3 and you're out",
+     "notes": "Strawberry Escape v5, Nyx! Shinier: light beams, glowing keys and a spooky vignette. Hiding spots are now 100% safe (you'll see 🛡 safe!). The deer girl is Ivy now, in red flannel, ripped jeans, boots and dark shades. Rosie does a big cartoon swoosh swipe: 3 swipes and you're out!",
+     "rating": "4",
+     "built": "2026-12-12T21:40:00Z"
     }
    ]
   }
@@ -257,7 +275,11 @@
    "sessions": 1,
    "device": "iPhone",
    "result": "built v6"
+  },
+  {
+   "at": "2026-12-12T21:40:00Z",
+   "what": "Built Strawberry Escape v5 (shinier + Nyx's 2 requests combined) and Glimmerwood v7"
   }
  ],
- "stars": 40
+ "stars": 50
 }
