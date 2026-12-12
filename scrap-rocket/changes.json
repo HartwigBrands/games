@@ -1,6 +1,15 @@
 {
- "version": 16,
+ "version": 17,
  "log": [
+  {
+   "v": 17,
+   "title": "Sound and big moments",
+   "date": "2026-12-12",
+   "items": [
+    "💥 Explosions now shake the screen with a flash and a boom; debris hits rattle the rocket; launches whoosh.",
+    "🎉 New personal best = confetti. Perfect burns ring and chime; merges sparkle. Spending scrap chimes. Tap 🔊 next to Send feedback to mute. Chunkier buttons. (Gary asked for graphics closer to the best idle games.)"
+   ]
+  },
   {
    "v": 16,
    "title": "Boost meter",
