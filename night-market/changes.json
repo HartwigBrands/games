@@ -1,6 +1,15 @@
 {
-  "version": 14,
+  "version": 15,
   "log": [
+    {
+      "v": 15,
+      "title": "New look: glowing street",
+      "date": "2026-12-12",
+      "items": [
+        "✨ The market got a big art upgrade: swaying paper lanterns that glow, twinkling stars, a moon halo, lit windows, wet street reflections, stalls with food on the counter and warm light, and people with shadows.",
+        "💰 Serving now pops sparkles and flies coins up to your money bar, with sound. Tap 🔊 at the top to mute. Bigger, chunkier buttons too. (Gary asked for graphics closer to the best idle games.)"
+      ]
+    },
     {
       "v": 14,
       "title": "Boost meter + city goals",

@@ -108,6 +108,13 @@ body{padding-bottom:120px}
 .intro p{text-align:left}
 .help li{margin:6px 0;text-align:left}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}.pulse,.ptr{animation:none}}
+
+/* art pass v17: chunky buttons, glowing HUD */
+button{box-shadow:inset 0 1px 0 #ffffff26,inset 0 -3px 0 #0000004d,0 2px 0 #00000059;transition:transform .06s}
+button:active:not(:disabled){transform:translateY(2px);box-shadow:inset 0 1px 0 #ffffff26,inset 0 -1px 0 #0000004d}
+.go{background:linear-gradient(180deg,#ff8a55,var(--rust) 55%,#c2410c);text-shadow:0 2px 0 #0006;box-shadow:inset 0 2px 0 #ffffff55,inset 0 -4px 0 #0000004d,0 3px 0 #0000006b,0 0 18px #ff6a2a55}
+.num{text-shadow:0 0 12px #ffd23f40}
+#hScrap{color:#ffd23f;text-shadow:0 2px 0 #6b4400,0 0 14px #ffd23f66}
 </style>
 </head>
 <body>
@@ -285,7 +292,7 @@ function tapCell(i){const p=S.grid[i];
 function tapSlot(k){if(sel===null){toast('First tap a part in the scrapyard below, then tap this slot');return}
  const a=S.grid[sel];if(a.k!==k){toast(`That part goes in the ${KINDS[a.k]} slot`);return}
  const cur=S.slots[k];
- if(cur===a.t){S.slots[k]=cur+1;S.grid[sel]=null;toast(`Merged into the rocket: tier ${cur+1}`);ev('merge')}
+ if(cur===a.t){S.slots[k]=cur+1;S.grid[sel]=null;toast(`Merged into the rocket: tier ${cur+1}`);if(window.HBFX){const r=cv.getBoundingClientRect();HBFX.sfx('up');HBFX.burst(r.left+r.width/2,r.top+r.height*.6,{n:18,shape:'star',up:1,colors:['#7df0ff','#ffd23f','#fff']})}ev('merge')}
  else{S.slots[k]=a.t;S.dmg[k]=0;S.grid[sel]=cur?{k,t:cur}:null;toast(`Fitted a tier ${a.t} ${KINDS[k].toLowerCase()} on your rocket`)}
  sel=null;ev('fit');renderGrid()}
 function addPart(t){const i=S.grid.indexOf(null);if(i<0)return false;const ks=['e','f','n'];S.grid[i]={k:ks[Math.floor(Math.random()*3)],t};return true}
@@ -423,13 +430,13 @@ function frame(ts){
    if(t>=F.fo){flame=0;if(!F.dry){F.dry=1;F.msg='Out of fuel! Coasting...';if(!S.tips.fuel){S.tips.fuel=1;toast('Tip: a bigger engine needs a bigger fuel tank. Hire Rosa (Crew) for more fuel.')}}}
    if(t>F.nextDeb&&t<.92){F.nextDeb=t+(.08+Math.random()*.07)/(1-site().deb)*(F.wx==='meteor'?.45:1)/Math.min(1.5,F.wi);F.deb.push({x:W*(.1+Math.random()*.8),y:-20,v:H*(.5+Math.random()*.5)*(F.wx==='meteor'?1.5:1),r:7+Math.random()*7,rot:Math.random()*6})}
    const rxp=W/2+drift;F.deb.forEach(d=>{d.y+=d.v/60;d.rot+=.08;if(!d.hit&&Math.abs(d.x-rxp)<d.r+12&&Math.abs(d.y-(ry-20))<d.r+40){d.hit=1;
-     if(F.shields>0){F.shields--;F.msg='Shield blocked debris!'}else{F.hits++;F.final*=.92;F.msg='Debris hit! -8% · hull stressed';if(!S.tips.deb){S.tips.deb=1;toast('Tip: use ◀ ▶ to steer around falling debris.')}}}});
+     if(F.shields>0){F.shields--;F.msg='Shield blocked debris!'}else{F.hits++;F.final*=.92;if(window.HBFX){HBFX.sfx('fail');HBFX.shake('#scene',5)}F.msg='Debris hit! -8% · hull stressed';if(!S.tips.deb){S.tips.deb=1;toast('Tip: use ◀ ▶ to steer around falling debris.')}}}});
    F.deb=F.deb.filter(d=>d.y<H+30&&!d.hit);
    F.stress=Math.log10(F.cur+1)*.9+F.hits*1.0+(F.wob||0)+(F.zap||0);
    if(F.stress>F.str*.75&&!F.warned){F.warned=1;F.msg='Hull cracking under stress!';if(!S.tips.str){S.tips.str=1;toast('Tip: higher nose-cone tiers and Dev (Crew) make the hull stronger.')}}
    if(F.stress>F.str&&!F.explodeAt){F.explodeAt=t;F.why='stress'}
    if(flight.explodeAt&&t>=flight.explodeAt){flight.boom={ts,y:ry,dx:drift,parts:Array.from({length:46},()=>({a:Math.random()*6.3,v:40+Math.random()*160,r:2+Math.random()*5,c:['#ffb347','#fff3c4','#ff5d3a','#8a8a8a','#5a2f24'][Math.floor(Math.random()*5)]}))};
-    flight.final=flight.cur;flight.exploded=true;$('gauge').style.display='none';flight.msg=flight.why==='stress'?'KABOOM! Hull failed under stress':flight.why==='oversteer'?'Spun out and wrecked!':'KABOOM! Rocket broke apart';}
+    flight.final=flight.cur;flight.exploded=true;if(window.HBFX){const r=cv.getBoundingClientRect();HBFX.sfx('boom');HBFX.shake('#scene',12);HBFX.flash('#ff8a3c');HBFX.burst(r.left+W/2+drift,r.top+ry-20,{n:26,colors:['#ffb347','#fff3c4','#ff5d3a','#8a8a8a'],speed:340,size:6,g:300,life:1.1})}$('gauge').style.display='none';flight.msg=flight.why==='stress'?'KABOOM! Hull failed under stress':flight.why==='oversteer'?'Spun out and wrecked!':'KABOOM! Rocket broke apart';}
    else if(t>=1)doLand=true}
   const a=alt,L=(p,q)=>Math.round(p+(q-p)*a),sky=cx.createLinearGradient(0,0,0,H);
   sky.addColorStop(0,`rgb(${L(74,2)},${L(155,3)},${L(224,12)})`);sky.addColorStop(1,`rgb(${L(196,10)},${L(230,14)},${L(255,40)})`);
@@ -459,7 +466,7 @@ function frame(ts){
 requestAnimationFrame(frame);
 
 function launch(){const d=baseDist();if(!d||flight||S.refuel>Date.now()||S.dmg.pad>=50)return;
- ev('launch');const ib=imbal();flight={prevBest:S.best,t0:performance.now(),dur:5200,base:d,final:d,burned:false,cur:0,p:0,bonus:1,wob:ib>=3?ib-2:0,explodeAt:(ib>=4&&Math.random()<Math.min(.8,.35+.12*(ib-4)))?.3+Math.random()*.3:0,why:ib>=4?'balance':'',fo:fuelRatio()>=1?1:.15+.75*fuelRatio(),ang:0,av:0,vx:0,px:0,steerDir:0,overT:0,deb:[],nextDeb:.22,hits:0,shields:S.crew.pilot,str:strength(),stress:0,wx:S.wx,wi:wxInt(),wdir:Math.random()<.5?-1:1,nz:.15,zap:0};{const F=flight,fl=F.wx==='flare';F.zw=(fl?.08:.16)/Math.min(1.6,Math.sqrt(F.wi));F.zl=.12+Math.random()*(.76-F.zw);F.zc=F.zl+F.zw/2;F.per=(150+Math.random()*80)*(fl?.65:1)/Math.min(1.5,Math.sqrt(F.wi));const z=document.querySelector('#gauge .zone');z.style.left=F.zl*100+'%';z.style.width=F.zw*100+'%';const c=cond(F.wx);if(c.id!=='clear'){F.msg=c.ic+' '+c.name+'! '+c.tip;if(!S.wxSeen[c.id]){S.wxSeen[c.id]=1;toast('New condition: '+c.name)}}}
+ ev('launch');window.HBFX&&(HBFX.sfx('whoosh'),HBFX.shake('#scene',4));const ib=imbal();flight={prevBest:S.best,t0:performance.now(),dur:5200,base:d,final:d,burned:false,cur:0,p:0,bonus:1,wob:ib>=3?ib-2:0,explodeAt:(ib>=4&&Math.random()<Math.min(.8,.35+.12*(ib-4)))?.3+Math.random()*.3:0,why:ib>=4?'balance':'',fo:fuelRatio()>=1?1:.15+.75*fuelRatio(),ang:0,av:0,vx:0,px:0,steerDir:0,overT:0,deb:[],nextDeb:.22,hits:0,shields:S.crew.pilot,str:strength(),stress:0,wx:S.wx,wi:wxInt(),wdir:Math.random()<.5?-1:1,nz:.15,zap:0};{const F=flight,fl=F.wx==='flare';F.zw=(fl?.08:.16)/Math.min(1.6,Math.sqrt(F.wi));F.zl=.12+Math.random()*(.76-F.zw);F.zc=F.zl+F.zw/2;F.per=(150+Math.random()*80)*(fl?.65:1)/Math.min(1.5,Math.sqrt(F.wi));const z=document.querySelector('#gauge .zone');z.style.left=F.zl*100+'%';z.style.width=F.zw*100+'%';const c=cond(F.wx);if(c.id!=='clear'){F.msg=c.ic+' '+c.name+'! '+c.tip;if(!S.wxSeen[c.id]){S.wxSeen[c.id]=1;toast('New condition: '+c.name)}}}
  {const F=flight,{e,f,n}=S.slots;F.syn=[];F.newDisc=[];let m=1+.02*(S.lessons||0);F.zapM=1;
   if(e===f&&f===n&&e>=2){found(F,'matched');m*=1.15}
   if(n>e){found(F,'sharp');F.str+=1.5}
@@ -472,11 +479,11 @@ function launch(){const d=baseDist();if(!d||flight||S.refuel>Date.now()||S.dmg.p
 function burn(){if(!flight||flight.burned||flight.p<.12||flight.p>.7)return;flight.burned=true;
  const q=Math.max(0,1-Math.abs(flight.nv-flight.zc)/(flight.zw*3.125));
  if(q<.25){if(imbal()>=3){flight.explodeAt=flight.p+.03;flight.msg='Bad burn on a wobbly rocket...'}else{flight.tilt=1;flight.av+=(Math.random()<.5?-1:1)*.035;flight.final=flight.base*.75;flight.msg='Missed the burn! Rocket kicked sideways, steer to recover'}$('gauge').style.display='none';return}
- let bonus=1+0.3*q*q;if(q>.84){S.perf=(S.perf||0)+1;if(flight.wx==='wind'){bonus*=1.25;found(flight,'wind')}if(flight.wx==='flare'){bonus*=1.35;found(flight,'sail')}}else S.perf=0;flight.bonus=bonus;flight.final=flight.base*bonus;
+ let bonus=1+0.3*q*q;if(window.HBFX&&q>.5){const r=cv.getBoundingClientRect();HBFX.sfx(q>.84?'up':'coin');HBFX.ring(r.left+r.width/2,r.top+r.height*.55,q>.84?'#ffd23f':'#7df0ff',{size:10,speed:90})}if(q>.84){S.perf=(S.perf||0)+1;if(flight.wx==='wind'){bonus*=1.25;found(flight,'wind')}if(flight.wx==='flare'){bonus*=1.35;found(flight,'sail')}}else S.perf=0;flight.bonus=bonus;flight.final=flight.base*bonus;
  flight.msg=q>.84?'PERFECT BURN +'+Math.round((bonus-1)*100)+'%':q>.5?'Good burn +'+Math.round((bonus-1)*100)+'%':'Weak burn +'+Math.round((bonus-1)*100)+'%';
  $('gauge').style.display='none'}
 function land(){const f=flight;flight=null;$('stL').style.display=$('stR').style.display='none';$('gauge').style.display='none';$('oDist').textContent='';$('oSub').textContent='';
- const d=f.final,newBest=d>S.best,before=msReached();if(newBest)S.best=d;S.allBest=Math.max(S.allBest,S.best);S.launches++;
+ const d=f.final,newBest=d>S.best,before=msReached();if(newBest)S.best=d;if(newBest&&window.HBFX)setTimeout(()=>HBFX.confetti(),250);S.allBest=Math.max(S.allBest,S.best);S.launches++;
  const wxc=cond(f.wx),syn=f.syn||[],nd=f.newDisc||[],pb=f.prevBest||0,dryB=newBest?0:Math.min(4,S.dry||0)*.25;
  const pm=(1+wxc.pay)*(1+dryB)*(syn.includes('storm')?1.15:1)*(syn.includes('night')?1.2:1)*(syn.includes('miner')?1+.05*f.hits:1)*(syn.includes('streak')?1.5:1);
  const gained=msReached()-before,pay=Math.ceil((f.exploded?Math.ceil(payout(d)*.5)+5:payout(d))*pm);S.wx=S.wxNext;S.wxNext=pickWx(S.wx);
@@ -601,6 +608,6 @@ $('skipB').onclick=()=>{S.tut=STEPS.length;save();coach()};
 renderGrid();renderPanel();coach();
 }
 </script>
-<script src="../updates.js" data-version="16" data-save="scrapRocket.v1"></script><script src="../track.js"></script><script src="/fullscreen.js" data-orient="portrait"></script><script src="/hb.js"></script><script src="/adboost.js" data-key="scrap-rocket" data-mount="#scene"></script><script src="/install.js" data-name="Scrap Rocket"></script>
+<script src="../updates.js" data-version="17" data-save="scrapRocket.v1"></script><script src="../track.js"></script><script src="/fullscreen.js" data-orient="portrait"></script><script src="/hb.js"></script><script src="/adboost.js" data-key="scrap-rocket" data-mount="#scene"></script><script src="/install.js" data-name="Scrap Rocket"></script><script src="/fx.js" data-counter="#hScrap" data-mount="h1"></script>
 </body>
 </html>
