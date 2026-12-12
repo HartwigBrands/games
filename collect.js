@@ -3,7 +3,7 @@
    URL is the Apps Script /exec address. While it's empty, everything still goes to Jotform.
    ON says which sources use the sheet; flip builder on once the Game Builder runs read the sheet. */
 (function(){
-  var URL='';
+  var URL='https://script.google.com/macros/s/AKfycbxsiTSM1IgCLcqzo4pVlKYNQQCeCy4KhI3GWFUHaASggJOnXzRgQmq61OKS0-H4ctNq/exec';
   var ON={play:true,feedback:true,builder:false,hub:true,live:true};
   var JF={play:'263440850989065',feedback:'263439363302051',builder:'263445001970048'};
   function beacon(url,body){var ok=false;try{ok=navigator.sendBeacon(url,body)}catch(e){}
