@@ -56,7 +56,7 @@
     function exit(){try{(d.exitFullscreen||d.webkitExitFullscreen).call(d)}catch(e){}}
     function off(){try{return localStorage.getItem(KEY)==='1'}catch(e){return false}}
     function setOff(v){try{localStorage.setItem(KEY,v?'1':'0')}catch(e){}}
-    function sync(){btn.style.display='flex';btn.textContent=isFS()?'🗗':'⛶';btn.title=isFS()?'Leave full screen':'Full screen';
+    function sync(){btn.style.display='flex';btn.innerHTML=isFS()?'<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M8 3v5H3M17 8h-5V3M12 17v-5h5M3 12h5v5"/></svg>':'<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M3 8V3h5M12 3h5v5M17 12v5h-5M8 17H3v-5"/></svg>';btn.title=isFS()?'Leave full screen':'Full screen';
       setTimeout(function(){window.dispatchEvent(new Event('resize'))},250)}
     btn.onclick=function(e){e.stopPropagation();if(isFS()){setOff(true);exit()}else{setOff(false);enter()}};
     // the first tap anywhere goes full screen, unless the player turned it off with the button
