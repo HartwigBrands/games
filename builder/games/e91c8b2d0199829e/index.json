@@ -55,6 +55,15 @@
      "notes": "Glimmerwood v5: the woods got a glow-up! Your fox and friends blink, wiggle and bounce, the wisps are ghostly and much slower, and leaves fall. Try 😌/😤 to change the challenge.",
      "rating": null,
      "built": "2026-12-12T03:40:00Z"
+    },
+    {
+     "n": 6,
+     "rid": "rmxkk088xpuems",
+     "file": "gmxjggq6q48mj1-v6.html",
+     "request": "Better graphics more animed",
+     "notes": "Glimmerwood v6: anime time, Nyx! Everyone has big shiny anime eyes and blush, friends pop up in your talk bubbles, and you get hearts, sweat drops and sparkle flashes. Next idea: ask for a new outfit or a pet for your fox!",
+     "rating": "",
+     "built": "2026-12-12T15:35:00Z"
     }
    ]
   },
@@ -234,7 +243,21 @@
    "sessions": 0,
    "device": "iPhone",
    "result": "built v5"
+  },
+  {
+   "at": "2026-12-12T15:35:00Z",
+   "sid": "r1797088354368518",
+   "kind": "change",
+   "game": "gmxjggq6q48mj1",
+   "base": "5",
+   "request": "Better graphics more animed",
+   "rating": "",
+   "play_min": 5.3,
+   "app_min": 5.3,
+   "sessions": 1,
+   "device": "iPhone",
+   "result": "built v6"
   }
  ],
- "stars": 35
+ "stars": 40
 }
