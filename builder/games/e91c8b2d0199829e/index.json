@@ -9,7 +9,7 @@
    "action": "Solve puzzles, Build, Collect stuff",
    "extra": "Fennec fox and I would like interactions with other foxes or woodland animals",
    "created": "2026-12-11T21:45:00Z",
-   "updated": "2026-12-11T22:50:00Z",
+   "updated": "2026-12-12T02:08:00Z",
    "versions": [
     {
      "n": 1,
@@ -28,6 +28,15 @@
      "notes": "Glimmerwood just got harder, Nyx! The dark woods now have shadow wisps that drift around and send your fox back if they touch you, plus a second, darker part of the woods called Shadow Hollow with more wisps and 3 sticks to find. Watch the wisps' paths and time your moves. Next you could ask for a fox that can dig or a boss at the Heart Tree.",
      "rating": null,
      "built": "2026-12-11T22:50:00Z"
+    },
+    {
+     "n": 3,
+     "rid": "rmxjrid7zhc1e2",
+     "file": "gmxjggq6q48mj1-v3.html",
+     "request": "Better quality",
+     "notes": "Glimmerwood v3 looks a lot better, Nyx! The woods are drawn twice as sharp, with rounder swaying trees, grass, flowers and little mushrooms, shiny water, sparkly glow stones, fireflies drifting around, and a softer warm light. Your fennec fox got a new look too, with big ears, a white-tipped tail and blinking eyes, and now glides smoothly from spot to spot. Next you could ask for a new area or a fox that can dig.",
+     "rating": null,
+     "built": "2026-12-12T02:08:00Z"
     }
    ]
   },
@@ -39,7 +48,7 @@
    "action": "They are trying to escape someone who is a yandere",
    "extra": "The bad guy is a girl with light pink and white hair and light pink eyes with small cow horns and cow ears that are like a strawberry cow and you have to collect three keys to ove",
    "created": "2026-12-12T01:48:00Z",
-   "updated": "2026-12-12T01:48:00Z",
+   "updated": "2026-12-12T02:08:00Z",
    "versions": [
     {
      "n": 1,
@@ -49,6 +58,15 @@
      "notes": "Strawberry Escape is ready, Nyx! Your cat boy (short brown hair, cat ears and tail) has to find 3 keys and get out the door while Berry, the strawberry-cow girl with pink and white hair, pink eyes, little horns and cow ears, chases him around wanting to keep him forever. Drag to move, hide in bushes, closets and hay, and tap DASH to zip away. There are 3 stages: the Strawberry Garden, the Pink Mansion and the Moo-Moo Barn, and she gets faster each time. Next you could ask for more stages, a map, or a way to trick her.",
      "rating": null,
      "built": "2026-12-12T01:48:00Z"
+    },
+    {
+     "n": 2,
+     "rid": "rmxjrgmvqw7dwa",
+     "file": "gmxjqv6jnnuxpf-v2.html",
+     "request": "Better quality please ^^ and maybe in a school building and a but harder",
+     "notes": "Strawberry Escape v2 is here, Nyx! Now the whole escape happens after school: the School Hallway with lockers to hide in, the Library with tall bookshelves and reading nooks, and the Gym. It looks much nicer, with desks, shadows, and a spooky dim light around your cat boy. Berry is harder now too. She's faster, sees farther, and if she watches you hide she'll come check that spot, so hide when she can't see you! Next you could ask for a map, a sneaky item, or more floors of the school.",
+     "rating": null,
+     "built": "2026-12-12T02:08:00Z"
     }
    ]
   }
@@ -96,7 +114,35 @@
    "sessions": 1,
    "device": "iPhone",
    "result": "built v1"
+  },
+  {
+   "at": "2026-12-12T02:08:00Z",
+   "sid": "6728496104217724002",
+   "kind": "change",
+   "game": "gmxjqv6jnnuxpf",
+   "base": "1",
+   "request": "Better quality please ^^ and maybe in a school building and a but harder",
+   "rating": "",
+   "play_min": 2.0,
+   "app_min": 2.2,
+   "sessions": 0,
+   "device": "iPhone",
+   "result": "built v2"
+  },
+  {
+   "at": "2026-12-12T02:08:00Z",
+   "sid": "r1797040491794693",
+   "kind": "change",
+   "game": "gmxjggq6q48mj1",
+   "base": "2",
+   "request": "Better quality",
+   "rating": "",
+   "play_min": 1.1,
+   "app_min": 1.3,
+   "sessions": 0,
+   "device": "iPhone",
+   "result": "built v3"
   }
  ],
- "stars": 5
+ "stars": 15
 }
