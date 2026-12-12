@@ -112,7 +112,7 @@ function ago(t){var s=Math.round((Date.now()-t)/1000);if(s<60)return'just now';i
 function A(r,q){var a=r.answers&&r.answers[q];if(!a)return'';var v=a.prettyFormat||a.answer;if(v&&typeof v==='object')v=Object.keys(v).map(function(k){return v[k]}).join(' ');return String(v==null?'':v).trim()}
 function cut(s,n){s=String(s||'');return s.length>n?s.slice(0,n-1)+'…':s}
 
-function fromJot(r){var f=r.form_id,t=r._t||nyTime(r.created_at),e={id:(r._c?'c':'j')+r.id,sid:r.id,t:t};
+function fromJot(r){var f=r.form_id,t=r._t||nyTime(r.created_at),imp=r._c&&/^j\d+$/.test(r.id),e={id:imp?r.id:(r._c?'c':'j')+r.id,sid:imp?r.id.slice(1):r.id,t:t};
   if(f===FP){var g=A(r,'2'),gn=(GAMES.find(function(x){return x[0]===g})||[0,g||'hub'])[1];
     e.pid=A(r,'4');e.who=A(r,'5')||(A(r,'3')||'?')+' player '+(A(r,'4')||'').slice(0,4);e.game=gn;e.mins=A(r,'7');
     e.type='play';e.ic='🎮';e.h=gn+' · '+(A(r,'7')||'?')+' min on '+(A(r,'3')||'?');
@@ -153,7 +153,7 @@ function pollCol(){return colRead({limit:'60'}).then(function(rows){if(!rows)ret
 
 /* --- builder files on the site (processed list, approvals queue, team hashes) --- */
 function j(u){return fetch(u+(u.indexOf('?')<0?'?':'&')+'_='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).catch(function(){return null})}
-function pollSite(){return Promise.all([j('/builder/games/processed.json'),j('/builder/app-changes.json'),j('/builder/team.json')]).then(function(x){
+function pollSite(){return Promise.all([j('/builder/games/processed.json'),j('/builder/app-changes.json'),j('/builder/team.json'),j('/builder/schedule.json')]).then(function(x){SCHED=x[3]||null;
   PROCESSED={};((x[0]&&x[0].processed)||[]).forEach(function(id){PROCESSED[id]=1});
   Object.keys(EV).forEach(function(id){var e=EV[id];if(e.sid&&e.wait&&PROCESSED[e.sid]){e.wait=false;e.done=true}});
   APPCH=(x[1]&&x[1].changes)||[];TEAM=(x[2]&&x[2].members)||{};})}
@@ -216,7 +216,12 @@ function row(e){var tg=e.wait?'<span class="tag wait">waiting to build</span> <a
   var h=e.url?'<a href="'+esc(e.url)+'" target="_blank" rel="noopener">'+esc(e.h)+'</a>':esc(e.h);
   return'<div class="ev'+(e.fresh&&Date.now()-e.fresh<5000?' fresh':'')+'"><div class="ic">'+e.ic+'</div><div class="b"><div class="h">'+h+tg+'</div>'+(e.d?'<div class="d">'+esc(cut(e.d,400))+'</div>':'')+'</div><time>'+esc(ago(e.t))+'</time></div>'}
 function etHour(d){try{return +new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',hourCycle:'h23',hour:'numeric'}).format(d)%24}catch(e){return(d.getUTCHours()+19)%24}}
-function isRun(d){var m=d.getMinutes(),h=etHour(d);return m===RUN.at||(h>=RUN.dayFrom&&h<RUN.dayTo&&RUN.day.indexOf(m)>=0)}
+var SCHED=null;
+function isRun(d){var m=d.getMinutes(),h=etHour(d),S=SCHED||{};
+  if(m===(S.hourlyAt!=null?S.hourlyAt:RUN.at))return true;
+  var w=(S.windows||[]).filter(function(x){return d>=new Date(x.from)&&d<=new Date(x.to)})[0];
+  if(w)return((m-(w.offset||0))%(w.every||5)+(w.every||5))%(w.every||5)===0;
+  var D=S.daily||{dayFrom:RUN.dayFrom,dayTo:RUN.dayTo,minutes:RUN.day};return h>=D.dayFrom&&h<D.dayTo&&(D.minutes||[]).indexOf(m)>=0}
 function nextRun(){var t=new Date();t.setSeconds(0,0);for(var i=1;i<=120;i++){var d=new Date(t.getTime()+i*60000);if(isRun(d))return d}return new Date(t.getTime()+3600000)}
 function render(){var L=list(),dayAgo=Date.now()-864e5,today=L.filter(function(e){return e.t>dayAgo});
   var T={play:0,feedback:0,build:0,idea:0,mins:0};today.forEach(function(e){if(e.type==='play'&&e.pid!=null)T.play++;if(T[e.type]!=null&&e.type!=='play')T[e.type]++});
