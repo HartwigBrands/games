@@ -52,9 +52,9 @@ h1{font-size:22px;margin:4px 0 8px;line-height:1.05;display:flex;justify-content
 .steer{position:absolute;bottom:58px;width:64px;height:64px;border-radius:50%;font-size:26px;background:#000a;border:2px solid var(--teal);color:#fff;display:none;z-index:2;touch-action:manipulation}
 .steer.l{left:12px}.steer.r{right:12px}
 .gauge{position:absolute;left:16px;right:16px;bottom:14px;height:34px;border-radius:17px;background:#0008;border:1px solid #fff3;display:none}
-.gauge .zone{position:absolute;left:42%;width:16%;top:0;bottom:0;background:#3fd0c955;border-left:2px solid var(--teal);border-right:2px solid var(--teal)}
-.gauge .needle{position:absolute;top:-4px;bottom:-4px;width:4px;background:var(--gold);border-radius:2px}
-.gauge .lab{position:absolute;inset:0;display:grid;place-items:center;font:700 13px Oxanium,sans-serif;pointer-events:none}
+.gauge .zone{position:absolute;left:42%;width:16%;top:0;bottom:0;background:#f2c14e66;border-left:2px solid var(--gold);border-right:2px solid var(--gold);box-shadow:0 0 12px #f2c14e88 inset}
+.gauge .needle{position:absolute;top:-6px;bottom:-6px;width:5px;background:#fff;border-radius:3px;box-shadow:0 0 6px #000}
+.gauge .lab{position:absolute;inset:0;display:grid;place-items:center;font:700 12px Oxanium,sans-serif;pointer-events:none;color:#fff;text-shadow:0 1px 3px #000,0 0 2px #000}.gauge .gres{position:absolute;inset:0;place-items:center;font:800 15px Oxanium,sans-serif;pointer-events:none;text-shadow:0 1px 3px #000,0 0 2px #000;display:none}.gauge.done{background:#000c}.gauge.done .lab{display:none}.gauge.done .gres{display:grid}.gauge.done .needle{box-shadow:0 0 10px #fff,0 0 3px #000}.gauge.perfect .gres{color:#ffd23f}.gauge.good .gres{color:#7df0ff}.gauge.miss .gres{color:#ff8a7a}
 .rocket{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) 1.2fr;gap:6px;margin:8px 0}
 .slot,.cell{background:var(--panel);border:1px solid var(--line);border-radius:10px;display:grid;place-items:center;cursor:pointer;position:relative;user-select:none}
 .slot{min-height:76px;padding:4px;text-align:center}
@@ -130,7 +130,7 @@ button:active:not(:disabled){transform:translateY(2px);box-shadow:inset 0 1px 0 
     <canvas id="cv"></canvas>
     <div class="over"><div class="big" id="oDist"></div><div class="sub" id="oSub"></div></div>
     <button class="steer l" id="stL" aria-label="Steer left">◀</button><button class="steer r" id="stR" aria-label="Steer right">▶</button>
-    <div class="gauge" id="gauge"><div class="zone"></div><div class="needle" id="needle"></div><div class="lab">TAP TO FIRE BOOSTER</div></div>
+    <div class="gauge" id="gauge"><div class="zone"></div><div class="needle" id="needle"></div><div class="lab">🔥 TAP IN THE GOLD ZONE = BOOST</div><div class="gres" id="gres"></div></div>
   </div>
   <div class="rocket">
     <div class="slot" data-slot="n" id="sn"></div>
@@ -413,22 +413,33 @@ function frame(ts){
   let rot=0,drift=0,doLand=false,boom=null;
   if(flight&&flight.boom){boom=flight.boom;alt=flight.alt||0;ry=boom.y;drift=boom.dx;if(ts-boom.ts>1500)doLand=true}
   else if(flight){const t=Math.min(1,(ts-flight.t0)/flight.dur);flight.p=t;const ease=1-Math.pow(1-t,2.2);
-   flight.cur=Math.exp(Math.log(1+flight.final)*ease)-1;alt=Math.min(1,Math.log10(flight.cur+1)/3);
-   ry=R0+(Math.max(150,H*.6)-R0)*Math.min(1,t*4);flame=.6+Math.random()*.5;shake=t<.25?(Math.random()-.5)*3:0;
-   $('oDist').textContent=km(flight.cur);
+   // phases: powered climb (big flames that shrink as fuel burns), coast, then fall back to Earth
+   const AP=.8,be=.62*Math.min(1,flight.fo),climb=Math.min(1,t/AP),hv=t<AP?1-Math.pow(1-Math.min(1,t/.22),3):1-Math.pow((t-AP)/(1-AP),2);
+   flight.hv=hv;flight.cur=Math.exp(Math.log(1+flight.final)*(1-Math.pow(1-climb,2.2)))-1;
+   alt=Math.min(1,Math.log10(flight.cur+1)/3)*(t<AP?1:hv);
+   ry=R0+(Math.max(150,H*.6)-R0)*hv;
+   const bst=flight.boostTs?Math.max(0,1-(ts-flight.boostTs)/900):0;
+   flame=t<be?(.45+1.25*Math.pow(1-t/be,.7))*(.85+Math.random()*.3)+bst*1.2:0;
+   shake=t<.15?(Math.random()-.5)*5:bst>0?(Math.random()-.5)*4*bst:0;
+   if(t>=be&&!flight.burnout){flight.burnout=1;if(flight.fo>=1)flight.msg=flight.msg&&/BURN|boost/i.test(flight.msg)?flight.msg:'Engine burnout: coasting up...'}
+   if(t>=AP&&!flight.falling){flight.falling=1;flight.msg='Peak reached! Falling back to Earth...'}
+   $('oDist').textContent=(t>=.8?'Peak ':'')+km(flight.cur);
    const m=[...MS].reverse().find(x=>flight.cur>=x[0]);$('oSub').textContent=flight.msg||(m?'Passed: '+m[1]:'');
-   const g=$('gauge');if(t>.12&&t<.7&&!flight.burned){g.style.display='block';const nv=(Math.sin((ts-flight.t0)/flight.per)+1)/2;flight.nv=nv;$('needle').style.left=`calc(${nv*100}% - 2px)`}else g.style.display='none';
+   const g=$('gauge');if(flight.gres){const on=ts-flight.gres.ts<2400;g.style.display=on?'block':'none';if(on&&!g.classList.contains('done')){g.className='gauge done '+flight.gres.cls;$('gres').textContent=flight.gres.txt}}
+   else if(t>.12&&t<.7){g.className='gauge';g.style.display='block';const nv=(Math.sin((ts-flight.t0)/flight.per)+1)/2;flight.nv=nv;$('needle').style.left=`calc(${nv*100}% - 2px)`}
+   else if(t>=.7&&!flight.burned){flight.burned=true;flight.gres={txt:'No boost this time. Tap in the gold zone next flight!',cls:'miss',ts}}
+   else g.style.display='none';
    flight.alt=alt;const F=flight;
    // rocket-style steering: input turns the nose, the path curves with momentum
-   const right=.0012+.0004*(S.slots.n||1);F.av+=F.steerDir*.0045-F.ang*right+(F.wob?(Math.random()-.5)*.003*F.wob:0);F.av*=.965;F.ang+=F.av;
+   const right=.0012+.0004*(S.slots.n||1);if(t>=.8)F.steerDir=0;F.av+=F.steerDir*.0045-F.ang*right+(F.wob?(Math.random()-.5)*.003*F.wob:0);F.av*=.965;F.ang+=F.av;
    F.vx+=Math.sin(F.ang)*.55;if(F.wx==='wind')F.vx+=F.wdir*.04*F.wi*(.6+.4*Math.sin(t*20));
-   if(F.wx==='storm'&&t>F.nz&&t<.9){F.nz=t+.1+Math.random()*.12;F.flash=ts;F.av+=(Math.random()<.5?-1:1)*.016*F.wi;F.zap+=.22*F.wi*(F.zapM||1);if(!F.zapMsg){F.zapMsg=1;F.msg='⚡ Lightning strike! Steer to recover'}}F.vx*=.97;F.px+=F.vx;
+   if(F.wx==='storm'&&t>F.nz&&t<.75){F.nz=t+.1+Math.random()*.12;F.flash=ts;F.av+=(Math.random()<.5?-1:1)*.016*F.wi;F.zap+=.22*F.wi*(F.zapM||1);if(!F.zapMsg){F.zapMsg=1;F.msg='⚡ Lightning strike! Steer to recover'}}F.vx*=.97;F.px+=F.vx;
    const aa=Math.abs(F.ang);if(aa>.35)F.final*=.9985;
    if(aa>.65){F.overT+=1/60;if(!F.warnOS){F.warnOS=1;F.msg='OVERSTEER! Ease off or it will spin out';if(!S.tips.os){S.tips.os=1;toast('Tip: short taps steer gently. Holding too long tips the rocket over.')}}}else F.overT=Math.max(0,F.overT-1/120);
-   if((F.overT>.45||Math.abs(F.px)>W*.48)&&!F.explodeAt){F.explodeAt=t;F.why='oversteer'}
-   rot=F.ang+(F.wob?F.wob*0.07*Math.sin(ts/70):0);drift=F.px+(F.wob?F.wob*3*Math.sin(ts/110):0);
-   if(t>=F.fo){flame=0;if(!F.dry){F.dry=1;F.msg='Out of fuel! Coasting...';if(!S.tips.fuel){S.tips.fuel=1;toast('Tip: a bigger engine needs a bigger fuel tank. Hire Rosa (Crew) for more fuel.')}}}
-   if(t>F.nextDeb&&t<.92){F.nextDeb=t+(.08+Math.random()*.07)/(1-site().deb)*(F.wx==='meteor'?.45:1)/Math.min(1.5,F.wi);F.deb.push({x:W*(.1+Math.random()*.8),y:-20,v:H*(.5+Math.random()*.5)*(F.wx==='meteor'?1.5:1),r:7+Math.random()*7,rot:Math.random()*6})}
+   if(t<.8&&(F.overT>.45||Math.abs(F.px)>W*.48)&&!F.explodeAt){F.explodeAt=t;F.why='oversteer'}
+   rot=F.ang+(F.wob?F.wob*0.07*Math.sin(ts/70):0)+(t>=.8?(F.ang>=0?1:-1)*Math.min(2.4,(t-.8)/.2*2.4):0);drift=F.px+(F.wob?F.wob*3*Math.sin(ts/110):0);
+   if(F.fo<1&&t>=be){flame=0;if(!F.dry){F.dry=1;F.msg='Out of fuel early! Coasting...';if(!S.tips.fuel){S.tips.fuel=1;toast('Tip: a bigger engine needs a bigger fuel tank. Hire Rosa (Crew) for more fuel.')}}}
+   if(t>F.nextDeb&&t<.75){F.nextDeb=t+(.08+Math.random()*.07)/(1-site().deb)*(F.wx==='meteor'?.45:1)/Math.min(1.5,F.wi);F.deb.push({x:W*(.1+Math.random()*.8),y:-20,v:H*(.5+Math.random()*.5)*(F.wx==='meteor'?1.5:1),r:7+Math.random()*7,rot:Math.random()*6})}
    const rxp=W/2+drift;F.deb.forEach(d=>{d.y+=d.v/60;d.rot+=.08;if(!d.hit&&Math.abs(d.x-rxp)<d.r+12&&Math.abs(d.y-(ry-20))<d.r+40){d.hit=1;
      if(F.shields>0){F.shields--;F.msg='Shield blocked debris!'}else{F.hits++;F.final*=.92;if(window.HBFX){HBFX.sfx('fail');HBFX.shake('#scene',5)}F.msg='Debris hit! -8% · hull stressed';if(!S.tips.deb){S.tips.deb=1;toast('Tip: use ◀ ▶ to steer around falling debris.')}}}});
    F.deb=F.deb.filter(d=>d.y<H+30&&!d.hit);
@@ -437,7 +448,7 @@ function frame(ts){
    if(F.stress>F.str&&!F.explodeAt){F.explodeAt=t;F.why='stress'}
    if(flight.explodeAt&&t>=flight.explodeAt){flight.boom={ts,y:ry,dx:drift,parts:Array.from({length:46},()=>({a:Math.random()*6.3,v:40+Math.random()*160,r:2+Math.random()*5,c:['#ffb347','#fff3c4','#ff5d3a','#8a8a8a','#5a2f24'][Math.floor(Math.random()*5)]}))};
     flight.final=flight.cur;flight.exploded=true;if(window.HBFX){const r=cv.getBoundingClientRect();HBFX.sfx('boom');HBFX.shake('#scene',12);HBFX.flash('#ff8a3c');HBFX.burst(r.left+W/2+drift,r.top+ry-20,{n:26,colors:['#ffb347','#fff3c4','#ff5d3a','#8a8a8a'],speed:340,size:6,g:300,life:1.1})}$('gauge').style.display='none';flight.msg=flight.why==='stress'?'KABOOM! Hull failed under stress':flight.why==='oversteer'?'Spun out and wrecked!':'KABOOM! Rocket broke apart';}
-   else if(t>=1)doLand=true}
+   else if(t>=1){doLand=true;if(window.HBFX){const r=cv.getBoundingClientRect();HBFX.burst(r.left+W/2+drift,r.top+R0+20,{n:16,colors:['#b49a7a','#d9c7a5','#8a7a6a'],speed:160,size:6,g:200,life:.9});HBFX.shake('#scene',5)}}}
   const a=alt,L=(p,q)=>Math.round(p+(q-p)*a),sky=cx.createLinearGradient(0,0,0,H);
   sky.addColorStop(0,`rgb(${L(74,2)},${L(155,3)},${L(224,12)})`);sky.addColorStop(1,`rgb(${L(196,10)},${L(230,14)},${L(255,40)})`);
   cx.fillStyle=sky;cx.fillRect(0,0,W,H);
@@ -447,13 +458,13 @@ function frame(ts){
   // Mars appears once you reach space
   if(a>.3){cx.globalAlpha=Math.min(1,(a-.3)*2);const mr=6+a*20;const mg=cx.createRadialGradient(W*.82-mr*.3,60-mr*.3,1,W*.82,60,mr);mg.addColorStop(0,'#ff9a5a');mg.addColorStop(1,'#a8361a');cx.fillStyle=mg;cx.beginPath();cx.arc(W*.82,60,mr,0,7);cx.fill();cx.globalAlpha=1}
   // clouds slide past as the rocket climbs
-  const cs=flight?Math.min(1,flight.p*3)*H*1.6:0;if(a<.6){cx.globalAlpha=.9*(1-a/.6);cx.fillStyle='#fff';clouds.forEach(c=>{const y=c.y*H*.55+cs*c.sp;if(y>H+30)return;const x=((c.x*W+ts*.004*c.sp)%(W+120))-60;cloud(x,y,c.s)});cx.globalAlpha=1}
-  const gy=H-40+(flight?Math.min(1,flight.p*4)*H*0.6:0);
+  const cs=flight?(flight.hv!=null?flight.hv:Math.min(1,flight.p*3))*H*1.6:0;if(a<.6){cx.globalAlpha=.9*(1-a/.6);cx.fillStyle='#fff';clouds.forEach(c=>{const y=c.y*H*.55+cs*c.sp;if(y>H+30)return;const x=((c.x*W+ts*.004*c.sp)%(W+120))-60;cloud(x,y,c.s)});cx.globalAlpha=1}
+  const gy=H-40+(flight?(flight.hv!=null?flight.hv:Math.min(1,flight.p*4))*H*0.6:0);
   if(gy<H+140)drawSite(gy);
   wxFx(ts,a);
   if(flight&&!boom){flight.deb.forEach(d=>{cx.save();cx.translate(d.x,d.y);cx.rotate(d.rot);cx.fillStyle=flight.wx==='meteor'?'#ff7a2a':'#7a6a60';cx.fillRect(-d.r,-d.r*.6,d.r*2,d.r*1.2);cx.fillStyle='#a8968a';cx.fillRect(-d.r*.6,-d.r*.6,d.r*.8,d.r*.5);cx.restore()});
    if(flight.wx==='night')nightMask(W/2+drift,ry-20);
-   const F=flight,fuel=Math.max(0,1-F.p/F.fo),sr=Math.min(1,F.stress/F.str);
+   const F=flight,fuel=Math.max(0,1-F.p/(.62*Math.min(1,F.fo))),sr=Math.min(1,F.stress/F.str);
    const bar=(x,lab,v,c)=>{cx.fillStyle='#0008';cx.fillRect(x,60,12,90);cx.fillStyle=c;cx.fillRect(x,60+90*(1-v),12,90*v);cx.fillStyle='#fff';cx.font='600 10px Inter,sans-serif';cx.fillText(lab,x-4,164)};
    bar(14,'FUEL',fuel,fuel>.25?'#3fd0c9':'#ff6b6b');bar(W-30,'HULL',sr,sr<.75?'#f2c14e':'#ff6b6b');
    if(F.shields>0){cx.strokeStyle='#3fd0c9aa';cx.lineWidth=2;cx.beginPath();cx.arc(W/2+drift,ry-15,48,0,7);cx.stroke()}
@@ -466,7 +477,7 @@ function frame(ts){
 requestAnimationFrame(frame);
 
 function launch(){const d=baseDist();if(!d||flight||S.refuel>Date.now()||S.dmg.pad>=50)return;
- ev('launch');window.HBFX&&(HBFX.sfx('whoosh'),HBFX.shake('#scene',4));const ib=imbal();flight={prevBest:S.best,t0:performance.now(),dur:5200,base:d,final:d,burned:false,cur:0,p:0,bonus:1,wob:ib>=3?ib-2:0,explodeAt:(ib>=4&&Math.random()<Math.min(.8,.35+.12*(ib-4)))?.3+Math.random()*.3:0,why:ib>=4?'balance':'',fo:fuelRatio()>=1?1:.15+.75*fuelRatio(),ang:0,av:0,vx:0,px:0,steerDir:0,overT:0,deb:[],nextDeb:.22,hits:0,shields:S.crew.pilot,str:strength(),stress:0,wx:S.wx,wi:wxInt(),wdir:Math.random()<.5?-1:1,nz:.15,zap:0};{const F=flight,fl=F.wx==='flare';F.zw=(fl?.08:.16)/Math.min(1.6,Math.sqrt(F.wi));F.zl=.12+Math.random()*(.76-F.zw);F.zc=F.zl+F.zw/2;F.per=(150+Math.random()*80)*(fl?.65:1)/Math.min(1.5,Math.sqrt(F.wi));const z=document.querySelector('#gauge .zone');z.style.left=F.zl*100+'%';z.style.width=F.zw*100+'%';const c=cond(F.wx);if(c.id!=='clear'){F.msg=c.ic+' '+c.name+'! '+c.tip;if(!S.wxSeen[c.id]){S.wxSeen[c.id]=1;toast('New condition: '+c.name)}}}
+ ev('launch');window.HBFX&&(HBFX.sfx('whoosh'),HBFX.shake('#scene',4));const ib=imbal();flight={prevBest:S.best,t0:performance.now(),dur:6600,base:d,final:d,burned:false,cur:0,p:0,bonus:1,wob:ib>=3?ib-2:0,explodeAt:(ib>=4&&Math.random()<Math.min(.8,.35+.12*(ib-4)))?.3+Math.random()*.3:0,why:ib>=4?'balance':'',fo:fuelRatio()>=1?1:.15+.75*fuelRatio(),ang:0,av:0,vx:0,px:0,steerDir:0,overT:0,deb:[],nextDeb:.22,hits:0,shields:S.crew.pilot,str:strength(),stress:0,wx:S.wx,wi:wxInt(),wdir:Math.random()<.5?-1:1,nz:.15,zap:0};{const F=flight,fl=F.wx==='flare';F.zw=(fl?.08:.16)/Math.min(1.6,Math.sqrt(F.wi));F.zl=.12+Math.random()*(.76-F.zw);F.zc=F.zl+F.zw/2;F.per=(150+Math.random()*80)*(fl?.65:1)/Math.min(1.5,Math.sqrt(F.wi));const z=document.querySelector('#gauge .zone');z.style.left=F.zl*100+'%';z.style.width=F.zw*100+'%';const c=cond(F.wx);if(c.id!=='clear'){F.msg=c.ic+' '+c.name+'! '+c.tip;if(!S.wxSeen[c.id]){S.wxSeen[c.id]=1;toast('New condition: '+c.name)}}}
  {const F=flight,{e,f,n}=S.slots;F.syn=[];F.newDisc=[];let m=1+.02*(S.lessons||0);F.zapM=1;
   if(e===f&&f===n&&e>=2){found(F,'matched');m*=1.15}
   if(n>e){found(F,'sharp');F.str+=1.5}
@@ -478,10 +489,10 @@ function launch(){const d=baseDist();if(!d||flight||S.refuel>Date.now()||S.dmg.p
   F.base*=m;F.final=F.base}$('stL').style.display=$('stR').style.display='block';sel=null;renderGrid();hud()}
 function burn(){if(!flight||flight.burned||flight.p<.12||flight.p>.7)return;flight.burned=true;
  const q=Math.max(0,1-Math.abs(flight.nv-flight.zc)/(flight.zw*3.125));
- if(q<.25){if(imbal()>=3){flight.explodeAt=flight.p+.03;flight.msg='Bad burn on a wobbly rocket...'}else{flight.tilt=1;flight.av+=(Math.random()<.5?-1:1)*.035;flight.final=flight.base*.75;flight.msg='Missed the burn! Rocket kicked sideways, steer to recover'}$('gauge').style.display='none';return}
+ if(q<.25){if(imbal()>=3){flight.explodeAt=flight.p+.03;flight.msg='Bad burn on a wobbly rocket...'}else{flight.tilt=1;flight.av+=(Math.random()<.5?-1:1)*.035;flight.final=flight.base*.75;flight.msg='Missed the burn! Rocket kicked sideways, steer to recover'}flight.gres={txt:'MISS! Boost fired off-target: -25% distance',cls:'miss',ts:performance.now()};return}
  let bonus=1+0.3*q*q;if(window.HBFX&&q>.5){const r=cv.getBoundingClientRect();HBFX.sfx(q>.84?'up':'coin');HBFX.ring(r.left+r.width/2,r.top+r.height*.55,q>.84?'#ffd23f':'#7df0ff',{size:10,speed:90})}if(q>.84){S.perf=(S.perf||0)+1;if(flight.wx==='wind'){bonus*=1.25;found(flight,'wind')}if(flight.wx==='flare'){bonus*=1.35;found(flight,'sail')}}else S.perf=0;flight.bonus=bonus;flight.final=flight.base*bonus;
  flight.msg=q>.84?'PERFECT BURN +'+Math.round((bonus-1)*100)+'%':q>.5?'Good burn +'+Math.round((bonus-1)*100)+'%':'Weak burn +'+Math.round((bonus-1)*100)+'%';
- $('gauge').style.display='none'}
+ flight.boostTs=performance.now();const pc=Math.round((bonus-1)*100);flight.gres={txt:q>.84?`🔥 PERFECT! +${pc}% distance`:q>.5?`👍 GOOD! +${pc}% distance`:`OK +${pc}% distance (closer to the middle = more)`,cls:q>.84?'perfect':q>.5?'good':'miss',ts:performance.now()}}
 function land(){const f=flight;flight=null;$('stL').style.display=$('stR').style.display='none';$('gauge').style.display='none';$('oDist').textContent='';$('oSub').textContent='';
  const d=f.final,newBest=d>S.best,before=msReached();if(newBest)S.best=d;if(newBest&&window.HBFX)setTimeout(()=>HBFX.confetti(),250);S.allBest=Math.max(S.allBest,S.best);S.launches++;
  const wxc=cond(f.wx),syn=f.syn||[],nd=f.newDisc||[],pb=f.prevBest||0,dryB=newBest?0:Math.min(4,S.dry||0)*.25;
@@ -608,6 +619,6 @@ $('skipB').onclick=()=>{S.tut=STEPS.length;save();coach()};
 renderGrid();renderPanel();coach();
 }
 </script>
-<script src="../updates.js" data-version="20" data-save="scrapRocket.v1"></script><script src="../track.js"></script><script src="/fullscreen.js" data-orient="portrait"></script><script src="/hb.js"></script><script src="/adboost.js" data-key="scrap-rocket" data-mount="#scene"></script><script src="/install.js" data-name="Scrap Rocket"></script><script src="/fx.js" data-counter="#hScrap" data-mount="h1"></script>
+<script src="../updates.js" data-version="21" data-save="scrapRocket.v1"></script><script src="../track.js"></script><script src="/fullscreen.js" data-orient="portrait"></script><script src="/hb.js"></script><script src="/adboost.js" data-key="scrap-rocket" data-mount="#scene"></script><script src="/install.js" data-name="Scrap Rocket"></script><script src="/fx.js" data-counter="#hScrap" data-mount="h1"></script>
 </body>
 </html>
