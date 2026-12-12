@@ -58,6 +58,9 @@
     }else if(game==='tide-pop'){
       o.best='Level '+(S.best||1);o.site='Season '+(S.season||1);o.ms=(S.starsAll||0)+' stars';o.launches=S.plays||0;
       o.prog=Object.keys(S.crit||{}).length+' critters, '+Object.keys(S.reef||{}).length+' reef builds, '+Object.keys(S.secrets||{}).length+' secrets, streak '+(S.streak||0)+', wins '+(S.wins||0)+', tutorial step '+(S.tut||0);
+    }else if(game==='go-viral'){
+      o.name=S.name||'';o.best=n(S.total)+' fans';o.site='Channel '+((S.rebrands||0)+1);o.ms=(S.stars||0)+' stars';o.launches=S.posts||0;
+      o.prog='studio '+((S.up||{}).set||0)+', crew '+Object.values(S.crew||{}).reduce(function(a,b){return a+b},0)+', '+Object.keys(S.found||{}).length+' combos, '+(S.deals||0)+' deals, '+(S.collabs||0)+' collabs, goal '+(S.q||0);
     }else if(game==='turtle-town'){
       o.best=n(S.total)+' coins';o.site='Sea '+((S.seas||0)+1);o.ms=(S.pearls||0)+' pearls';o.launches=S.scouts||0;
       o.prog='shell '+(S.shell||0)+', '+Object.keys(S.vis||{}).length+' visitors, '+Object.keys(S.found||{}).length+' places, '+Object.keys(S.secrets||{}).length+' secrets, '+(S.cards||[]).length+' postcards, quest '+(S.q||0);
