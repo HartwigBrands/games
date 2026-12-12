@@ -1,6 +1,6 @@
 {
  "nickname": "Emery",
- "stars": 5,
+ "stars": 10,
  "slots": 3,
  "games": [
   {
@@ -11,7 +11,7 @@
    "action": "Jump, Solve puzzles, Fly",
    "extra": "You win by guessing the most niche answer",
    "created": "2026-12-12T01:05:00Z",
-   "updated": "2026-12-12T01:05:00Z",
+   "updated": "2026-12-12T01:48:00Z",
    "versions": [
     {
      "n": 1,
@@ -21,6 +21,15 @@
      "notes": "Dino Deep Cuts is ready, Emery! Your baby dino (green with pink spikes) hops around and flaps tiny wings to fly to answer bubbles. Each round says something like Name a fruit. The rarer your answer, the more points you get, and rare picks in a row stack up a DEEP CUT combo. Watch out for the one trick bubble that doesn't fit, because it costs a heart. It's an original game, so it isn't a copy of any other one. Next you could ask for your own categories, a timer or a boss round.",
      "rating": null,
      "built": "2026-12-12T01:05:00Z"
+    },
+    {
+     "n": 2,
+     "rid": "rmxjqr4x4rv9e4",
+     "file": "gmxjoyqir2d3kw-v2.html",
+     "request": "More levels. Better graphics. Make it faster",
+     "notes": "Dino Deep Cuts v2 is here, Emery! Now there are 5 worlds to fly through: Sunny Meadow, Sparkle Beach, Lava Peak, Ice Cave and Outer Space, each with its own new look. There are 40 categories now instead of 20. Your dino flies way faster, rounds move quicker, and a timer bar gives you a FAST bonus for picking quickly. Beat a world to unlock it, so you can jump right back there later. Next you could ask for a boss round or your own categories.",
+     "rating": null,
+     "built": "2026-12-12T01:48:00Z"
     }
    ]
   }
@@ -40,6 +49,20 @@
    "sessions": 1,
    "device": "iPhone",
    "result": "built v1"
+  },
+  {
+   "at": "2026-12-12T01:48:00Z",
+   "sid": "6728484214226789750",
+   "kind": "change",
+   "game": "gmxjoyqir2d3kw",
+   "base": "1",
+   "request": "More levels. Better graphics. Make it faster",
+   "rating": "",
+   "play_min": 0.6,
+   "app_min": 0.9,
+   "sessions": 1,
+   "device": "iPhone",
+   "result": "built v2"
   }
  ]
 }

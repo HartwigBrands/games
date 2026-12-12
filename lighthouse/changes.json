@@ -1,113 +1,129 @@
 {
- "version": 11,
- "log": [
-  {
-   "v": 11,
-   "title": "Quicker feedback",
-   "date": "2026-12-11",
-   "items": [
-    "Send feedback now opens our own quick form: tap stars, jot a note, done (Gary's idea, so we never hit a monthly limit)."
-   ]
-  },
-  {
-   "v": 10,
-   "title": "Less reading, more playing",
-   "date": "2026-12-11",
-   "items": [
-    "Thanks, Erik: the lamp meter moved to the top-left corner of the sky, out of the ships' way and clear of the lighthouse.",
-    "No more rules to read. A hand shows you how to drag the light, and the first ship says Light me! The rules are now one line, with tips tucked under More tips."
-   ]
-  },
-  {
-   "v": 9,
-   "title": "Less reading, more playing",
-   "date": "2026-12-11",
-   "items": [
-    "First pass of the tutorial changes."
-   ]
-  },
-  {
-   "v": 8,
-   "title": "Keeper secrets",
-   "date": "2026-12-11",
-   "items": [
-    "There are 6 hidden keeper tricks to discover, each a faster path to big thanks. The goals panel shows a clue for the next one.",
-    "Bad luck doesn't last: after a run of missed ships, your next guided ship is a Lucky break worth 5x.",
-    "Just missed the gap? A So close! refund pays half the ship's thanks."
-   ]
-  },
-  {
-   "v": 7,
-   "title": "The sea keeps changing",
-   "date": "2026-12-11",
-   "items": [
-    "New sea conditions roll in every couple of minutes, with a warning first: Fog (ships hide until your light finds them, +50% pay), Storm (faster ships blown off course, 2x pay), Fishing fleet (twice the ships) and Calm night (cooler lamp, wider beam).",
-    "A banner says what's coming and exactly what to do while it lasts.",
-    "Island buildings you haven't reached yet show as mystery buildings until you build the one before."
-   ]
-  },
-  {
-   "v": 6,
-   "title": "Erik found a loophole",
-   "date": "2026-12-11",
-   "items": [
-    "Thanks to Erik for breaking the game: holding the light on ships made everything an easy chain. That's fixed.",
-    "Hold your finger down to brighten and herd. The lamp heats up while held, and when it overheats it has to cool before it works again (watch the meter, bottom left).",
-    "Keep a ship in the light too long and it gets dazzled and veers off course, so herd in short nudges.",
-    "The gap in the rocks drifts slowly up and down, and ships drift as they sail, so one fixed aim can't catch them all.",
-    "When you let go, the light dims and only your Apprentice keeper can guide ships."
-   ]
-  },
-  {
-   "v": 5,
-   "title": "New coasts feel like a reward",
-   "date": "2026-12-11",
-   "items": [
-    "From Erik's third note: sailing to a new coast no longer feels like a wipe. Before you sail, you see exactly what you keep and the big boost you get, like x1.50 on all thanks forever.",
-    "Sea charts are worth more: each one adds 25% to all thanks, forever.",
-    "You keep your Brighter lamp, Bigger oil store and Apprentice keeper, start with a head start of about 10 minutes of thanks, and get 60 seconds of Fair Winds (3x ships).",
-    "Every coast has its own colors, reef and gap. Seal Rock adds gold merchant ships that pay 5x, or 10x when guided."
-   ]
-  },
-  {
-   "v": 4,
-   "title": "Herd the ships",
-   "date": "2026-12-11",
-   "items": [
-    "From Erik's second note: your light now herds ships like a sheepdog. Ships in the beam slow down and get pushed away from it.",
-    "Rocks block the sea except one gap. Herd ships through it: guided ships pay 3x, ships on the rocks pay nothing and break your chain.",
-    "Get 3 or more guided ships through the gap together for a convoy bonus.",
-    "Ships are smaller, there are more of them, and they speed up as you guide more.",
-    "The beam now turns from the center of the lamp, and the lighthouse has a cleaner, modern look."
-   ]
-  },
-  {
-   "v": 3,
-   "title": "Your light matters now",
-   "date": "2026-12-11",
-   "items": [
-    "Thanks to Erik's notes: drag on the sea to aim the beam. Ships caught in your light are guided and pay 3x, and every ship now shows what it paid.",
-    "Guide ships in a row to build a chain worth up to 2x more. A missed ship breaks the chain.",
-    "New goals bar: ships guided, the next milestone (each one adds 10% forever), best chain and best puzzle streak.",
-    "New Apprentice keeper on the island aims the light for you when you let go.",
-    "Art pass: a taller striped lighthouse with a glowing lamp room, sailing ships with wakes, and rocks offshore."
-   ]
-  },
-  {
-   "v": 2,
-   "title": "Update alerts",
-   "date": "2026-12-11",
-   "items": [
-    "When we fix something from your feedback, a yellow \"Update ready\" banner pops up. Tap it to get the new version, and this list shows what changed."
-   ]
-  },
-  {
-   "v": 1,
-   "title": "First playable",
-   "date": "2026-12-11",
-   "items": [
-    "The first test build."
-   ]
-  }
- ]
+  "version": 13,
+  "log": [
+    {
+      "v": 13,
+      "title": "Easier first ship",
+      "date": "2026-12-12",
+      "items": [
+        "The first ship shows up right away and sails slowly, so new keepers have time to learn the beam before it reaches the rocks. (From Erik's 'make it intuitive' note.)"
+      ]
+    },
+    {
+      "v": 12,
+      "title": "One popup at a time",
+      "date": "2026-12-11",
+      "items": [
+        "The Welcome back and What's new popups no longer pile on top of each other. You see one, then the other."
+      ]
+    },
+    {
+      "v": 11,
+      "title": "Quicker feedback",
+      "date": "2026-12-11",
+      "items": [
+        "Send feedback now opens our own quick form: tap stars, jot a note, done (Gary's idea, so we never hit a monthly limit)."
+      ]
+    },
+    {
+      "v": 10,
+      "title": "Less reading, more playing",
+      "date": "2026-12-11",
+      "items": [
+        "Thanks, Erik: the lamp meter moved to the top-left corner of the sky, out of the ships' way and clear of the lighthouse.",
+        "No more rules to read. A hand shows you how to drag the light, and the first ship says Light me! The rules are now one line, with tips tucked under More tips."
+      ]
+    },
+    {
+      "v": 9,
+      "title": "Less reading, more playing",
+      "date": "2026-12-11",
+      "items": [
+        "First pass of the tutorial changes."
+      ]
+    },
+    {
+      "v": 8,
+      "title": "Keeper secrets",
+      "date": "2026-12-11",
+      "items": [
+        "There are 6 hidden keeper tricks to discover, each a faster path to big thanks. The goals panel shows a clue for the next one.",
+        "Bad luck doesn't last: after a run of missed ships, your next guided ship is a Lucky break worth 5x.",
+        "Just missed the gap? A So close! refund pays half the ship's thanks."
+      ]
+    },
+    {
+      "v": 7,
+      "title": "The sea keeps changing",
+      "date": "2026-12-11",
+      "items": [
+        "New sea conditions roll in every couple of minutes, with a warning first: Fog (ships hide until your light finds them, +50% pay), Storm (faster ships blown off course, 2x pay), Fishing fleet (twice the ships) and Calm night (cooler lamp, wider beam).",
+        "A banner says what's coming and exactly what to do while it lasts.",
+        "Island buildings you haven't reached yet show as mystery buildings until you build the one before."
+      ]
+    },
+    {
+      "v": 6,
+      "title": "Erik found a loophole",
+      "date": "2026-12-11",
+      "items": [
+        "Thanks to Erik for breaking the game: holding the light on ships made everything an easy chain. That's fixed.",
+        "Hold your finger down to brighten and herd. The lamp heats up while held, and when it overheats it has to cool before it works again (watch the meter, bottom left).",
+        "Keep a ship in the light too long and it gets dazzled and veers off course, so herd in short nudges.",
+        "The gap in the rocks drifts slowly up and down, and ships drift as they sail, so one fixed aim can't catch them all.",
+        "When you let go, the light dims and only your Apprentice keeper can guide ships."
+      ]
+    },
+    {
+      "v": 5,
+      "title": "New coasts feel like a reward",
+      "date": "2026-12-11",
+      "items": [
+        "From Erik's third note: sailing to a new coast no longer feels like a wipe. Before you sail, you see exactly what you keep and the big boost you get, like x1.50 on all thanks forever.",
+        "Sea charts are worth more: each one adds 25% to all thanks, forever.",
+        "You keep your Brighter lamp, Bigger oil store and Apprentice keeper, start with a head start of about 10 minutes of thanks, and get 60 seconds of Fair Winds (3x ships).",
+        "Every coast has its own colors, reef and gap. Seal Rock adds gold merchant ships that pay 5x, or 10x when guided."
+      ]
+    },
+    {
+      "v": 4,
+      "title": "Herd the ships",
+      "date": "2026-12-11",
+      "items": [
+        "From Erik's second note: your light now herds ships like a sheepdog. Ships in the beam slow down and get pushed away from it.",
+        "Rocks block the sea except one gap. Herd ships through it: guided ships pay 3x, ships on the rocks pay nothing and break your chain.",
+        "Get 3 or more guided ships through the gap together for a convoy bonus.",
+        "Ships are smaller, there are more of them, and they speed up as you guide more.",
+        "The beam now turns from the center of the lamp, and the lighthouse has a cleaner, modern look."
+      ]
+    },
+    {
+      "v": 3,
+      "title": "Your light matters now",
+      "date": "2026-12-11",
+      "items": [
+        "Thanks to Erik's notes: drag on the sea to aim the beam. Ships caught in your light are guided and pay 3x, and every ship now shows what it paid.",
+        "Guide ships in a row to build a chain worth up to 2x more. A missed ship breaks the chain.",
+        "New goals bar: ships guided, the next milestone (each one adds 10% forever), best chain and best puzzle streak.",
+        "New Apprentice keeper on the island aims the light for you when you let go.",
+        "Art pass: a taller striped lighthouse with a glowing lamp room, sailing ships with wakes, and rocks offshore."
+      ]
+    },
+    {
+      "v": 2,
+      "title": "Update alerts",
+      "date": "2026-12-11",
+      "items": [
+        "When we fix something from your feedback, a yellow \"Update ready\" banner pops up. Tap it to get the new version, and this list shows what changed."
+      ]
+    },
+    {
+      "v": 1,
+      "title": "First playable",
+      "date": "2026-12-11",
+      "items": [
+        "The first test build."
+      ]
+    }
+  ]
 }

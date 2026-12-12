@@ -77,6 +77,7 @@
     w.innerHTML='<div class="upd-card" role="dialog" aria-label="What’s new">'+h+'</div>';
     w.querySelector('button:last-child').onclick=function(){w.remove()};
     if(TOPIC&&window.HBalerts)HBalerts.mount(w.querySelector('.upd-al'),{topics:[TOPIC],label:'🔔 Ding me for new versions',cls:'hba-def',hideOn:true});
-    document.body.appendChild(w);
+    // wait until any game popup (welcome back, etc.) is closed, so popups never stack
+    (function show(){if(document.querySelector('dialog[open]'))return setTimeout(show,500);document.body.appendChild(w)})();
   });
 })();

@@ -1,68 +1,84 @@
 {
- "version": 7,
- "log": [
-  {
-   "v": 7,
-   "title": "Quicker feedback",
-   "date": "2026-12-11",
-   "items": [
-    "Send feedback now opens our own quick form: tap stars, jot a note, done (Gary's idea, so we never hit a monthly limit)."
-   ]
-  },
-  {
-   "v": 6,
-   "title": "Easier first minute",
-   "date": "2026-12-11",
-   "items": [
-    "New players see a tapping hand on the first stall that shows how to serve. It goes away after your first tap."
-   ]
-  },
-  {
-   "v": 5,
-   "title": "Market secrets",
-   "date": "2026-12-11",
-   "items": [
-    "There are 5 hidden market tricks to discover, each a faster path to big earnings. The line under the street shows a clue for the next one.",
-    "Every 25th tap is a Big tipper worth 10x, with a countdown so you can see it coming.",
-    "If the golden lantern hasn't shown up in a while, it's guaranteed to appear soon."
-   ]
-  },
-  {
-   "v": 4,
-   "title": "The market keeps changing",
-   "date": "2026-12-11",
-   "items": [
-    "Surprise events roll in every minute or two, with a warning first: a Hungry crowd at one stall (5x), a Rain shower (taps pay 4x), a Food critic to tap for a huge tip, and a Lantern festival (decor boosts doubled).",
-    "A banner on the street says what's happening and exactly what to do.",
-    "Stalls you haven't reached yet show as mystery stalls until you open the one before."
-   ]
-  },
-  {
-   "v": 3,
-   "title": "Moving city feels like a reward",
-   "date": "2026-12-11",
-   "items": [
-    "Moving to a new city no longer feels like a wipe. Before you move, you see what you keep and your big boost, like x1.50 on all earnings forever.",
-    "Stars are worth more: each one adds 25% to all earnings, forever.",
-    "Your decorations pack up and come with you. You also start with a head start of about 10 minutes of earnings and a 60-second Grand Opening rush.",
-    "Every city has its own colors and a new perk. Riverside Steps sends golden lanterns twice as often."
-   ]
-  },
-  {
-   "v": 2,
-   "title": "Update alerts",
-   "date": "2026-12-11",
-   "items": [
-    "When we fix something from your feedback, a yellow \"Update ready\" banner pops up. Tap it to get the new version, and this list shows what changed."
-   ]
-  },
-  {
-   "v": 1,
-   "title": "First playable",
-   "date": "2026-12-11",
-   "items": [
-    "The first test build."
-   ]
-  }
- ]
+  "version": 9,
+  "log": [
+    {
+      "v": 9,
+      "title": "Whole street fits",
+      "date": "2026-12-12",
+      "items": [
+        "All eight stall spots now fit on screen. The far-right stalls were cut off before."
+      ]
+    },
+    {
+      "v": 8,
+      "title": "One popup at a time",
+      "date": "2026-12-11",
+      "items": [
+        "The Welcome back and What's new popups no longer pile on top of each other. You see one, then the other."
+      ]
+    },
+    {
+      "v": 7,
+      "title": "Quicker feedback",
+      "date": "2026-12-11",
+      "items": [
+        "Send feedback now opens our own quick form: tap stars, jot a note, done (Gary's idea, so we never hit a monthly limit)."
+      ]
+    },
+    {
+      "v": 6,
+      "title": "Easier first minute",
+      "date": "2026-12-11",
+      "items": [
+        "New players see a tapping hand on the first stall that shows how to serve. It goes away after your first tap."
+      ]
+    },
+    {
+      "v": 5,
+      "title": "Market secrets",
+      "date": "2026-12-11",
+      "items": [
+        "There are 5 hidden market tricks to discover, each a faster path to big earnings. The line under the street shows a clue for the next one.",
+        "Every 25th tap is a Big tipper worth 10x, with a countdown so you can see it coming.",
+        "If the golden lantern hasn't shown up in a while, it's guaranteed to appear soon."
+      ]
+    },
+    {
+      "v": 4,
+      "title": "The market keeps changing",
+      "date": "2026-12-11",
+      "items": [
+        "Surprise events roll in every minute or two, with a warning first: a Hungry crowd at one stall (5x), a Rain shower (taps pay 4x), a Food critic to tap for a huge tip, and a Lantern festival (decor boosts doubled).",
+        "A banner on the street says what's happening and exactly what to do.",
+        "Stalls you haven't reached yet show as mystery stalls until you open the one before."
+      ]
+    },
+    {
+      "v": 3,
+      "title": "Moving city feels like a reward",
+      "date": "2026-12-11",
+      "items": [
+        "Moving to a new city no longer feels like a wipe. Before you move, you see what you keep and your big boost, like x1.50 on all earnings forever.",
+        "Stars are worth more: each one adds 25% to all earnings, forever.",
+        "Your decorations pack up and come with you. You also start with a head start of about 10 minutes of earnings and a 60-second Grand Opening rush.",
+        "Every city has its own colors and a new perk. Riverside Steps sends golden lanterns twice as often."
+      ]
+    },
+    {
+      "v": 2,
+      "title": "Update alerts",
+      "date": "2026-12-11",
+      "items": [
+        "When we fix something from your feedback, a yellow \"Update ready\" banner pops up. Tap it to get the new version, and this list shows what changed."
+      ]
+    },
+    {
+      "v": 1,
+      "title": "First playable",
+      "date": "2026-12-11",
+      "items": [
+        "The first test build."
+      ]
+    }
+  ]
 }
