@@ -191,12 +191,12 @@ textarea:focus,input:focus{border-color:var(--acc)}
     </div>
     <div class="tab" id="tab-play">
       <h2>🎮 HB Games</h2>
-      <div class="gtiles">
+      <div id="hbTiles" data-blank>      <div class="gtiles">
         <a class="gtile" href="/scrap-rocket/" target="_blank" rel="noopener"><img src="/scrap-rocket/icon-192.png" alt=""><b>Scrap Rocket</b></a>
         <a class="gtile" href="/lighthouse/" target="_blank" rel="noopener"><img src="/lighthouse/icon-192.png" alt=""><b>Lighthouse Keeper</b></a>
         <a class="gtile" href="/night-market/" target="_blank" rel="noopener"><img src="/night-market/icon-192.png" alt=""><b>Night Market</b></a>
         <a class="gtile" href="/deep-root/" target="_blank" rel="noopener"><img src="/deep-root/icon-192.png" alt=""><b>Deep Root</b></a>
-      </div>
+      </div></div>
       <h2 style="margin-top:20px">🌟 Made by players</h2>
       <div class="gtiles" id="pgTiles"><p class="sub">Loading…</p></div>
       <a class="btn ghost" href="/builder/hub/" target="_blank" rel="noopener" style="display:block;text-align:center;margin-top:12px">🏆 Top Games</a>
@@ -287,7 +287,7 @@ textarea:focus,input:focus{border-color:var(--acc)}
    - Each request carries how long the player spent in the app since the last request. */
 var FORM='263445001970048';
 var F={rid:'q2_textbox0',folder:'q19_playerFolder',nick:'q3_textbox1',kind:'q4_textbox2',game:'q5_textbox3',base:'q6_textbox4',about:'q7_textarea5',extra:'q8_textarea6',request:'q9_textarea7',hero:'q10_textbox8',action:'q11_textbox9',rating:'q12_textbox10',play:'q13_textbox11',app:'q14_textbox12',sessions:'q15_textbox13',device:'q16_textbox14',ver:'q17_textbox15'};
-var APP_VER='16', DAILY=10;
+var APP_VER='18', DAILY=10;
 var $=function(id){return document.getElementById(id)};
 var store={get:function(k){try{return JSON.parse(localStorage.getItem('gb-'+k))}catch(e){return null}},set:function(k,v){try{localStorage.setItem('gb-'+k,JSON.stringify(v))}catch(e){}},del:function(k){try{localStorage.removeItem('gb-'+k)}catch(e){}}};
 var ua=navigator.userAgent, DEVICE=/Android/i.test(ua)?'Android':/iPhone|iPod/i.test(ua)?'iPhone':(/iPad/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1))?'iPad':/Mobi/i.test(ua)?'Other phone':'Computer';
@@ -452,7 +452,7 @@ function signIn(returning){
   .then(function(){return ask({placeholder:'Nickname',max:20,noMic:true})}).then(function(v){nick=v.replace(/[<>]/g,'').slice(0,20);
     return returning?say('Your 4-number code?'):say('Pick a secret 4-number code 🔒','Keep it secret.')})
   .then(function(){return ask({pin:true,placeholder:'••••'})})
-  .then(function(pin){return sha('hb-game-builder:'+nick.toLowerCase().replace(/\s+/g,' ')+':'+pin)})
+  .then(function(pin){if(window.HB)HB.login(nick,pin).catch(function(){});return sha('hb-game-builder:'+nick.toLowerCase().replace(/\s+/g,' ')+':'+pin)})
   .then(function(h){S.me={nickname:nick,folder:h.slice(0,16)};store.set('me',S.me);return load()})
   .then(function(d){
     if(d.games.length)return say('Welcome back, '+nick+'! 🎮').then(function(){setTimeout(loadHome,600)});
@@ -518,12 +518,13 @@ function renderHome(){
   all.forEach(function(g){
     var vs=g.versions||[],n=vs.length?vs[vs.length-1].n:0,wait=pending().some(function(p){return p.game===g.id}),isNew=n>(seen[g.id]||0);if(isNew)fresh++;
     var c=document.createElement('div');c.className='gcard';
-    c.innerHTML='<div class="top2"><canvas width="8" height="8"></canvas><div style="flex:1;min-width:0"><b></b><span></span></div></div><div class="acts"><button class="btn pl">▶ Play</button>'+(vs.length>1?'<button class="btn ghost vv">Versions ('+vs.length+')</button>':'')+'</div>'+(g._owner?'':'<div class="acts"><button class="btn ghost fr">🤝 Build with a friend</button><button class="btn ghost sh" style="flex:0 0 auto">🌟 Hub</button></div>');
+    c.innerHTML='<div class="top2"><canvas width="8" height="8"></canvas><div style="flex:1;min-width:0"><b></b><span></span></div></div><div class="acts"><button class="btn pl">▶ Play</button>'+(vs.length>1?'<button class="btn ghost vv">Versions ('+vs.length+')</button>':'')+(vs.length?'<button class="btn ghost shn" style="flex:0 0 auto">✨ Shinier</button>':'')+'</div>'+(g._owner?'':'<div class="acts"><button class="btn ghost fr">🤝 Build with a friend</button><button class="btn ghost sh" style="flex:0 0 auto">🌟 Hub</button></div>');
     pixelIcon(c.querySelector('canvas'),g.id);c.querySelector('b').textContent=g.title||'My game';if(isNew){var nt=document.createElement('em');nt.className='newtag';nt.textContent='NEW';c.querySelector('b').appendChild(nt)}
     c.querySelector('span').textContent=(g._owner?'🤝 '+g._by+'\'s game · ':'')+'Version '+n+(wait?' · 🛠 building':'');if(g._owner)c.querySelector('span').className='shtag';
     var hs=hubStatus(g);if(hs){var h2=document.createElement('div');h2.className='hubst';h2.textContent=hs;c.querySelector('.top2 div').appendChild(h2)}
     var shb=c.querySelector('.sh');if(shb)shb.onclick=function(){openShare(g,'hub')};var frb=c.querySelector('.fr');if(frb)frb.onclick=function(){openShare(g,'friend')};
     c.querySelector('.pl').onclick=function(){S.game=g;markSeen(g);if(vs.length)playVersion(vs[vs.length-1])};
+    var shn=c.querySelector('.shn');if(shn){if(wait){shn.disabled=true;shn.textContent='✨ in the shop'}else shn.onclick=function(){shinier(g,vs[vs.length-1])}}
     var vv=c.querySelector('.vv');if(vv)vv.onclick=function(){S.game=g;markSeen(g);S.ver=vs[vs.length-1];showVersions()};
     gl.appendChild(c)});
   redDot(fresh);
@@ -627,6 +628,9 @@ $('fbGo').onclick=function(){
   var id=queue('change',{game:S.game.id,base:S.ver.n,request:req,rating:rated||'',about:S.game._owner?'owner:'+S.game._owner:''},(S.game.title||'Your game')+': '+req);
   if(!id)return;store.del(nkey());$('notes').value='';$('ncount').textContent='';$('notesBox').classList.remove('on');$('fbSheet').classList.remove('on');toast('📨 Sent! Keep playing 🎮');var lf=DAILY-todayCount();$('pleft').textContent=lf+' requests\nleft today';setTimeout(shopNote,3800);
 };
+// v17 (Gary 2026-12-12): one tap asks for a look-only upgrade. Same game, better graphics.
+function shinier(g,v){if(!v)return;var id=queue('change',{game:g.id,base:v.n,request:'✨ Shinier: same game, better graphics, effects and animation',rating:'',about:g._owner?'owner:'+g._owner:''},(g.title||'Your game')+': ✨ Shinier');
+  if(!id)return;toast('✨ Sent! Same game, shinier look. Keep playing 🎮');try{renderHome()}catch(e){}setTimeout(shopNote,3800)}
 function showVersions(){
   var l=$('vlist');l.innerHTML='';
   (S.game.versions||[]).slice().reverse().forEach(function(v){
@@ -736,6 +740,7 @@ $('helpPlay').onclick=function(){tut('play')};
 </script>
 <script src="/collect.js"></script>
 <script src="/alerts.js"></script>
-<script src="/updates.js" data-version="16"></script>
+<script src="/updates.js" data-version="18"></script>
+<script src="/hb.js" data-button="off"></script><script>HB.tiles(document.getElementById('hbTiles'))</script>
 <script src="/install.js" data-name="Game Builder"></script>
 </body></html>

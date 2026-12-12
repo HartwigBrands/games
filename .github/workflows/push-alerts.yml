@@ -5,7 +5,7 @@ name: Push alerts
 on:
   push:
     branches: [main]
-    paths: ['builder/games/**', 'builder/hub/hub.json', '*/changes.json']
+    paths: ['builder/games/**', 'builder/hub/hub.json', '*/changes.json', 'games.json']
   schedule:
     - cron: '7,22,37,52 * * * *'
   workflow_dispatch:

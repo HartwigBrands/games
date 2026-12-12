@@ -34,7 +34,7 @@ html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui
 .goal .bar i{display:block;height:100%;background:var(--sap);width:0}
 .goal .close{color:var(--gold);font-weight:800}
 .stage{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
-canvas{display:block;width:100%;height:clamp(300px,56dvh,560px);touch-action:none}
+canvas{display:block;width:100%;height:clamp(300px,58dvh,720px);touch-action:none}
 .camb{position:absolute;right:8px;width:40px;height:40px;border-radius:12px;border:0;background:#0009;color:#fff;font-size:18px}
 #bUp{top:8px}#bDn{bottom:8px}
 #bUp.ripe{background:#c0392b}
@@ -154,7 +154,7 @@ build();
 // ---------- economy ----------
 const nSec=()=>Object.keys(S.secrets).length, nFos=()=>Object.keys(S.fossils).length;
 function waterBonus(){let b=0;for(const it of items)if(it.t==='water'&&S.found[it.id])b+=S.season==='drought'?(it.y<250?0:2):1;return b}
-function rate(base){const now=Date.now();let r=(1+S.leaves)*(1+.5*waterBonus())*(1+.25*S.seeds)*(1+.15*nSec())*(1+.1*nFos());
+function rate(base){const now=Date.now();let r=(1+S.leaves)*(1+.5*waterBonus())*(1+.25*S.seeds)*(window.HB?HB.boost():1)*(1+.15*nSec())*(1+.1*nFos());
   if(base)return r;if(S.season==='spring')r*=1.5;if(now<S.boostEnd)r*=2;if(now<S.rushEnd)r*=2;return r}
 const rootCost=y=>.4*Math.pow(1+Math.max(0,y)/250,2)*(S.season==='frost'?1.5:1)/(1+.2*S.rootLv);
 const rootSpeed=()=>70*(1+.15*S.rootLv);
@@ -391,6 +391,6 @@ addEventListener('pagehide',save);
 requestAnimationFrame(loop);
 </script>
 <a href="/feedback/?game=deep-root" style="position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:40;font:600 13px system-ui,sans-serif;color:#fff;background:#16403e;border:1px solid #3fd0c9;border-radius:20px;padding:10px 14px;text-decoration:none;box-shadow:0 2px 8px #0006">Send feedback</a>
-<script src="../updates.js" data-version="2" data-save="droot-save-v1"></script><script src="../track.js"></script><script src="/install.js" data-name="Deep Root"></script>
+<script src="../updates.js" data-version="4" data-save="droot-save-v1"></script><script src="../track.js"></script><script src="/install.js" data-name="Deep Root"></script><script src="/fullscreen.js" data-orient="portrait"></script><script src="/hb.js"></script>
 </body>
 </html>

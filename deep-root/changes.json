@@ -1,6 +1,26 @@
 {
-  "version": 2,
+  "version": 4,
   "log": [
+    {
+      "v": 4,
+      "title": "All HB games linked",
+      "date": "2026-12-12",
+      "items": [
+        "New 🎮 button: see all the HB games in one place. NEW marks the ones you haven't tried.",
+        "HB Boost: play any other HB game for 3 minutes and you earn +5% more here (+10% after 10 minutes). Up to +50%.",
+        "Sign in once with your Game Builder name and code, and your HB Pass follows you to every HB game. (Gary asked for this.)"
+      ]
+    },
+    {
+      "v": 3,
+      "title": "Full screen",
+      "date": "2026-12-12",
+      "items": [
+        "Gary asked for games to fill the screen like normal phone games. On Android, your first tap now hides the browser bars so the game fills the screen. The ⛶ button in the bottom-left corner turns it on or off.",
+        "On iPhone, Safari can't hide its bars, so add Deep Root to your Home Screen and open it from there to play full screen.",
+        "Turn the phone sideways and it asks you to turn it back upright."
+      ]
+    },
     {
       "v": 2,
       "title": "Real app icon",
