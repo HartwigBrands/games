@@ -3,9 +3,9 @@ import * as THREE from './lib/three.min.js';
 import { Sim, TEAMS, N, C, DT, SHOP, SWORDS, ARMOR, itemCost, CORE_HP, PLAYER_HP, STORM_AT, makeMap } from './sim.js';
 import * as Net from './net.js';
 
-const VERSION = 2;
+const VERSION = 3;
 // The lead designer gets her nickname here once she picks one (nickname only).
-const DESIGNER = '';
+const DESIGNER = 'Addy';
 const $ = (id) => document.getElementById(id);
 const show = (id, on = true) => $(id).classList.toggle('hide', !on);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
