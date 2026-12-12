@@ -3,7 +3,7 @@
    iPhone: shows the Share -> Add to Home Screen steps with pictures. */
 (function(){
   if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(function(){});
-  var standalone=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone;
+  var standalone=(window.matchMedia&&(matchMedia('(display-mode: standalone)').matches||(matchMedia('(display-mode: fullscreen)').matches&&!document.fullscreenElement)))||navigator.standalone;
   if(standalone)return;
   var me=document.currentScript,label=me.getAttribute('data-name')||document.title.split(':')[0];
   var ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),android=/Android/.test(ua);
