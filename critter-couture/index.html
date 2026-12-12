@@ -181,7 +181,7 @@ function style(wear){wear=wear||S.wear;const L=lookOf(wear);let s=1,cnt={};
   L.forEach(o=>{let v=RAR[o.r][2];if(S.ev==='week'&&o.th===S.evTh)v*=2;s+=v;cnt[o.th]=(cnt[o.th]||0)+1});
   const top=Math.max(0,...Object.values(cnt));if(L.length===4&&top===4)s*=2;else if(top===3)s*=1.5;return s}
 function secretMult(){return 1+0.15*Object.keys(S.secrets).length}
-function mult(){return(1+0.25*S.trophies)*secretMult()*(1+0.25*(S.models-1))*(Date.now()<S.rushEnd?3:1)}
+function mult(){return(1+0.25*S.trophies)*secretMult()*(1+0.25*(S.models-1))*(Date.now()<S.rushEnd?3:1)*(window.HB?HB.boost():1)}
 function fansPerSec(){return S.fans*style()*0.35*mult()*(S.ev==='rain'?0.5:1)}
 function walkPay(q){return style()*4*(1+0.5*S.lights)*mult()*q*(S.ev==='paps'&&q===3?2:1)}
 function goalFame(){return Math.floor(1500*Math.pow(2.6,S.trophies))}
@@ -429,6 +429,6 @@ setInterval(save,10000);document.addEventListener('visibilitychange',()=>{if(doc
 fit();hud();requestAnimationFrame(step);
 </script>
 <a href="/feedback/?game=critter-couture" style="position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:40;font:600 13px system-ui,sans-serif;color:#fff;background:#4a2450;border:1px solid #ff6fb5;border-radius:20px;padding:10px 14px;text-decoration:none;box-shadow:0 2px 8px #0006">Send feedback</a>
-<script src="../updates.js" data-version="1" data-save="ccouture-save-v1"></script><script src="../track.js"></script><script src="/install.js" data-name="Critter Couture"></script><script src="/fullscreen.js" data-orient="portrait"></script>
+<script src="../updates.js" data-version="2" data-save="ccouture-save-v1"></script><script src="../track.js"></script><script src="/install.js" data-name="Critter Couture"></script><script src="/fullscreen.js" data-orient="portrait"></script><script src="/hb.js"></script>
 </body>
 </html>

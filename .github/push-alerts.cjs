@@ -61,7 +61,7 @@ function builderEvents(before, after) {
     if (f === 'games.json') { // new HB-made game added to the More HB Games shelf
       const o = at(before, f), n = at(after, f) || { games: [] }; if (!o) continue; // first commit of the list: no alerts
       const seen = new Set((o.games || []).map(g => g.id));
-      for (const g of n.games || []) if (!seen.has(g.id)) ev('news', `🎉 New HB game: ${g.name}`, (g.blurb || 'Tap to play!') + '. Playing it boosts your other HB games!', '/' + g.id + '/', 'new-' + g.id, '/' + g.id + '/icon-192.png');
+      for (const g of n.games || []) if (!seen.has(g.id) && !g.quiet) ev('news', `🎉 New HB game: ${g.name}`, (g.blurb || 'Tap to play!') + '. Playing it boosts your other HB games!', '/' + g.id + '/', 'new-' + g.id, '/' + g.id + '/icon-192.png');
       continue;
     }
     if (f === 'builder/hub/hub.json') {
