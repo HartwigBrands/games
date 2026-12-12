@@ -123,8 +123,8 @@ let tt=0;function toast(t,ms){const e=$('toast');e.textContent=t;e.classList.add
 const secretMult=()=>1+0.15*Object.keys(S.secrets).length;
 const evMult=()=>S.ev==='fire'?2:S.ev==='fog'?1.5:S.ev==='storm'?3:1;
 const mult=()=>(window.HB?HB.boost():1)*(window.ADB?ADB.mult():1)*(1+0.25*S.moons)*secretMult()*(1+0.25*S.bright)*Math.pow(1.8,S.grove)*evMult()*(Date.now()<S.rushEnd?2:1)*(S.diff===2?1.5:1);
-const radius=()=>26+4*S.size;
-const clearRate=()=>2.4*(1+0.15*S.bright)*[1.4,1,0.85][S.diff];
+const radius=()=>26+4*S.size+(S.tut===0?16:0);
+const clearRate=()=>(S.tut===0?3:1)*2.4*(1+0.15*S.bright)*[1.4,1,0.85][S.diff];
 const friendRate=()=>0.5*(1+0.5*S.snack)*(S.ev==='full'?2:1);
 const regrow=()=>(0.012+0.006*S.grove)*(S.ev==='fog'?2.5:S.ev==='storm'?4:1)*[0.5,1,1.3][S.diff];
 const maxD=()=>1+0.4*S.grove;
@@ -169,13 +169,14 @@ cv.addEventListener('pointermove',e=>{if(!ptr)return;const p=wpos(e),dx=p.x-ptr.
 ['pointerup','pointercancel'].forEach(t=>cv.addEventListener(t,()=>ptr=null));
 
 // ---------- loop ----------
-let pops=[],motes=[],done=0;
+let flashOnce=0,pops=[],motes=[],done=0;
 function update(dt){
   const now=Date.now();if(now>S.evEnd)rollEvent();
   // lantern
   if(ptr){const dx=ptr.x-fox.x,dy=ptr.y-fox.y,d=Math.hypot(dx,dy);if(d>2){const v=Math.min(220,d*6);fox.x+=dx/d*v*dt;fox.y+=dy/d*v*dt;if(Math.abs(dx)>1)fox.face=dx>0?1:-1}
     const got=clearAt(ptr.x,ptr.y,radius(),clearRate(),dt);if(got>0){earn(got*mult());if(Math.random()<got*3)motes.push({x:ptr.x+(Math.random()-.5)*radius(),y:ptr.y+(Math.random()-.5)*radius(),t:0});
-      quick.push([now,got]);if(S.tut===0&&S.total>3){S.tut=1;toast('Glow! Spend it on a Bigger Lantern 🔦',2600)}}}
+      quick.push([now,got]);if(Date.now()-(window.__gp||0)>350){window.__gp=Date.now();pops.push({s:'+✨',x:ptr.x,y:ptr.y-20})}
+      if(S.tut===0&&S.total>1){S.tut=1;flashOnce=1;toast('Glow! Spend it on a Bigger Lantern 🔦',2600)}}}
   quick=quick.filter(q=>now-q[0]<6000);if(quick.reduce((a,q)=>a+q[1],0)>startGloom*0.25&&!done)secret('quick');
   // friends
   fr.forEach(f=>{f.t-=dt;if(f.t<=0){let best=null,bv=0;for(let k=0;k<12;k++){const i=Math.floor(Math.random()*GW),j=Math.floor(Math.random()*GH);if(G[j*GW+i]>bv){bv=G[j*GW+i];best=[i*CS+7,j*CS+7]}}if(best){f.tx=best[0];f.ty=best[1]}f.t=3}
@@ -231,7 +232,8 @@ function draw(now){const g=cx;g.setTransform(DPR*SC,0,0,DPR*SC,DPR*SC*OX,DPR*SC*
   // motes
   motes=motes.filter(m=>(m.t+=0.02)<1);motes.forEach(m=>{g.fillStyle='rgba(255,226,122,'+(1-m.t)+')';g.beginPath();g.arc(m.x,m.y-m.t*30,2,0,7);g.fill()});
   // teach: rub the gloom
-  if(S.tut===0&&!ptr){const t=now/600,hx=W/2+Math.sin(t)*40,hy=H-130;g.font='30px serif';g.fillText('👆',hx,hy+16);g.font='700 14px system-ui';g.fillStyle='#fff';g.fillText('Rub the gloom away',W/2,H-170)}
+  if(S.tut===0&&!ptr){const t=now/600,hx=W/2+Math.sin(t)*40,hy=H-130;g.fillStyle='#fff3b044';g.beginPath();g.arc(hx,hy,30,0,7);g.fill();g.font='40px serif';g.fillText('👆',hx,hy+18);g.font='800 18px system-ui';g.fillStyle='#fff';g.strokeStyle='#000';g.lineWidth=4;g.strokeText('Rub here! 🔦',W/2,H-175);g.fillText('Rub here! 🔦',W/2,H-175)}
+  if(flashOnce>0){g.fillStyle='rgba(255,240,170,'+flashOnce*0.5+')';g.fillRect(-OX,-OY,W+2*OX,H+2*OY);flashOnce=Math.max(0,flashOnce-0.04)}
   pops=pops.filter(p=>(p.t=(p.t||0)+0.016)<1.2);pops.forEach(p=>{g.globalAlpha=Math.max(0,1-p.t/1.2);g.font='800 15px system-ui';g.fillStyle='#fff';g.fillText(p.s,p.x,p.y-p.t*30);g.globalAlpha=1});
 }
 function drawFox(g,x,y,face,tm,walk){g.save();g.translate(x,y);g.scale(face,1);const b=walk?Math.abs(Math.sin(tm*10))*-2:0;g.translate(0,b);
@@ -296,7 +298,7 @@ setInterval(save,10000);document.addEventListener('visibilitychange',()=>{if(doc
 fit();hud();requestAnimationFrame(loop);
 </script>
 <a href="/feedback/?game=hollow-keepers" style="position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:40;font:600 13px system-ui,sans-serif;color:#fff;background:#22383f;border:1px solid #8ff0c0;border-radius:20px;padding:10px 14px;text-decoration:none;box-shadow:0 2px 8px #0006">Send feedback</a>
-<script src="../updates.js" data-version="6" data-save="hkeep-save-v1"></script><script src="../track.js"></script><script src="/install.js" data-name="Hollow Keepers"></script><script src="/fullscreen.js" data-orient="portrait"></script><script src="/hb.js"></script><script src="/adboost.js" data-key="hollow-keepers" data-mount=".stage"></script>
+<script src="../updates.js" data-version="7" data-save="hkeep-save-v1"></script><script src="../track.js"></script><script src="/install.js" data-name="Hollow Keepers"></script><script src="/fullscreen.js" data-orient="portrait"></script><script src="/hb.js"></script><script src="/adboost.js" data-key="hollow-keepers" data-mount=".stage"></script>
 <script src="/fx.js" data-counter="#gl" data-mount=".top" data-tap=".stage"></script>
 </body>
 </html>

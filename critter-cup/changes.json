@@ -1,6 +1,17 @@
 {
-  "version": 6,
+  "version": 7,
   "log": [
+    {
+      "v": 7,
+      "title": "Jumps fixed, run faster, upgrades you can see",
+      "date": "2026-12-12",
+      "items": [
+        "Jumps now clear the hurdles easily. They were too small before (thanks GMONEY).",
+        "New 🏃 RUN button: tap it fast to go faster. Boost now fires by itself when your bone meter fills (GMONEY's idea).",
+        "Your upgrades show on your racer: shoes on your feet, a bigger racer, a glow, and a crown when you're well trained (GMONEY's idea).",
+        "Rivals got a little faster to match."
+      ]
+    },
     {
       "v": 6,
       "title": "New racers + real sounds",

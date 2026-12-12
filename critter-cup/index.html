@@ -82,7 +82,7 @@ canvas#cv{display:block;width:100%;height:clamp(260px,44dvh,440px);touch-action:
   <div class="hud"><div><div class="co" id="co">0</div><div class="rate" id="rate">🪙 coins</div></div><div class="rk" id="rk"></div></div>
   <div class="goal"><span id="goalT"></span><div class="bar"><i id="goalB"></i></div></div>
   <div class="stage"><canvas id="cv"></canvas><div class="toast" id="toast"></div></div>
-  <div class="row"><button class="jump" id="bJump">⬆ JUMP</button><button class="boost" id="bBoost">⚡ BOOST<i id="bm"></i></button></div>
+  <div class="row"><button class="jump" id="bJump">⬆ JUMP</button><button class="boost" id="bBoost">🏃 RUN<br><small style="font-size:11px;font-weight:700">tap fast!</small><i id="bm"></i></button></div>
   <div class="tabs"><button data-t="train" class="on">Train</button><button data-t="team" id="tTeam">Team</button><button data-t="fame" id="tFame">Hall of Fame</button></div>
   <div class="pane on" id="p-train">
     <button class="up" id="uShoes"><span class="ic">👟</span><div><b>Speed Shoes</b><span>Run faster</span></div><span class="cost"></span></button>
@@ -140,36 +140,37 @@ function secret(id){if(S.secrets[id])return;S.secrets[id]=1;const s=SECRETS.find
 
 // ---------- race ----------
 let R=null;
-function newRace(){const L=LEAGUES[S.league],base=L[2]*[0.9,1,1.08][S.diff];
+function newRace(){const L=LEAGUES[S.league],base=L[2]*1.12*[0.9,1,1.08][S.diff];
   const riv=[];const pool=RIVALS.slice().sort(()=>Math.random()-.5);
   for(let k=0;k<3;k++)riv.push({e:pool[k],d:0,v:base*(0.9+Math.random()*0.16)*(1+k*0.03),wob:Math.random()*6});
   const hur=[],bones=[];let x=60;while(x<LEN-30){x+=22+Math.random()*22;hur.push({x,hit:0,done:0})}
   for(let k=0;k<12;k++)bones.push({x:40+Math.random()*(LEN-80),air:Math.random()<0.4,got:0});
   R={st:S.tut===0?'go':'count',cd:3,t:0,me:{d:0,y:0,vy:0,air:0,jumps:0,stun:0,boost:0},riv,hur,bones,meter:0,stumbles:0,perf:0,perfRow:0,boneN:0,half:null,over:0,slow:S.tut===0};
 }
-function myV(){const sp=(4.6+0.55*S.shoes)*(RC().spd||1)*(S.tail?1.15:1);let v=sp;if(R.me.stun>0)v*=RC().tough?0.75:0.4;if(R.me.boost>0)v*=1.6;return v}
+function myV(){const sp=(1+(R.me.dash||0))*(4.6+0.55*S.shoes)*(RC().spd||1)*(S.tail?1.15:1);let v=sp;if(R.me.stun>0)v*=RC().tough?0.75:0.4;if(R.me.boost>0)v*=1.6;return v}
 function jump(){if(!R||R.over||R.st==='count')return;const me=R.me;const can=!me.air||(RC().dbl&&me.jumps<2);if(!can)return;
-  me.vy=-(260+18*S.spring)*(RC().jmp||1)*(me.air?0.8:1);me.air=1;me.jumps++;
+  me.vy=-(330+15*S.spring)*(RC().jmp||1)*(me.air?0.8:1);me.air=1;me.jumps++;
   const next=R.hur.find(h=>!h.done&&h.x>me.d);if(next&&me.jumps===1){const gap=(next.x-me.d);const win=2.2+0.25*S.spring;if(gap>0&&gap<win){R.perf++;R.perfRow++;me.boost=Math.max(me.boost,0.6);pop('PERFECT!','#ffd25a');if(R.perfRow>=3)secret('triple')}else R.perfRow=0}
-  if(S.tut===0){S.tut=1;R.slow=false}}
+  if(S.tut===0){S.tut=1;R.slow=false;setTimeout(()=>toast('Tap 🏃 RUN fast to go faster!',2600),900)}}
+function run(){if(!R||R.over||R.st==='count')return;R.me.dash=Math.min(0.5,(R.me.dash||0)+0.09);if(S.tut===1&&!R.runTip){R.runTip=1}}
 function useBoost(){if(!R||R.over||R.meter<1)return;R.meter=0;R.me.boost=1.2+0.3*S.stam;pop('⚡ BOOST!','#ffd25a')}
 let pops=[];function pop(s,c){pops.push({s,c,t:0})}
-$('bJump').onclick=jump;$('bBoost').onclick=useBoost;
+$('bJump').onclick=jump;$('bBoost').addEventListener('pointerdown',e=>{e.preventDefault();run()});
 const cv=$('cv'),cx=cv.getContext('2d');let DPR=1,SC=1,OX=0,OY=0;
 function fit(){DPR=Math.min(2,window.devicePixelRatio||1);const r=cv.getBoundingClientRect();cv.width=r.width*DPR;cv.height=r.height*DPR;SC=Math.min(r.width/W,r.height/H);OX=(r.width/SC-W)/2;OY=(r.height/SC-H)/2}
 window.addEventListener('resize',fit);
 cv.addEventListener('pointerdown',e=>{const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/SC-OX,y=(e.clientY-r.top)/SC-OY;
   if(Math.hypot(x-(W-34),y-30)<22){S.sunTaps++;if(S.sunTaps>=3)secret('sun');return}jump()});
-document.addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();jump()}if(e.key==='b')useBoost()});
+document.addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();jump()}if(e.key==='ArrowRight')run()});
 
 function update(dt){earn(coachRate()*dt);if(!R||R.over)return;
   if(R.st==='count'){R.cd-=dt;if(R.cd<=0)R.st='go';return}
   const me=R.me;let sdt=dt;
   // teach: slow motion right before the first hurdle until the first jump
   const nh=R.hur.find(h=>!h.done&&h.x>me.d);if(R.slow&&nh&&nh.x-me.d<6)sdt=dt*0.15;
-  R.t+=sdt;me.d+=myV()*sdt;me.stun=Math.max(0,me.stun-sdt);me.boost=Math.max(0,me.boost-sdt);
+  R.t+=sdt;me.d+=myV()*sdt;me.stun=Math.max(0,me.stun-sdt);me.boost=Math.max(0,me.boost-sdt);me.dash=Math.max(0,(me.dash||0)-0.3*sdt);if(R.meter>=1)useBoost();
   if(me.air){me.vy+=900*sdt;me.y+=me.vy*sdt;if(me.y>=0){me.y=0;me.vy=0;me.air=0;me.jumps=0}}
-  R.hur.forEach(h=>{if(h.done)return;if(me.d>=h.x-0.3&&me.d<=h.x+0.6){if(me.y>-22){h.hit=1;h.done=1;R.stumbles++;R.perfRow=0;me.stun=0.8;pop('Oops!','#ff6b6b')}}else if(me.d>h.x+0.6)h.done=1});
+  R.hur.forEach(h=>{if(h.done)return;if(me.d>=h.x-0.15&&me.d<=h.x+0.35){if(me.y>-12){h.hit=1;h.done=1;R.stumbles++;R.perfRow=0;me.stun=0.8;pop('Oops!','#ff6b6b')}}else if(me.d>h.x+0.35)h.done=1});
   R.bones.forEach(b=>{if(b.got)return;if(Math.abs(me.d-b.x)<1.2&&(b.air?me.y<-30:me.y>-30)){b.got=1;R.boneN++;R.meter=Math.min(1,R.meter+0.25);if(R.boneN===R.bones.length)secret('bones')}});
   R.riv.forEach(r=>{r.d+=r.v*(1+Math.sin(R.t*0.8+r.wob)*0.06)*sdt});
   if(R.half==null&&me.d>LEN/2)R.half=R.riv.filter(r=>r.d>me.d).length;
@@ -215,7 +216,13 @@ function draw(now){const g=cx;g.setTransform(DPR*SC,0,0,DPR*SC,DPR*SC*OX,DPR*SC*
   R.riv.forEach((r,i)=>{const x=r.d*PX-cam;if(x<-30||x>W+30){g.font='700 11px system-ui';g.fillStyle='#fff';g.fillText(x>W?r.e+'▶':'◀'+r.e,x>W?W-14:14,lanes[i]);return}
     drawCritter(g,r.e,x,lanes[i]-2+Math.abs(Math.sin(tm*12+i))*-4,28)});
   // me
-  const me=R.me,mx=me.d*PX-cam;g.save();g.translate(mx,lanes[3]-2+me.y);if(me.stun>0)g.rotate(Math.sin(tm*30)*0.3);g.scale(-1,1);drawCritter(g,RC().e,0,me.air?0:Math.abs(Math.sin(tm*14))*-4,34);g.restore();
+  const me=R.me,mx=me.d*PX-cam;g.save();g.translate(mx,lanes[3]-2+me.y);if(me.stun>0)g.rotate(Math.sin(tm*30)*0.3);g.scale(-1,1);const lvl=S.shoes+S.spring+S.stam,sz=34*(1+Math.min(0.3,0.02*lvl));
+  if(lvl>=6){g.fillStyle=lvl>=15?'#ffd25a55':'#7bdc8f44';g.beginPath();g.arc(0,-sz*0.35,sz*0.75+Math.sin(tm*6)*2,0,7);g.fill()}
+  drawCritter(g,RC().e,0,me.air?0:Math.abs(Math.sin(tm*14))*-4,sz);
+  if(S.shoes>0){g.font=Math.round(10+Math.min(6,S.shoes))+'px serif';g.fillText('👟',-6,sz*0.3);g.fillText('👟',8,sz*0.3)}
+  if(lvl>=15){g.font='14px serif';g.fillText('👑',0,-sz*0.95)}
+  g.restore();
+  if(S.stam>=3||(me.dash||0)>0.2){for(let k=0;k<4;k++){g.fillStyle='rgba(255,210,90,'+(0.5-k*0.1)+')';g.beginPath();g.arc(mx-22-k*9,lanes[3]-8+me.y+Math.sin(tm*20+k)*3,3-k*0.5,0,7);g.fill()}}
   if(me.boost>0){g.fillStyle='#ffd25a88';for(let k=0;k<4;k++)g.fillRect(mx-30-k*10,lanes[3]-10+k*5+me.y,18,2)}
   g.fillStyle='#0004';g.beginPath();g.ellipse(mx,lanes[3]+14,12,3,0,0,7);g.fill();
   // progress bar
@@ -234,7 +241,7 @@ function buy(k){const c=COST[k]();if(S.coins<c)return;S.coins-=c;S[k]++;if(S.tut
 $('uShoes').onclick=()=>buy('shoes');$('uSpring').onclick=()=>buy('spring');$('uStam').onclick=()=>buy('stam');$('uCoach').onclick=()=>buy('coach');
 $('uAd').onclick=()=>{if(Date.now()<S.adAt)return;S.adAt=Date.now()+600000;S.whistle=3;toast('📯 Golden Whistle: 2x coins for 3 races!',2200);hud()};
 document.querySelectorAll('#diffB button').forEach(b=>b.onclick=()=>{S.diff=+b.dataset.d;save();hud()});
-function coach(){if(S.tut===0)return'Tap the screen to jump the hurdles!';if(S.tut===1&&S.races>0){S.tut=2}if(S.tut===2)return'Buy 👟 Speed Shoes to run faster';return null}
+function coach(){if(S.tut===0)return'Tap JUMP for hurdles, tap 🏃 RUN fast to speed up!';if(S.tut===1&&S.races>0){S.tut=2}if(S.tut===2)return'Buy 👟 Speed Shoes to run faster';return null}
 function hud(){
   $('co').textContent=n(S.coins);$('rate').textContent='🪙 '+n(coachRate())+'/s'+(S.whistle?' · 📯 x2 ('+S.whistle+')':'');
   if(R&&R.st==='go'&&!R.over){const ahead=R.riv.filter(r=>r.d>R.me.d).length;$('rk').innerHTML='<b>'+['🥇 1st','🥈 2nd','🥉 3rd','4th'][ahead]+'</b>'+Math.max(0,Math.ceil(LEN-R.me.d))+' m to go'}else $('rk').innerHTML='<b>🏁 Race '+(S.races+1)+'</b>'+LEAGUES[S.league][0];
@@ -247,7 +254,7 @@ function hud(){
   [['uShoes','shoes'],['uSpring','spring'],['uStam','stam'],['uCoach','coach']].forEach(([id,k])=>{const c=COST[k]();$(id).querySelector('.cost').textContent=n(c)+' 🪙';$(id).disabled=S.coins<c});
   $('uShoes').classList.toggle('pulse',S.tut===2&&S.coins>=COST.shoes());
   const ad=S.adAt-Date.now();$('uAd').querySelector('.cost').textContent=S.whistle?'On!':ad>0?Math.ceil(ad/60000)+'m':'Free';$('uAd').disabled=ad>0;
-  const m=R?R.meter:0;$('bm').style.width=(m*100)+'%';$('bBoost').classList.toggle('ready',m>=1);
+  const m=R?R.meter:0;$('bm').style.width=(m*100)+'%';$('bBoost').classList.toggle('ready',!!(R&&R.me.dash>0.3));
   document.querySelectorAll('#diffB button').forEach(b=>b.classList.toggle('on',+b.dataset.d===S.diff));
   $('tFame').innerHTML='Hall of Fame'+(S.leagueMax>=2?'<span class="dot"></span>':'');
   if(uiDirty)render()}
@@ -278,7 +285,7 @@ setInterval(save,10000);document.addEventListener('visibilitychange',()=>{if(doc
 fit();hud();requestAnimationFrame(loop);
 </script>
 <a href="/feedback/?game=critter-cup" style="position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:40;font:600 13px system-ui,sans-serif;color:#fff;background:#20456a;border:1px solid #ffd25a;border-radius:20px;padding:10px 14px;text-decoration:none;box-shadow:0 2px 8px #0006">Send feedback</a>
-<script src="../updates.js" data-version="6" data-save="ccup-save-v1"></script><script src="../track.js"></script><script src="/install.js" data-name="Critter Cup"></script><script src="/fullscreen.js" data-orient="portrait"></script><script src="/hb.js"></script><script src="/adboost.js" data-key="critter-cup" data-mount=".stage" data-icon="🌟"></script>
+<script src="../updates.js" data-version="7" data-save="ccup-save-v1"></script><script src="../track.js"></script><script src="/install.js" data-name="Critter Cup"></script><script src="/fullscreen.js" data-orient="portrait"></script><script src="/hb.js"></script><script src="/adboost.js" data-key="critter-cup" data-mount=".stage" data-icon="🌟"></script>
 <script src="/fx.js" data-counter="#co" data-mount=".top" data-tap=".stage"></script>
 </body>
 </html>
