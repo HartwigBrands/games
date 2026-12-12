@@ -1,0 +1,6 @@
+User-agent: *
+Disallow: /builder/admin.html
+Disallow: /builder/games/
+Disallow: /builder/app-changes.json
+Disallow: /builder/team.json
+Disallow: /admin/
