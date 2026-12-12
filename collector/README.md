@@ -18,3 +18,4 @@ Then Claude puts the URL in `/collect.js` and pushes. Nothing changes for player
 - `GET <exec>?ping=1` is a health check.
 - If you edit Code.gs later: Deploy > Manage deployments > edit > Version: New version (keeps the same URL).
 - `GET <exec>?code=<team code>&action=buildnow&name=Gary` fires the builder scheduled task (HB Admin "Build now"). Needs Script Properties `BUILD_FIRE_URL` and `BUILD_FIRE_TOKEN`, which Gary pastes in Apps Script > Project Settings > Script Properties. Limited to once per 2 minutes.
+- Both team-code calls also work as a form-encoded POST (`action=read` or `action=buildnow`, plus `code`, `name`, `limit`...), which keeps the code out of URLs and logs. Prefer POST.

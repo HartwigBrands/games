@@ -3,6 +3,7 @@
    Execute as: Me, Who has access: Anyone. Copy the /exec URL into /collect.js.
    POST: src=play|feedback|builder|hub plus q-numbered fields -> one row (id, source, created UTC, fields JSON).
    GET:  ?ping=1 health check; ?code=<team code>&limit=60[&source=][&since=ISO] -> newest rows as JSON.
+   POST action=read (same params) or action=buildnow (code, name) works too and keeps the code out of URLs.
    Read access needs a Gary/Erik team code (sha256('hb-team:'+CODE) in builder/team.json). */
 var SHEET = 'rows';
 var TEAM_URL = 'https://raw.githubusercontent.com/HartwigBrands/games/main/builder/team.json';
@@ -17,6 +18,8 @@ function sheet_() {
 function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
 
 function doPost(e) {
+  var one = (e && e.parameter) || {};
+  if (one.action === 'buildnow' || one.action === 'read') return doGet(e); // team-code actions; POST keeps the code out of URLs
   var p = (e && e.parameters) || {}, src = String((p.src || [''])[0]).toLowerCase();
   if (SOURCES.indexOf(src) < 0) return out_({ ok: false, error: 'bad src' });
   var f = {}, n = 0;
