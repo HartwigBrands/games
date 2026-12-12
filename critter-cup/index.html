@@ -106,7 +106,11 @@ const RACERS=[
  {id:'turt',e:'🐢',n:'Shelly',d:'Never stumbles badly',c:2500,tough:1},
  {id:'cat',e:'🐱',n:'Zoom',d:'Fastest runner',c:15000,spd:1.12},
  {id:'roo',e:'🦘',n:'Bounce',d:'Double jump',c:80000,dbl:1}];
-const RIVALS=['🦊','🐹','🐷','🐸','🐼','🐨','🐯','🐔'];
+const RIVALS=['🐻','🐵','🐷','🐸','🐼','🐥','🐧','🦉'];
+/* Kenney CC0 animal heads (assets/kenney/animals); emoji fallback if a picture is missing */
+const SPR={},SPRN={'🐶':'dog','🐰':'rabbit','🐻':'bear','🐵':'monkey','🐷':'pig','🐸':'frog','🐼':'panda','🐥':'chick','🐧':'penguin','🦉':'owl'};
+Object.entries(SPRN).forEach(([e,n])=>{const im=new Image();im.src='/assets/kenney/animals/'+n+'.png';im.onload=()=>SPR[e]=im});
+function drawCritter(g,e,x,y,size){const im=SPR[e];if(im){const w=size*1.15,h=w*im.height/im.width;g.drawImage(im,x-w/2,y-h/2-size*.1,w,h)}else{g.font=size+'px serif';g.fillText(e,x,y)}}
 const SECRETS=[
  ['clean','Clean Run','✨','Finish without a single stumble.'],
  ['photo','Photo Finish','📸','Win by a whisker.'],
@@ -209,14 +213,14 @@ function draw(now){const g=cx;g.setTransform(DPR*SC,0,0,DPR*SC,DPR*SC*OX,DPR*SC*
   R.bones.forEach(b=>{if(b.got)return;const x=b.x*PX-cam;if(x<-20||x>W+20)return;g.font='16px serif';g.fillText('🦴',x,lanes[3]+(b.air?-44:0)+Math.sin(tm*5+b.x)*2)});
   // rivals
   R.riv.forEach((r,i)=>{const x=r.d*PX-cam;if(x<-30||x>W+30){g.font='700 11px system-ui';g.fillStyle='#fff';g.fillText(x>W?r.e+'▶':'◀'+r.e,x>W?W-14:14,lanes[i]);return}
-    g.font='26px serif';g.fillText(r.e,x,lanes[i]-2+Math.abs(Math.sin(tm*12+i))*-4)});
+    drawCritter(g,r.e,x,lanes[i]-2+Math.abs(Math.sin(tm*12+i))*-4,28)});
   // me
-  const me=R.me,mx=me.d*PX-cam;g.save();g.translate(mx,lanes[3]-2+me.y);if(me.stun>0)g.rotate(Math.sin(tm*30)*0.3);g.scale(-1,1);g.font='32px serif';g.fillText(RC().e,0,me.air?0:Math.abs(Math.sin(tm*14))*-4);g.restore();
+  const me=R.me,mx=me.d*PX-cam;g.save();g.translate(mx,lanes[3]-2+me.y);if(me.stun>0)g.rotate(Math.sin(tm*30)*0.3);g.scale(-1,1);drawCritter(g,RC().e,0,me.air?0:Math.abs(Math.sin(tm*14))*-4,34);g.restore();
   if(me.boost>0){g.fillStyle='#ffd25a88';for(let k=0;k<4;k++)g.fillRect(mx-30-k*10,lanes[3]-10+k*5+me.y,18,2)}
   g.fillStyle='#0004';g.beginPath();g.ellipse(mx,lanes[3]+14,12,3,0,0,7);g.fill();
   // progress bar
   g.fillStyle='#0006';g.fillRect(20,62,W-40,8);g.fillStyle='#ffd25a';g.fillRect(20,62,(W-40)*Math.min(1,me.d/LEN),8);
-  R.riv.forEach(r=>{g.font='10px serif';g.fillText(r.e,20+(W-40)*Math.min(1,r.d/LEN),56)});g.font='12px serif';g.fillText(RC().e,20+(W-40)*Math.min(1,me.d/LEN),78);
+  R.riv.forEach(r=>drawCritter(g,r.e,20+(W-40)*Math.min(1,r.d/LEN),54,13));drawCritter(g,RC().e,20+(W-40)*Math.min(1,me.d/LEN),80,15);
   // countdown / teach
   if(R.st==='count'){g.font='800 46px system-ui';g.fillStyle='#fff';g.strokeStyle='#000';g.lineWidth=5;const t=Math.ceil(R.cd);g.strokeText(t>0?t:'GO!',W/2,190);g.fillText(t>0?t:'GO!',W/2,190)}
   if(R.slow){const nh=R.hur.find(h=>!h.done&&h.x>me.d);if(nh&&nh.x-me.d<6){g.font='800 22px system-ui';g.fillStyle='#fff';g.strokeStyle='#000';g.lineWidth=4;g.strokeText('TAP to jump!',W/2,170);g.fillText('TAP to jump!',W/2,170);g.font='34px serif';g.fillText('👆',W/2,205+Math.sin(tm*8)*5)}}
@@ -274,7 +278,7 @@ setInterval(save,10000);document.addEventListener('visibilitychange',()=>{if(doc
 fit();hud();requestAnimationFrame(loop);
 </script>
 <a href="/feedback/?game=critter-cup" style="position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:40;font:600 13px system-ui,sans-serif;color:#fff;background:#20456a;border:1px solid #ffd25a;border-radius:20px;padding:10px 14px;text-decoration:none;box-shadow:0 2px 8px #0006">Send feedback</a>
-<script src="../updates.js" data-version="5" data-save="ccup-save-v1"></script><script src="../track.js"></script><script src="/install.js" data-name="Critter Cup"></script><script src="/fullscreen.js" data-orient="portrait"></script><script src="/hb.js"></script><script src="/adboost.js" data-key="critter-cup" data-mount=".stage" data-icon="🌟"></script>
+<script src="../updates.js" data-version="6" data-save="ccup-save-v1"></script><script src="../track.js"></script><script src="/install.js" data-name="Critter Cup"></script><script src="/fullscreen.js" data-orient="portrait"></script><script src="/hb.js"></script><script src="/adboost.js" data-key="critter-cup" data-mount=".stage" data-icon="🌟"></script>
 <script src="/fx.js" data-counter="#co" data-mount=".top" data-tap=".stage"></script>
 </body>
 </html>

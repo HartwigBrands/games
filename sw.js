@@ -1,6 +1,6 @@
 /* HB Games service worker: loads games offline, but always tries the network first
    so new versions (and the update banner) come through right away. */
-const C='hb-games-v11', A='hb-alerts';
+const C='hb-games-v12', A='hb-alerts';
 const CORE=['/','/updates.js','/track.js','/install.js','/qrcode.js','/fullscreen.js','/alerts.js','/adboost.js','/fx.js','/ui-kit.css','/scrap-rocket/','/night-market/','/lighthouse/','/deep-root/','/critter-couture/','/snack-raid/','/hollow-keepers/','/critter-cup/','/pup-haven/','/builder/'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(CORE)).catch(()=>{}))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C&&k!==A).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));

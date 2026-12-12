@@ -1,4 +1,4 @@
-/* HB FX kit v1 — shared "game feel" for every HB game. Free: no files, no libraries.
+/* HB FX kit v2 (v2: real Kenney CC0 sounds + glowing sparkle particles from /assets/kenney, synth fallback) — shared "game feel" for every HB game. Free: no files, no libraries.
    Tag: <script src="/fx.js"></script>  (options: data-counter="#coins" data-sound="on|off" data-pos="tl|tr|bl|br" data-mount="#header" puts the 🔊 inside an element, data-tap=".stage" sparkles + pops on taps in the play area)
    Auto (no code needed): every button squashes and clicks; any button that spends from the data-counter
    (or any .buy/.big/[data-fx=buy] button when there is no counter) chimes + sparkles; the data-counter element pumps when its number goes up; a 🔊 toggle (saved per device).
@@ -24,6 +24,9 @@ const cx=cv.getContext('2d');let W=0,H=0,DPR=1,P=[],raf=0;
 function size(){DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;cx.setTransform(DPR,0,0,DPR,0,0)}
 function mount(){if(!cv.isConnected){document.body.appendChild(cv);size()}}
 addEventListener('resize',size);
+const TX={},TC={};const BASE='/assets/kenney/';
+['sparkle','burst','twinkle','glow','ring'].forEach(n=>{const im=new Image();im.src=BASE+'particles/'+n+'.png';im.onload=()=>TX[n]=im});
+function tint(n,col){const k=n+col;if(TC[k])return TC[k];const im=TX[n];if(!im)return null;const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');g.drawImage(im,0,0);g.globalCompositeOperation='source-atop';g.fillStyle=col;g.globalAlpha=.55;g.fillRect(0,0,64,64);g.globalAlpha=1;g.globalCompositeOperation='destination-over';return TC[k]=c}
 function star(r){cx.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,q=i%2?r*.45:r;cx.lineTo(Math.cos(a)*q,Math.sin(a)*q)}cx.closePath();cx.fill()}
 function coin(r,t){const s=Math.abs(Math.cos(t*9));cx.scale(Math.max(.25,s),1);cx.fillStyle='#b8860b';cx.beginPath();cx.arc(0,0,r,0,7);cx.fill();cx.fillStyle='#ffd23f';cx.beginPath();cx.arc(0,-r*.08,r*.86,0,7);cx.fill();cx.fillStyle='#fff6';cx.beginPath();cx.arc(-r*.3,-r*.35,r*.28,0,7);cx.fill()}
 function loop(){
@@ -38,13 +41,16 @@ function loop(){
   p.vy+=p.g*(1/60);p.vx*=.985;p.x+=p.vx/60;p.y+=p.vy/60;p.rot+=p.vr/60;
   cx.save();cx.globalAlpha=k<.7?1:1-(k-.7)/.3;cx.translate(p.x,p.y);cx.rotate(p.rot);cx.fillStyle=p.color;
   const r=p.size*(p.shrink?1-k*.7:1);
-  if(p.shape==='star')star(r);else if(p.shape==='spark'){cx.fillRect(-r*1.8,-r*.25,r*3.6,r*.5)}else if(p.shape==='rect'){cx.fillRect(-r,-r*.5,r*2,r)}else{cx.beginPath();cx.arc(0,0,r,0,7);cx.fill()}
+  const tx=p.shape==='star'?tint('sparkle',p.color):p.shape==='dot'?tint('glow',p.color):p.shape==='flash'?tint('burst',p.color):null;
+  if(tx){cx.globalCompositeOperation='lighter';const d=r*(p.shape==='flash'?6:p.shape==='star'?4.2:3.2);cx.drawImage(tx,-d/2,-d/2,d,d)}
+  else if(p.shape==='star')star(r);else if(p.shape==='spark'){cx.fillRect(-r*1.8,-r*.25,r*3.6,r*.5)}else if(p.shape==='rect'){cx.fillRect(-r,-r*.5,r*2,r)}else{cx.beginPath();cx.arc(0,0,r,0,7);cx.fill()}
   cx.restore();return true});
  if(P.length)raf=requestAnimationFrame(loop);else{raf=0;cx.clearRect(0,0,W,H)}
 }
 function go(){mount();if(!raf)raf=requestAnimationFrame(loop)}
 const GOLD=['#ffd23f','#ffb703','#fff3b0','#ff9f1c'];
 function burst(x,y,o={}){if(RM)return;const n=o.n||14,cols=o.colors||GOLD,sp=o.speed||260;
+ if(n>=8)P.push({kind:'p',x,y,vx:0,vy:0,g:0,rot:Math.random()*6,vr:2,size:(o.size||5)*1.6,color:cols[0],shape:'flash',shrink:0,life:.32,t0:performance.now()});
  for(let i=0;i<n;i++){const a=(o.up?-Math.PI/2+(Math.random()-.5)*2.2:Math.random()*Math.PI*2),v=sp*(.45+Math.random()*.75);
   P.push({kind:'p',x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-(o.up?60:0),g:o.g??520,rot:Math.random()*6,vr:(Math.random()-.5)*14,size:(o.size||5)*(.6+Math.random()*.8),color:cols[i%cols.length],shape:o.shape||(i%3?'dot':'star'),shrink:1,life:(o.life||.8)*(.7+Math.random()*.6),t0:performance.now()})}
  go()}
@@ -68,11 +74,16 @@ function confetti(){const c=['#ff5a3c','#ffc94a','#36c9a0','#4aa8ff','#c9a2ff','
 
 /* ---------- sound: tiny synth, no audio files ---------- */
 let ac=null,master=null;
-function audio(){if(!soundOn)return null;try{if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=.32;master.connect(ac.destination)}if(ac.state==='suspended')ac.resume();return ac}catch(e){return null}}
+function audio(){if(!soundOn)return null;try{if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=.32;master.connect(ac.destination)}if(ac.state==='suspended')ac.resume();loadSmp();return ac}catch(e){return null}}
+const SMP={},SN=['tap','pop','coin','buy','up','win','fail','boom'];let smpLoading=false;
+function loadSmp(){if(smpLoading||!ac)return;smpLoading=true;SN.forEach(n=>fetch(BASE+'sfx/'+n+'.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>new Promise((ok,no)=>ac.decodeAudioData(b,ok,no))).then(buf=>SMP[n]=buf).catch(()=>{}))}
+const VOL={tap:.5,pop:.7,coin:.6,buy:.8,up:.7,win:.8,fail:.6,boom:1};
+function playSmp(n,r){const b=SMP[n];if(!b)return false;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;s.playbackRate.value=r;g.gain.value=VOL[n]||.7;s.connect(g);g.connect(master);s.start();return true}
 function tone(f,t0,dur,type='sine',vol=.5,f2){const a=ac,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t0);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t0+dur);g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol,t0+.008);g.gain.exponentialRampToValueAtTime(.001,t0+dur);o.connect(g);g.connect(master);o.start(t0);o.stop(t0+dur+.02)}
 function noise(t0,dur,vol=.4,lp=1200){const a=ac,b=a.createBuffer(1,a.sampleRate*dur,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();f.type='lowpass';f.frequency.value=lp;g.gain.value=vol;s.buffer=b;s.connect(f);f.connect(g);g.connect(master);s.start(t0)}
 let lastS={};
 function sfx(name){const a=audio();if(!a)return;const now=a.currentTime;if(lastS[name]&&now-lastS[name]<.045)return;lastS[name]=now;const r=1+(Math.random()-.5)*.06;
+ if(name!=='whoosh'&&playSmp(name,r)){if(name==='boom')noise(now,.5,.35,500);return}
  switch(name){
   case 'tap':tone(520*r,now,.06,'triangle',.25,380*r);break;
   case 'pop':tone(300*r,now,.08,'sine',.45,900*r);break;
