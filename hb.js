@@ -112,7 +112,7 @@
     if(t>=T2)return '<em>⭐ +10% boost</em>';if(t>=T1)return '<em>✓ +5% · '+Math.ceil((T2-t)/60)+' min → +10%</em>';
     return '<em class="go">▶ Play 3 min → +5%</em>'}
   function tileHTML(g){return '<a class="hb-t" href="/'+esc(g.id)+'/">'+(isNew(g)?'<span class="hb-new">NEW</span>':'')+
-    '<img src="/'+esc(g.id)+'/icon-192.png" alt=""><b>'+esc(g.name)+'</b><small>'+esc(g.blurb||'')+'</small>'+chip(g)+'</a>'}
+    '<img src="/'+esc(g.id)+'/'+(g.id==='builder'?'spark':'icon')+'-192.png" alt=""><b>'+esc(g.name)+'</b><small>'+esc(g.blurb||'')+'</small>'+chip(g)+'</a>'}
   var tileEls=[];
   function tiles(el){if(el&&tileEls.indexOf(el)<0)tileEls.push(el);drawTiles()}
   function drawTiles(){tileEls.forEach(function(el){el.innerHTML=boostHTML()+'<div class="hb-tiles">'+others().map(tileHTML).join('')+'</div>';
