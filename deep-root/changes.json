@@ -1,6 +1,14 @@
 {
-  "version": 6,
+  "version": 7,
   "log": [
+    {
+      "v": 7,
+      "title": "Boost meter",
+      "date": "2026-12-12",
+      "items": [
+        "⚡ New Boost bar under your tree: watch a short ad for 2x sap for 5 minutes. Stack up to 1 hour. Always optional. (Gary's idea, from studying what makes idle games fun.)"
+      ]
+    },
     {
       "v": 6,
       "title": "A faster start",
