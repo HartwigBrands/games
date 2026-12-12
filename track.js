@@ -74,7 +74,11 @@
     var s=stats(),mins=(sess+(sessVis?Date.now()-sessVis:0))/60000;
     HBcollect.send('live',{q2_id:pid,q3_name:s.name||'',q4_game:game,q5_title:document.title,q6_ver:ver,q7_screen:'',q8_device:device,q9_mins:mins.toFixed(1)});
   }
-  setTimeout(beat,3000);setInterval(beat,60000);
+  /* Feedback auto-fill (2026-12-12): /feedback/ reads this so players only tap stars and type one note. */
+  function ctx(){if(game==='hub'||game==='feedback')return;try{var s=stats(),mins=(sess+(sessVis?Date.now()-sessVis:0))/60000;
+    localStorage.setItem('fb-ctx:'+game,JSON.stringify({ver:ver,mins:+mins.toFixed(1),best:s.best||'',name:s.name||'',at:Date.now()}))}catch(e){}}
+  setTimeout(beat,3000);setInterval(beat,60000);setInterval(ctx,20000);setTimeout(ctx,3000);
+  document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href*="/feedback/"]');if(a)ctx()},true);
   document.addEventListener('visibilitychange',function(){if(document.hidden){if(sessVis){sess+=Date.now()-sessVis;sessVis=0}}else{sessVis=Date.now();beat()}});
   document.addEventListener('visibilitychange',function(){if(document.hidden)send();else{lastVis=Date.now();start=Date.now()}});
   window.addEventListener('pagehide',function(){if(!document.hidden)send()});

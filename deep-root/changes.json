@@ -1,12 +1,20 @@
 {
-  "version": 9,
+  "version": 10,
   "log": [
     {
-      "v": 9,
+      "v": 10,
       "title": "Sound and sparkle",
       "date": "2026-12-12",
       "items": [
         "🔊 Sound and sparkle: buttons bounce and click, buying chimes with a burst of stars, and your counter pumps when it grows. Taps in the play area sparkle. Tap 🔊 at the top to mute. (Gary asked for game feel closer to the best idle games.)"
+      ]
+    },
+    {
+      "v": 9,
+      "title": "Quicker feedback",
+      "date": "2026-12-12",
+      "items": [
+        "💬 Send feedback is now just stars and one note. Tap 🎤 Say it to talk instead of typing. The game, version and play time fill in by themselves. (Gary's idea, from testing Critter Cup.)"
       ]
     },
     {
