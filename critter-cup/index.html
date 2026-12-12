@@ -126,7 +126,7 @@ let tt=0;function toast(t,ms){const e=$('toast');e.textContent=t;e.classList.add
 // ---------- numbers ----------
 const RC=()=>RACERS.find(r=>r.id===S.racer)||RACERS[0];
 const secretMult=()=>1+0.15*Object.keys(S.secrets).length;
-const mult=()=>(window.HB?HB.boost():1)*(1+0.25*S.stars)*secretMult()*Math.pow(3,S.league)*(S.whistle>0?2:1)*(S.diff===2?1.5:1);
+const mult=()=>(window.HB?HB.boost():1)*(window.ADB?ADB.mult():1)*(1+0.25*S.stars)*secretMult()*Math.pow(3,S.league)*(S.whistle>0?2:1)*(S.diff===2?1.5:1);
 const coachRate=()=>S.coach*0.6*Math.pow(3,S.leagueMax)*(1+0.25*S.stars)*secretMult();
 const COST={shoes:()=>Math.floor(20*Math.pow(1.55,S.shoes)),spring:()=>Math.floor(30*Math.pow(1.6,S.spring)),stam:()=>Math.floor(40*Math.pow(1.65,S.stam)),coach:()=>Math.floor(50*Math.pow(1.6,S.coach))};
 const winsHere=()=>S.wins[S.league]||0;
@@ -273,6 +273,6 @@ setInterval(save,10000);document.addEventListener('visibilitychange',()=>{if(doc
 fit();hud();requestAnimationFrame(loop);
 </script>
 <a href="/feedback/?game=critter-cup" style="position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:40;font:600 13px system-ui,sans-serif;color:#fff;background:#20456a;border:1px solid #ffd25a;border-radius:20px;padding:10px 14px;text-decoration:none;box-shadow:0 2px 8px #0006">Send feedback</a>
-<script src="../updates.js" data-version="1" data-save="ccup-save-v1"></script><script src="../track.js"></script><script src="/install.js" data-name="Critter Cup"></script><script src="/fullscreen.js" data-orient="portrait"></script><script src="/hb.js"></script>
+<script src="../updates.js" data-version="2" data-save="ccup-save-v1"></script><script src="../track.js"></script><script src="/install.js" data-name="Critter Cup"></script><script src="/fullscreen.js" data-orient="portrait"></script><script src="/hb.js"></script><script src="/adboost.js" data-key="critter-cup" data-mount=".stage" data-icon="🌟"></script>
 </body>
 </html>
