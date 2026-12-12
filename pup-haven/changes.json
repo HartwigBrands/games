@@ -1,6 +1,14 @@
 {
-  "version": 2,
+  "version": 3,
   "log": [
+    {
+      "v": 3,
+      "title": "Quicker feedback",
+      "date": "2026-12-12",
+      "items": [
+        "\ud83d\udcac Send feedback is now just stars and one note. Tap \ud83c\udfa4 Say it to talk instead of typing. The game, version and play time fill in by themselves. (Gary's idea, from testing Critter Cup.)"
+      ]
+    },
     {
       "v": 2,
       "title": "Change the game yourself",

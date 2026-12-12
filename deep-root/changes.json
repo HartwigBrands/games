@@ -1,6 +1,14 @@
 {
-  "version": 7,
+  "version": 8,
   "log": [
+    {
+      "v": 8,
+      "title": "Quicker feedback",
+      "date": "2026-12-12",
+      "items": [
+        "💬 Send feedback is now just stars and one note. Tap 🎤 Say it to talk instead of typing. The game, version and play time fill in by themselves. (Gary's idea, from testing Critter Cup.)"
+      ]
+    },
     {
       "v": 7,
       "title": "Boost meter",
