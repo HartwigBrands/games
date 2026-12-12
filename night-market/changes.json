@@ -1,6 +1,14 @@
 {
-  "version": 18,
+  "version": 19,
   "log": [
+    {
+      "v": 19,
+      "title": "Real shoppers",
+      "date": "2026-12-12",
+      "items": [
+        "🚶 The crowd is now real cartoon shoppers who walk down the street (free CC0 Toon Characters from Kenney.nl), instead of little blocks. (Gary asked to use the free packs.)"
+      ]
+    },
     {
       "v": 18,
       "title": "Real sounds",
