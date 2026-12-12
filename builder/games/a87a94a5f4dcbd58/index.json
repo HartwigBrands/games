@@ -41,5 +41,13 @@
    "device": "iPhone",
    "result": "built v1"
   }
- ]
+ ],
+ "hub": {
+  "gmxjp30sgcxvr0": {
+   "status": "live",
+   "v": 1,
+   "rank": 9,
+   "pick": false
+  }
+ }
 }

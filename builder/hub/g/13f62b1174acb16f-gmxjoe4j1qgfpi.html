@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Zombie Dash</title>
+<style>html,body{margin:0;height:100%;background:#0e0b14;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+canvas{display:block;margin:0 auto;image-rendering:pixelated}</style></head>
+<body><canvas id="c" width="180" height="320"></canvas>
+<script>
+// Zombie Dash v1: Adriana (blonde, blue eyes) fights off zombie waves in the town square.
+// Drag anywhere to move. She throws stars at the nearest zombie by herself. Grab power-ups, beat 5 waves + the Big Boss.
+const W=180,H=320,TOP=26,BOT=300,cv=document.getElementById('c'),x=cv.getContext('2d');
+function fit(){const s=Math.min(innerWidth/W,innerHeight/H);cv.style.width=W*s+'px';cv.style.height=H*s+'px';cv.style.marginTop=(innerHeight-H*s)/2+'px'}
+fit();addEventListener('resize',fit);
+let ac=null;function tone(f,d,ty,v){try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=ty||'square';o.frequency.value=f;g.gain.value=v||.035;g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+
+const WAVES=[{n:6,sp:.35,hp:2},{n:9,sp:.4,hp:2},{n:12,sp:.45,hp:3},{n:15,sp:.5,hp:3},{n:18,sp:.55,hp:4},{boss:1,n:8,sp:.5,hp:4}];
+const POWERS=[{k:'heart',n:'+1 Heart',c:'#ff5a7a'},{k:'triple',n:'Triple Stars!',c:'#ffd23a'},{k:'fast',n:'Speed Boots!',c:'#5af0ff'},{k:'shield',n:'Bubble Shield!',c:'#b88aff'}];
+let state='title',wave=0,me,zs=[],shots=[],pows=[],parts=[],t=0,score=0,best=0,left=0,spawnT=0,msg='',msgT=0,joy=null,keys={},flash=0,boss=null,between=0;
+function newGame(){score=0;me={x:90,y:200,hp:5,max:5,cd:0,dir:1,walk:0,hurt:0,triple:0,fast:0,shield:0};startWave(0)}
+function startWave(n){wave=n;const w=WAVES[n];zs=[];shots=[];pows=[];left=w.n;spawnT=60;boss=null;state='play';say(w.boss?'BOSS WAVE!':'Wave '+(n+1)+'!');tone(330,.15);
+  if(w.boss)boss={x:90,y:TOP+10,hp:60,max:60,sp:.28,boss:1,r:13,hit:0,walk:0,cd:0}}
+function say(s){msg=s;msgT=100}
+function burst(px,py,n,cols){for(let i=0;i<n;i++)parts.push({x:px,y:py,vx:(Math.random()-.5)*3,vy:(Math.random()-.5)*3,l:25+Math.random()*20,c:cols[i%cols.length]})}
+function spawnZ(){const w=WAVES[wave],side=Math.random()*4|0;let px,py;
+  if(side===0){px=Math.random()*W;py=TOP+2}else if(side===1){px=Math.random()*W;py=BOT-2}else if(side===2){px=2;py=TOP+Math.random()*(BOT-TOP)}else{px=W-2;py=TOP+Math.random()*(BOT-TOP)}
+  const fast=wave>=2&&Math.random()<.25;zs.push({x:px,y:py,hp:fast?w.hp-1:w.hp,sp:w.sp*(fast?1.6:1)*(.85+Math.random()*.3),r:6,hit:0,walk:Math.random()*6,fast,col:['#6ab86a','#7ac87a','#5aa88a'][Math.random()*3|0]})}
+
+// ---------- input ----------
+function toG(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H}}
+cv.addEventListener('pointerdown',e=>{e.preventDefault();const p=toG(e);
+  if(state==='title'||((state==='over'||state==='win')&&t>40)){newGame();return}
+  if(state!=='play')return;joy={ox:p.x,oy:p.y,x:p.x,y:p.y};cv.setPointerCapture&&cv.setPointerCapture(e.pointerId)},{passive:false});
+cv.addEventListener('pointermove',e=>{if(joy){const p=toG(e);joy.x=p.x;joy.y=p.y}});
+addEventListener('pointerup',()=>{joy=null});
+addEventListener('keydown',e=>{keys[e.key]=1;if((e.key===' '||e.key==='Enter')&&(state==='title'||state==='over'||state==='win'))newGame()});
+addEventListener('keyup',e=>{keys[e.key]=0});
+
+function nearest(){let b=null,bd=1e9;zs.concat(boss?[boss]:[]).forEach(z=>{const d=Math.hypot(z.x-me.x,z.y-me.y);if(d<bd){bd=d;b=z}});return b}
+function hurt(){if(me.hurt>0)return;if(me.shield>0){me.shield=0;me.hurt=40;say('Shield popped!');tone(500,.1);return}
+  me.hp--;me.hurt=70;flash=10;tone(120,.25,'sawtooth');burst(me.x,me.y,12,['#ff5a7a','#fff']);if(me.hp<=0){state='over';t=0;best=Math.max(best,score);say('')}}
+function update(){
+  t++;if(msgT>0)msgT--;if(flash>0)flash--;parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vx*=.94;p.vy*=.94;p.l--});parts=parts.filter(p=>p.l>0);
+  if(state==='between'){between--;if(between<=0)startWave(wave+1);return}
+  if(state!=='play')return;
+  let ax=0,ay=0;if(keys.ArrowLeft||keys.a)ax=-1;if(keys.ArrowRight||keys.d)ax=1;if(keys.ArrowUp||keys.w)ay=-1;if(keys.ArrowDown||keys.s)ay=1;
+  if(joy){const dx=joy.x-joy.ox,dy=joy.y-joy.oy,m=Math.hypot(dx,dy);if(m>4){ax=dx/Math.max(m,16);ay=dy/Math.max(m,16)}}
+  const sp=me.fast>0?2:1.35;me.x=Math.max(8,Math.min(W-8,me.x+ax*sp));me.y=Math.max(TOP+10,Math.min(BOT-8,me.y+ay*sp));
+  if(ax||ay){me.walk+=.3;if(ax)me.dir=ax>0?1:-1}
+  ['hurt','triple','fast','shield'].forEach(k=>{if(me[k]>0)me[k]--});
+  // auto throw
+  if(--me.cd<=0){const z=nearest();if(z&&Math.hypot(z.x-me.x,z.y-me.y)<110){const a=Math.atan2(z.y-me.y,z.x-me.x);
+    (me.triple>0?[-.25,0,.25]:[0]).forEach(o=>shots.push({x:me.x,y:me.y-4,vx:Math.cos(a+o)*3.2,vy:Math.sin(a+o)*3.2,l:45}));me.cd=me.triple>0?14:18;tone(900,.03,'square',.02)}}
+  shots.forEach(s=>{s.x+=s.vx;s.y+=s.vy;s.l--});
+  // spawn
+  if(left>0&&--spawnT<=0){spawnZ();left--;spawnT=Math.max(22,70-wave*8)}
+  const all=zs.concat(boss?[boss]:[]);
+  all.forEach(z=>{const a=Math.atan2(me.y-z.y,me.x-z.x);z.x+=Math.cos(a)*z.sp;z.y+=Math.sin(a)*z.sp;z.walk+=.15;if(z.hit>0)z.hit--;
+    if(Math.hypot(z.x-me.x,z.y-me.y)<z.r+4)hurt()});
+  if(boss&&--boss.cd<=0){boss.cd=160;for(let i=0;i<3;i++)spawnZ();say('The boss calls more zombies!')}
+  shots=shots.filter(s=>{if(s.l<=0)return false;for(const z of all){if(Math.hypot(z.x-s.x,z.y-s.y)<z.r+2){z.hp--;z.hit=6;burst(s.x,s.y,4,['#ffd23a','#fff']);
+        if(z.hp<=0){if(z.boss){score+=500;boss=null;burst(z.x,z.y,60,['#7ac87a','#ffd23a','#fff']);tone(200,.4,'triangle')}else{score+=z.fast?15:10;burst(z.x,z.y,14,['#7ac87a','#3a6a3a']);tone(220,.06,'triangle');
+          if(Math.random()<.09)pows.push({...POWERS[Math.random()*4|0],x:z.x,y:z.y,l:600})}}
+        return false}}return true});
+  zs=zs.filter(z=>z.hp>0);
+  pows.forEach(p=>p.l--);pows=pows.filter(p=>{if(Math.hypot(p.x-me.x,p.y-me.y)<10){say(p.n);tone(880,.1,'triangle');
+      if(p.k==='heart')me.hp=Math.min(me.max,me.hp+1);if(p.k==='triple')me.triple=600;if(p.k==='fast')me.fast=480;if(p.k==='shield')me.shield=900;return false}return p.l>0});
+  if(left<=0&&!zs.length&&!boss){if(wave===WAVES.length-1){state='win';t=0;best=Math.max(best,score);[523,659,784,1047,1319].forEach((f,i)=>setTimeout(()=>tone(f,.15),i*110))}
+    else{state='between';between=150;score+=50;me.hp=Math.min(me.max,me.hp+1);say('Wave cleared! +1 heart');[523,659,784].forEach((f,i)=>setTimeout(()=>tone(f,.1),i*90))}}
+}
+
+// ---------- drawing ----------
+function R(a,b,w,h,c){x.fillStyle=c;x.fillRect(Math.round(a),Math.round(b),w,h)}
+function txt(s,px,py,c,sz,al){x.fillStyle='#000';x.font='bold '+(sz||9)+'px monospace';x.textAlign=al||'center';x.fillText(s,px+1,py+1);x.fillStyle=c||'#fff';x.fillText(s,px,py)}
+function drawHero(cx,cy,s){s=s||1;if(me&&me.hurt>0&&(t>>2)%2&&state==='play')return;x.save();x.translate(Math.round(cx),Math.round(cy));x.scale(s*(me?me.dir:1),s);
+  const b=me?Math.sin(me.walk)*1:0,H1='#ffe07a',H2='#e8b84a',S='#f4c8a0';
+  x.fillStyle='#0005';x.fillRect(-5,7,10,2);
+  R(-3,4,2,4,'#3a4a8a');R(1,4,2,4,'#3a4a8a');R(-3,7+(b>0?0:0),3,1,'#ff5a9a');R(1,7,3,1,'#ff5a9a'); // legs + pink shoes
+  R(-4,-3+b,8,8,'#ff6aa8');R(-4,-3+b,8,1,'#ff9ac8');R(-1,0+b,2,2,'#fff'); // pink jacket with star
+  R(-6,-2+b,2,5,S);R(4,-2+b,2,5,S);
+  R(-4,-11+b,8,8,S);R(-5,-12+b,10,3,H1);R(-5,-12+b,2,9,H1);R(3,-12+b,2,9,H1);R(-4,-13+b,8,1,H2);R(4,-6+b,2,6,H1);R(5,-1+b,1,3,H2); // blonde hair + ponytail
+  R(-3,-8+b,2,2,'#fff');R(1,-8+b,2,2,'#fff');R(-2,-8+b,1,2,'#3aa8ff');R(2,-8+b,1,2,'#3aa8ff'); // blue eyes
+  R(-1,-5+b,3,1,'#e8507a');R(-4,-6+b,1,1,'#ffaac0');R(3,-6+b,1,1,'#ffaac0');R(-2,-12+b,4,1,'#ff5a9a'); // smile, cheeks, headband
+  x.restore();if(me&&me.shield>0){x.strokeStyle='rgba(184,138,255,'+(.5+.3*Math.sin(t/5))+')';x.beginPath();x.arc(cx,cy-3,11,0,7);x.stroke()}}
+function drawZombie(z){const px=Math.round(z.x),py=Math.round(z.y),b=Math.sin(z.walk)*1,c=z.hit>0?'#fff':z.col;
+  if(z.boss){const s=2;x.save();x.translate(px,py);x.scale(s,s);x.fillStyle='#0006';x.fillRect(-6,6,12,2);
+    R(-5,-4+b,10,10,z.hit>0?'#fff':'#4a7a4a');R(-4,-12+b,8,8,z.hit>0?'#fff':'#6a9a5a');R(-3,-9+b,2,2,'#ff3a3a');R(1,-9+b,2,2,'#ff3a3a');R(-2,-6+b,4,1,'#2a1a1a');R(-4,-14+b,8,2,'#ffd23a');R(-4,-16+b,1,2,'#ffd23a');R(-1,-17+b,2,3,'#ffd23a');R(3,-16+b,1,2,'#ffd23a');
+    R(-8,-3+b,3,3,c);R(5,-3+b,3,3,c);R(-4,6,3,2,'#3a2a2a');R(1,6,3,2,'#3a2a2a');x.restore();return}
+  x.fillStyle='#0005';x.fillRect(px-4,py+6,8,2);
+  R(px-3,py+3,2,4,'#4a3a5a');R(px+1,py+3,2,4,'#4a3a5a');R(px-4,py-3+b,8,7,z.hit>0?'#fff':'#6a5a8a');R(px-2,py+1+b,2,1,'#3a2a4a');
+  R(px-4,py-10+b,8,7,c);R(px-3,py-8+b,2,2,'#ffef6a');R(px+1,py-8+b,2,2,'#ffef6a');R(px-2,py-5+b,4,1,'#2a3a2a');R(px-4,py-11+b,3,1,'#3a5a3a');
+  R(px-8,py-2+b,4,2,c);R(px+4,py-2+b,4,2,c);if(z.fast)R(px-4,py-12+b,8,1,'#ff5a3a')}
+function drawPow(p){if(p.l<120&&(t>>2)%2)return;const px=Math.round(p.x),py=Math.round(p.y)+Math.sin(t/8)*2;x.fillStyle=p.c+'44';x.beginPath();x.arc(px,py,7,0,7);x.fill();
+  if(p.k==='heart'){R(px-3,py-2,2,2,p.c);R(px+1,py-2,2,2,p.c);R(px-3,py,6,2,p.c);R(px-2,py+2,4,1,p.c);R(px-1,py+3,2,1,p.c)}
+  if(p.k==='triple'){for(let i=-1;i<=1;i++){R(px+i*4-1,py-1,3,3,p.c)}}
+  if(p.k==='fast'){R(px-3,py-3,4,5,p.c);R(px-3,py+2,6,2,p.c);R(px+2,py-2,3,1,'#fff')}
+  if(p.k==='shield'){x.strokeStyle=p.c;x.beginPath();x.arc(px,py,4,0,7);x.stroke()}}
+function drawWorld(){R(0,TOP,W,BOT-TOP,'#2a2a34');for(let yy=TOP;yy<BOT;yy+=16)for(let xx=(yy/16%2)*8;xx<W;xx+=16){R(xx,yy,15,15,'#30303c')}
+  R(70,140,40,40,'#3a3a48');x.fillStyle='#4a7aaa';x.beginPath();x.arc(90,160,12,0,7);x.fill();x.fillStyle='#7ab0e0';x.beginPath();x.arc(90,158,5,0,7);x.fill(); // fountain
+  [[16,50],[164,60],[20,250],[160,260]].forEach(([a,b])=>{R(a-1,b-14,2,14,'#555');R(a-3,b-17,6,4,'#ffe07a');x.fillStyle='rgba(255,224,122,.08)';x.beginPath();x.arc(a,b,22,0,7);x.fill()});
+  x.fillStyle='rgba(20,10,40,.25)';x.fillRect(0,TOP,W,BOT-TOP)}
+function hud(){R(0,0,W,TOP,'#0e0b14');for(let i=0;i<me.max;i++){const c=i<me.hp?'#ff5a7a':'#3a2a3a',hx=5+i*11;R(hx,8,3,3,c);R(hx+4,8,3,3,c);R(hx,10,7,3,c);R(hx+1,13,5,1,c);R(hx+2,14,3,1,c)}
+  txt(WAVES[wave].boss?'BOSS':'WAVE '+(wave+1)+'/5',W/2,16,'#9fd8ff',8);txt('★'+score,W-5,16,'#ffd23a',8,'right');
+  let pw=[];if(me.triple>0)pw.push('3x');if(me.fast>0)pw.push('fast');if(me.shield>0)pw.push('shield');
+  R(0,BOT,W,H-BOT,'#0e0b14');txt(msgT>0?msg:(pw.length?'Power: '+pw.join(' + '):'Drag to move · stars throw themselves'),W/2,BOT+13,msgT>0?'#fff':'#889',7);
+  if(boss){R(30,TOP+4,120,4,'#3a1a1a');R(30,TOP+4,120*boss.hp/boss.max,4,'#ff3a3a')}}
+function card(a,c,lines,cta){R(14,100,W-28,110,'#000d');x.strokeStyle=c;x.strokeRect(14.5,100.5,W-29,109);txt(a,W/2,124,c,11);lines.forEach((l,i)=>txt(l,W/2,146+i*14,l.includes('NEW')?'#ffd23a':'#fff',8));if(t>40&&(t>>4)%2)txt(cta,W/2,198,'#ffd23a',8)}
+function draw(){
+  if(state==='title'){R(0,0,W,H,'#0e0b14');for(let i=0;i<30;i++)R((i*37)%W,(i*71)%200,1,1,'#fff');x.fillStyle='#e8e8c0';x.beginPath();x.arc(145,40,14,0,7);x.fill();
+    txt('ZOMBIE',W/2,72,'#7ac87a',22);txt('DASH',W/2,96,'#ff6aa8',22);drawHero(90,175,3);
+    zs=[{x:30,y:250,walk:t/8,col:'#6ab86a',hit:0},{x:150,y:255,walk:t/8+2,col:'#7ac87a',hit:0}];zs.forEach(drawZombie);zs=[];
+    txt('Adriana vs. the zombies!',W/2,214,'#fff',8);txt('Best: '+best,W/2,228,'#9fd8ff',8);if((t>>4)%2)txt('Tap to start',W/2,280,'#fff',10);t++;return}
+  drawWorld();pows.forEach(drawPow);zs.forEach(drawZombie);if(boss)drawZombie(boss);drawHero(me.x,me.y,1);
+  shots.forEach(s=>{const r=(t>>1)%2;R(s.x-1,s.y-1,3,3,'#ffd23a');if(r){R(s.x-2,s.y,5,1,'#fff7a0')}else R(s.x,s.y-2,1,5,'#fff7a0')});
+  parts.forEach(p=>R(p.x,p.y,2,2,p.c));hud();
+  if(joy&&state==='play'){x.strokeStyle='#ffffff44';x.beginPath();x.arc(joy.ox,joy.oy,14,0,7);x.stroke()}
+  if(flash){x.fillStyle='rgba(255,60,80,'+flash/30+')';x.fillRect(0,0,W,H)}
+  if(state==='between')txt('Next wave in '+Math.ceil(between/60)+'...',W/2,150,'#9fd8ff',10);
+  if(state==='over')card('THE ZOMBIES GOT YOU!','#ff5a7a',['Made it to '+(WAVES[wave].boss?'the boss':'wave '+(wave+1)),'Score '+score+'   Best '+best],'Tap to fight again');
+  if(state==='win')card('ZOMBIE QUEEN!','#ffd23a',['You beat all 5 waves','and the Big Boss!','Score '+score+'   Best '+best],'Tap to play again');
+}
+(function loop(){try{update();draw()}catch(e){console.error(e)}requestAnimationFrame(loop)})();
+</script></body></html>

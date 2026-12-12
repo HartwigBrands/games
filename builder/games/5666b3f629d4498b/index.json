@@ -125,5 +125,19 @@
    "result": "checkin"
   }
  ],
- "slots": 3
+ "slots": 3,
+ "hub": {
+  "gmxl06cerrr4w9": {
+   "status": "live",
+   "v": 2,
+   "rank": 5,
+   "pick": false
+  },
+  "gmxl0hohh3v7rd": {
+   "status": "live",
+   "v": 1,
+   "rank": 6,
+   "pick": false
+  }
+ }
 }

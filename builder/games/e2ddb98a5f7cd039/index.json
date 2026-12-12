@@ -64,5 +64,13 @@
    "device": "iPhone",
    "result": "built v2"
   }
- ]
+ ],
+ "hub": {
+  "gmxjoyqir2d3kw": {
+   "status": "live",
+   "v": 2,
+   "rank": 11,
+   "pick": false
+  }
+ }
 }

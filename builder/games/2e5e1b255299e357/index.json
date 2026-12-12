@@ -123,5 +123,13 @@
    "result": "built v4"
   }
  ],
- "stars": 5
+ "stars": 5,
+ "hub": {
+  "gmxj89x4693a8q": {
+   "status": "live",
+   "v": 4,
+   "rank": 4,
+   "pick": false
+  }
+ }
 }

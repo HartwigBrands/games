@@ -33,7 +33,7 @@
   function icon(cv,seed){var x=cv.getContext('2d'),h=0;for(var i=0;i<seed.length;i++)h=(h*31+seed.charCodeAt(i))|0;var cols=['#7dff9b','#ffd166','#ff6b81','#6bc5ff','#c38bff'];x.fillStyle='#16162a';x.fillRect(0,0,8,8);x.fillStyle=cols[Math.abs(h)%5];
     for(var y=0;y<8;y++)for(var k=0;k<4;k++){h=(h*1103515245+12345)|0;if((h>>>16)&1){x.fillRect(k,y,1,1);x.fillRect(7-k,y,1,1)}}}
   fetch('/builder/hub/hub.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){
-    var gs=(d.games||[]).slice().sort(function(a,b){return(b.score||0)-(a.score||0)}).slice(0,5);
+    var gs=(d.games||[]).slice().sort(function(a,b){return(b.score||0)-(a.score||0)});
     if(!gs.length){L.innerHTML='<p style="font-size:14px">None yet. Make one in Game Spark Builder and tap 🌟 Share!</p>';return}
     gs.forEach(function(g){var a=document.createElement('a');a.className='g pm';a.href='/builder/hub/#'+encodeURIComponent(g.hid);
       a.innerHTML='<canvas class="px" width="8" height="8"></canvas><div><span class="tag">PLAYER-MADE</span><b>'+esc(g.title)+'</b><span>Started by '+esc(g.by)+(g.collab&&g.collab.length?' · with '+esc(g.collab.join(', ')):'')+'</span></div>';

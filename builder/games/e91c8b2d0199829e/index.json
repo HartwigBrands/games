@@ -281,5 +281,19 @@
    "what": "Built Strawberry Escape v5 (shinier + Nyx's 2 requests combined) and Glimmerwood v7"
   }
  ],
- "stars": 50
+ "stars": 50,
+ "hub": {
+  "gmxjggq6q48mj1": {
+   "status": "live",
+   "v": 7,
+   "rank": 12,
+   "pick": false
+  },
+  "gmxjqv6jnnuxpf": {
+   "status": "live",
+   "v": 5,
+   "rank": 13,
+   "pick": false
+  }
+ }
 }
