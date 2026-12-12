@@ -1,6 +1,14 @@
 {
-  "version": 7,
+  "version": 8,
   "log": [
+    {
+      "v": 8,
+      "title": "Real sounds",
+      "date": "2026-12-12",
+      "items": [
+        "🎵 Real game sounds: clicks, coin chimes, a cheerful jingle and a proper boom, plus glowing sparkle effects. Free CC0 art and sound from Kenney.nl. (Gary asked to use the free packs to make the games better.)"
+      ]
+    },
     {
       "v": 7,
       "title": "Sound and sparkle",

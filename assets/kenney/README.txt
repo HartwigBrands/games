@@ -1,0 +1,1 @@
+Kenney assets used in HB Games (all CC0, https://kenney.nl). Sources: Particle Pack, Animal Pack Remastered, UI Audio, Interface Sounds, Digital Audio, Impact Sounds, Music Jingles. Full log: SharePoint Art/CREDITS.md
