@@ -1,5 +1,5 @@
 /* HB collector: plays, feedback and Game Builder requests go to our own free Google Sheet
-   (collector/Code.gs), so we never hit Jotform's ~100 submissions a month cap.
+   (Apps Script kept outside the repo), so we never hit Jotform's ~100 submissions a month cap.
    URL is the Apps Script /exec address. While it's empty, everything still goes to Jotform.
    ON says which sources use the sheet; flip builder on once the Game Builder runs read the sheet. */
 (function(){
