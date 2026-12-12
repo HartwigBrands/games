@@ -74,6 +74,12 @@
       "name": "Tide Pop",
       "blurb": "Match puzzle with tides",
       "added": "2026-12-12"
+    },
+    {
+      "id": "go-viral",
+      "name": "Go Viral!",
+      "blurb": "Grow a creator to 1M fans",
+      "added": "2026-12-12"
     }
   ]
 }

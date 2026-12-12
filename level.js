@@ -75,7 +75,7 @@
   // records and big moves, read from each game's save state (window.__S) without touching the games
   var REC={'scrap-rocket':['best','programs'],'night-market':['earned','city'],'deep-root':['best','trees'],'critter-couture':['fame','season'],
     'snack-raid':['best','campMax'],'pup-haven':['homes','stars'],'island-siege':['wins','lv'],'hollow-keepers':['total','grove'],
-    'critter-cup':['total','leagueMax'],'turtle-town':['total','seas'],'lighthouse':['earned','coast']};
+    'critter-cup':['total','leagueMax'],'turtle-town':['total','seas'],'go-viral':['total','rebrands'],'lighthouse':['earned','coast']};
   function event(k){var t=T();
     if(k==='pb'){t.pb++;save();if(t.pb<=3)add(10,'🏅 New record!',1)}
     else if(k==='big'||k==='win'){t.big++;save();if(t.big<=3)add(25,k==='win'?'🏆 Big win!':'🚀 Big move!',1)}
