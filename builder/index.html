@@ -2,12 +2,12 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
 <title>Game Builder</title><meta name="robots" content="noindex">
-<meta name="theme-color" content="#07070b">
+<meta name="theme-color" content="#0c0807">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Game Builder"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
 <style>
-:root{--bg:#07070b;--panel:#11111a;--line:#24243a;--txt:#e8e8f2;--dim:#8a8aa8;--acc:#7dff9b;--acc2:#ffd166;--bad:#ff6b81;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+:root{--bg:#0c0807;--panel:#1b1210;--line:#3d2820;--txt:#f6e8da;--dim:#b89a86;--acc:#7dff9b;--acc2:#ffd166;--bad:#ff6b81;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font:16px/1.45 system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
 body{overflow:hidden}
@@ -36,30 +36,34 @@ button{font:inherit;color:inherit;cursor:pointer}
 #log{flex:1;overflow-y:auto;padding:18px 16px 8px;display:flex;flex-direction:column;gap:12px}
 .q{font-family:var(--mono);color:var(--acc);max-width:92%;white-space:pre-wrap}
 .q small{display:block;color:var(--dim);font-size:13px;margin-top:4px}
-.a{align-self:flex-end;background:#1b1b2b;border:1px solid var(--line);padding:9px 13px;border-radius:14px 14px 4px 14px;max-width:85%;white-space:pre-wrap;word-break:break-word}
+.a{align-self:flex-end;background:#261813;border:1px solid var(--line);padding:9px 13px;border-radius:14px 14px 4px 14px;max-width:85%;white-space:pre-wrap;word-break:break-word}
 .err{color:var(--bad);font-family:var(--mono);font-size:14px}
-#ask{padding:10px 12px 12px;border-top:1px solid var(--line);background:#0b0b12f0}
+#ask{padding:10px 12px 12px;border-top:1px solid var(--line);background:#140d0bf0}
 .chips{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:9px}
-.chip{border:1px solid var(--line);background:#14141f;border-radius:18px;padding:7px 12px;font-size:14px}
+.chip{border:1px solid var(--line);background:#1a110e;border-radius:18px;padding:7px 12px;font-size:14px}
 .chip.on{border-color:var(--acc);color:var(--acc)}
 .row{display:flex;gap:8px;align-items:flex-end}
-textarea,input{flex:1;background:#12121c;border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:12px;font:16px system-ui,sans-serif;resize:none;outline:none;min-width:0}
+textarea,input{flex:1;background:#180f0d;border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:12px;font:16px system-ui,sans-serif;resize:none;outline:none;min-width:0}
 textarea:focus,input:focus{border-color:var(--acc)}
 .send{border:0;background:var(--acc);color:#04120a;border-radius:12px;width:52px;height:48px;font-size:22px;font-weight:900;flex:none}
 .skip{background:none;border:0;color:var(--dim);font-size:14px;padding:6px 2px 0}
 /* top bar */
-.top{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--line);background:#0b0b12ee;min-height:52px}
+.top{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--line);background:#140d0bee;min-height:52px}
 .top h1{font-size:17px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .top .v{font-family:var(--mono);font-size:13px;color:var(--acc2);border:1px solid #ffd16655;border-radius:8px;padding:2px 7px}
 .icon{background:none;border:0;font-size:22px;padding:4px 8px;color:var(--txt)}
 /* home */
-.prof{display:flex;gap:10px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);background:#0b0b12}
+.prof{display:flex;gap:10px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);background:#140d0b}
 .prof canvas{width:40px;height:40px;border-radius:10px;image-rendering:pixelated;flex:none}
+.pavb{position:relative;width:44px;height:44px;padding:0;border:2px solid var(--line);border-radius:12px;background:#2a1a14;flex:none;overflow:visible}.pavb canvas,.pavb img{width:40px;height:40px;border-radius:10px;display:block;object-fit:cover}.pavb i{font-style:normal;font-size:28px;line-height:40px;display:none}.pavb img{display:none}.pavb em{position:absolute;right:-6px;bottom:-6px;font-style:normal;font-size:12px;background:var(--panel);border-radius:8px;padding:1px 2px}
+.avs{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:12px}.avs button{font-size:30px;padding:8px 0;background:var(--panel);border:2px solid var(--line);border-radius:12px}.avs button.on{border-color:var(--acc)}
 .prof b{display:block;font-family:var(--mono);color:var(--acc);font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.prof span{color:var(--dim);font-size:12px}
 .tab{display:none}.tab.on{display:block}
+.gtiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}.gtile{display:flex;flex-direction:column;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 8px;color:var(--txt);text-decoration:none;text-align:center}.gtile:active{transform:translateY(2px)}.gtile img{width:64px;height:64px;border-radius:14px}.gtile .pgi{width:64px;height:64px;border-radius:14px;background:#2a1a14;display:flex;align-items:center;justify-content:center;font-size:34px}.gtile b{font-size:15px;line-height:1.2}.gtile span{color:var(--dim);font-size:12px}
 .th{display:flex;align-items:baseline;justify-content:space-between;gap:8px}.slots{font-family:var(--mono);font-size:12px;color:var(--acc2)}
-.tabs{display:flex;border-top:1px solid var(--line);background:#0b0b12}
+.tabs{display:flex;border-top:1px solid var(--line);background:#140d0b}
 .tabs button{flex:1;background:none;border:0;color:var(--dim);padding:8px 0 10px;font-size:20px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.tabs button{position:relative}.rdot{position:absolute;top:2px;left:calc(50% + 6px);background:#e5484d;color:#fff;font:700 11px/16px system-ui,sans-serif;min-width:16px;height:16px;padding:0 4px;border-radius:9px;box-sizing:border-box}.newtag{font-style:normal;display:inline-block;background:#e5484d;color:#fff;font:700 11px/1 system-ui,sans-serif;padding:3px 6px;border-radius:8px;margin-left:6px;vertical-align:middle}
 .tabs button span{font-size:12px;font-weight:600}.tabs button.on{color:var(--acc)}
 .gcard{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
 .gcard .top2{display:flex;gap:12px;align-items:center}.gcard canvas{width:52px;height:52px;border-radius:10px;image-rendering:pixelated;flex:none}
@@ -78,7 +82,7 @@ textarea:focus,input:focus{border-color:var(--acc)}
 .foot button{background:none;border:0;color:var(--dim);text-decoration:underline;font-size:13px}
 /* build */
 #build{align-items:center;justify-content:center;padding-left:20px;padding-right:20px;text-align:center}
-#bgrid{width:192px;height:192px;image-rendering:pixelated;border:2px solid var(--line);border-radius:8px;background:#0c0c14}
+#bgrid{width:192px;height:192px;image-rendering:pixelated;border:2px solid var(--line);border-radius:8px;background:#120b09}
 #bphase{font-family:var(--mono);color:var(--acc);margin:16px 0 4px;font-size:18px;min-height:1.4em}
 #bstat{font-family:var(--mono);color:var(--dim);font-size:13px;min-height:1.3em}
 #bnotes{margin:14px 0 0;max-width:360px;color:var(--txt);min-height:3em;font-size:15px}
@@ -89,11 +93,13 @@ textarea:focus,input:focus{border-color:var(--acc)}
 .shop i{display:inline-block;animation:hammer .6s ease-in-out infinite;font-style:normal}@keyframes hammer{50%{transform:rotate(-30deg)}}
 #party{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:#000b;padding:20px}#party.on{display:flex}
 #confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:61}
-.pcard{position:relative;z-index:62;background:#10101a;border:2px solid var(--acc);border-radius:18px;padding:20px;max-width:360px;width:100%;text-align:center;animation:pop2 .5s cubic-bezier(.2,1.6,.4,1)}
+.pcard{position:relative;z-index:62;background:#170f0c;border:2px solid var(--acc);border-radius:18px;padding:20px;max-width:360px;width:100%;text-align:center;animation:pop2 .5s cubic-bezier(.2,1.6,.4,1)}
 @keyframes pop2{from{transform:scale(.6);opacity:0}}
 .pcard h2{font-family:var(--mono);color:var(--acc);margin:0 0 6px;font-size:24px}.pcard .asked{color:var(--dim);font-size:14px;margin:0 0 10px}.pcard .nt{font-size:15px;margin:0 0 14px}
 .badge{display:flex;gap:10px;align-items:center;text-align:left;background:#2a2410;border:1px solid #6b5a1c;border-radius:12px;padding:10px;margin:0 0 14px}.badge b{color:var(--acc2);display:block}.badge span{font-size:13px;color:#e8d9a8}.badge .ic{font-size:30px}
-.badges{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 14px}.badges span{background:#16162a;border:1px solid var(--line);border-radius:14px;padding:4px 9px;font-size:13px}.badges span.off{opacity:.35}
+.badges{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 14px}.badges span{background:#22160f;border:1px solid var(--line);border-radius:14px;padding:4px 9px;font-size:13px}.badges span.off{opacity:.35}
+.boostb{display:block;width:100%;margin-top:8px;font-size:15px}.boostb:disabled{opacity:.8}
+#adBox{position:fixed;inset:0;z-index:40;background:#000e;display:none;align-items:center;justify-content:center}#adBox.on{display:flex}.adin{width:min(86vw,360px);background:linear-gradient(160deg,#2a1a3a,#5a2a4a);border:2px solid #ffd166;border-radius:18px;padding:22px;text-align:center;color:#fff;position:relative}.adtag{position:absolute;top:8px;left:10px;background:#ffd166;color:#000;font:800 11px system-ui;padding:2px 6px;border-radius:6px}.adart{font-size:64px;animation:adb 1s ease-in-out infinite alternate}@keyframes adb{to{transform:scale(1.12) rotate(4deg)}}.adin b{display:block;font-size:20px;margin:8px 0 4px}.adin span{color:#e8c8d8;font-size:13px}.adbar{height:8px;background:#0006;border-radius:6px;margin:16px 0 8px;overflow:hidden}.adbar i{display:block;height:100%;width:0;background:#7dff9b;transition:width 1s linear}#adLeft{font:800 22px var(--mono);color:#7dff9b;margin-bottom:10px}
 .pend{background:#1a1a10;border:1px dashed #6b5a1c;color:#ffd166;border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:14px}
 #bcode{margin-top:14px;width:100%;max-width:380px;height:120px;overflow:hidden;font:11px/1.35 var(--mono);color:#3fae5c;text-align:left;white-space:pre;opacity:.75;mask-image:linear-gradient(transparent,#000 40%)}
 #bhint{color:var(--dim);font-size:13px;margin-top:12px}
@@ -102,26 +108,50 @@ textarea:focus,input:focus{border-color:var(--acc)}
 #play{background:#000}
 #frameWrap{flex:1;position:relative;background:#000}
 #game{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
-.bar{display:flex;gap:10px;align-items:center;padding:10px 12px;border-top:1px solid var(--line);background:#0b0b12}
+#fsTap{position:absolute;inset:0;z-index:5;display:none;align-items:flex-end;justify-content:center;padding-bottom:18%;background:rgba(0,0,0,.25)}#fsTap.on{display:flex}#fsTap span{background:rgba(0,0,0,.7);color:#fff;font:700 18px system-ui,sans-serif;padding:12px 18px;border-radius:14px;animation:fsp 1.2s ease-in-out infinite alternate}@keyframes fsp{from{transform:scale(1)}to{transform:scale(1.06)}}
+.bar{display:flex;gap:10px;align-items:center;padding:10px 12px;border-top:1px solid var(--line);background:#140d0b}
 .bar .btn{flex:1}
-.notes{display:none;padding:8px 12px 0;background:#0b0b12;border-top:1px solid var(--line)}.notes.on{display:block}.notes textarea{width:100%;min-height:54px}
+.notes{display:none;padding:8px 12px 0;background:#140d0b;border-top:1px solid var(--line)}.notes.on{display:block}.notes textarea{width:100%;min-height:54px}
 #ncount{font-size:12px;font-weight:800;color:var(--acc2);margin-left:3px}
 .left{font-family:var(--mono);font-size:12px;color:var(--dim);text-align:right;line-height:1.2;white-space:pre-line}
 #crash{display:none;position:absolute;left:10px;right:10px;bottom:10px;background:#2a0f16;border:1px solid var(--bad);color:#ffd0d8;border-radius:10px;padding:8px 12px;font-size:13px}
 /* sheets */
 .sheet{position:fixed;inset:0;z-index:20;background:#000a;display:none;align-items:flex-end}
 .sheet.on{display:flex}
-.sheet .in{background:#10101a;border-top:2px solid var(--acc);border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));width:100%;max-height:88dvh;overflow-y:auto}
+.sheet .in{background:#170f0c;border-top:2px solid var(--acc);border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));width:100%;max-height:88dvh;overflow-y:auto}
 .sheet h3{margin:0 0 10px;font-family:var(--mono);color:var(--acc);font-size:17px}
 .faces{display:flex;justify-content:space-between;margin-bottom:16px}
-.faces button{background:#16162a;border:2px solid transparent;border-radius:12px;font-size:30px;width:18%;padding:6px 0}
+.faces button{background:#22160f;border:2px solid transparent;border-radius:12px;font-size:30px;width:18%;padding:6px 0}
 .faces button.on{border-color:var(--acc2);background:#2a2410}
 #fb{width:100%;min-height:90px;margin-bottom:0}
 .vrow{display:block;width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
 .vrow.cur{border-color:var(--acc)}
 .vrow b{font-family:var(--mono);color:var(--acc2)}
 .vrow p{margin:4px 0 0;font-size:13px;color:var(--dim)}
+.stp{display:flex;gap:10px;align-items:center;margin:6px 0;font-size:18px;opacity:.55}.stp.on{opacity:1}.stp i{font-style:normal;flex:none;width:30px;height:30px;border-radius:50%;background:var(--acc);color:#04120a;font-weight:800;display:flex;align-items:center;justify-content:center}
+.codebig{font:800 30px var(--mono);color:var(--acc2);text-align:center;letter-spacing:2px;margin:12px 0;user-select:text;-webkit-user-select:text}
+.hubst{font-size:13px;color:var(--acc2);margin-top:6px}.shtag{color:#6bc5ff!important}
 .toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%);z-index:40;background:var(--acc2);color:#1a1405;font-weight:700;padding:10px 16px;border-radius:20px;font-size:14px;max-width:90vw;text-align:center}
+/* v9 HB polish: warm HB tones, soft depth */
+.btn{box-shadow:0 3px 0 #0007,0 0 0 1px #ffffff10 inset;transition:transform .08s}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #0007}
+.btn.ghost{box-shadow:none}
+.hbmark{position:absolute;left:0;right:0;bottom:calc(16px + env(safe-area-inset-bottom));text-align:center;font:700 11px system-ui,sans-serif;letter-spacing:3px;color:var(--dim);opacity:.8;text-decoration:none}
+.hbmark i{font-style:normal;color:#ffd9a8}
+/* v10 tutorials: big, few words, read aloud */
+#tut{position:fixed;inset:0;z-index:60;display:none}
+#tut.on{display:block}
+#tutHole{position:fixed;border-radius:16px;box-shadow:0 0 0 9999px #000c;border:3px solid var(--acc);transition:all .3s;pointer-events:none;animation:tp 1.2s infinite}
+@keyframes tp{50%{border-color:#ffd9a8}}
+#tutCard{position:fixed;left:12px;right:12px;max-width:460px;margin:0 auto;background:var(--panel);border:2px solid var(--acc);border-radius:20px;padding:18px 18px 16px;text-align:center}
+#tutPic{font-size:56px;line-height:1.1;margin-bottom:6px}
+#tutTxt{font-size:24px;font-weight:700;line-height:1.3;margin:0 0 14px}
+#tutDots{color:var(--dim);font-size:14px;letter-spacing:4px;margin-bottom:12px}
+#tutRow{display:flex;gap:10px}#tutRow .btn{flex:1;font-size:20px;padding:16px}
+#tutSay{flex:0 0 auto!important;font-size:24px!important;padding:12px 16px!important}
+.help{font-size:20px;font-weight:800;width:44px;height:44px;border-radius:50%;border:2px solid var(--acc);background:none;color:var(--acc);flex:none;padding:0}
+#fsOut{display:none;position:absolute;right:max(8px,env(safe-area-inset-right));top:max(8px,env(safe-area-inset-top));z-index:6;width:40px;height:40px;border-radius:50%;border:0;background:#0008;color:#fff;font-size:22px;line-height:1;opacity:.55}
+#play.full .top,#play.full .bar,#play.full .notes{display:none!important}#play.full #fsOut{display:block}#play.full{padding:0}
 </style></head>
 <body>
 <canvas id="stars"></canvas>
@@ -132,6 +162,7 @@ textarea:focus,input:focus{border-color:var(--acc)}
   <div id="hello2"></div>
   <button id="goBtn" class="btn">Let's build ▸</button>
   <button id="haveBtn" class="btn ghost" style="margin-top:12px;min-width:200px;opacity:0;transition:opacity .6s">🎮 I already have games</button>
+  <a class="hbmark" href="/"><i>HB</i> GAMES</a>
 </section>
 
 <section id="chat" class="scr">
@@ -140,29 +171,48 @@ textarea:focus,input:focus{border-color:var(--acc)}
 </section>
 
 <section id="home" class="scr">
-  <div class="prof"><canvas id="pav" width="8" height="8"></canvas><div style="flex:1;min-width:0"><b id="hi">Hi!</b><span>Signed in · your name + code work on any device</span></div><button class="btn ghost sm" id="outBtn">Switch</button></div>
+  <div class="prof"><button id="pavBtn" class="pavb" aria-label="Change my picture"><canvas id="pav" width="8" height="8"></canvas><i id="pavE"></i><img id="pavP" alt=""><em>✏️</em></button><div style="flex:1;min-width:0"><b id="hi">Hi!</b><span id="starsLine"></span></div><button class="help" id="helpHome" aria-label="Show me how">?</button><button class="btn ghost sm" id="outBtn">Switch</button></div>
   <div class="body">
     <div class="tab on" id="tab-games">
       <div class="th"><h2>My Games</h2><span id="slots" class="slots"></span></div>
+      <div id="alertSlot"></div>
       <div id="pendList"></div>
       <div id="glist"></div>
       <div id="emptyNew"></div>
+      <button class="btn ghost" id="joinBtn2" style="width:100%;margin-top:12px;font-size:18px">🤝 Got a code from a friend? Join!</button>
     </div>
     <div class="tab" id="tab-new">
       <h2>Build a new game</h2>
       <p class="sub" id="newInfo"></p>
       <button class="btn newg" id="newBtn">✨ Start a new game</button>
       <p class="sub"><span id="quota"></span></p>
+      <h2 style="margin-top:22px">🤝 Friends</h2>
+      <button class="btn ghost" id="joinBtn" style="width:100%">🤝 Join a friend's game</button>
+    </div>
+    <div class="tab" id="tab-play">
+      <h2>🎮 HB Games</h2>
+      <div id="hbTiles" data-blank>      <div class="gtiles">
+        <a class="gtile" href="/scrap-rocket/" target="_blank" rel="noopener"><img src="/scrap-rocket/icon-192.png" alt=""><b>Scrap Rocket</b></a>
+        <a class="gtile" href="/lighthouse/" target="_blank" rel="noopener"><img src="/lighthouse/icon-192.png" alt=""><b>Lighthouse Keeper</b></a>
+        <a class="gtile" href="/night-market/" target="_blank" rel="noopener"><img src="/night-market/icon-192.png" alt=""><b>Night Market</b></a>
+        <a class="gtile" href="/deep-root/" target="_blank" rel="noopener"><img src="/deep-root/icon-192.png" alt=""><b>Deep Root</b></a>
+      </div></div>
+      <h2 style="margin-top:20px">🌟 Made by players</h2>
+      <div class="gtiles" id="pgTiles"><p class="sub">Loading…</p></div>
+      <a class="btn ghost" href="/builder/hub/" target="_blank" rel="noopener" style="display:block;text-align:center;margin-top:12px">🏆 Top Games</a>
     </div>
     <div class="tab" id="tab-me">
       <h2>My Badges</h2>
       <div id="badgeRow" class="badges"></div>
+      <h2>⭐ Builder Stars</h2><p class="sub" id="starInfo"></p>
+      <button class="btn ghost" id="slotBtn" style="width:100%;margin-bottom:10px"></button>
+      <button class="btn ghost" id="hubBtn" style="width:100%;margin-bottom:18px">🌟 Player Games hub &amp; Top Games</button>
       <h2>Ideas</h2>
       <button class="btn ghost" id="sugBtn" style="width:100%;margin-bottom:16px">💡 Idea to make Game Builder better</button>
       <div data-install-slot></div>
     </div>
   </div>
-  <nav class="tabs"><button data-t="games" class="on">🎮<span>My Games</span></button><button data-t="new">➕<span>Build New</span></button><button data-t="me">🏆<span>Badges &amp; Ideas</span></button></nav>
+  <nav class="tabs"><button data-t="games" class="on">🎮<span>My Games</span></button><button data-t="new">➕<span>Build New</span></button><button data-t="play">🕹️<span>Play More</span></button><button data-t="me">🏆<span>Badges &amp; Ideas</span></button></nav>
 </section>
 
 <section id="build" class="scr">
@@ -170,38 +220,58 @@ textarea:focus,input:focus{border-color:var(--acc)}
   <div id="bphase">Sent to the builder!</div>
   <div id="bstat"></div>
   <div id="bnotes"></div>
-  <div id="bhint">You can close the app. When it's ready, you'll see it here.</div>
+  <div id="alertSlot2" style="max-width:360px;margin:0 auto"></div>
+  <div id="bhint">You can close the app.</div>
   <div style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><button class="btn" id="bplayBtn">Play while you wait</button><button class="btn ghost" id="bbackBtn">My games</button></div>
 </section>
 
 <section id="play" class="scr">
-  <div class="top"><button class="icon" id="homeBtn" aria-label="My games">←</button><h1 id="ptitle">Game</h1><button class="v" id="verBtn">v1</button></div>
-  <div id="frameWrap"><iframe id="game" sandbox="allow-scripts" title="Your game"></iframe><div id="crash"></div><div class="shop" id="shop"></div></div>
-  <div class="notes" id="notesBox"><div class="row" id="notesRow"><textarea id="notes" maxlength="800" rows="2" placeholder="Jot ideas while you play. They go into Make it better."></textarea></div></div>
+  <div class="top"><button class="icon" id="homeBtn" aria-label="My games">←</button><h1 id="ptitle">Game</h1><button class="help" id="helpPlay" aria-label="Show me how">?</button><button class="v" id="verBtn">v1</button><button class="icon" id="fsBtn" aria-label="Full screen">⛶</button></div>
+  <div id="frameWrap"><iframe id="game" sandbox="allow-scripts" title="Your game"></iframe><div id="crash"></div><div class="shop" id="shop"></div><button id="fsOut" aria-label="Show buttons">⋯</button><div id="fsTap"><span>👆 Tap to play full screen</span></div></div>
+  <div class="notes" id="notesBox"><div class="row" id="notesRow"><textarea id="notes" maxlength="800" rows="2" placeholder="Ideas while you play ✏️"></textarea></div></div>
   <div class="bar"><button class="btn ghost" id="notesBtn" style="flex:0 0 auto;padding:14px 12px">📝<span id="ncount"></span></button><button class="btn" id="betterBtn">🛠 Make it better</button><div class="left" id="pleft"></div></div>
 </section>
+
+<div id="tut"><div id="tutHole"></div><div id="tutCard"><div id="tutPic"></div><p id="tutTxt"></p><div id="tutDots"></div><div id="tutRow"><button class="btn ghost" id="tutSay" aria-label="Read it to me">🔊</button><button class="btn ghost" id="tutSkip">Skip</button><button class="btn" id="tutNext">Next ▸</button></div></div></div>
 
 <div id="party"><canvas id="confetti"></canvas><div class="pcard" id="pcard"></div></div>
 
 <div class="sheet" id="fbSheet"><div class="in">
-  <h3 id="fbTitle">How fun is this version?</h3>
+  <h3 id="fbTitle">How fun is it?</h3>
   <div class="faces" id="faces"></div>
-  <h3>What should I change?</h3>
+  <h3>What should change?</h3>
   <div class="chips" id="fbChips"></div>
-  <div class="row" id="fbRow" style="margin-bottom:10px"><textarea id="fb" maxlength="800" placeholder="Type it or tap 🎤 Say it: make the jump higher, add a dragon boss…"></textarea></div>
+  <div class="row" id="fbRow" style="margin-bottom:10px"><textarea id="fb" maxlength="800" placeholder="Type or 🎤 say it: higher jump, a dragon boss…"></textarea></div>
   <div class="row"><button class="btn ghost" id="fbCancel">Cancel</button><button class="btn" id="fbGo" style="flex:1">Send to the builder ▸</button></div>
 </div></div>
 
+<div class="sheet" id="avSheet"><div class="in">
+  <h3>✏️ Pick your picture</h3>
+  <div class="avs" id="avGrid"></div>
+  <div class="row"><button class="btn ghost" id="avPic" style="flex:1">📷 Use a photo</button><button class="btn ghost" id="avReset">🎲 Default</button></div>
+  <p class="sub" style="margin:8px 0 10px">📷 A photo stays on this phone only. Nobody else sees it.</p>
+  <input type="file" id="avFile" accept="image/*" style="display:none">
+  <button class="btn" id="avDone" style="width:100%">Done</button>
+</div></div>
+
+<div id="adBox"><div class="adin"><div class="adtag">AD</div><div class="adart">🎮✨</div><b>Your ad could be here!</b><span>(This is a pretend ad for testing.)</span><div class="adbar"><i id="adFill"></i></div><div id="adLeft">15</div><button class="btn ghost sm" id="adNo">✕ No thanks</button></div></div>
+
 <div class="sheet" id="sugSheet"><div class="in">
   <h3>💡 An idea for Game Builder</h3>
-  <p class="sub" style="margin-bottom:10px">This is for the app itself, not your game. Gary and Erik read every idea and pick which ones to build.</p>
-  <div class="row" id="sugRow" style="margin-bottom:10px"><textarea id="sug" maxlength="600" style="min-height:80px" placeholder="Type it or tap 🎤 Say it: like a dark-mode switch, more badges, a friends list…"></textarea></div>
+  <p class="sub" style="margin-bottom:10px">For the app, not your game.</p>
+  <div class="row" id="sugRow" style="margin-bottom:10px"><textarea id="sug" maxlength="600" style="min-height:80px" placeholder="Type or 🎤 say it"></textarea></div>
   <div class="row"><button class="btn ghost" id="sugCancel">Cancel</button><button class="btn" id="sugGo" style="flex:1">Send my idea ▸</button></div>
+</div></div>
+
+<div class="sheet" id="shareSheet"><div class="in">
+  <h3 id="shTitle">Share</h3>
+  <div id="shBody"></div>
+  <button class="btn ghost" id="shClose" style="width:100%;margin-top:10px">Close</button>
 </div></div>
 
 <div class="sheet" id="verSheet"><div class="in">
   <h3>Your versions</h3>
-  <p class="sub" style="margin-bottom:10px">Tap one to play it. Your next change builds from the one you're playing.</p>
+  <p class="sub" style="margin-bottom:10px">Tap one to play it.</p>
   <div id="vlist"></div>
   <button class="btn ghost" id="verClose" style="width:100%">Close</button>
 </div></div>
@@ -217,15 +287,16 @@ textarea:focus,input:focus{border-color:var(--acc)}
    - Each request carries how long the player spent in the app since the last request. */
 var FORM='263445001970048';
 var F={rid:'q2_textbox0',folder:'q19_playerFolder',nick:'q3_textbox1',kind:'q4_textbox2',game:'q5_textbox3',base:'q6_textbox4',about:'q7_textarea5',extra:'q8_textarea6',request:'q9_textarea7',hero:'q10_textbox8',action:'q11_textbox9',rating:'q12_textbox10',play:'q13_textbox11',app:'q14_textbox12',sessions:'q15_textbox13',device:'q16_textbox14',ver:'q17_textbox15'};
-var APP_VER='6', DAILY=10;
+var APP_VER='18', DAILY=10;
 var $=function(id){return document.getElementById(id)};
 var store={get:function(k){try{return JSON.parse(localStorage.getItem('gb-'+k))}catch(e){return null}},set:function(k,v){try{localStorage.setItem('gb-'+k,JSON.stringify(v))}catch(e){}},del:function(k){try{localStorage.removeItem('gb-'+k)}catch(e){}}};
 var ua=navigator.userAgent, DEVICE=/Android/i.test(ua)?'Android':/iPhone|iPod/i.test(ua)?'iPhone':(/iPad/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1))?'iPad':/Mobi/i.test(ua)?'Other phone':'Computer';
-var S={me:store.get('me'),data:null,game:null,ver:null,mode:'menu',crashMsg:null};
+var S={me:store.get('me'),data:null,game:null,ver:null,mode:'menu',crashMsg:null,shared:{}};
 
 function toast(t){var d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(function(){d.remove()},3600)}
 function show(id){document.querySelectorAll('.scr').forEach(function(s){s.classList.toggle('on',s.id===id)});
-  S.mode=id==='play'?'play':'menu';$('stars').style.display=id==='play'?'none':'block'}
+  S.mode=id==='play'?'play':'menu';$('stars').style.display=id==='play'?'none':'block';
+  if(window.TUT&&TUT[id]&&!store.get(tutKey(id)))setTimeout(function(){if($(id).classList.contains('on')&&!$('tut').classList.contains('on'))tut(id)},id==='chat'?2600:900)}
 function rid(p){return p+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 function sha(s){return crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)).then(function(b){return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,'0')}).join('')})}
 
@@ -233,12 +304,15 @@ function sha(s){return crypto.subtle.digest('SHA-256',new TextEncoder().encode(s
 function load(){
   if(!S.me)return Promise.reject(new Error('no player'));
   return fetch('games/'+S.me.folder+'/index.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():{games:[]}},function(){return S.data||{games:[]}})
-    .then(function(d){d.games=d.games||[];S.data=d;settlePending();return d});
+    .then(function(d){d.games=d.games||[];S.data=d;
+      var sh=(d.shared||[]).map(function(x){return fetch('games/'+x.folder+'/index.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null},function(){return null}).then(function(o){if(o)S.shared[x.folder]=o})});
+      return Promise.all(sh).then(function(){settlePending();return d})});
 }
 function pending(){return store.get('pending-'+S.me.folder)||[]}
 function setPending(p){store.set('pending-'+S.me.folder,p)}
 function settlePending(){
   var done={},fail={};S.data.games.forEach(function(g){(g.versions||[]).forEach(function(v){if(v.rid)done[v.rid]={g:g,v:v}})});(S.data.failed||[]).forEach(function(f){fail[f.rid]=f});
+  sharedGames().forEach(function(g){(g.versions||[]).forEach(function(v){if(v.rid)done[v.rid]={g:g,v:v}})});
   var left=[],ready=[];pending().forEach(function(p){if(done[p.rid])ready.push(done[p.rid]);else if(fail[p.rid])toast('The builder couldn\'t do one request: '+(fail[p.rid].reason||'try asking a different way'));else left.push(p)});
   setPending(left);
   ready.forEach(function(x){readyBanner(x.g,x.v)});
@@ -259,8 +333,12 @@ var BADGES=[
   ['v5','⭐','Version 5','One game reached version 5.',function(s){return s.maxN>=5}],
   ['two','🎲','Game Studio','You have 2 different games.',function(s){return s.games>=2}],
   ['bug','🐞','Bug Squasher','You asked the builder to fix a bug.',function(s){return s.bugs>=1}],
-  ['critic','🏆','Game Critic','You rated 5 versions.',function(s){return s.ratings>=5}]];
-function builderStats(){var d=S.data||{games:[]},s={versions:0,upgrades:0,maxN:0,games:d.games.length,bugs:0,ratings:0};
+  ['critic','🏆','Game Critic','You rated 5 versions.',function(s){return s.ratings>=5}],
+  ['hub','🌟','Hub Star','One of your games made the HB Games hub!',function(s){return s.hub>=1}],
+  ['collab','🤝','Collab Crew','You built a game with a friend.',function(s){return s.collab>=1}],
+  ['pick','🏅','Staff Pick','Gary and Erik picked your game!',function(s){return s.picks>=1}],
+  ['top3','🥇','Top 3','Your game hit the Top 3 on the hub.',function(s){return s.top3>=1}]];
+function builderStats(){var d=S.data||{games:[]},aw=d.awards||{},s={versions:0,upgrades:0,maxN:0,games:d.games.length,bugs:0,ratings:0,hub:aw.hub||0,collab:aw.collab||0,picks:aw.picks||0,top3:aw.top3||0};
   d.games.forEach(function(g){(g.versions||[]).forEach(function(v){s.versions++;if(v.n>1)s.upgrades++;if(v.n>s.maxN)s.maxN=v.n;if(/bug|crash|broke|fix/i.test(v.request||''))s.bugs++;if(v.rating)s.ratings++})});return s}
 function newBadges(){var have=store.get('badges-'+S.me.folder)||[],st=builderStats(),got=[];
   BADGES.forEach(function(b){if(have.indexOf(b[0])<0&&b[4](st)){have.push(b[0]);got.push(b)}});store.set('badges-'+S.me.folder,have);return got}
@@ -273,6 +351,7 @@ function celebrate(g,v){
   if(v.notes){var n=document.createElement('p');n.className='nt';n.textContent=v.notes;c.appendChild(n)}
   got.forEach(function(b){var e=document.createElement('div');e.className='badge';e.innerHTML='<div class="ic"></div><div><b></b><span></span></div>';e.querySelector('.ic').textContent=b[1];e.querySelector('b').textContent='Achievement: '+b[2];e.querySelector('span').textContent=b[3];c.appendChild(e)});
   var go=document.createElement('button');go.className='btn';go.style.width='100%';go.textContent='Play version '+v.n+' ▸';go.onclick=function(){$('party').classList.remove('on');playVersion(v)};c.appendChild(go);
+  if(!g._owner&&v.n<=2&&!(g.editors||[]).length){var fb=document.createElement('button');fb.className='btn ghost';fb.style.cssText='width:100%;margin-top:10px';fb.textContent='🤝 Want a friend to help build it?';fb.onclick=function(){$('party').classList.remove('on');openShare(g,'friend')};c.appendChild(fb)}
   $('party').classList.add('on');confetti();try{if(navigator.vibrate)navigator.vibrate([60,40,120])}catch(e){}
   try{var ac=new (window.AudioContext||window.webkitAudioContext)();[523,659,784,1047].forEach(function(f,i){var o=ac.createOscillator(),gn=ac.createGain();o.type='square';o.frequency.value=f;gn.gain.value=.04;o.connect(gn);gn.connect(ac.destination);o.start(ac.currentTime+i*.12);o.stop(ac.currentTime+i*.12+.11)})}catch(e){}
 }
@@ -282,7 +361,7 @@ function confetti(){var c=$('confetti'),x=c.getContext('2d');c.width=innerWidth/
 function shopNote(){var e=$('shop');if(!S.me||!S.game){e.style.display='none';return}
   var p=pending().filter(function(x){return x.game===S.game.id});
   if(!p.length){e.style.display='none';return}
-  e.innerHTML='<i>🔨</i> In the build shop: <span></span>';e.querySelector('span').textContent=p[p.length-1].label.replace(/^[^:]*: /,'')+'. Keep playing, I\'ll tell you when it\'s ready!';e.style.display='block';
+  e.innerHTML='<i>🔨</i> Building your change… keep playing!';e.style.display='block';
   clearTimeout(shopNote.t);shopNote.t=setTimeout(function(){e.style.display='none'},7000)}
 setInterval(function(){if(S.me&&!document.hidden&&pending().length)load().then(function(){if($('home').classList.contains('on'))renderHome()}).catch(function(){})},30000);
 
@@ -293,6 +372,7 @@ function send(kind,fields){
   var f=new FormData(),u=takeUsage();f.append('formID',FORM);f.append('simple_spc',FORM+'-'+FORM);
   var id=rid('r'),all=Object.assign({rid:id,folder:S.me.folder,nick:S.me.nickname,kind:kind,device:DEVICE,ver:APP_VER,play:u.play,app:u.app,sessions:u.sessions},fields);
   Object.keys(all).forEach(function(k){if(F[k])f.append(F[k],all[k]==null?'':String(all[k]))});
+  if(window.HBcollect&&HBcollect.usesSheet&&HBcollect.usesSheet('builder')){var o={};Object.keys(all).forEach(function(k){if(F[k])o[F[k]]=all[k]});HBcollect.send('builder',o);return id}
   var ok=false;try{ok=navigator.sendBeacon('https://submit.jotform.com/submit/'+FORM,f)}catch(e){}
   if(!ok){try{fetch('https://submit.jotform.com/submit/'+FORM,{method:'POST',body:f,mode:'no-cors',keepalive:true})}catch(e){}}
   return id;
@@ -322,11 +402,11 @@ document.addEventListener('visibilitychange',function(){addTime();if(document.hi
   var c=$('stars'),x=c.getContext('2d'),st=[];
   function fit(){c.width=Math.ceil(innerWidth/3);c.height=Math.ceil(innerHeight/3);st=[];for(var i=0;i<90;i++)st.push([Math.random()*c.width,Math.random()*c.height,Math.random()*.35+.05,Math.random()])}
   fit();addEventListener('resize',fit);
-  (function loop(){x.fillStyle='#07070b';x.fillRect(0,0,c.width,c.height);
+  (function loop(){x.fillStyle='#0c0807';x.fillRect(0,0,c.width,c.height);
     for(var i=0;i<st.length;i++){var s=st[i];s[1]+=s[2];if(s[1]>c.height){s[1]=0;s[0]=Math.random()*c.width}
-      var tw=.5+.5*Math.sin(Date.now()/500+s[3]*20);x.fillStyle=s[2]>.3?'rgba(125,255,155,'+(.4+tw*.5)+')':'rgba(200,200,255,'+(.25+tw*.4)+')';x.fillRect(s[0]|0,s[1]|0,1,1)}
+      var tw=.5+.5*Math.sin(Date.now()/500+s[3]*20);x.fillStyle=s[2]>.3?'rgba(125,255,155,'+(.4+tw*.5)+')':'rgba(255,217,168,'+(.25+tw*.4)+')';x.fillRect(s[0]|0,s[1]|0,1,1)}
     requestAnimationFrame(loop)})();
-  var b=$('bot').getContext('2d'),M=['....GGGGGGGG....','...G........G...','...G.WW..WW.G...','...G.WK..WK.G...','...G........G...','...G..YYYY..G...','...GGGGGGGGGG...','.....G....G.....','..GGGGGGGGGGGG..','..G.G......G.G..','..G.G.RRRR.G.G..','..G.G......G.G..','..YYGGGGGGGGYY..','....G......G....','...GG......GG...','..GGG......GGG..'],C={G:'#7dff9b',W:'#e8e8f2',K:'#07070b',Y:'#ffd166',R:'#ff6b81'};
+  var b=$('bot').getContext('2d'),M=['....GGGGGGGG....','...G........G...','...G.WW..WW.G...','...G.WK..WK.G...','...G........G...','...G..YYYY..G...','...GGGGGGGGGG...','.....G....G.....','..GGGGGGGGGGGG..','..G.G......G.G..','..G.G.RRRR.G.G..','..G.G......G.G..','..YYGGGGGGGGYY..','....G......G....','...GG......GG...','..GGG......GGG..'],C={G:'#7dff9b',W:'#e8e8f2',K:'#0c0807',Y:'#ffd166',R:'#ff6b81'};
   M.forEach(function(r,y){for(var i=0;i<16;i++){var k=r[i];if(C[k]){b.fillStyle=C[k];b.fillRect(i,y,1,1)}}});
 })();
 function type(el,text,speed){return new Promise(function(res){var i=0;el.innerHTML='';var span=document.createElement('span'),cur=document.createElement('span');cur.className='cur';cur.textContent='_';el.appendChild(span);el.appendChild(cur);
@@ -337,7 +417,7 @@ function welcome(){
   show('welcome');var back=!!S.me;
   type($('hello'),back?'Hi '+S.me.nickname+', welcome back to your game build.':'Hi, welcome to your game build.',55).then(function(){
     var c=$('hello').querySelector('.cur');if(c)c.remove();
-    return type($('hello2'),back?'Your games are waiting.':'Tell me your idea. I\'ll build it. You make it better.',30)}).then(function(){$('goBtn').classList.add('show')});
+    return type($('hello2'),back?'Your games are waiting.':'Your idea. Your game.',30)}).then(function(){$('goBtn').classList.add('show')});
   $('goBtn').textContent=back?'Go to my games ▸':'✨ I\'m new, let\'s build ▸';
   $('goBtn').onclick=function(){if(back)loadHome();else signIn(false)};
   var hb=$('haveBtn');hb.style.opacity=0;hb.style.display=back?'none':'';setTimeout(function(){hb.style.opacity=1},2600);
@@ -368,43 +448,43 @@ function ask(o){return new Promise(function(res){
 
 function signIn(returning){
   show('chat');$('log').innerHTML='';var nick;
-  say(returning?'Welcome back! What\'s your nickname?':'First, what should I call you?',returning?'Type it the same way you did before.':'Just a first name or a nickname. No last names.')
+  say(returning?'Welcome back! Your nickname?':'Hi! What\'s your nickname?',returning?'':'First name only.')
   .then(function(){return ask({placeholder:'Nickname',max:20,noMic:true})}).then(function(v){nick=v.replace(/[<>]/g,'').slice(0,20);
-    return returning?say('And your 4-number secret code?'):say('Pick a 4-number secret code.','Use the same name and code on any phone or computer to get back to your games. Don\'t share it.')})
+    return returning?say('Your 4-number code?'):say('Pick a secret 4-number code 🔒','Keep it secret.')})
   .then(function(){return ask({pin:true,placeholder:'••••'})})
-  .then(function(pin){return sha('hb-game-builder:'+nick.toLowerCase().replace(/\s+/g,' ')+':'+pin)})
+  .then(function(pin){if(window.HB)HB.login(nick,pin).catch(function(){});return sha('hb-game-builder:'+nick.toLowerCase().replace(/\s+/g,' ')+':'+pin)})
   .then(function(h){S.me={nickname:nick,folder:h.slice(0,16)};store.set('me',S.me);return load()})
   .then(function(d){
-    if(d.games.length)return say('Welcome back, '+nick+'! Your games are right here.').then(function(){setTimeout(loadHome,600)});
-    if(returning){store.del('me');S.me=null;return say('Hmm, I couldn\'t find games for that name and code.','Check the spelling and the 4 numbers. If you just sent your first idea, it may still be building.').then(function(){
+    if(d.games.length)return say('Welcome back, '+nick+'! 🎮').then(function(){setTimeout(loadHome,600)});
+    if(returning){store.del('me');S.me=null;return say('Hmm, no games found 🤔','Check your name and code.').then(function(){
       var a=$('ask');a.innerHTML='<div class="row"><button class="btn ghost" id="tryB" style="flex:1">Try again</button><button class="btn" id="newB" style="flex:1">I\'m new</button></div>';
       $('tryB').onclick=function(){signIn(true)};$('newB').onclick=function(){signIn(false)}})}
-    return say('Nice to meet you, '+nick+'! Let\'s make your first game.').then(function(){newGameChat(true)});
+    return say('Hi '+nick+'! Let\'s make a game! 🎉').then(function(){newGameChat(true)});
   });
 }
 
 var ACTIONS=['Jump','Shoot','Collect stuff','Race','Dodge','Fly','Build','Fight monsters','Solve puzzles'];
 function newGameChat(first){
-  if(!first&&slotsUsed()>=MAXG)return toast('All '+MAXG+' game slots are used. Make one of your games better instead!');
-  if(todayCount()>=DAILY)return toast('You\'ve sent '+DAILY+' requests today. Come back tomorrow!');
+  if(!first&&slotsUsed()>=maxG())return toast('All slots full. Make a game better! 🛠');
+  if(todayCount()>=DAILY)return toast('That\'s all for today. Come back tomorrow! 🌙');
   show('chat');if(!first)$('log').innerHTML='';var g={};
-  say(first?'What\'s your game about?':'New game! What\'s this one about?','Anything goes. A cat surfing on lava, a robot soccer match, a cookie escaping the kitchen…')
+  say(first?'What\'s your game about?':'New game! What\'s it about?','Like: a cat surfing on lava 🐱🌋')
   .then(function(){return ask({placeholder:'My game is about…',rows:2,max:400})}).then(function(v){g.about=v;
-    return say('Who\'s the hero?','Describe them: who or what they are, what they look like.')}).then(function(){return ask({placeholder:'The hero is…',max:200})}).then(function(v){g.hero=v;
-    return say('What does the hero do?','Tap one or more, or type your own.')}).then(function(){return ask({chips:ACTIONS,placeholder:'Or type it',max:200})}).then(function(v){g.action=v;
-    return say('Anything else I should know?','Where it happens, the bad guy, favorite colors, how you win…')}).then(function(){return ask({placeholder:'Anything else',rows:2,optional:true,max:400})}).then(function(v){g.extra=v;
+    return say('Who\'s the hero?','What do they look like?')}).then(function(){return ask({placeholder:'The hero is…',max:200})}).then(function(v){g.hero=v;
+    return say('What do they do?','Tap some 👇')}).then(function(){return ask({chips:ACTIONS,placeholder:'Or type it',max:200})}).then(function(v){g.action=v;
+    return say('Anything else?','Bad guy? Colors? How you win?')}).then(function(){return ask({placeholder:'Anything else',rows:2,optional:true,max:400})}).then(function(v){g.extra=v;
     g.game=rid('g');
     var id=queue('new',g,'New game: '+g.about);if(!id)return loadHome();
-    return say('Got it! I\'m sending your idea to the builder now. Version 1 will start rough, and you\'ll make it better.').then(function(){setTimeout(function(){queued('Version 1 of your new game',g.about)},900)});
+    return say('Got it! Building it now 🛠').then(function(){setTimeout(function(){queued('Version 1 of your new game',g.about)},900)});
   });
 }
 
 // ---------- waiting screen ----------
 function queued(what,detail){
-  show('build');$('bphase').textContent='Sent to the builder! 📨';
-  $('bstat').textContent=what+' is in line.';
-  $('bnotes').textContent='Builds usually show up within the hour. Come back and check, and you\'ll see a "ready" button when it lands.';
-  var pb=$('bplayBtn');if(S.ver){pb.textContent='Play while you wait';pb.onclick=function(){playVersion(S.ver)}}else{pb.textContent='Play other HB games while you wait';pb.onclick=function(){location.href='/'}}
+  show('build');$('bphase').textContent='Building! 🛠';
+  $('bstat').textContent=what;
+  $('bnotes').textContent='Ready in a few minutes. 🎉 when it\'s done!';alertsOn('alertSlot2','🔔 Ding me when it\'s ready');
+  var pb=$('bplayBtn');if(S.ver){pb.textContent='▶ Play while you wait';pb.onclick=function(){playVersion(S.ver)}}else{pb.textContent='▶ Play other games';pb.onclick=function(){location.href='/'}}
   var f=0;(function anim(){if(!$('build').classList.contains('on'))return;f=(f+.004)%1;drawGrid(f);setTimeout(anim,80)})();
 }
 var gridOrder=null;
@@ -415,32 +495,49 @@ $('bplayBtn').onclick=function(){if(S.ver)playVersion(S.ver)};
 $('bbackBtn').onclick=function(){loadHome()};
 
 // ---------- home ----------
-var MAXG=3;
+function maxG(){return Math.min(5,(S.data&&S.data.slots)||3)}
+function sharedGames(){var out=[];((S.data&&S.data.shared)||[]).forEach(function(x){var o=S.shared[x.folder];if(!o)return;(o.games||[]).forEach(function(g){if(g.id===x.game){g._owner=x.folder;g._by=o.nickname||x.by;out.push(g)}})});return out}
 function tab(t){document.querySelectorAll('.tabs button').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-t')===t)});
-  document.querySelectorAll('#home .tab').forEach(function(e){e.classList.toggle('on',e.id==='tab-'+t)})}
+  document.querySelectorAll('#home .tab').forEach(function(e){e.classList.toggle('on',e.id==='tab-'+t)});if(t==='play')loadPlayers()}
+var pgDone=0;function loadPlayers(){if(pgDone)return;pgDone=1;fetch('/builder/hub/hub.json?'+Date.now()).then(function(r){return r.json()}).then(function(h){var el=document.getElementById('pgTiles'),gs=(h.games||[]).filter(function(g){return g.file});
+  if(!gs.length){el.innerHTML='<p class="sub">None yet. Share yours with 🌟 Hub!</p>';return}var em=['🦶','🍔','🎲','🏮','🦖','⚽','🏈','🧟','🦊','🍓'];
+  el.innerHTML=gs.map(function(g,i){return '<a class="gtile" target="_blank" rel="noopener" href="/builder/hub/#'+encodeURIComponent(g.hid)+'"><div class="pgi">'+(g.pick?'⭐':em[(g.title.length+i)%em.length])+'</div><b>'+esc(g.title)+'</b><span>by '+esc(g.by)+'</span></a>'}).join('')}).catch(function(){pgDone=0;document.getElementById('pgTiles').innerHTML='<p class="sub">Can\'t load right now.</p>'})}
 document.querySelectorAll('.tabs button').forEach(function(b){b.onclick=function(){tab(b.getAttribute('data-t'))}});
 function slotsUsed(){var d=S.data||{games:[]},ids={};d.games.forEach(function(g){ids[g.id]=1});pending().forEach(function(p){if(p.kind==='new')ids[p.game||p.rid]=1});return Object.keys(ids).length}
-function loadHome(){show('home');$('hi').textContent=S.me.nickname;pixelIcon($('pav'),S.me.folder);renderHome();load().then(renderHome).catch(function(){})}
+function alertsOn(el,label){if(window.HBalerts&&S.me)HBalerts.mount($(el),{topics:['f:'+S.me.folder,'news:builder'],label:label,cls:'btn ghost',hideOn:true})}
+function loadHome(){show('home');alertsOn('alertSlot','🔔 Ding me when games are ready');$('hi').textContent=S.me.nickname;pixelIcon($('pav'),S.me.folder);showAv();renderHome();load().then(renderHome).catch(function(){})}
 function renderHome(){
   var d=S.data||{games:[]},gl=$('glist'),pl=$('pendList');gl.innerHTML='';pl.innerHTML='';$('emptyNew').innerHTML='';
-  pending().forEach(function(p){var e=document.createElement('div');e.className='pend';e.textContent='⏳ In the build shop: '+(p.label||'your request');pl.appendChild(e)});
-  var used=slotsUsed(),full=used>=MAXG;
-  $('slots').textContent=used+' of '+MAXG+' game slots used';
+  pending().forEach(function(p){var e=document.createElement('div');e.className='pend';e.textContent='⏳ In the build shop: '+(p.label||'your request');
+    if(p.rid){var b=document.createElement('button');b.className='btn ghost sm boostb';b.textContent=p.boosted?'⚡ Front of the line':'📺 Watch to speed it up';b.disabled=!!p.boosted;if(!p.boosted)b.onclick=function(){openAd(p)};e.appendChild(b)}pl.appendChild(e)});
+  var used=slotsUsed(),full=used>=maxG();
+  $('slots').textContent=used+' of '+maxG()+' game slots used';
   if(!d.games.length){var p=document.createElement('p');p.className='sub';p.textContent=pending().length?'Your first game is being built. It shows up here when it\'s ready.':'No games yet. Let\'s make your first one!';gl.appendChild(p);
     if(!pending().length){var nb=document.createElement('button');nb.className='btn newg';nb.textContent='✨ Build my first game';nb.onclick=function(){newGameChat(false)};$('emptyNew').appendChild(nb)}}
-  d.games.slice().sort(function(a,b){return(b.updated||'')>(a.updated||'')?1:-1}).forEach(function(g){
-    var vs=g.versions||[],n=vs.length?vs[vs.length-1].n:0,wait=pending().some(function(p){return p.game===g.id});
+  var all=d.games.slice().sort(function(a,b){return(b.updated||'')>(a.updated||'')?1:-1}).concat(sharedGames()),seen=seenV(all),fresh=0;
+  all.forEach(function(g){
+    var vs=g.versions||[],n=vs.length?vs[vs.length-1].n:0,wait=pending().some(function(p){return p.game===g.id}),isNew=n>(seen[g.id]||0);if(isNew)fresh++;
     var c=document.createElement('div');c.className='gcard';
-    c.innerHTML='<div class="top2"><canvas width="8" height="8"></canvas><div style="flex:1;min-width:0"><b></b><span></span></div></div><div class="acts"><button class="btn pl">▶ Play</button>'+(vs.length>1?'<button class="btn ghost vv">Versions ('+vs.length+')</button>':'')+'</div>';
-    pixelIcon(c.querySelector('canvas'),g.id);c.querySelector('b').textContent=g.title||'My game';
-    c.querySelector('span').textContent='Version '+n+(wait?' · next version in the build shop':' · tap Play, then "Make it better"');
-    c.querySelector('.pl').onclick=function(){S.game=g;if(vs.length)playVersion(vs[vs.length-1])};
-    var vv=c.querySelector('.vv');if(vv)vv.onclick=function(){S.game=g;S.ver=vs[vs.length-1];showVersions()};
+    c.innerHTML='<div class="top2"><canvas width="8" height="8"></canvas><div style="flex:1;min-width:0"><b></b><span></span></div></div><div class="acts"><button class="btn pl">▶ Play</button>'+(vs.length>1?'<button class="btn ghost vv">Versions ('+vs.length+')</button>':'')+(vs.length?'<button class="btn ghost shn" style="flex:0 0 auto">✨ Shinier</button>':'')+'</div>'+(g._owner?'':'<div class="acts"><button class="btn ghost fr">🤝 Build with a friend</button><button class="btn ghost sh" style="flex:0 0 auto">🌟 Hub</button></div>');
+    pixelIcon(c.querySelector('canvas'),g.id);c.querySelector('b').textContent=g.title||'My game';if(isNew){var nt=document.createElement('em');nt.className='newtag';nt.textContent='NEW';c.querySelector('b').appendChild(nt)}
+    c.querySelector('span').textContent=(g._owner?'🤝 '+g._by+'\'s game · ':'')+'Version '+n+(wait?' · 🛠 building':'');if(g._owner)c.querySelector('span').className='shtag';
+    var hs=hubStatus(g);if(hs){var h2=document.createElement('div');h2.className='hubst';h2.textContent=hs;c.querySelector('.top2 div').appendChild(h2)}
+    var shb=c.querySelector('.sh');if(shb)shb.onclick=function(){openShare(g,'hub')};var frb=c.querySelector('.fr');if(frb)frb.onclick=function(){openShare(g,'friend')};
+    c.querySelector('.pl').onclick=function(){S.game=g;markSeen(g);if(vs.length)playVersion(vs[vs.length-1])};
+    var shn=c.querySelector('.shn');if(shn){if(wait){shn.disabled=true;shn.textContent='✨ in the shop'}else shn.onclick=function(){shinier(g,vs[vs.length-1])}}
+    var vv=c.querySelector('.vv');if(vv)vv.onclick=function(){S.game=g;markSeen(g);S.ver=vs[vs.length-1];showVersions()};
     gl.appendChild(c)});
-  $('newInfo').textContent=full?'All '+MAXG+' game slots are used. Make one of your games even better instead: open it and tap "Make it better".':'You have '+(MAXG-used)+' of '+MAXG+' game slots free. Tell me a new idea and I\'ll build version 1.';
+  redDot(fresh);
+  $('newInfo').textContent=full?'All slots full. Make a game better! 🛠':(maxG()-used)+' of '+maxG()+' slots free';
   $('newBtn').disabled=full;
-  renderBadges();var left=DAILY-todayCount();$('quota').textContent=left+' request'+(left===1?'':'s')+' left today';
+  renderStars();renderBadges();var left=DAILY-todayCount();$('quota').textContent=left+' request'+(left===1?'':'s')+' left today';
 }
+/* red counters: versions the player hasn't opened yet (first visit counts everything as seen) */
+function seenV(all){var k='seenv-'+S.me.folder,s=store.get(k);if(!s){s={};all.forEach(function(g){s[g.id]=lastN(g)});store.set(k,s)}return s}
+function markSeen(g){var k='seenv-'+S.me.folder,s=store.get(k)||{};s[g.id]=lastN(g);store.set(k,s);renderHomeLater()}
+function renderHomeLater(){setTimeout(function(){if(S.me&&S.data)renderHome()},50)}
+function redDotCount(){if(!S.data)return;var all=S.data.games.concat(sharedGames()),s=seenV(all),n=0;all.forEach(function(g){if(lastN(g)>(s[g.id]||0))n++});redDot(n)}
+function redDot(n){var b=document.querySelector('.tabs button[data-t="games"]');if(!b)return;var r=b.querySelector('.rdot');if(!n){if(r)r.remove();return}if(!r){r=document.createElement('i');r.className='rdot';b.appendChild(r)}r.textContent=n>9?'9+':n}
 function lastN(g){var vs=g.versions||[];return vs.length?vs[vs.length-1].n:0}
 function pixelIcon(cv,seed){var x=cv.getContext('2d'),h=0;for(var i=0;i<seed.length;i++)h=(h*31+seed.charCodeAt(i))|0;
   var cols=['#7dff9b','#ffd166','#ff6b81','#6bc5ff','#c38bff'],c=cols[Math.abs(h)%5];x.fillStyle='#16162a';x.fillRect(0,0,8,8);x.fillStyle=c;
@@ -453,11 +550,13 @@ var CSP='<meta http-equiv="Content-Security-Policy" content="default-src \'none\
 var CATCH='<script>window.addEventListener("error",function(e){try{parent.postMessage({gbError:String(e.message||"error")+(e.lineno?" (line "+e.lineno+")":"")},"*")}catch(_){}});<\/script>';
 function wrap(html){var inj=CSP+CATCH;if(/<head[^>]*>/i.test(html))return html.replace(/<head[^>]*>/i,function(m){return m+inj});return inj+html}
 function playVersion(v,fresh){
+  if(S.me&&S.game&&v.n===lastN(S.game)){var sk='seenv-'+S.me.folder,sv=store.get(sk)||{};sv[S.game.id]=v.n;store.set(sk,sv);redDotCount()}
   S.ver=v;S.crashMsg=null;$('crash').style.display='none';show('play');$('notesBox').classList.remove('on');showNotesCount();
-  $('ptitle').textContent=S.game.title||'My game';$('verBtn').textContent='v'+v.n;var left=DAILY-todayCount();$('pleft').textContent=left+' requests\nleft today';
+  $('ptitle').textContent=S.game.title||'My game';$('verBtn').textContent='v'+v.n;var left=DAILY-todayCount();$('pleft').textContent=left+' left';
   $('game').srcdoc='<body style="background:#000"></body>';
-  fetch('games/'+S.me.folder+'/'+v.file+'?_='+(v.built||''),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(html){
+  fetch('games/'+(S.game._owner||S.me.folder)+'/'+v.file+'?_='+(v.built||''),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(html){
     if(S.ver===v){$('game').srcdoc=wrap(html);setTimeout(function(){try{$('game').focus()}catch(e){}},300)}}).catch(function(){toast('Couldn\'t load that version. Check your internet.')});
+  var phone=matchMedia('(pointer:coarse)').matches;if(phone&&store.get(tutKey('play'))&&store.get('fs')!==0)fsSet(true,1);else{$('play').classList.remove('full');fsTapCheck()}
   setTimeout(shopNote,1200);
   if(fresh&&v.notes)setTimeout(function(){toast(v.notes.length>160?v.notes.slice(0,157)+'…':v.notes)},400);
 }
@@ -465,13 +564,29 @@ window.addEventListener('message',function(e){
   if(e.source!==$('game').contentWindow||!e.data||!e.data.gbError||S.crashMsg)return;
   S.crashMsg=String(e.data.gbError).slice(0,200);$('crash').textContent='Your game hit a bug: '+S.crashMsg+'. Tap Make it better and ask me to fix it.';$('crash').style.display='block';
 });
-$('homeBtn').onclick=function(){$('game').srcdoc='';loadHome()};
+$('homeBtn').onclick=function(){$('game').srcdoc='';fsSet(false,1);loadHome()};
+// v15: real full screen on phones. Browsers only allow it right after a tap, and taps inside the game don't reach the app,
+// so when full screen is wanted but not on yet, a see-through layer catches the first tap and turns it on.
+function fsApi(){var el=document.documentElement;return el.requestFullscreen||el.webkitRequestFullscreen}
+function isFs(){return !!(document.fullscreenElement||document.webkitFullscreenElement)}
+function goFs(){var el=document.documentElement,r=fsApi();if(!r||isFs())return;try{var q=r.call(el,{navigationUI:'hide'});if(q&&q.catch)q.catch(function(){})}catch(e){}}
+function fsTapCheck(){var want=$('play').classList.contains('full')&&fsApi()&&!isFs()&&matchMedia('(pointer:coarse)').matches;$('fsTap').classList.toggle('on',!!want)}
+$('fsTap').addEventListener('pointerdown',function(e){e.preventDefault();goFs();$('fsTap').classList.remove('on');setTimeout(function(){try{$('game').focus()}catch(_){}},250)});
+document.addEventListener('fullscreenchange',function(){setTimeout(fsTapCheck,50)});
+// full screen play (Gary 2026-12-11): hide the bars; on Android also hide the browser bars. iPhone: works best from the home-screen app.
+function fsSet(on,keep){$('play').classList.toggle('full',on);if(!keep)store.set('fs',on?1:0);
+  try{var d=document;if(on)goFs();
+    if(!on&&d.fullscreenElement&&d.exitFullscreen)d.exitFullscreen().catch(function(){})}catch(e){}
+  setTimeout(fsTapCheck,300);
+  setTimeout(function(){try{$('game').focus()}catch(e){}},200)}
+$('fsBtn').onclick=function(){fsSet(true)};$('fsOut').onclick=function(){fsSet(false)};
+document.addEventListener('fullscreenchange',function(){if(!document.fullscreenElement&&$('play').classList.contains('full')&&store.get('fs')===0)fsSet(false,1)});
 
 var FACES=['😖','🙁','😐','🙂','🤩'],QUICK=['Make it harder','Make it easier','Better graphics','Add a boss','Add power-ups','Add sounds','More levels','Make it faster','Add a high score'];
 var rated=0;
 $('betterBtn').onclick=function(){
   if(todayCount()>=DAILY)return toast('You\'ve sent '+DAILY+' requests today. Keep playing and come back tomorrow!');
-  if(pending().some(function(p){return p.game===S.game.id}))toast('Heads up: your last change for this game is still in line. This one will be built after it.');
+  if(pending().some(function(p){return p.game===S.game.id}))toast('Added! It builds after your last one.');
   rated=0;$('fbTitle').textContent='How fun is version '+S.ver.n+'?';
   var f=$('faces');f.innerHTML='';FACES.forEach(function(e,i){var b=document.createElement('button');b.textContent=e;b.setAttribute('aria-label',(i+1)+' of 5');
     b.onclick=function(){rated=i+1;f.querySelectorAll('button').forEach(function(x,j){x.classList.toggle('on',j===i)})};f.appendChild(b)});
@@ -485,16 +600,37 @@ function showNotesCount(){var n=getNotes();$('ncount').textContent=n?'•':'';$(
 $('notesBtn').onclick=function(){var on=$('notesBox').classList.toggle('on');if(on){$('notes').value=getNotes();$('notes').focus()}};
 $('notes').oninput=function(){store.set(nkey(),$('notes').value);$('ncount').textContent=$('notes').value.trim()?'•':''};
 $('fbCancel').onclick=function(){$('fbSheet').classList.remove('on')};
+var AVS=['🦊','🐱','🐶','🦖','🐼','🐸','🦄','🐯','🐰','🐻','🐵','🐧','🦉','🐙','🐲','🤖','👾','👻','🦸','🧚','⚽','🏀','🎮','🌟','🍓','🍕','🌈','🚀','🐝','🦈'];
+function avKey(){return 'av-'+((S.me&&S.me.folder)||'')}
+function showAv(){var a=store.get(avKey())||'',pic=store.get(avKey()+'-pic')||'';$('pav').style.display=a||pic?'none':'block';$('pavE').style.display=a&&!pic?'block':'none';$('pavE').textContent=a;$('pavP').style.display=pic?'block':'none';if(pic)$('pavP').src=pic}
+$('pavBtn').onclick=function(){var cur=store.get(avKey())||'';$('avGrid').innerHTML=AVS.map(function(e){return '<button class="'+(e===cur?'on':'')+'">'+e+'</button>'}).join('');
+  [].forEach.call($('avGrid').children,function(b){b.onclick=function(){store.set(avKey(),b.textContent);store.set(avKey()+'-pic','');[].forEach.call($('avGrid').children,function(o){o.classList.toggle('on',o===b)});showAv()}});$('avSheet').classList.add('on')};
+$('avDone').onclick=function(){$('avSheet').classList.remove('on')};
+$('avReset').onclick=function(){store.set(avKey(),'');store.set(avKey()+'-pic','');showAv();$('avSheet').classList.remove('on')};
+$('avPic').onclick=function(){$('avFile').click()};
+$('avFile').onchange=function(){var f=this.files&&this.files[0];if(!f)return;var img=new Image(),u=URL.createObjectURL(f);img.onload=function(){var c=document.createElement('canvas');c.width=c.height=96;var k=Math.min(img.width,img.height);c.getContext('2d').drawImage(img,(img.width-k)/2,(img.height-k)/2,k,k,0,0,96,96);
+  try{store.set(avKey()+'-pic',c.toDataURL('image/jpeg',.8))}catch(e){}URL.revokeObjectURL(u);showAv();$('avSheet').classList.remove('on');toast('📷 Looking good!')};img.src=u;this.value=''};
+// v16 (Gary's idea): optional rewarded "ad" (placeholder, no ad network) moves a waiting build to the front of the line.
+var AD={t:null,p:null};
+function openAd(p){AD.p=p;var n=15;$('adLeft').textContent=n;$('adFill').style.width='0';$('adNo').textContent='✕ No thanks';$('adBox').classList.add('on');clearInterval(AD.t);
+  setTimeout(function(){$('adFill').style.width='0%'},10);
+  AD.t=setInterval(function(){n--;$('adFill').style.width=Math.round((15-n)/15*100)+'%';$('adLeft').textContent=n>0?n:'⚡';if(n<=0){clearInterval(AD.t);adDone()}},1000)}
+function adDone(){var p=AD.p;if(!p)return;send('boost',{game:p.game||'',base:p.rid,request:'boost'});var all=pending();all.forEach(function(x){if(x.rid===p.rid)x.boosted=1});setPending(all);
+  $('adBox').classList.remove('on');toast('⚡ Your build jumped to the front of the line!');try{renderHome()}catch(e){}}
+$('adNo').onclick=function(){clearInterval(AD.t);AD.p=null;$('adBox').classList.remove('on')};
 $('sugBtn').onclick=function(){$('sug').value='';$('sugSheet').classList.add('on')};
 $('sugCancel').onclick=function(){$('sugSheet').classList.remove('on')};
 $('sugGo').onclick=function(){var v=$('sug').value.trim();if(v.length<4)return $('sug').focus();
   if(todayCount()>=DAILY){toast('You\'ve sent '+DAILY+' requests today. Try again tomorrow!');return}
-  send('suggest',{request:v.slice(0,600)});bump();$('sugSheet').classList.remove('on');toast('💡 Thanks! Gary and Erik will check out your idea.')};
+  send('suggest',{request:v.slice(0,600)});bump();$('sugSheet').classList.remove('on');toast('💡 Thanks! Sent.')};
 $('fbGo').onclick=function(){
-  var req=$('fb').value.trim();if(!req){$('fb').focus();return toast('Tell me what to change first.')}
-  var id=queue('change',{game:S.game.id,base:S.ver.n,request:req,rating:rated||''},(S.game.title||'Your game')+': '+req);
-  if(!id)return;store.del(nkey());$('notes').value='';$('ncount').textContent='';$('notesBox').classList.remove('on');$('fbSheet').classList.remove('on');toast('📨 Sent to the build shop! Keep playing. I\'ll celebrate with you when version '+(lastN(S.game)+1)+' is ready.');var lf=DAILY-todayCount();$('pleft').textContent=lf+' requests\nleft today';setTimeout(shopNote,3800);
+  var req=$('fb').value.trim();if(!req){$('fb').focus();return toast('What should change? ✏️')}
+  var id=queue('change',{game:S.game.id,base:S.ver.n,request:req,rating:rated||'',about:S.game._owner?'owner:'+S.game._owner:''},(S.game.title||'Your game')+': '+req);
+  if(!id)return;store.del(nkey());$('notes').value='';$('ncount').textContent='';$('notesBox').classList.remove('on');$('fbSheet').classList.remove('on');toast('📨 Sent! Keep playing 🎮');var lf=DAILY-todayCount();$('pleft').textContent=lf+' requests\nleft today';setTimeout(shopNote,3800);
 };
+// v17 (Gary 2026-12-12): one tap asks for a look-only upgrade. Same game, better graphics.
+function shinier(g,v){if(!v)return;var id=queue('change',{game:g.id,base:v.n,request:'✨ Shinier: same game, better graphics, effects and animation',rating:'',about:g._owner?'owner:'+g._owner:''},(g.title||'Your game')+': ✨ Shinier');
+  if(!id)return;toast('✨ Sent! Same game, shinier look. Keep playing 🎮');try{renderHome()}catch(e){}setTimeout(shopNote,3800)}
 function showVersions(){
   var l=$('vlist');l.innerHTML='';
   (S.game.versions||[]).slice().reverse().forEach(function(v){
@@ -509,12 +645,102 @@ function showVersions(){
 $('verBtn').onclick=showVersions;
 $('verClose').onclick=function(){$('verSheet').classList.remove('on')};
 
+// ---------- hub, collab, stars ----------
+function hubStatus(g){var h=(S.data&&S.data.hub||{})[g.id],sent=store.get('hubsent-'+S.me.folder+'-'+g.id);
+  if(h&&h.status==='live')return '🌟 On the HB Games hub (v'+h.v+')'+(h.pick?' · 🏅 Staff Pick':'')+(h.rank?' · #'+h.rank+' on Top Games':'');
+  if(h&&h.status==='pending'||sent&&!(h&&h.status))return '⏳ Waiting for Gary and Erik to approve it for the hub';
+  if(h&&h.status==='rejected')return 'Not on the hub yet: '+(h.note||'make it better and try again');return ''}
+function renderStars(){var st=(S.data&&S.data.stars)||0,sl=maxG();$('starsLine').textContent='⭐ '+st+' Builder Stars · '+sl+' game slots';
+  $('starInfo').textContent=st+' ⭐  ·  new version +5 · hub +50 · friend +10';
+  var b=$('slotBtn');if(sl>=5){b.textContent='🔓 All 5 game slots unlocked';b.disabled=true}else{b.textContent='🔓 Unlock game slot #'+(sl+1)+' for 150 ⭐';b.disabled=st<150}}
+$('slotBtn').onclick=function(){if(todayCount()>=DAILY)return toast('No requests left today.');send('unlock',{request:'Unlock game slot '+(maxG()+1)});bump();toast('🔓 Unlocking! A few minutes.')};
+$('hubBtn').onclick=function(){location.href='hub/'};
+function sheet(title,html){$('shTitle').textContent=title;$('shBody').innerHTML=html;$('shareSheet').classList.add('on')}
+$('shClose').onclick=function(){$('shareSheet').classList.remove('on')};
+function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function openShare(g,mode){var n=lastN(g),hs=hubStatus(g),code=store.get('collab-'+g.id),eds=(g.editors||[]).map(function(e){return esc(e.nick)}).join(', ');
+  var step=function(k,on,t){return '<div class="stp'+(on?' on':'')+'"><i>'+k+'</i><span>'+t+'</span></div>'};
+  if(mode==='hub'){
+    sheet('🌟 Put '+(g.title||'your game')+' on the hub',
+     step('1',1,'Tap the big button.')+step('2',0,'Gary and Erik play it first.')+step('3',0,'Everyone can play it! You get 50 ⭐')+
+     (hs?'<p class="hubst" style="margin:6px 0 10px">'+esc(hs)+'</p>':'')+
+     '<button class="btn" id="hubGo" style="width:100%;margin-top:10px;font-size:20px;padding:16px">🌟 Send it to the hub</button>'+
+     '<p class="sub" style="margin-top:10px">Only you, and friends you invite, can ever change your game.</p>');
+    $('hubGo').onclick=function(){if(todayCount()>=DAILY)return toast('No requests left today.');send('hubsubmit',{game:g.id,base:n,request:'Put '+(g.title||'my game')+' v'+n+' on the hub'});bump();store.set('hubsent-'+S.me.folder+'-'+g.id,n);$('shareSheet').classList.remove('on');toast('🌟 Sent! +50 ⭐ if it makes the hub');renderHome()};
+    return}
+  sheet('🤝 Build '+(g.title||'your game')+' with a friend',
+   (code?step('1',0,'Make a code ✔')+step('2',1,'Show this code to your friend:')+'<div class="codebig">'+esc(code)+'</div>'+step('3',1,'Your friend taps <b>🤝 Join a friend</b> and types it.')+step('4',0,'Now you both can make it better!')
+        :step('1',1,'Tap the big button to make a secret code.')+step('2',0,'Show the code to your friend.')+step('3',0,'Your friend taps <b>🤝 Join a friend</b> and types it.')+
+         '<button class="btn" id="invGo" style="width:100%;margin-top:10px;font-size:20px;padding:16px">🔑 Make a code</button>')+
+   (eds?'<p class="sub" style="margin-top:10px">Building with: '+eds+' 🎉</p>':'')+'<p class="sub" style="margin-top:8px">Only share codes with friends you know. Never your PIN.</p>');
+  var ig=$('invGo');if(ig)ig.onclick=function(){if(todayCount()>=DAILY)return toast('No requests left today.');
+    var W=['FOX','OWL','BEAR','STAR','ROCK','WAVE','MOON','JET','GEM','ZAP','FROG','COMET'],a=new Uint32Array(2);crypto.getRandomValues(a);var c=W[a[0]%W.length]+'-'+String(1000+a[1]%9000);
+    sha('hb-collab:'+c).then(function(h){send('invite',{game:g.id,extra:h,request:'Invite a friend to build '+(g.title||'')});bump();store.set('collab-'+g.id,c);openShare(g,'friend')})}}
+function openJoin(){sheet('🤝 Join a friend\'s game','<div class="stp on"><i>1</i><span>Ask your friend for their code.</span></div><div class="stp on"><i>2</i><span>Type it here, like FOX-1234:</span></div><div class="row" style="margin:8px 0 10px"><input id="jCode" maxlength="12" autocomplete="off" autocapitalize="characters" placeholder="FOX-1234" style="font-size:22px;text-align:center"></div><button class="btn" id="jGo" style="width:100%;font-size:20px;padding:16px">Join ▸</button><div class="stp"><i>3</i><span>Their game shows up in My Games in a few minutes.</span></div>');
+  $('jGo').onclick=function(){var c=$('jCode').value.trim().toUpperCase().replace(/\s+/g,'');if(!/^[A-Z]{2,6}-?\d{4}$/.test(c)){toast('Codes look like FOX-1234');return $('jCode').focus()}if(c.indexOf('-')<0)c=c.replace(/(\d{4})$/,'-$1');
+    if(todayCount()>=DAILY)return toast('No requests left today.');send('join',{extra:c,request:'Join with a code'});bump();$('shareSheet').classList.remove('on');toast('🤝 Sent! Their game shows up soon.')}}
+$('joinBtn2').onclick=openJoin;
+$('joinBtn').onclick=openJoin;
+
 // ---------- start ----------
 welcome();
 if(S.me)load().catch(function(){});
 </script>
-<script src="mic.js"></script>
-<script>if(window.addMic){document.getElementById("fbRow").appendChild(addMic(document.getElementById("fb"),{label:true}));document.getElementById("sugRow").appendChild(addMic(document.getElementById("sug"),{label:true}));document.getElementById("notesRow").appendChild(addMic(document.getElementById("notes")))}</script>
-<script src="/updates.js" data-version="6"></script>
+<script src="mic.js?v=7"></script>
+<script>if(window.addMic){document.getElementById("fbRow").appendChild(addMic(document.getElementById("fb"),{label:true}));document.getElementById("sugRow").appendChild(addMic(document.getElementById("sug"),{label:true}));document.getElementById("notesRow").appendChild(addMic(document.getElementById("notes")))}
+// ---------- tutorials (v10): big pictures, few words, 🔊 reads it out loud ----------
+var TUT={
+  home:[{p:'🎮',t:'These are your games. Tap ▶ to play!',el:'#glist'},
+        {p:'➕',t:'Want a new game? Tap Build New.',el:'.tabs [data-t=new]'},
+        {p:'🤝',t:'Tap Build with a friend to make it together.',el:'.gcard .fr'},
+        {p:'🔑',t:'Friend gave you a code? Tap Join!',el:'#joinBtn2'},
+        {p:'🌟',t:'Tap Hub to let everyone play your game.',el:'.gcard .sh'},
+        {p:'✏️',t:'Tap your picture to change it.',el:'#pavBtn'},
+        {p:'🕹️',t:'More games to play are here.',el:'.tabs [data-t=play]'},
+        {p:'🏆',t:'Your badges and stars live here.',el:'.tabs [data-t=me]'},
+        {p:'❓',t:'Tap ? any time to see this again.',el:'#helpHome'}],
+  chat:[{p:'💬',t:'I ask, you answer. Tap a button or type.',el:'#ask'},
+        {p:'🎤',t:'Don\'t want to type? Tap 🎤 and talk.',el:'#ask'}],
+  build:[{p:'🛠️',t:'I\'m building your game now!',el:'#bgrid'},
+         {p:'🎉',t:'You can play while you wait. I\'ll cheer when it\'s ready.',el:'#bplayBtn'}],
+  play:[{p:'🕹️',t:'Your game! Tap or swipe to play.',el:'#frameWrap'},
+        {p:'📝',t:'Got an idea while playing? Tap 📝.',el:'#notesBtn'},
+        {p:'🛠',t:'Tap Make it better. I\'ll build the next version!',el:'#betterBtn'},
+        {p:'❓',t:'Tap ? any time to see this again.',el:'#helpPlay'},
+        {p:'⛶',t:'Tap ⛶ for full screen. Tap ⋯ to get buttons back.',el:'#fsBtn'}]};
+var T={id:null,i:0,talk:false};function tutKey(id){return 'tut-'+id+(id==='home'?'2':id==='play'?'2':'')}
+function tutSpeak(){try{if(!T.talk||!window.speechSynthesis)return;speechSynthesis.cancel();var st=TUT[T.id][T.i];
+  var u=new SpeechSynthesisUtterance(st.t.replace(/[^\w\s'!?.,]/g,' '));u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
+function tutDraw(){var st=TUT[T.id][T.i],n=TUT[T.id].length,el=document.querySelector(st.el),h=$('tutHole'),c=$('tutCard');
+  $('tutPic').textContent=st.p;$('tutTxt').textContent=st.t;
+  $('tutDots').textContent=TUT[T.id].map(function(_,k){return k===T.i?'●':'○'}).join(' ');
+  $('tutNext').textContent=T.i<n-1?'Next ▸':'Got it! 👍';$('tutSkip').style.display=T.i<n-1?'':'none';
+  var r=el&&el.offsetParent!==null?el.getBoundingClientRect():null;
+  if(r&&r.height<4)r={left:r.left,top:r.top,width:Math.max(r.width,120),height:60};
+  if(r){var pad=6;h.style.display='block';h.style.left=(r.left-pad)+'px';h.style.top=(r.top-pad)+'px';h.style.width=(r.width+pad*2)+'px';h.style.height=(Math.min(r.height,innerHeight*.55)+pad*2)+'px';
+    var mid=r.top+Math.min(r.height,innerHeight*.55)/2;if(mid>innerHeight*.5){c.style.top='calc(14px + env(safe-area-inset-top))';c.style.bottom=''}else{c.style.bottom='calc(14px + env(safe-area-inset-bottom))';c.style.top=''}}
+  else{h.style.display='block';h.style.left='50%';h.style.top='50%';h.style.width='0';h.style.height='0';c.style.top='30%';c.style.bottom=''}
+  tutSpeak()}
+function tut(id){if(!TUT[id])return;T.id=id;T.i=0;T.talk=!!store.get('tut-talk');$('tut').classList.add('on');$('tutSay').classList.toggle('on',T.talk);tutDraw()}
+function tutEnd(){$('tut').classList.remove('on');store.set(tutKey(T.id),1);try{speechSynthesis.cancel()}catch(e){}}
+$('tutNext').onclick=function(){if(T.i<TUT[T.id].length-1){T.i++;tutDraw()}else tutEnd()};
+$('tutSkip').onclick=tutEnd;
+$('tutSay').onclick=function(){T.talk=true;store.set('tut-talk',1);tutSpeak()};
+addEventListener('resize',function(){if($('tut').classList.contains('on'))tutDraw()});
+$('helpHome').onclick=function(){tut('home')};
+$('helpPlay').onclick=function(){tut('play')};
+
+// ---------- live "Playing now" heartbeat for HB Admin (only via the free sheet collector, never Jotform) ----------
+(function(){var t0=Date.now(),hid=0;
+  function beat(){try{if(document.hidden||!S.me||!window.HBcollect||!HBcollect.usesSheet||!HBcollect.usesSheet('live'))return;
+    var on=document.querySelector('.scr.on'),pl=on&&on.id==='play'&&S.game;
+    HBcollect.send('live',{q2:S.me.folder,q3:S.me.nickname,q4:pl?S.game.id:'builder',q5:pl?S.game.title:'Game Builder',q6:pl&&S.ver?String(S.ver.n):APP_VER,q7:on?on.id:'',q8:DEVICE,q9:((Date.now()-t0)/60000).toFixed(1)})}catch(e){}}
+  document.addEventListener('visibilitychange',function(){if(document.hidden)hid=Date.now();else{if(hid&&Date.now()-hid>30*60000)t0=Date.now();beat()}});
+  setTimeout(beat,5000);setInterval(beat,60000)})();
+</script>
+<script src="/collect.js"></script>
+<script src="/alerts.js"></script>
+<script src="/updates.js" data-version="18"></script>
+<script src="/hb.js" data-button="off"></script><script>HB.tiles(document.getElementById('hbTiles'))</script>
 <script src="/install.js" data-name="Game Builder"></script>
 </body></html>

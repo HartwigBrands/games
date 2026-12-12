@@ -49,6 +49,8 @@ h1{font:800 24px/1.05 'Baloo 2',sans-serif;margin:0;letter-spacing:.2px}
 @keyframes fw{0%{transform:scale(.1);opacity:1}70%{opacity:1}100%{transform:scale(1.3);opacity:0}}
 .ev{position:absolute;left:50%;top:8px;transform:translateX(-50%);max-width:94%;background:#1d1030eb;border:1px solid var(--gold);color:var(--ink);font:700 13px/1.3 Nunito;padding:6px 12px;border-radius:14px;pointer-events:none;text-align:center;display:none;z-index:4}.ev b{color:var(--gold)}.ev.on{display:block}
 .critic{position:absolute;bottom:4%;left:-12%;width:52px;height:64px;border:0;background:none;padding:0;cursor:pointer;z-index:3;animation:stroll 13s linear forwards}@keyframes stroll{to{left:105%}}
+.tip{position:absolute;left:3%;top:18%;background:#000b;color:#fff;font:800 14px Nunito;padding:6px 12px;border-radius:16px;pointer-events:none;z-index:4}
+.tap{position:absolute;left:12%;top:46%;width:36px;height:36px;pointer-events:none;z-index:4;animation:tap 1.2s ease-in-out infinite;filter:drop-shadow(0 2px 3px #0008)}@keyframes tap{0%,100%{transform:translateY(0)}50%{transform:translateY(8px) scale(.92)}}
 .golden{position:absolute;width:44px;height:56px;cursor:pointer;animation:float 9s linear forwards;z-index:3;border:0;background:none;padding:0}
 @keyframes float{from{transform:translate(0,40px)}to{transform:translate(-40px,-260px)}}
 .tabs{display:flex;gap:6px;margin:12px 0 8px}
@@ -95,7 +97,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
     <button role="tab" data-t="move" aria-selected="false">New city</button>
   </div>
   <div id="panel"></div>
-  <p class="note">Rough prototype. Progress saves in this browser. Tap stalls to serve, catch the golden lantern.</p>
+  <p class="note">Rough prototype. Progress saves in this browser.</p>
 </div>
 <dialog id="dlg"></dialog>
 <script>
@@ -143,7 +145,7 @@ const evenOn=()=>{const o=STALLS.filter(x=>lv(x.id)>0);return o.length>=3&&lv(o[
 const owl=()=>{const h=new Date().getHours();return h>=22||h<5};
 const secretMult=()=>(has('match')&&matchOn()?1.15:1)*(has('even')&&evenOn()?1.25:1)*(has('owl')&&owl()?1.1:1);
 let tapLog=[],goldAt=0,lastGold=performance.now();
-const gmult=()=>secretMult()*decorMult()*starMult(S.stars)*(rushOn()?3:1);
+const gmult=()=>secretMult()*decorMult()*starMult(S.stars)*(rushOn()?3:1)*(window.HB?HB.boost():1);
 const sRate=s=>s.base*lv(s.id)*mile(lv(s.id))*gmult()*(ev&&ev.id==='crowd'&&ev.stall===s.id?5:1)*(ev&&ev.id==='rain'?.5:1);
 const rate=()=>STALLS.reduce((a,s)=>a+sRate(s),0);
 /* rotating market events, teased before they arrive */
@@ -181,7 +183,7 @@ function gain(n){S.coins+=n;S.earned+=n}
 /* scene */
 function scene(){
  const lc=LCOL[S.lcol];const unlocked=STALLS.filter(s=>lv(s.id)>0).length;
- const slots=STALLS.map((s,i)=>{const back=i<4,x=back?52+i*99:26+(i-4)*99,y=back?92:150,w=back?78:88,h=back?44:52,on=lv(s.id)>0;
+ const slots=STALLS.map((s,i)=>{const back=i<4,x=back?22+i*92:12+(i-4)*96,y=back?92:150,w=back?78:88,h=back?44:52,on=lv(s.id)>0;
   if(!on)return `<g opacity=".35"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="none" stroke="#8c7aa3" stroke-dasharray="4 4"/><text x="${x+w/2}" y="${y+h/2+4}" text-anchor="middle" font-size="10" fill="#cdb9d9" font-family="Nunito">for rent</text></g>`;
   const stripes=Array.from({length:6},(_,k)=>`<rect x="${x-4+k*(w+8)/6}" y="${y-14}" width="${(w+8)/12}" height="14" fill="#fff" opacity=".85"/>`).join('');
   return `<g class="stall" data-s="${s.id}"><g class="bump"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="#3b2559"/><rect x="${x+4}" y="${y+h-16}" width="${w-8}" height="12" rx="3" fill="#5a3a26"/><rect x="${x-4}" y="${y-14}" width="${w+8}" height="14" rx="3" fill="${s.col}"/>${stripes}<path d="M${x-4} ${y} q${(w+8)/12} 8 ${(w+8)/6} 0 q${(w+8)/12} 8 ${(w+8)/6} 0 q${(w+8)/12} 8 ${(w+8)/6} 0 q${(w+8)/12} 8 ${(w+8)/6} 0 q${(w+8)/12} 8 ${(w+8)/6} 0 q${(w+8)/12} 8 ${(w+8)/6} 0" fill="${s.col}"/><text x="${x+w/2}" y="${y+h/2+2}" text-anchor="middle" font-size="${back?11:12}" font-weight="800" fill="#fbefe0" font-family="Baloo 2">${s.name.split(' ').slice(-1)[0]}</text><circle cx="${x+w/2}" cy="${y+h-10}" r="4" fill="${s.col}"/><path class="steam" style="animation-delay:${i*.3}s" d="M${x+w/2-4} ${y+h-16} q-4 -6 0 -12 q4 -6 0 -12" stroke="#fff" stroke-width="1.6" fill="none"/></g><text x="${x+w/2}" y="${y+h+12}" text-anchor="middle" font-size="9" fill="#ffc94a" font-family="Nunito" font-weight="800">Lv ${lv(s.id)}</text></g>`}).join('');
@@ -194,10 +196,10 @@ function scene(){
  const nW=Math.min(2+unlocked*2,14),cols=['#ff7aa8','#ffc94a','#36c9a0','#c9a2ff','#ff9f1c','#4aa8ff'];
  const walkers=Array.from({length:nW},(_,i)=>{const y=206+(i%3)*9,d=10+(i*7)%9,c=cols[i%cols.length];return `<g class="walker" style="animation-duration:${d}s;animation-delay:-${(i*3.1)%d}s"><rect x="0" y="${y}" width="9" height="15" rx="4" fill="${c}"/><circle cx="4.5" cy="${y-4}" r="4.5" fill="#f3c9a4"/><rect x="0" y="${y-9}" width="9" height="3" rx="1.5" fill="#2a1a44"/></g>`}).join('');
  const T=ct();$('scene').innerHTML=`<svg viewBox="0 0 400 250" role="img" aria-label="Your night market street"><defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${T.sky[0]}"/><stop offset="1" stop-color="${T.sky[1]}"/></linearGradient></defs><rect width="400" height="250" fill="url(#sky)"/><circle cx="340" cy="30" r="14" fill="${T.moon}" opacity=".9"/>${fw}<path d="M0 86 L20 70 L40 86 L40 60 L70 60 L70 86 L90 74 L120 86 L120 56 L150 44 L180 56 L180 86 L210 68 L240 86 L240 62 L270 62 L270 86 L300 70 L330 86 L330 58 L360 48 L390 58 L400 86 Z" fill="${T.roof}"/>${[[48,70],[136,62],[252,70],[346,64]].map(([x,y])=>`<rect x="${x}" y="${y}" width="5" height="6" fill="#ffc94a" opacity=".6"/>`).join('')}<path d="M0 14 Q200 50 400 14" stroke="#000" stroke-opacity=".5" fill="none"/>${lanterns}${lights}<rect y="140" width="400" height="110" fill="${T.street}"/><rect y="200" width="400" height="50" fill="${T.walk}"/>${slots}${koi}${walkers}${bamboo}</svg>`;
- {const d=document.createElement('div');d.className='ev';d.id='ev';$('scene').appendChild(d)}$('scene').querySelectorAll('.stall').forEach(g=>g.addEventListener('pointerdown',e=>serve(g.dataset.s,e)));
+ {const d=document.createElement('div');d.className='ev';d.id='ev';$('scene').appendChild(d)}if(!S.taps){const t=document.createElement('div');t.className='tip';t.id='tip';t.textContent='Tap your stall to serve';$('scene').appendChild(t);const h=document.createElement('div');h.className='tap';h.id='tap';h.innerHTML='<svg viewBox="0 0 40 40" width="36" height="36"><circle cx="14" cy="10" r="9" fill="#ffc94a" opacity=".5"/><path d="M12 8 q2 -3 4 0 v12 l2 -1 q2 -2 4 0 l1 1 q2 -2 4 0 l1 1 q3 -1 4 2 v8 q0 7 -8 8 h-5 q-5 0 -8 -5 l-5 -8 q-1 -3 2 -3 l4 3 z" fill="#fff" stroke="#2a1400" stroke-width="1.6"/></svg>';$('scene').appendChild(h)}$('scene').querySelectorAll('.stall').forEach(g=>g.addEventListener('pointerdown',e=>serve(g.dataset.s,e)));
 }
 function serve(id,e){const s=STALLS.find(x=>x.id===id);let n=Math.max(1,sRate(s)*1.5)*(perk(3)?2:1)*(ev&&ev.id==='rain'?8:1);let tag='+';
- S.taps=(S.taps||0)+1;if(S.taps%25===0){n*=10;tag='Big tipper! +'}
+ S.taps=(S.taps||0)+1;if(S.taps===1){['tip','tap'].forEach(i=>{const x=$(i);if(x)x.remove()})}if(S.taps%25===0){n*=10;tag='Big tipper! +'}
  const now=performance.now();tapLog=tapLog.filter(t=>now-t.t<1500);tapLog.push({t:now,id});if(new Set(tapLog.map(t=>t.id)).size>=3){found('combo');if(has('combo')){const b=Math.max(5,rate()*5);n+=b;tag='Combo plate! +'}tapLog=[]}
  gain(n);popAt(e,tag+fmt(n));}
 function popAt(e,t){const r=$('scene').getBoundingClientRect();const p=document.createElement('div');p.className='pop';p.textContent=t;p.style.left=(e.clientX-r.left-14)+'px';p.style.top=(e.clientY-r.top-20)+'px';$('scene').appendChild(p);setTimeout(()=>p.remove(),900)}
@@ -256,10 +258,12 @@ let lastT=performance.now(),acc=0,gT=0;
 function loop(now){const dt=Math.min((now-lastT)/1000,1);lastT=now;gain(rate()*dt);evTick(now);acc+=dt;gT+=dt;if(dirty)renderPanel();if(acc>.2){update();acc=0}if((gT>(perk(1)?22:45)&&Math.random()<.02)||now-lastGold>150000){spawnGolden();gT=0;lastGold=now}requestAnimationFrame(loop)}
 setInterval(()=>{if(!document.hidden)save()},5000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save();else{offline()}});
-offline();scene();setTab();requestAnimationFrame(loop);
+scene();setTab();requestAnimationFrame(loop);
+/* show the welcome-back popup only when no other popup is up */
+(function wb(){if(document.querySelector('.upd-wrap'))return setTimeout(wb,500);offline()})();
 }
 </script>
-<a href="https://form.jotform.com/263439363302051" target="_blank" rel="noopener" style="position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:9999;font:600 13px system-ui,sans-serif;color:#fff;background:#16403e;border:1px solid #3fd0c9;border-radius:20px;padding:10px 14px;text-decoration:none;box-shadow:0 2px 8px #0006">Send feedback</a>
-<script src="../updates.js" data-version="5" data-save="nmt-save-v1"></script><script src="../track.js"></script><script src="/install.js" data-name="Night Market"></script>
+<a href="/feedback/?game=night-market" style="position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:9999;font:600 13px system-ui,sans-serif;color:#fff;background:#16403e;border:1px solid #3fd0c9;border-radius:20px;padding:10px 14px;text-decoration:none;box-shadow:0 2px 8px #0006">Send feedback</a>
+<script src="../updates.js" data-version="11" data-save="nmt-save-v1"></script><script src="../track.js"></script><script src="/install.js" data-name="Night Market"></script><script src="/fullscreen.js" data-orient="portrait"></script><script src="/hb.js"></script>
 </body>
 </html>

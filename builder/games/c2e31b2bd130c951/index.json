@@ -1,0 +1,45 @@
+{
+ "nickname": "Phoebe",
+ "stars": 5,
+ "slots": 3,
+ "games": [
+  {
+   "id": "gmxjpidefkxxgd",
+   "title": "Pup Kick: Monkey Cup",
+   "about": "monkey soccer game",
+   "hero": "The dog",
+   "action": "Jump, Shoot, Collect stuff, Race, Dodge, Fly",
+   "extra": "",
+   "created": "2026-12-12T01:05:00Z",
+   "updated": "2026-12-12T01:05:00Z",
+   "versions": [
+    {
+     "n": 1,
+     "rid": "rmxjpidehb9oov",
+     "file": "gmxjpidefkxxgd-v1.html",
+     "request": "",
+     "notes": "Pup Kick is ready, Phoebe! Your dog plays soccer against a team of monkeys. Drag to run, and the ball sticks to your paws. Tap KICK to shoot at the goal, and tap JUMP to hop over banana peels and slide tackles. Grab 🦴 bones to run super fast and 🚀 rocket boots to fly. Win 3 matches: Jungle Park, Beach Cup and the Volcano Final. Next you could ask for a teammate, new tricks or a monkey king boss.",
+     "rating": null,
+     "built": "2026-12-12T01:05:00Z"
+    }
+   ]
+  }
+ ],
+ "failed": [],
+ "log": [
+  {
+   "at": "2026-12-12T01:05:00Z",
+   "sid": "6728463325425630203",
+   "kind": "new",
+   "game": "gmxjpidefkxxgd",
+   "base": "",
+   "request": "",
+   "rating": "",
+   "play_min": 0.0,
+   "app_min": 1.0,
+   "sessions": 1,
+   "device": "iPhone",
+   "result": "built v1"
+  }
+ ]
+}

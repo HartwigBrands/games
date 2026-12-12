@@ -1,0 +1,45 @@
+{
+ "nickname": "Ang",
+ "stars": 5,
+ "slots": 3,
+ "games": [
+  {
+   "id": "gmxjp9qy1cfpg9",
+   "title": "Lantern Links",
+   "about": "Don’t have any ideas",
+   "hero": "Can you just give me a game to play",
+   "action": "Solve puzzles",
+   "extra": "",
+   "created": "2026-12-12T01:05:00Z",
+   "updated": "2026-12-12T01:05:00Z",
+   "versions": [
+    {
+     "n": 1,
+     "rid": "rmxjp9qy1zoh6v",
+     "file": "gmxjp9qy1cfpg9-v1.html",
+     "request": "",
+     "notes": "Here's a game for you, Ang! Lantern Links is a calm puzzle. Tap tiles to turn them and lead the light from the glowing jar to every lantern. There are 15 levels that grow from small to big, and fewer taps earn more stars. Next you could ask for a timer mode, new colors or a character to guide the light.",
+     "rating": null,
+     "built": "2026-12-12T01:05:00Z"
+    }
+   ]
+  }
+ ],
+ "failed": [],
+ "log": [
+  {
+   "at": "2026-12-12T01:05:00Z",
+   "sid": "6728459304314674478",
+   "kind": "new",
+   "game": "gmxjp9qy1cfpg9",
+   "base": "",
+   "request": "",
+   "rating": "",
+   "play_min": 0.0,
+   "app_min": 1.7,
+   "sessions": 1,
+   "device": "iPhone",
+   "result": "built v1"
+  }
+ ]
+}

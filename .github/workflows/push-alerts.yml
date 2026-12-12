@@ -1,0 +1,41 @@
+# Free push alerts for HB Games (Web Push). Runs on every push to main that changes a game,
+# every 15 minutes for Gary/Erik's admin alerts, or by hand (Actions > Push alerts > Run workflow) for news.
+# Needs one repo secret HB_PUSH (JSON {pub, priv, key}); without it the job does nothing.
+name: Push alerts
+on:
+  push:
+    branches: [main]
+    paths: ['builder/games/**', 'builder/hub/hub.json', '*/changes.json', 'games.json']
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+  workflow_dispatch:
+    inputs:
+      title: {description: 'Alert title, e.g. 🎉 New game: Deep Root', required: true}
+      body: {description: 'One short line', required: false, default: ''}
+      topic: {description: 'news, news:<game folder>, admin, or f:<player folder>', required: true, default: 'news'}
+      url: {description: 'Page to open, e.g. /deep-root/', required: false, default: '/'}
+concurrency: {group: push-alerts, cancel-in-progress: false}
+permissions: {contents: read}
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 50}
+      - uses: actions/setup-node@v4
+        with: {node-version: 20}
+      - name: Send alerts
+        env:
+          HB_PUSH: ${{ secrets.HB_PUSH }}
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+          IN_TITLE: ${{ github.event.inputs.title }}
+          IN_BODY: ${{ github.event.inputs.body }}
+          IN_TOPIC: ${{ github.event.inputs.topic }}
+          IN_URL: ${{ github.event.inputs.url }}
+        run: |
+          if [ -z "$HB_PUSH" ]; then echo "HB_PUSH secret not set yet; skipping."; exit 0; fi
+          npm install --no-save --no-audit --no-fund --prefix /tmp/wp web-push@3.6.7 >/dev/null
+          NODE_PATH=/tmp/wp/node_modules node .github/push-alerts.cjs

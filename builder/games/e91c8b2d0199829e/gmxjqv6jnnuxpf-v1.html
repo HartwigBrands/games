@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Strawberry Escape</title>
+<style>html,body{margin:0;height:100%;background:#1a0f14;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+canvas{display:block;margin:0 auto}</style></head>
+<body><canvas id="c" width="360" height="640"></canvas>
+<script>
+const LS=(()=>{try{const s=window.localStorage;s.getItem("x");return s}catch(e){const m={};return{getItem:k=>k in m?m[k]:null,setItem:(k,v)=>{m[k]=String(v)}}}})();
+// Strawberry Escape v1 for Nyx: a cat boy (short brown hair) must find 3 keys and escape
+// Berry, a clingy strawberry-cow girl (pink + white hair, pink eyes, little horns and cow ears)
+// who wants to keep him forever. Hide in closets and bushes, DASH away, 3 stages. Kid-safe: she only hugs.
+const W=180,H=320,T=15,OY=24,cv=document.getElementById('c'),x=cv.getContext('2d');
+function fit(){const s=Math.min(innerWidth/W,innerHeight/H);cv.style.width=W*s+'px';cv.style.height=H*s+'px';cv.style.marginTop=(innerHeight-H*s)/2+'px'}
+fit();addEventListener('resize',fit);
+let ac=null;function tone(f,d,ty,v){try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=ty||'sine';o.frequency.value=f;g.gain.value=v||.05;o.connect(g);g.connect(ac.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.stop(ac.currentTime+d)}catch(e){}}
+function R(a,b,w,h,c){x.fillStyle=c;x.fillRect(Math.round(a),Math.round(b),w,h)}
+function txt(s,px,py,c,sz,al){x.fillStyle=c||'#fff';x.font='bold '+(sz||9)+'px monospace';x.textAlign=al||'center';x.fillText(s,px,py)}
+const MAPS=[["############", "#S...#....K#", "#.##.#.##..#", "#.#H...#H..#", "#.#.##.#.###", "#...#..#...#", "###.#.##.#.#", "#H..#....#.#", "#.###.##.#.#", "#...K.#..#.#", "#.#####.##.#", "#.....#....#", "#.###.#.##.#", "#.#H....#H.#", "#.#.###.#..#", "#..B..#..K.#", "#.....#....#", "#####E######"], ["############", "#K..#H....S#", "#.#.#.####.#", "#.#...#H...#", "#.###.#.####", "#.....#....#", "###.#####..#", "#H#.....#.##", "#.#.###.#..#", "#...#K#...H#", "#.###.#.####", "#.....#....#", "#####.####.#", "#H....#B...#", "#.###.#.##.#", "#...#...#.K#", "#.#........#", "######E#####"], ["############", "#S..#...#..#", "#.#.#.#.#H.#", "#.#........#", "#.#####.####", "#H..K.#....#", "###.#.#.##.#", "#...#...#K.#", "#.#####.#.##", "#.....#.#..#", "#.###.#.##.#", "#.#H#...#H.#", "#.#.#.#.#..#", "#...#B#....#", "#.###.###.##", "#K..#...#..#", "#...H.#....#", "#####E######"]];
+const STAGES=[{n:'Strawberry Garden',fl:'#7ac86a',fl2:'#6ab85a',wa:'#2e7a3a',wt:'#3e9a4a',hide:'bush'},
+ {n:'Pink Mansion',fl:'#c89a7a',fl2:'#b88a6a',wa:'#7a3a5a',wt:'#9a4a6a',hide:'closet'},
+ {n:'Moo-Moo Barn',fl:'#d8b070',fl2:'#c8a060',wa:'#8a3a2a',wt:'#aa4a3a',hide:'hay'}];
+const LINES=['Where are you, kitty~?','Stay with me forever~ ♥','I just want a hug!','You can\'t hide from me~','Found youuu~ ♥'];
+let st=0,map,keys,got,hero,berry,lives=3,state='title',t=0,parts=[],stick=null,dashT=0,dashCD=0,say='',sayT=0,best=+LS.getItem('se-best')||0,shake=0,flash=0,seenTut=LS.getItem('se-tut');
+const tile=(cx,cy)=>(cy<0||cy>=18||cx<0||cx>=12)?'#':map[cy][cx];
+const solid=(px,py)=>{const c=tile(Math.floor(px/T),Math.floor((py-OY)/T));return c==='#'||(c==='E'&&got<3)};
+function find(c){const r=[];map.forEach((row,y)=>[...row].forEach((ch,xx)=>{if(ch===c)r.push({x:xx,y})}));return r}
+function center(p){return{x:p.x*T+T/2,y:p.y*T+T/2+OY}}
+function loadStage(n){st=n;map=MAPS[n].map(r=>r);keys=find('K').map(k=>({...center(k),got:0}));got=0;
+  const s=center(find('S')[0]);hero={x:s.x,y:s.y,sx:s.x,sy:s.y,dir:1,step:0,hid:0};
+  const b=center(find('B')[0]);berry={x:b.x,y:b.y,hx:b.x,hy:b.y,path:[],mode:'wander',seen:0,lost:0,lx:0,ly:0,rp:0,wait:60};
+  state='intro';t=0}
+function startGame(){lives=3;loadStage(0)}
+// BFS path on grid
+function path(ax,ay,bx,by){const sx=Math.floor(ax/T),sy=Math.floor((ay-OY)/T),ex=Math.floor(bx/T),ey=Math.floor((by-OY)/T);
+  const prev={},q=[[sx,sy]],k=(a,b)=>a+','+b;prev[k(sx,sy)]=null;
+  while(q.length){const[cx,cy]=q.shift();if(cx===ex&&cy===ey)break;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=cx+dx,ny=cy+dy,c=tile(nx,ny);if(c==='#'||c==='E'||k(nx,ny)in prev)continue;prev[k(nx,ny)]=[cx,cy];q.push([nx,ny])}}
+  if(!(k(ex,ey)in prev))return[];const out=[];let c=[ex,ey];while(c){out.unshift(center({x:c[0],y:c[1]}));c=prev[k(c[0],c[1])]}return out.slice(1)}
+function sees(){if(hero.hid&&Math.hypot(hero.x-berry.x,hero.y-berry.y)>14)return false;const d=Math.hypot(hero.x-berry.x,hero.y-berry.y);if(d>75+st*10)return false;
+  for(let i=1;i<d;i+=4){const px=berry.x+(hero.x-berry.x)*i/d,py=berry.y+(hero.y-berry.y)*i/d;if(solid(px,py))return false}return true}
+function burst(px,py,n,cols,up){for(let i=0;i<n;i++)parts.push({x:px,y:py,vx:(Math.random()-.5)*2.4,vy:-Math.random()*(up||2),l:30+Math.random()*30,c:cols[i%cols.length],h:cols[0]==='♥'})}
+function talk(s){say=s;sayT=110}
+function caught(){lives--;shake=14;flash=20;burst(hero.x,hero.y,14,['♥'],2.5);talk('Gotcha~! Stay with me ♥');tone(300,.15,'triangle');setTimeout(()=>tone(220,.3,'triangle'),120);
+  if(lives<=0){state='over';t=0;return}
+  hero.x=hero.sx;hero.y=hero.sy;berry.x=berry.hx;berry.y=berry.hy;berry.mode='wander';berry.path=[];berry.wait=90}
+function moveHero(){if(!stick||!stick.on){hero.step=0;return}let dx=stick.x-stick.ox,dy=stick.y-stick.oy;const d=Math.hypot(dx,dy);if(d<4){hero.step=0;return}
+  const sp=(dashT>0?2.1:1.15)*Math.min(1,d/22);dx=dx/d*sp;dy=dy/d*sp;const r=4;
+  if(!solid(hero.x+dx+Math.sign(dx)*r,hero.y-r+1)&&!solid(hero.x+dx+Math.sign(dx)*r,hero.y+r-1))hero.x+=dx;
+  if(!solid(hero.x-r+1,hero.y+dy+Math.sign(dy)*r)&&!solid(hero.x+r-1,hero.y+dy+Math.sign(dy)*r))hero.y+=dy;
+  if(Math.abs(dx)>.1)hero.dir=dx>0?1:-1;hero.step++}
+function update(){t++;parts.forEach(p=>{p.vy+=p.h?-.01:.08;p.x+=p.vx;p.y+=p.vy;p.l--});parts=parts.filter(p=>p.l>0);if(sayT>0)sayT--;if(shake>0)shake--;if(flash>0)flash--;
+  if(state!=='play')return;
+  if(dashT>0)dashT--;if(dashCD>0)dashCD--;moveHero();
+  const ht=tile(Math.floor(hero.x/T),Math.floor((hero.y-OY)/T));hero.hid=ht==='H'?1:0;
+  keys.forEach(k=>{if(!k.got&&Math.hypot(k.x-hero.x,k.y-hero.y)<9){k.got=1;got++;burst(k.x,k.y,16,['#ffd23a','#fff','#ff9ad8']);[880,1100,1320].forEach((f,i)=>setTimeout(()=>tone(f,.08),i*60));
+    if(got===3){talk('No! Don\'t open that door!');[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,.12),i*90))}}});
+  if(got===3&&ht==='E'){if(st<2){state='clear';t=0;tone(1047,.3)}else{state='win';t=0;best=Math.max(best,3);LS.setItem('se-best',best);[523,659,784,1047,1319,1568].forEach((f,i)=>setTimeout(()=>tone(f,.16),i*110))}return}
+  // Berry
+  const B=berry;if(B.wait>0){B.wait--;return}
+  const see=sees();
+  if(see){if(B.mode!=='chase'){B.mode='chase';B.seen=1;talk(LINES[(Math.random()*LINES.length)|0]);tone(660,.08,'square',.04);tone(990,.1,'square',.03)}B.lx=hero.x;B.ly=hero.y;B.lost=0}
+  else if(B.mode==='chase'){B.lost++;if(B.lost>40){B.mode='search';B.path=path(B.x,B.y,B.lx,B.ly);if(Math.random()<.5)talk(LINES[0])}}
+  if(B.mode==='chase'&&(t%12===0||!B.path.length))B.path=path(B.x,B.y,hero.x,hero.y);
+  if(B.mode==='wander'&&!B.path.length){const fl=[];map.forEach((r,yy)=>[...r].forEach((c,xx)=>{if(c!=='#'&&c!=='E')fl.push({x:xx,y:yy})}));const g=fl[(Math.random()*fl.length)|0],c=center(g);B.path=path(B.x,B.y,c.x,c.y)}
+  if(B.mode==='search'&&!B.path.length){B.mode='wander';B.wait=40}
+  const sp=B.mode==='chase'?.9+st*.1:.55+st*.08;
+  if(B.mode==='chase'&&Math.hypot(hero.x-B.x,hero.y-B.y)<30&&!B.path.length){const d=Math.hypot(hero.x-B.x,hero.y-B.y);B.x+=(hero.x-B.x)/d*sp;B.y+=(hero.y-B.y)/d*sp}
+  else if(B.path.length){const n=B.path[0],dx=n.x-B.x,dy=n.y-B.y,d=Math.hypot(dx,dy);if(d<=sp){B.x=n.x;B.y=n.y;B.path.shift()}else{B.x+=dx/d*sp;B.y+=dy/d*sp;if(Math.abs(dx)>.3)B.dir=dx>0?1:-1}}
+  if(B.mode==='chase'&&t%40===0)parts.push({x:B.x+(Math.random()-.5)*6,y:B.y-12,vx:0,vy:-.4,l:40,c:'♥',h:1});
+  if(Math.hypot(hero.x-B.x,hero.y-B.y)<8&&!(hero.hid&&B.mode!=='chase'))caught()}
+// ---------- drawing ----------
+function drawHero(px,py,dir,step,hid){px=Math.round(px);py=Math.round(py);const bob=step?Math.abs(Math.sin(step/4)):0;
+  if(hid){R(px-4,py-3,2,2,'#7ae8a0');R(px+2,py-3,2,2,'#7ae8a0');R(px-5,py-7,2,3,'#6a3a1a');R(px+3,py-7,2,3,'#6a3a1a');return}
+  x.fillStyle='#0004';x.beginPath();x.ellipse(px,py+7,5,1.5,0,0,7);x.fill();
+  const tw=Math.sin(t/8)*2;R(px-dir*5,py+1+tw*.3,1,1,'#6a3a1a');R(px-dir*6,py-tw*.5,1,2,'#6a3a1a');R(px-dir*7,py-2-tw*.5,1,2,'#6a3a1a');// tail
+  R(px-3,py+4,2,3-bob,'#3a3a6a');R(px+1,py+4,2,2+bob,'#3a3a6a');// legs
+  R(px-4,py-1,8,6,'#4a8ad8');R(px-4,py-1,8,1,'#6aaaf8');// shirt
+  R(px-4,py-9,8,8,'#ffd8b8');// face
+  R(px-5,py-10,10,4,'#6a3a1a');R(px-5,py-7,2,3,'#6a3a1a');R(px+3,py-7,2,3,'#6a3a1a');// short brown hair
+  R(px-5,py-13,3,3,'#6a3a1a');R(px+2,py-13,3,3,'#6a3a1a');R(px-4,py-12,1,1,'#ffb0c0');R(px+3,py-12,1,1,'#ffb0c0');// cat ears
+  R(px-2+dir,py-6,1,2,'#2a6a3a');R(px+1+dir,py-6,1,2,'#2a6a3a');R(px+dir*.5-.5,py-3,1,1,'#e08a8a')}
+function drawBerry(px,py,dir,mode){px=Math.round(px);py=Math.round(py);const bob=Math.abs(Math.sin(t/6))*(mode==='chase'?1.5:.8);py-=bob;
+  x.fillStyle='#0004';x.beginPath();x.ellipse(px,py+7+bob,5,1.5,0,0,7);x.fill();
+  R(px-5,py-1,10,7,'#fff');[[-4,0],[1,2],[-2,4],[3,-1]].forEach(([a,b])=>R(px+a,py+b,2,2,'#ff8ab8'));// strawberry-cow dress
+  R(px-3,py+6,2,2,'#ff6a9a');R(px+1,py+6,2,2,'#ff6a9a');
+  R(px-6,py-11,12,12,'#ffd0e4');R(px-6,py-11,12,3,'#fff');R(px-6,py-8,2,9,'#ffc0d8');R(px+4,py-8,2,9,'#ffc0d8');R(px-5,py-1,2,3,'#fff');R(px+3,py-1,2,3,'#fff');// pink + white hair
+  R(px-4,py-8,8,7,'#ffe4d0');// face
+  R(px-3+dir,py-6,2,2,'#ff5aa0');R(px+1+dir,py-6,2,2,'#ff5aa0');R(px-3+dir,py-6,1,1,'#fff');R(px+1+dir,py-6,1,1,'#fff');// pink eyes
+  R(px-3,py-3,1,1,'#ff9ab8');R(px+2,py-3,1,1,'#ff9ab8');R(px-1+dir*.5,py-3,2,1,'#c84a7a');
+  R(px-4,py-14,2,3,'#fff4d8');R(px+2,py-14,2,3,'#fff4d8');// little horns
+  R(px-9,py-10,3,2,'#fff');R(px-9,py-10,1,2,'#ff9ab8');R(px+6,py-10,3,2,'#fff');R(px+8,py-10,1,2,'#ff9ab8');// cow ears
+  if(mode==='chase'){txt('♥',px,py-16,'#ff4a8a',8)}else if(mode==='search'){txt('?',px,py-16,'#fff',8)}}
+function drawMap(){const S=STAGES[st];for(let yy=0;yy<18;yy++)for(let xx=0;xx<12;xx++){const c=map[yy][xx],px=xx*T,py=yy*T+OY;
+  if(c==='#'){R(px,py,T,T,S.wa);R(px,py,T,3,S.wt);if(S.hide==='bush'&&(xx+yy)%3===0){R(px+4,py+6,2,2,'#ff4a6a');R(px+5,py+5,1,1,'#3e9a4a')}if(S.hide==='closet'&&yy%2===0)R(px+2,py+7,T-4,1,'#8a4a6a');if(S.hide==='hay')R(px+1,py+8,T-2,1,'#6a2a1a');continue}
+  R(px,py,T,T,(xx+yy)%2?S.fl:S.fl2);
+  if(c==='H'){if(S.hide==='bush'){x.fillStyle='#3a9a4a';x.beginPath();x.arc(px+7.5,py+8,7,0,7);x.fill();R(px+3,py+4,2,2,'#ff4a6a');R(px+10,py+7,2,2,'#ff4a6a')}
+    else if(S.hide==='closet'){R(px+1,py+1,T-2,T-1,'#6a3a2a');R(px+7,py+1,1,T-1,'#4a2a1a');R(px+5,py+7,1,2,'#ffd23a');R(px+9,py+7,1,2,'#ffd23a')}
+    else{R(px+1,py+4,T-2,T-4,'#f0c840');R(px+1,py+4,T-2,2,'#ffe070');for(let i=0;i<5;i++)R(px+2+i*3,py+3,1,3,'#e0b030')}
+    if(!hero.hid&&(t>>5)%2)txt('hide',px+7.5,py-1,'#fff',5)}
+  if(c==='E'){if(got<3){R(px,py,T,T,'#6a4a3a');R(px+2,py+2,T-4,T-2,'#8a5a3a');txt('🔒',px+7.5,py+11,'#fff',8)}else{const g=.5+.5*Math.sin(t/6);R(px,py,T,T,'rgba(255,240,120,'+(.4+g*.5)+')');txt('EXIT',px+7.5,py+10,'#6a3a1a',5)}}}
+  keys.forEach(k=>{if(k.got)return;const y=k.y+Math.sin(t/10+k.x)*1.5;R(k.x-1,y-4,3,3,'#ffd23a');R(k.x,y-1,1,5,'#ffd23a');R(k.x+1,y+2,2,1,'#ffd23a');R(k.x+1,y+4,1,1,'#ffd23a');if((t+k.x|0)%60<5)R(k.x+2,y-5,1,1,'#fff')})}
+function hud(){R(0,0,W,OY,'#2a1420');txt(STAGES[st].n,4,10,'#ffb8d8',7,'left');txt('🔑'.repeat(got)+'·'.repeat(3-got),4,20,'#ffd23a',7,'left');txt('❤'.repeat(Math.max(0,lives)),W-4,10,'#ff4a6a',7,'right');txt('Stage '+(st+1)+'/3',W-4,20,'#fff',6,'right');
+  // dash button
+  const ready=dashCD===0;x.fillStyle=ready?'rgba(255,138,200,.85)':'rgba(120,90,110,.6)';x.beginPath();x.arc(156,296,15,0,7);x.fill();txt('⚡',156,293,'#fff',9);txt(ready?'DASH':'…',156,305,'#fff',6);
+  if(stick&&stick.on){x.strokeStyle='rgba(255,255,255,.4)';x.lineWidth=1.5;x.beginPath();x.arc(stick.ox,stick.oy,16,0,7);x.stroke();x.fillStyle='rgba(255,255,255,.5)';x.beginPath();x.arc(stick.ox+Math.max(-16,Math.min(16,stick.x-stick.ox)),stick.oy+Math.max(-16,Math.min(16,stick.y-stick.oy)),6,0,7);x.fill()}}
+function bubbleSay(){if(sayT<=0||state!=='play')return;const w=Math.min(W-8,say.length*4.4+10),bx=Math.max(4,Math.min(W-4-w,berry.x-w/2)),by=Math.max(OY+2,berry.y-34);
+  R(bx,by,w,13,'#fff');R(bx+1,by+1,w-2,11,'#ffe8f2');txt(say,bx+w/2,by+9,'#c83a7a',6)}
+function card(lines,y){R(12,y,W-24,lines.length*14+16,'#2a1420ee');x.strokeStyle='#ff8ac8';x.strokeRect(12.5,y+.5,W-25,lines.length*14+15);lines.forEach((l,i)=>txt(l[0],W/2,y+16+i*14,l[1]||'#fff',l[2]||8))}
+function draw(){x.save();if(shake)x.translate((Math.random()-.5)*shake*.4,(Math.random()-.5)*shake*.4);
+  if(state==='title'){const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#3a1a2e');g.addColorStop(1,'#ff9ac8');x.fillStyle=g;x.fillRect(0,0,W,H);
+    for(let i=0;i<14;i++)txt('♥',(i*41+t*.3)%W,(i*67-t*.5)%H+H*(((i*67-t*.5)%H)<0),'rgba(255,255,255,.25)',8);
+    txt('STRAWBERRY',W/2,56,'#fff',18);txt('ESCAPE',W/2,78,'#ffd0e8',18);
+    x.save();x.translate(60,140);x.scale(3,3);drawHero(0,0,1,t,0);x.restore();x.save();x.translate(122,140);x.scale(3,3);drawBerry(0,0,-1,'chase');x.restore();
+    txt('Find 3 🔑  ·  Escape the door',W/2,196,'#fff',7);txt('Hide in 🌳🚪 · ⚡ DASH',W/2,210,'#fff',7);txt('Don\'t get hugged!',W/2,224,'#ffe0f0',7);
+    if(best)txt('🏆 You escaped before!',W/2,244,'#ffd23a',7);if((t>>4)%2)txt('Tap to start',W/2,290,'#fff',10);x.restore();return}
+  R(0,0,W,H,'#1a0f14');drawMap();
+  if(state==='play'||state==='intro'||state==='over'||state==='clear'){drawBerry(berry.x,berry.y,berry.dir||1,berry.mode);drawHero(hero.x,hero.y,hero.dir,hero.step,hero.hid)}
+  parts.forEach(p=>{if(p.h)txt('♥',p.x,p.y,'#ff5a9a',7);else R(p.x,p.y,2,2,p.c)});
+  bubbleSay();hud();if(flash)R(0,0,W,H,'rgba(255,120,180,'+flash/40+')');
+  if(state==='intro'){card([['STAGE '+(st+1),'#ffb8d8',11],[STAGES[st].n,'#fff',8],['Find 3 🔑 → EXIT','#ffd23a',8],[seenTut?'':'👆 Drag anywhere to move','#fff',7],[(t>>4)%2?'Tap to go!':'','#fff',8]],110)}
+  if(state==='clear')card([['YOU GOT OUT!','#7dff9b',11],['Berry: "Wait for me~ ♥"','#ffb8d8',7],[(t>30&&(t>>4)%2)?'Tap for next stage':'','#fff',8]],120);
+  if(state==='over')card([['HUGGED!','#ff8ac8',12],['"Now you\'ll stay forever~ ♥"','#ffd0e8',6],[(t>30&&(t>>4)%2)?'Tap to try again':'','#fff',8]],120);
+  if(state==='win'){card([['YOU ESCAPED!','#7dff9b',12],['All 3 stages free!','#fff',8],['Berry: "Next time, kitty~ ♥"','#ffb8d8',6],[(t>40&&(t>>4)%2)?'Tap to play again':'','#fff',8]],110);if(t%15===1)burst(30+Math.random()*120,100,10,['#ffd23a','#ff9ad8','#7dff9b','#fff'])}
+  x.restore()}
+function toG(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H}}
+cv.addEventListener('pointerdown',e=>{e.preventDefault();const p=toG(e);
+  if(state==='title'){startGame();return}
+  if(state==='intro'&&t>10){state='play';LS.setItem('se-tut',1);seenTut=1;berry.wait=60;return}
+  if(state==='clear'&&t>30){loadStage(st+1);return}
+  if(state==='over'&&t>30){lives=3;loadStage(st);return}
+  if(state==='win'&&t>40){state='title';t=0;return}
+  if(state!=='play')return;
+  if(Math.hypot(p.x-156,p.y-296)<18){if(dashCD===0){dashT=40;dashCD=200;tone(880,.1,'square',.03);burst(hero.x,hero.y+5,8,['#fff','#ffb8d8'])}return}
+  stick={on:1,ox:p.x,oy:p.y,x:p.x,y:p.y,id:e.pointerId}},{passive:false});
+cv.addEventListener('pointermove',e=>{if(stick&&stick.on&&e.pointerId===stick.id){const p=toG(e);stick.x=p.x;stick.y=p.y}});
+const up=e=>{if(stick&&e.pointerId===stick.id)stick.on=0};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+// keyboard for desktop
+const kd={};addEventListener('keydown',e=>{kd[e.key]=1;if(e.key===' '&&state==='play'&&dashCD===0){dashT=40;dashCD=200}});addEventListener('keyup',e=>kd[e.key]=0);
+setInterval(()=>{if(state!=='play')return;const kx=(kd.ArrowRight||kd.d?1:0)-(kd.ArrowLeft||kd.a?1:0),ky=(kd.ArrowDown||kd.s?1:0)-(kd.ArrowUp||kd.w?1:0);if(kx||ky)stick={on:1,ox:0,oy:0,x:kx*30,y:ky*30,id:-1,kb:1};else if(stick&&stick.kb)stick.on=0},30);
+window.__S={get state(){return state},get stage(){return st+1},get keys(){return got},get lives(){return lives},get hero(){return hero},get berry(){return berry},keyspots(){return keys},teleport(px,py){hero.x=px;hero.y=py}};
+(function loop(){try{update();x.setTransform(2,0,0,2,0,0);draw()}catch(e){console.error(e)}requestAnimationFrame(loop)})();
+</script></body></html>

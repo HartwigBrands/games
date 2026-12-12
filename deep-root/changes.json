@@ -1,0 +1,52 @@
+{
+  "version": 4,
+  "log": [
+    {
+      "v": 4,
+      "title": "All HB games linked",
+      "date": "2026-12-12",
+      "items": [
+        "New 🎮 button: see all the HB games in one place. NEW marks the ones you haven't tried.",
+        "HB Boost: play any other HB game for 3 minutes and you earn +5% more here (+10% after 10 minutes). Up to +50%.",
+        "Sign in once with your Game Builder name and code, and your HB Pass follows you to every HB game. (Gary asked for this.)"
+      ]
+    },
+    {
+      "v": 3,
+      "title": "Full screen",
+      "date": "2026-12-12",
+      "items": [
+        "Gary asked for games to fill the screen like normal phone games. On Android, your first tap now hides the browser bars so the game fills the screen. The ⛶ button in the bottom-left corner turns it on or off.",
+        "On iPhone, Safari can't hide its bars, so add Deep Root to your Home Screen and open it from there to play full screen.",
+        "Turn the phone sideways and it asks you to turn it back upright."
+      ]
+    },
+    {
+      "v": 2,
+      "title": "Real app icon",
+      "date": "2026-12-12",
+      "items": [
+        "The home-screen icon was a blank white square. It now shows the tree with its roots reaching for water."
+      ]
+    },
+    {
+      "v": 2,
+      "title": "Quicker feedback",
+      "date": "2026-12-11",
+      "items": [
+        "Send feedback now opens our own quick form: tap stars, jot a note, done (Gary's idea, so we never hit a monthly limit)."
+      ]
+    },
+    {
+      "v": 1,
+      "title": "Deep Root is here",
+      "date": "2026-12-11",
+      "items": [
+        "Gary picked Deep Root as the next game. Grow one giant tree: drag its roots down through the soil to find water, treasure and fossils, all the way to the Ancient Spring.",
+        "Seasons change every minute (rain, drought, frost, wind, and two locked ones you find deeper down).",
+        "Drop a seed to start a stronger tree: you keep your seeds, fossils and secrets, and pick a trait for the new tree.",
+        "6 hidden secrets to find, with clues on the Secrets tab."
+      ]
+    }
+  ]
+}

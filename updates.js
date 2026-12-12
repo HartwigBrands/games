@@ -10,6 +10,10 @@
   var SAVEKEY=me.getAttribute('data-save')||'';
   var SEEN='upd-seen:'+location.pathname.replace(/index\.html$/,'');
   var shown=false;
+  // Push alerts for this game's new versions (/alerts.js). If alerts are on, playing a game adds its topic.
+  var DIR=(location.pathname.split('/')[1]||''),TOPIC=/^[a-z0-9-]+$/.test(DIR)&&DIR!=='admin'&&DIR!=='builder'?'news:'+DIR:'';
+  if(TOPIC&&!window.HBalerts){var al=document.createElement('script');al.src='/alerts.js';al.onload=function(){HBalerts.add([TOPIC])};document.head.appendChild(al)}
+  else if(TOPIC)HBalerts.add([TOPIC]);
 
   var css=document.createElement('style');
   css.textContent=
@@ -68,10 +72,12 @@
       if(news.length>1)h+='<h3>'+esc(e.title||e.date||('Update '+e.v))+'</h3>';
       h+='<ul>'+e.items.map(function(t){return'<li>'+esc(t)+'</li>'}).join('')+'</ul>';
     });
-    h+='<button type="button">Let’s play</button>';
+    h+='<div class="upd-al"></div><button type="button">Let’s play</button>';
     var w=document.createElement('div');w.className='upd-wrap';
     w.innerHTML='<div class="upd-card" role="dialog" aria-label="What’s new">'+h+'</div>';
-    w.querySelector('button').onclick=function(){w.remove()};
-    document.body.appendChild(w);
+    w.querySelector('button:last-child').onclick=function(){w.remove()};
+    if(TOPIC&&window.HBalerts)HBalerts.mount(w.querySelector('.upd-al'),{topics:[TOPIC],label:'🔔 Ding me for new versions',cls:'hba-def',hideOn:true});
+    // wait until any game popup (welcome back, etc.) is closed, so popups never stack
+    (function show(){if(document.querySelector('dialog[open]'))return setTimeout(show,500);document.body.appendChild(w)})();
   });
 })();

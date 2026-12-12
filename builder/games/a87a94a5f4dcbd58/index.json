@@ -1,0 +1,45 @@
+{
+ "nickname": "Brooklyn",
+ "stars": 5,
+ "slots": 3,
+ "games": [
+  {
+   "id": "gmxjp30sgcxvr0",
+   "title": "Arena Showdown",
+   "about": "hunger games",
+   "hero": "they are a person named carson and he's 15 and tall and brunette and plays football, is shy, and plays the piano.",
+   "action": "Fly",
+   "extra": "it happens at a district high school. he wins by beating everyone up",
+   "created": "2026-12-12T01:05:00Z",
+   "updated": "2026-12-12T01:05:00Z",
+   "versions": [
+    {
+     "n": 1,
+     "rid": "rmxjp30sj17xj5",
+     "file": "gmxjp30sgcxvr0-v1.html",
+     "request": "",
+     "notes": "Arena Showdown is ready, Brooklyn! Carson (#15, tall, brunette, football star) is in a last-one-standing showdown on the District High field. Drag to move, and Carson throws footballs all by himself. Tap FLY to jet over everyone. Stay inside the ring as it shrinks. Grab 🎹 Piano Power to knock out everyone nearby, 🏈 for triple throws and ❤ for hearts. Win 3 rounds to be champion. I kept the school name general so nobody's real school is in the game. Next you could ask for new arenas, a rival boss or Carson's piano song as a power move.",
+     "rating": null,
+     "built": "2026-12-12T01:05:00Z"
+    }
+   ]
+  }
+ ],
+ "failed": [],
+ "log": [
+  {
+   "at": "2026-12-12T01:05:00Z",
+   "sid": "6728456164435399102",
+   "kind": "new",
+   "game": "gmxjp30sgcxvr0",
+   "base": "",
+   "request": "",
+   "rating": "",
+   "play_min": 0.0,
+   "app_min": 5.0,
+   "sessions": 1,
+   "device": "iPhone",
+   "result": "built v1"
+  }
+ ]
+}

@@ -1,6 +1,57 @@
 {
-  "version": 5,
+  "version": 11,
   "log": [
+    {
+      "v": 11,
+      "title": "All HB games linked",
+      "date": "2026-12-12",
+      "items": [
+        "New 🎮 button: see all the HB games in one place. NEW marks the ones you haven't tried.",
+        "HB Boost: play any other HB game for 3 minutes and you earn +5% more here (+10% after 10 minutes). Up to +50%.",
+        "Sign in once with your Game Builder name and code, and your HB Pass follows you to every HB game. (Gary asked for this.)"
+      ]
+    },
+    {
+      "v": 10,
+      "title": "Full screen",
+      "date": "2026-12-12",
+      "items": [
+        "On Android the game now fills the whole screen after your first tap, like a normal phone game. Tap the corner button to leave or go back to full screen.",
+        "Added to your home screen, it opens full screen with no browser bars. (Gary asked for this.)"
+      ]
+    },
+    {
+      "v": 9,
+      "title": "Whole street fits",
+      "date": "2026-12-12",
+      "items": [
+        "All eight stall spots now fit on screen. The far-right stalls were cut off before."
+      ]
+    },
+    {
+      "v": 8,
+      "title": "One popup at a time",
+      "date": "2026-12-11",
+      "items": [
+        "The Welcome back and What's new popups no longer pile on top of each other. You see one, then the other."
+      ]
+    },
+    {
+      "v": 7,
+      "title": "Quicker feedback",
+      "date": "2026-12-11",
+      "items": [
+        "Send feedback now opens our own quick form: tap stars, jot a note, done (Gary's idea, so we never hit a monthly limit)."
+      ]
+    },
+    {
+      "v": 6,
+      "title": "Easier first minute",
+      "date": "2026-12-11",
+      "items": [
+        "New players see a tapping hand on the first stall that shows how to serve. It goes away after your first tap."
+      ]
+    },
     {
       "v": 5,
       "title": "Market secrets",

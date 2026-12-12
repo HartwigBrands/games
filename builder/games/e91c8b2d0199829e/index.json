@@ -9,7 +9,7 @@
    "action": "Solve puzzles, Build, Collect stuff",
    "extra": "Fennec fox and I would like interactions with other foxes or woodland animals",
    "created": "2026-12-11T21:45:00Z",
-   "updated": "2026-12-11T21:45:00Z",
+   "updated": "2026-12-12T02:19:00Z",
    "versions": [
     {
      "n": 1,
@@ -19,6 +19,72 @@
      "notes": "Welcome to Glimmerwood, Nyx! Your fennec fox explores the dark woods: collect sticks to build a bridge, push the rock to open the gate, and find all 3 glow stones. Talk to Ollie the owl, Pip the hedgehog, Bun the rabbit and Rusty the fox for clues, then bring the light back to the Heart Tree to learn the dark secret. Next you could ask for a second part of the woods or a fox that can dig.",
      "rating": null,
      "built": "2026-12-11T21:45:00Z"
+    },
+    {
+     "n": 2,
+     "rid": "rmxjiqs4vgcvt1",
+     "file": "gmxjggq6q48mj1-v2.html",
+     "request": "Make it harder",
+     "notes": "Glimmerwood just got harder, Nyx! The dark woods now have shadow wisps that drift around and send your fox back if they touch you, plus a second, darker part of the woods called Shadow Hollow with more wisps and 3 sticks to find. Watch the wisps' paths and time your moves. Next you could ask for a fox that can dig or a boss at the Heart Tree.",
+     "rating": null,
+     "built": "2026-12-11T22:50:00Z"
+    },
+    {
+     "n": 3,
+     "rid": "rmxjrid7zhc1e2",
+     "file": "gmxjggq6q48mj1-v3.html",
+     "request": "Better quality",
+     "notes": "Glimmerwood v3 looks a lot better, Nyx! The woods are drawn twice as sharp, with rounder swaying trees, grass, flowers and little mushrooms, shiny water, sparkly glow stones, fireflies drifting around, and a softer warm light. Your fennec fox got a new look too, with big ears, a white-tipped tail and blinking eyes, and now glides smoothly from spot to spot. Next you could ask for a new area or a fox that can dig.",
+     "rating": null,
+     "built": "2026-12-12T01:59:00Z"
+    },
+    {
+     "n": 4,
+     "rid": "rmxjs87iqs7xc4",
+     "file": "gmxjggq6q48mj1-v4.html",
+     "request": "Make it a bit easier and the dark secret a bit darker",
+     "notes": "Glimmerwood v4: it's easier now. The wisps move slower, Shadow Hollow has fewer of them and needs only 2 sticks, and a wisp only pushes you back a few steps instead of to the start. The dark secret is darker too: claw marks on the Heart Tree, a trail of dead leaves, and the true story of who the Shadows really were. Next you could ask for a third area or a new friend.",
+     "rating": null,
+     "built": "2026-12-12T02:19:00Z"
+    }
+   ]
+  },
+  {
+   "id": "gmxjqv6jnnuxpf",
+   "title": "Strawberry Escape",
+   "about": "Could you do a yandere type game?",
+   "hero": "The hero would be a boy with short brown hair and would be a feline type boy",
+   "action": "They are trying to escape someone who is a yandere",
+   "extra": "The bad guy is a girl with light pink and white hair and light pink eyes with small cow horns and cow ears that are like a strawberry cow and you have to collect three keys to ove",
+   "created": "2026-12-12T01:48:00Z",
+   "updated": "2026-12-12T02:19:00Z",
+   "versions": [
+    {
+     "n": 1,
+     "rid": "rmxjqv6jpnd7ev",
+     "file": "gmxjqv6jnnuxpf-v1.html",
+     "request": "",
+     "notes": "Strawberry Escape is ready, Nyx! Your cat boy (short brown hair, cat ears and tail) has to find 3 keys and get out the door while Berry, the strawberry-cow girl with pink and white hair, pink eyes, little horns and cow ears, chases him around wanting to keep him forever. Drag to move, hide in bushes, closets and hay, and tap DASH to zip away. There are 3 stages: the Strawberry Garden, the Pink Mansion and the Moo-Moo Barn, and she gets faster each time. Next you could ask for more stages, a map, or a way to trick her.",
+     "rating": null,
+     "built": "2026-12-12T01:48:00Z"
+    },
+    {
+     "n": 2,
+     "rid": "rmxjrgmvqw7dwa",
+     "file": "gmxjqv6jnnuxpf-v2.html",
+     "request": "Better quality please ^^ and maybe in a school building and a but harder",
+     "notes": "Strawberry Escape v2 is here, Nyx! Now the whole escape happens after school: the School Hallway with lockers to hide in, the Library with tall bookshelves and reading nooks, and the Gym. It looks much nicer, with desks, shadows, and a spooky dim light around your cat boy. Berry is harder now too. She's faster, sees farther, and if she watches you hide she'll come check that spot, so hide when she can't see you! Next you could ask for a map, a sneaky item, or more floors of the school.",
+     "rating": null,
+     "built": "2026-12-12T01:59:00Z"
+    },
+    {
+     "n": 3,
+     "rid": "rmxjs9bcbsj19r",
+     "file": "gmxjqv6jnnuxpf-v3.html",
+     "request": "The boy she's chaseing should be a puppy boy. and MUCH MUCH better quality. The strawberry cow should b named Rosie and have a skull on her shirt",
+     "notes": "Strawberry Escape v3 is here, Nyx! Your hero is now a puppy boy with floppy dog ears and a wagging tail. The strawberry cow girl is named Rosie, and she wears a dark shirt with a skull on it. Both are redrawn in a smooth, high-quality cartoon style with outlines, blinking eyes and blushing cheeks, and dust floats in the school air. Next you could ask for outfits, a pet, or more school floors.",
+     "rating": null,
+     "built": "2026-12-12T02:19:00Z"
     }
    ]
   }
@@ -38,6 +104,91 @@
    "sessions": 1,
    "device": "iPhone",
    "result": "built v1"
+  },
+  {
+   "at": "2026-12-11T22:50:00Z",
+   "sid": "6728349674218230899",
+   "kind": "change",
+   "game": "gmxjggq6q48mj1",
+   "base": "1",
+   "request": "Make it harder",
+   "rating": "",
+   "play_min": 2.7,
+   "app_min": 2.8,
+   "sessions": 0,
+   "device": "iPhone",
+   "result": "built v2"
+  },
+  {
+   "at": "2026-12-12T01:48:00Z",
+   "sid": "6728486094214287075",
+   "kind": "new",
+   "game": "gmxjqv6jnnuxpf",
+   "base": "",
+   "request": "",
+   "rating": "",
+   "play_min": 0.0,
+   "app_min": 7.3,
+   "sessions": 1,
+   "device": "iPhone",
+   "result": "built v1"
+  },
+  {
+   "at": "2026-12-12T01:59:00Z",
+   "sid": "6728496104217724002",
+   "kind": "change",
+   "game": "gmxjqv6jnnuxpf",
+   "base": "1",
+   "request": "Better quality please ^^ and maybe in a school building and a but harder",
+   "rating": "",
+   "play_min": 2.0,
+   "app_min": 2.2,
+   "sessions": 0,
+   "device": "iPhone",
+   "result": "built v2"
+  },
+  {
+   "at": "2026-12-12T01:59:00Z",
+   "sid": "r1797040491794693",
+   "kind": "change",
+   "game": "gmxjggq6q48mj1",
+   "base": "2",
+   "request": "Better quality",
+   "rating": "",
+   "play_min": 1.1,
+   "app_min": 1.3,
+   "sessions": 0,
+   "device": "iPhone",
+   "result": "built v3"
+  },
+  {
+   "at": "2026-12-12T02:19:00Z",
+   "sid": "r1797041749163517",
+   "kind": "change",
+   "game": "gmxjqv6jnnuxpf",
+   "base": "2",
+   "request": "The boy she's chaseing should be a puppy boy. and MUCH MUCH better quality. The strawberry cow should b named Rosie and have a skull on her shirt",
+   "rating": "",
+   "play_min": 0.9,
+   "app_min": 0.9,
+   "sessions": 0,
+   "device": "iPhone",
+   "result": "built v3"
+  },
+  {
+   "at": "2026-12-12T02:19:00Z",
+   "sid": "r1797041697542589",
+   "kind": "change",
+   "game": "gmxjggq6q48mj1",
+   "base": "3",
+   "request": "Make it a bit easier and the dark secret a bit darker",
+   "rating": "",
+   "play_min": 1.9,
+   "app_min": 2.4,
+   "sessions": 0,
+   "device": "iPhone",
+   "result": "built v4"
   }
- ]
+ ],
+ "stars": 25
 }

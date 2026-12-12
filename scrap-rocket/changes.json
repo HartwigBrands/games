@@ -1,6 +1,34 @@
 {
- "version": 11,
+ "version": 14,
  "log": [
+  {
+   "v": 14,
+   "title": "All HB games linked",
+   "date": "2026-12-12",
+   "items": [
+    "New 🎮 button: see all the HB games in one place. NEW marks the ones you haven't tried.",
+    "HB Boost: play any other HB game for 3 minutes and you earn +5% more here (+10% after 10 minutes). Up to +50%.",
+    "Sign in once with your Game Builder name and code, and your HB Pass follows you to every HB game. (Gary asked for this.)"
+   ]
+  },
+  {
+   "v": 13,
+   "title": "Full screen",
+   "date": "2026-12-12",
+   "items": [
+    "You asked for full screen like a normal phone game. On Android the game now fills the whole screen on your first tap, with the browser bars hidden. The ⛶ button in the corner turns it off or on.",
+    "On iPhone, Safari can't hide its bars, so you'll get a tip to add the game to your Home Screen. Opened from that icon, it plays full screen.",
+    "Turn your phone sideways and you'll see a 'turn your phone upright' screen instead of a squashed game."
+   ]
+  },
+  {
+   "v": 12,
+   "title": "Quicker feedback",
+   "date": "2026-12-11",
+   "items": [
+    "Send feedback now opens our own quick form: tap stars, jot a note, done (Gary's idea, so we never hit a monthly limit)."
+   ]
+  },
   {
    "v": 11,
    "title": "Secrets and small wins",

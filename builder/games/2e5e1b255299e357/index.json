@@ -9,7 +9,7 @@
    "action": "I just click a button to spin the slot and bet a certain amount of my balance",
    "extra": "Just begin with a balance to get started to play the slot game and have a few slots for me to pick from. And in the slots I like getting bonues thst look cool and fun",
    "created": "2026-12-11T16:59:34Z",
-   "updated": "2026-12-11T20:40:00Z",
+   "updated": "2026-12-11T23:30:00Z",
    "versions": [
     {
      "n": 1,
@@ -25,9 +25,18 @@
      "rid": "rmxjdxlqapcpf6",
      "file": "gmxj89x4693a8q-v2.html",
      "request": "there is a Monopoly slot app game that I like to play all the time there's things that you could take in that overall General structure there to use as a kind of a guide on new features and things to add for mine",
-     "notes": "Lucky Spin now has its own board game, GMONEY! Land \ud83c\udfb2 dice on the spin line to earn rolls, then roll around Lucky Lane to grab coin bags, chance cards, free spins and a jackpot. Collect landmark pairs for big bonuses that boost every win, and level up to unlock Space Jackpot and Gold Rush. There's a free gift every 2 minutes too. Next you could ask for daily missions or a bigger city.",
-     "rating": null,
+     "notes": "Lucky Spin now has its own board game, GMONEY! Land 🎲 dice on the spin line to earn rolls, then roll around Lucky Lane to grab coin bags, chance cards, free spins and a jackpot. Collect landmark pairs for big bonuses that boost every win, and level up to unlock Space Jackpot and Gold Rush. There's a free gift every 2 minutes too. Next you could ask for daily missions or a bigger city.",
+     "rating": 1,
      "built": "2026-12-11T20:40:00Z"
+    },
+    {
+     "n": 3,
+     "rid": "rmxjlbnft9669f",
+     "file": "gmxj89x4693a8q-v3.html",
+     "request": "Better graphics and this is nothing like the monopoly slot game on iphone or android stores. There are lots of casino like games out there and this one isn't even close",
+     "notes": "Lucky Spin v3 is a full rebuild, GMONEY, with sharp, glossy graphics. Roll two 3D dice with a x1 to x10 multiplier (hold ROLL for auto) and hop your piggy around a 24-tile board. Land on streets for coins, crack vaults in Vault Raid, spin 3-reel Lucky Slots, flip Mystery cards and dodge the bandit fee with shields. Build 5 landmarks in each city to move on through 4 cities. You also get Lucky Points milestones, dice that refill over time, and a free gift. It's all our own design, not a copy of any store game. Next you could ask for daily missions or a friends leaderboard.",
+     "rating": null,
+     "built": "2026-12-11T23:30:00Z"
     }
    ]
   }
@@ -75,6 +84,20 @@
    "sessions": 1,
    "device": "Android",
    "result": "built v2"
+  },
+  {
+   "at": "2026-12-11T23:30:00Z",
+   "sid": "6728393004319982827",
+   "kind": "change",
+   "game": "gmxj89x4693a8q",
+   "base": "2",
+   "request": "Better graphics and this is nothing like the monopoly slot game on iphone or android stores. There are lots of casino like games out there and this one isn't even close",
+   "rating": "1",
+   "play_min": 3.0,
+   "app_min": 4.0,
+   "sessions": 1,
+   "device": "Android",
+   "result": "built v3"
   }
  ]
 }
