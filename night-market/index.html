@@ -145,7 +145,7 @@ const evenOn=()=>{const o=STALLS.filter(x=>lv(x.id)>0);return o.length>=3&&lv(o[
 const owl=()=>{const h=new Date().getHours();return h>=22||h<5};
 const secretMult=()=>(has('match')&&matchOn()?1.15:1)*(has('even')&&evenOn()?1.25:1)*(has('owl')&&owl()?1.1:1);
 let tapLog=[],goldAt=0,lastGold=performance.now();
-const gmult=()=>secretMult()*decorMult()*starMult(S.stars)*(rushOn()?3:1);
+const gmult=()=>secretMult()*decorMult()*starMult(S.stars)*(rushOn()?3:1)*(window.HB?HB.boost():1);
 const sRate=s=>s.base*lv(s.id)*mile(lv(s.id))*gmult()*(ev&&ev.id==='crowd'&&ev.stall===s.id?5:1)*(ev&&ev.id==='rain'?.5:1);
 const rate=()=>STALLS.reduce((a,s)=>a+sRate(s),0);
 /* rotating market events, teased before they arrive */
@@ -264,6 +264,6 @@ scene();setTab();requestAnimationFrame(loop);
 }
 </script>
 <a href="/feedback/?game=night-market" style="position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:9999;font:600 13px system-ui,sans-serif;color:#fff;background:#16403e;border:1px solid #3fd0c9;border-radius:20px;padding:10px 14px;text-decoration:none;box-shadow:0 2px 8px #0006">Send feedback</a>
-<script src="../updates.js" data-version="10" data-save="nmt-save-v1"></script><script src="../track.js"></script><script src="/install.js" data-name="Night Market"></script><script src="/fullscreen.js" data-orient="portrait"></script>
+<script src="../updates.js" data-version="11" data-save="nmt-save-v1"></script><script src="../track.js"></script><script src="/install.js" data-name="Night Market"></script><script src="/fullscreen.js" data-orient="portrait"></script><script src="/hb.js"></script>
 </body>
 </html>

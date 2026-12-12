@@ -2,6 +2,7 @@
    1) Gets the phones (and new-row counts for admin) from the collector sheet: POST action=pushdata.
    2) Finds what changed in this push (git diff BEFORE..AFTER):
       - builder/games/<folder>/index.json: new version (owner + invited friends), friend joined, hub live/not yet, build failed
+      - games.json: new HB-made game (news, everyone with alerts on)
       - builder/hub/hub.json: new player game on the hub (news:players)
       - <game>/changes.json: new version of an HB game (news:<game>, builder = news:builder, admin = admin)
    3) Sends each phone at most 3 alerts per run. Phones that are gone (404/410) are dropped from the sheet.
@@ -55,6 +56,12 @@ function builderEvents(before, after) {
       }
       const of = new Set((o.failed || []).map(x => x.rid));
       if ((n.failed || []).some(x => !of.has(x.rid))) ev('f:' + folder, '🛠 The builder needs a different idea', 'Tap to see what happened.', '/builder/', 'gbx-' + folder, '/builder/icon-192.png');
+      continue;
+    }
+    if (f === 'games.json') { // new HB-made game added to the More HB Games shelf
+      const o = at(before, f), n = at(after, f) || { games: [] }; if (!o) continue; // first commit of the list: no alerts
+      const seen = new Set((o.games || []).map(g => g.id));
+      for (const g of n.games || []) if (!seen.has(g.id)) ev('news', `🎉 New HB game: ${g.name}`, (g.blurb || 'Tap to play!') + '. Playing it boosts your other HB games!', '/' + g.id + '/', 'new-' + g.id, '/' + g.id + '/icon-192.png');
       continue;
     }
     if (f === 'builder/hub/hub.json') {

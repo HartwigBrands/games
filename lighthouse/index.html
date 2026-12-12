@@ -123,7 +123,7 @@ const milesDone=()=>MILES.filter(m=>S.guided>=m).length;
 const nextMileG=()=>MILES.find(m=>m>S.guided)||null;
 const windOn=()=>Date.now()<S.windEnd;
 const perMin=()=>(8+2*L('lamp')+Math.min(12,Math.floor(S.guided/40)))*(windOn()?3:1)*(typeof ev!=='undefined'&&ev&&ev.id==='fleet'?2:1);
-const value=()=>secretMult()*5*(1+L('lens'))*mile(L('lens'))*isleMult()*chartMult(S.charts)*(1+.1*milesDone());
+const value=()=>secretMult()*5*(1+L('lens'))*mile(L('lens'))*isleMult()*chartMult(S.charts)*(1+.1*milesDone())*(window.HB?HB.boost():1);
 const chainMult=()=>1+Math.min(chain,20)*.05;
 const rate=()=>perMin()/60*value()*.6;
 const cost=u=>u.cost*Math.pow(u.g,L(u.id));
@@ -340,6 +340,6 @@ scene();setTab();requestAnimationFrame(loop);
 }
 </script>
 <a href="/feedback/?game=lighthouse" style="position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:9999;font:600 13px system-ui,sans-serif;color:#fff;background:#16403e;border:1px solid #3fd0c9;border-radius:20px;padding:10px 14px;text-decoration:none;box-shadow:0 2px 8px #0006">Send feedback</a>
-<script src="../updates.js" data-version="14" data-save="lhk-save-v1"></script><script src="../track.js"></script><script src="/install.js" data-name="Lighthouse"></script><script src="/fullscreen.js" data-orient="portrait"></script>
+<script src="../updates.js" data-version="15" data-save="lhk-save-v1"></script><script src="../track.js"></script><script src="/install.js" data-name="Lighthouse"></script><script src="/fullscreen.js" data-orient="portrait"></script><script src="/hb.js"></script>
 </body>
 </html>
