@@ -1,6 +1,15 @@
 {
- "version": 24,
+ "version": 25,
  "log": [
+  {
+   "v": "1.25.0",
+   "title": "Real ship steering",
+   "date": "2026-12-12",
+   "items": [
+    "Thanks Erik: ships no longer just follow the light. Catch one ship in the middle of the beam and it glows with a ring. Move the light slowly to steer it through the gap.",
+    "Swing too fast and the ship slips loose and drifts on its own course, so guiding takes a steady hand."
+   ]
+  },
   {
    "v": "1.24.0",
    "title": "Phone-style version numbers",
