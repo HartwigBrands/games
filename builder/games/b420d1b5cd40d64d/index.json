@@ -54,7 +54,7 @@
    "action": "Run around to find food.",
    "extra": "",
    "created": "2026-12-11T22:50:00Z",
-   "updated": "2026-12-11T23:45:00Z",
+   "updated": "2026-12-12T00:50:00Z",
    "versions": [
     {
      "n": 1,
@@ -82,6 +82,15 @@
      "notes": "Snack Dash v3, bing bong Masters! The art is now double resolution with a furrier Sasquatch and detailed rangers. Hiding spots only last about 4 seconds (watch the bar over your head), then you get squeezed out and that spot needs a rest. Rangers can now HEAR you. Walking makes noise, eating is loud, and a small drag lets you sneak quietly. When they hear something, they turn and walk over with a '?'. The hearing range is never shown, so it's a gamble. Next you could ask for a distraction like throwing a pinecone.",
      "rating": null,
      "built": "2026-12-11T23:45:00Z"
+    },
+    {
+     "n": 4,
+     "rid": "rmxjosuwzxlwrl",
+     "file": "gmxjj1d2zgvcj8-v4.html",
+     "request": "Let's add a bear friend. Add a food that makes the Sasquatch attack the seeker. Add a human costume that the Sasquatch can dress up in for a certain time. add bonus food that does something special. Adjust the seeker reaction to the sound to only direction change not increasing approach speed.",
+     "notes": "Snack Dash v4 is ready, bing bong Masters! Bear Buddy now follows Sasquatch, and when a ranger chases you he ROARS and pulls the ranger away (then rests 12 seconds). Grab a 🌶️ Hot Pepper to charge rangers and knock them out cold. A 🧢 Camper Costume makes rangers think you're just a human camper. 🍯 Golden Honey fills your tummy and doubles your points. Rangers who hear you now just turn toward the sound, with no speed-up. Next you could ask for a bear-friend upgrade or a boss ranger.",
+     "rating": null,
+     "built": "2026-12-12T00:50:00Z"
     }
    ]
   }
@@ -201,7 +210,7 @@
    "result": "built v3 (from v2)"
   }
  ],
- "stars": 0,
+ "stars": 5,
  "hub": {
   "gmxj8xztzp6mnm": {
    "status": "pending",
