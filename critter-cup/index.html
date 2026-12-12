@@ -140,12 +140,17 @@ function secret(id){if(S.secrets[id])return;S.secrets[id]=1;const s=SECRETS.find
 
 // ---------- race ----------
 let R=null;
-function newRace(){const L=LEAGUES[S.league],base=L[2]*1.12*[0.9,1,1.08][S.diff];
-  const riv=[];const pool=RIVALS.slice().sort(()=>Math.random()-.5);
-  for(let k=0;k<3;k++)riv.push({e:pool[k],d:0,v:base*(0.9+Math.random()*0.16)*(1+k*0.03),wob:Math.random()*6});
-  const hur=[],bones=[];let x=60;while(x<LEN-30){x+=22+Math.random()*22;hur.push({x,hit:0,done:0})}
-  for(let k=0;k<12;k++)bones.push({x:40+Math.random()*(LEN-80),air:Math.random()<0.4,got:0});
-  R={st:S.tut===0?'go':'count',cd:3,t:0,me:{d:0,y:0,vy:0,air:0,jumps:0,stun:0,boost:0},riv,hur,bones,meter:0,stumbles:0,perf:0,perfRow:0,boneN:0,half:null,over:0,slow:S.tut===0};
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+let CH=null; // active friend challenge: {l,s,b:[{n,r,t}]}
+function newRace(){const ch=CH,lg=ch?ch.l:S.league,L=LEAGUES[lg],base=L[2]*1.12*[0.9,1,1.08][S.diff];
+  const seed=ch?ch.s:(Math.random()*1e9)|0,rnd=mulberry(seed);
+  const riv=[];const pool=RIVALS.slice().sort(()=>rnd()-.5);
+  const ghosts=ch?ch.b.filter(e=>e.n!==S.nick).sort((a,b)=>a.t-b.t).slice(0,3):[];
+  ghosts.forEach(e=>riv.push({e:e.r,d:0,v:LEN/e.t,wob:0,ghost:1,name:e.n,t:e.t}));
+  for(let k=riv.length;k<3;k++)riv.push({e:pool[k],d:0,v:base*(0.9+rnd()*0.16)*(1+k*0.03),wob:rnd()*6});
+  const hur=[],bones=[];let x=60;while(x<LEN-30){x+=22+rnd()*22;hur.push({x,hit:0,done:0})}
+  for(let k=0;k<12;k++)bones.push({x:40+rnd()*(LEN-80),air:rnd()<0.4,got:0});
+  R={seed,lg,st:S.tut===0?'go':'count',cd:3,t:0,me:{d:0,y:0,vy:0,air:0,jumps:0,stun:0,boost:0},riv,hur,bones,meter:0,stumbles:0,perf:0,perfRow:0,boneN:0,half:null,over:0,slow:S.tut===0};
 }
 function myV(){const sp=(1+(R.me.dash||0))*(4.6+0.55*S.shoes)*(RC().spd||1)*(S.tail?1.15:1);let v=sp;if(R.me.stun>0)v*=RC().tough?0.75:0.4;if(R.me.boost>0)v*=1.6;return v}
 function jump(){if(!R||R.over||R.st==='count')return;const me=R.me;const can=!me.air||(RC().dbl&&me.jumps<2);if(!can)return;
@@ -172,25 +177,48 @@ function update(dt){earn(coachRate()*dt);if(!R||R.over)return;
   if(me.air){me.vy+=900*sdt;me.y+=me.vy*sdt;if(me.y>=0){me.y=0;me.vy=0;me.air=0;me.jumps=0}}
   R.hur.forEach(h=>{if(h.done)return;if(me.d>=h.x-0.15&&me.d<=h.x+0.35){if(me.y>-12){h.hit=1;h.done=1;R.stumbles++;R.perfRow=0;me.stun=0.8;pop('Oops!','#ff6b6b')}}else if(me.d>h.x+0.35)h.done=1});
   R.bones.forEach(b=>{if(b.got)return;if(Math.abs(me.d-b.x)<1.2&&(b.air?me.y<-30:me.y>-30)){b.got=1;R.boneN++;R.meter=Math.min(1,R.meter+0.25);if(R.boneN===R.bones.length)secret('bones')}});
-  R.riv.forEach(r=>{r.d+=r.v*(1+Math.sin(R.t*0.8+r.wob)*0.06)*sdt});
+  R.riv.forEach(r=>{r.d+=r.ghost?r.v*sdt:r.v*(1+Math.sin(R.t*0.8+r.wob)*0.06)*sdt});
   if(R.half==null&&me.d>LEN/2)R.half=R.riv.filter(r=>r.d>me.d).length;
   if(me.d>=LEN)finish();
 }
-function finish(){R.over=1;const me=R.me,tMe=R.t;
-  const places=[{e:RC().e,me:1,d:LEN}].concat(R.riv.map(r=>({e:r.e,d:r.d})));
+function finish(){R.over=1;const me=R.me,tMe=R.t,tr=Math.round(tMe*10)/10;
+  const places=[{e:RC().e,me:1,d:LEN}].concat(R.riv.map(r=>({e:r.e,d:r.d,n:r.name})));
   // rivals finish time estimate: who's ahead at the moment we cross
   places.sort((a,b)=>b.d-a.d);const pos=places.findIndex(p=>p.me)+1;
   const pay=[0,3,2,1.5,1][pos]*25*mult();earn(pay);S.races++;if(S.whistle>0)S.whistle--;
   const gap=pos===1?LEN-Math.max(...R.riv.map(r=>r.d)):0;
-  if(pos===1){S.wins[S.league]=winsHere()+1;S.losses=0;S.tail=0;if(gap<5)secret('photo');if(R.half===3)secret('comeback');if(!R.stumbles)secret('clean')}
+  if(pos===1){if(R.lg===S.league)S.wins[S.league]=winsHere()+1;S.losses=0;S.tail=0;if(gap<5)secret('photo');if(R.half===3)secret('comeback');if(!R.stumbles)secret('clean')}
   else{S.losses++;if(S.losses>=3){S.tail=1;toast('🌬️ Tailwind! Next race +15% speed',2600)}}
-  if(!S.best[S.league]||tMe<S.best[S.league])S.best[S.league]=Math.round(tMe*10)/10;
-  if(S.league===S.leagueMax&&winsHere()>=3&&S.leagueMax<LEAGUES.length-1){S.leagueMax++;setTimeout(()=>toast('🎉 '+LEAGUES[S.leagueMax][1]+' '+LEAGUES[S.leagueMax][0]+' unlocked!',3000),400)}
+  if(R.lg===S.league){if(!S.best[S.league]||tMe<S.best[S.league])S.best[S.league]=tr}
+  const board=mergeBoard(CH&&CH.l===R.lg?CH.b:[],[{n:S.nick||'Me',r:RC().e,t:tr}]);
+  S.lastRace={l:R.lg,s:R.seed,b:board};remember(R.lg,board);
+  let chMsg='';if(CH){const beat=CH.b.filter(e=>e.n!==S.nick&&tr<e.t).map(e=>e.n),lost=CH.b.filter(e=>e.n!==S.nick&&tr>=e.t).map(e=>e.n);
+    chMsg='<p class="gain">'+(beat.length?'You beat '+esc(beat.join(', '))+'! ':'')+(lost.length?'Still chasing '+esc(lost.join(', '))+'.':'')+'</p>';CH=null}
+  if(R.lg===S.league&&S.league===S.leagueMax&&winsHere()>=3&&S.leagueMax<LEAGUES.length-1){S.leagueMax++;setTimeout(()=>toast('🎉 '+LEAGUES[S.leagueMax][1]+' '+LEAGUES[S.leagueMax][0]+' unlocked!',3000),400)}
   save();
   const med=['','🥇','🥈','🥉','4th'][pos];
-  showModal('<h2>'+med+' '+(pos===1?'You won!':pos===2?'So close! 2nd place':'Finished '+['','1st','2nd','3rd','4th'][pos])+'</h2><div class="pod">'+places.map((p,i)=>'<div>'+['🥇','🥈','🥉','4️⃣'][i]+' '+p.e+(p.me?' <b>'+RC().n+' (you)</b>':'')+'</div>').join('')+'</div>'+
-    '<p>+'+n(pay)+' 🪙 · '+R.perf+' perfect jumps · '+R.boneN+'/'+R.bones.length+' bones</p><button class="big" id="mOk">Next race 🏁</button>');
-  $('mOk').onclick=()=>{closeModal();newRace()};uiDirty=1}
+  showModal('<h2>'+med+' '+(pos===1?'You won!':pos===2?'So close! 2nd place':'Finished '+['','1st','2nd','3rd','4th'][pos])+'</h2><div class="pod">'+places.map((p,i)=>'<div>'+['🥇','🥈','🥉','4️⃣'][i]+' '+p.e+(p.me?' <b>'+RC().n+' (you)</b>':p.n?' '+esc(p.n):'')+'</div>').join('')+'</div>'+
+    '<p>⏱️ '+tr+'s · +'+n(pay)+' 🪙 · '+R.perf+' perfect jumps · '+R.boneN+'/'+R.bones.length+' bones</p>'+chMsg+
+    '<button class="big" id="mOk">Next race 🏁</button><button class="big" id="mCh" style="margin-top:6px;background:var(--panel2);color:var(--ink)">📤 Challenge friends on this course</button>');
+  $('mOk').onclick=()=>{closeModal();newRace()};$('mCh').onclick=()=>shareChallenge(S.lastRace);uiDirty=1}
+function esc(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function cleanNick(t){return String(t||'').replace(/[^A-Za-z0-9 _\-]/g,'').trim().slice(0,12)}
+function mergeBoard(a,b){const m={};a.concat(b).forEach(e=>{if(!e||!e.n||!(e.t>=8&&e.t<999))return;const k=String(e.n).toLowerCase();if(!m[k]||e.t<m[k].t)m[k]={n:cleanNick(e.n)||'?',r:String(e.r||'🐾').slice(0,4),t:+e.t}});return Object.values(m).sort((x,y)=>x.t-y.t).slice(0,10)}
+function remember(l,b){S.fboard=S.fboard||{};S.fboard[l]=mergeBoard(S.fboard[l]||[],b);save()}
+function enc(o){return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function dec(t){try{t=t.replace(/-/g,'+').replace(/_/g,'/');return JSON.parse(decodeURIComponent(escape(atob(t))))}catch(e){return null}}
+function askNick(then){showModal('<h2>🏷️ Your racing name</h2><p style="font-size:14px;color:var(--soft)">Friends see this on the board. Use a nickname, not your real name.</p><input id="nk" maxlength="12" autocomplete="off" style="width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:#0a1a2a;color:#fff;font:700 18px system-ui;text-align:center" value="'+esc(S.nick||'')+'"><button class="big" id="nkOk" style="margin-top:8px">Save</button>');
+  $('nkOk').onclick=()=>{const v=cleanNick($('nk').value);if(!v){$('nk').focus();return}S.nick=v;if(S.lastRace)S.lastRace.b.forEach(e=>{if(e.n==='Me')e.n=v});save();closeModal();then&&then()}}
+function shareChallenge(lr){if(!lr)return;if(!S.nick){askNick(()=>shareChallenge(lr));return}
+  lr.b.forEach(e=>{if(e.n==='Me')e.n=S.nick});
+  const url=location.origin+location.pathname+'#c='+enc({l:lr.l,s:lr.s,b:lr.b});const me=lr.b.find(e=>e.n===S.nick);
+  const text='🏁 Critter Cup challenge from '+S.nick+': beat '+(me?me.t+'s':'my time')+' at '+LEAGUES[lr.l][0]+'!';
+  if(navigator.share){navigator.share({title:'Critter Cup challenge',text,url}).catch(()=>{})}
+  else{(navigator.clipboard?navigator.clipboard.writeText(text+' '+url):Promise.reject()).then(()=>toast('Link copied! Send it to a friend',2400)).catch(()=>prompt('Copy this link:',url))}}
+function readChallenge(){const m=location.hash.match(/^#c=([A-Za-z0-9_-]+)/);if(!m)return;const o=dec(m[1]);history.replaceState(null,'',location.pathname+location.search);
+  if(!o||!(o.l>=0&&o.l<LEAGUES.length)||!Array.isArray(o.b))return;o.b=mergeBoard(o.b,[]);if(!o.b.length)return;o.s=o.s|0;remember(o.l,o.b);
+  showModal('<h2>🏁 You\'ve been challenged!</h2><p>'+LEAGUES[o.l][1]+' '+LEAGUES[o.l][0]+', same course for everyone</p><div class="pod">'+o.b.map((e,i)=>'<div>'+(['🥇','🥈','🥉'][i]||(i+1)+'.')+' '+esc(e.r)+' <b>'+esc(e.n)+'</b> '+e.t+'s</div>').join('')+'</div><p style="font-size:13px;color:var(--soft)">Their racers run as ghosts next to you.</p><button class="big" id="mGo">Race them! 🏁</button><button class="big" id="mNo" style="margin-top:6px;background:var(--panel2);color:var(--ink)">Maybe later</button>');
+  $('mGo').onclick=()=>{CH=o;closeModal();newRace();if(S.tut===0)S.tut=1};$('mNo').onclick=closeModal}
 
 // ---------- draw ----------
 function draw(now){const g=cx;g.setTransform(DPR*SC,0,0,DPR*SC,DPR*SC*OX,DPR*SC*OY);const tm=now/1000;const L=LEAGUES[S.league];
@@ -214,7 +242,8 @@ function draw(now){const g=cx;g.setTransform(DPR*SC,0,0,DPR*SC,DPR*SC*OX,DPR*SC*
   R.bones.forEach(b=>{if(b.got)return;const x=b.x*PX-cam;if(x<-20||x>W+20)return;g.font='16px serif';g.fillText('🦴',x,lanes[3]+(b.air?-44:0)+Math.sin(tm*5+b.x)*2)});
   // rivals
   R.riv.forEach((r,i)=>{const x=r.d*PX-cam;if(x<-30||x>W+30){g.font='700 11px system-ui';g.fillStyle='#fff';g.fillText(x>W?r.e+'▶':'◀'+r.e,x>W?W-14:14,lanes[i]);return}
-    drawCritter(g,r.e,x,lanes[i]-2+Math.abs(Math.sin(tm*12+i))*-4,28)});
+    if(r.ghost){g.globalAlpha=0.75}drawCritter(g,r.e,x,lanes[i]-2+Math.abs(Math.sin(tm*12+i))*-4,28);g.globalAlpha=1;
+    if(r.ghost){g.font='700 10px system-ui';g.fillStyle='#fff';g.strokeStyle='#000';g.lineWidth=3;g.strokeText(r.name,x,lanes[i]-26);g.fillText(r.name,x,lanes[i]-26)}});
   // me
   const me=R.me,mx=me.d*PX-cam;g.save();g.translate(mx,lanes[3]-2+me.y);if(me.stun>0)g.rotate(Math.sin(tm*30)*0.3);g.scale(-1,1);const lvl=S.shoes+S.spring+S.stam,sz=34*(1+Math.min(0.3,0.02*lvl));
   if(lvl>=6){g.fillStyle=lvl>=15?'#ffd25a55':'#7bdc8f44';g.beginPath();g.arc(0,-sz*0.35,sz*0.75+Math.sin(tm*6)*2,0,7);g.fill()}
@@ -263,7 +292,10 @@ function render(){uiDirty=0;
     LEAGUES.forEach((L,i)=>{const open=i<=S.leagueMax;h+='<button class="up'+(i===S.league?' on':'')+'" data-l="'+i+'"'+(open?'':' disabled')+'><span class="ic">'+(open?L[1]:'❓')+'</span><div><b>'+(open?L[0]:'???')+'</b><span>'+(open?'Prizes x'+n(Math.pow(3,i))+(S.best[i]?' · best '+S.best[i]+'s':''):'Locked')+'</span></div><span class="cost">'+(i===S.league?'Here':open?'Go':'')+'</span></button>'});
     h+='<div class="card"><h3>🐾 Racers</h3>Pick who runs. New racers are kept forever.</div>';
     RACERS.forEach(r=>{const own=S.racers.includes(r.id);h+='<button class="up'+(S.racer===r.id?' on':'')+'" data-r="'+r.id+'"'+(own||S.coins>=r.c?'':' disabled')+'><span class="ic">'+r.e+'</span><div><b>'+r.n+'</b><span>'+r.d+'</span></div><span class="cost">'+(S.racer===r.id?'Racing':own?'Pick':n(r.c)+' 🪙')+'</span></button>'});
-    $('p-team').innerHTML=h;
+    h+='<div class="card"><h3>👥 Friends board</h3>Race, tap 📤 Challenge friends, and everyone who races your link joins this board.'+(S.nick?' You race as <b>'+esc(S.nick)+'</b> <button id="nkEd" style="border:0;background:none;color:var(--coin);font:inherit;text-decoration:underline">change</button>':' <button id="nkEd" style="border:0;background:none;color:var(--coin);font:inherit;text-decoration:underline">Pick a racing name</button>')+'</div>';
+    const fb=S.fboard||{};let any=0;LEAGUES.forEach((L,i)=>{const b=fb[i];if(!b||!b.length)return;any=1;h+='<div class="card"><h3>'+L[1]+' '+L[0]+'</h3>'+b.map((e,k)=>'<div class="sec"><span class="i">'+(['🥇','🥈','🥉'][k]||(k+1))+'</span><div>'+esc(e.r)+' '+(e.n===S.nick?'<b>'+esc(e.n)+' (you)</b>':esc(e.n))+'</div><span style="margin-left:auto;font-weight:800">'+e.t+'s</span></div>').join('')+'</div>'});
+    if(!any)h+='<p style="color:var(--soft);font-size:14px">No friend races yet. Finish a race and send a challenge!</p>';
+    $('p-team').innerHTML=h;$('nkEd').onclick=()=>askNick(()=>{uiDirty=1;hud()});
     $('p-team').querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{S.league=+b.dataset.l;save();newRace();closeModal();uiDirty=1;hud()});
     $('p-team').querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const r=RACERS.find(x=>x.id===b.dataset.r);if(!S.racers.includes(r.id)){if(S.coins<r.c)return;S.coins-=r.c;S.racers.push(r.id);toast(r.e+' '+r.n+' joined the team!',2000)}S.racer=r.id;save();uiDirty=1;hud()})}
   if(tab==='fame'){const ok=S.leagueMax>=2,gain=Math.max(1,S.leagueMax-1+Math.floor(Math.log10(Math.max(1,S.total))/3));
@@ -277,7 +309,7 @@ function showModal(h){$('mbox').innerHTML=h;$('modal').classList.add('on')}
 function closeModal(){$('modal').classList.remove('on')}
 
 // ---------- start ----------
-newRace();
+newRace();readChallenge();window.addEventListener('hashchange',readChallenge);
 (function(){const away=Math.min(7200000,Date.now()-(S.last||Date.now()));if(away>60000&&S.coach>0){const g=coachRate()*away/1000*0.5;earn(g);setTimeout(()=>{showModal('<h2>📋 Your coach kept training!</h2><p>While you were away: <b style="color:var(--coin)">+'+n(g)+' 🪙</b></p><button class="big" id="mOk">Back to the track</button>');$('mOk').onclick=closeModal},300)}})();
 let last=performance.now(),acc=0;
 function loop(now){const dt=Math.min(0.05,(now-last)/1000);last=now;if(!$('modal').classList.contains('on'))update(dt);draw(now);acc+=dt;if(acc>0.2){acc=0;hud()}requestAnimationFrame(loop)}
@@ -285,7 +317,7 @@ setInterval(save,10000);document.addEventListener('visibilitychange',()=>{if(doc
 fit();hud();requestAnimationFrame(loop);
 </script>
 <a href="/feedback/?game=critter-cup" style="position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:40;font:600 13px system-ui,sans-serif;color:#fff;background:#20456a;border:1px solid #ffd25a;border-radius:20px;padding:10px 14px;text-decoration:none;box-shadow:0 2px 8px #0006">Send feedback</a>
-<script src="../updates.js" data-version="7" data-save="ccup-save-v1"></script><script src="../track.js"></script><script src="/install.js" data-name="Critter Cup"></script><script src="/fullscreen.js" data-orient="portrait"></script><script src="/hb.js"></script><script src="/adboost.js" data-key="critter-cup" data-mount=".stage" data-icon="🌟"></script>
+<script src="../updates.js" data-version="8" data-save="ccup-save-v1"></script><script src="../track.js"></script><script src="/install.js" data-name="Critter Cup"></script><script src="/fullscreen.js" data-orient="portrait"></script><script src="/hb.js"></script><script src="/adboost.js" data-key="critter-cup" data-mount=".stage" data-icon="🌟"></script>
 <script src="/fx.js" data-counter="#co" data-mount=".top" data-tap=".stage"></script>
 </body>
 </html>

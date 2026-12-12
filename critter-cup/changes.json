@@ -1,6 +1,17 @@
 {
-  "version": 7,
+  "version": 8,
   "log": [
+    {
+      "v": 8,
+      "title": "Challenge your friends",
+      "date": "2026-12-12",
+      "items": [
+        "After any race, tap 📤 Challenge friends to send a link. Your friend races the same course, and your racer runs next to them as a ghost (GMONEY's idea).",
+        "Every challenge link carries its own leaderboard. Everyone who races it and sends it on gets added.",
+        "New 👥 Friends board on the Team tab shows the best times for each league from every challenge you've raced.",
+        "Pick a racing name the first time you send a challenge. Nicknames only."
+      ]
+    },
     {
       "v": 7,
       "title": "Jumps fixed, run faster, upgrades you can see",
