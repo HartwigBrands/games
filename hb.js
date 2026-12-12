@@ -1,4 +1,4 @@
-/* HB Pass: links every HB game together. Free, no accounts beyond the Game Builder nickname + 4-number code.
+/* HB Pass: links every HB game together. Free, no accounts beyond the Game Spark nickname + 4-number code.
    Include on any HB page:  <script src="/hb.js"></script>
      data-button="off"   no floating 🎮 button (page shows tiles itself with HB.tiles(el))
      data-pos="br"       button corner: bl (default), br, tl, tr
@@ -6,7 +6,7 @@
    - 🎮 More HB Games shelf: tiles for the other HB games (list in /games.json), NEW tag on games you haven't played.
    - HB Boost (cross-game reward): every other HB game you play 3 min gives +5% earnings here, 10 min gives +10%.
      Games multiply their income by HB.boost(). Max +50%.
-   - One HB login: the Game Builder nickname + 4-number code. Signing in anywhere signs you in everywhere on this
+   - One HB login: the Game Spark nickname + 4-number code. Signing in anywhere signs you in everywhere on this
      phone, and syncs your HB Pass (games played, picture emoji) through our Google Sheet collector, so iPhone
      home-screen apps (which don't share storage) and new phones get the same boost. Only a hash of name+code is sent.
    - Hub page: adds NEW tags to the hub's game tiles.
@@ -18,7 +18,7 @@
   if(window.HB)return;
   var me=document.currentScript,d=document,attr=function(k){return me&&me.getAttribute(k)};
   var COL=(window.HBcollect&&HBcollect.url)||'https://script.google.com/macros/s/AKfycbxsiTSM1IgCLcqzo4pVlKYNQQCeCy4KhI3GWFUHaASggJOnXzRgQmq61OKS0-H4ctNq/exec';
-  var CAT=[{id:'builder',name:'Game Builder',blurb:'Make your own game'},{id:'scrap-rocket',name:'Scrap Rocket',blurb:'Build a rocket to Mars'},
+  var CAT=[{id:'builder',name:'Game Spark',blurb:'Make your own game'},{id:'scrap-rocket',name:'Scrap Rocket',blurb:'Build a rocket to Mars'},
     {id:'lighthouse',name:'Lighthouse Keeper',blurb:'Guide ships home'},{id:'night-market',name:'Night Market',blurb:'Run a food market'},
     {id:'deep-root',name:'Deep Root',blurb:'Grow a giant tree'},
     {id:'pup-haven',name:'Pup Haven',blurb:'Rescue cute puppies'}];
@@ -39,7 +39,7 @@
   function cleanName(n){return String(n||'').replace(/[<>"'&]/g,'').replace(/\s+/g,' ').trim().slice(0,14)}
   function sha(s){return crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)).then(function(b){return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,'0')}).join('')})}
 
-  // ---------- who am I (shared with Game Builder) ----------
+  // ---------- who am I (shared with Game Spark) ----------
   function who(){
     var m=ls('hb-me'),g=ls('gb-me');
     if(!m&&g&&g.nickname)m={nick:g.nickname,folder:g.folder};
@@ -50,7 +50,7 @@
     var norm=nick.toLowerCase().replace(/\s+/g,' ');
     return Promise.all([sha('hb-game-builder:'+norm+':'+pin),sha('hb-pass:'+norm+':'+pin)]).then(function(h){
       var m={nick:nick,folder:h[0].slice(0,16),sync:h[1]};ls('hb-me',m);
-      if(!ls('gb-me'))ls('gb-me',{nickname:nick,folder:m.folder}); // one login: Game Builder opens signed in too
+      if(!ls('gb-me'))ls('gb-me',{nickname:nick,folder:m.folder}); // one login: Game Spark opens signed in too
       return sync().then(function(){draw();return m})})}
   function logout(){try{localStorage.removeItem('hb-me')}catch(e){}draw()}
 
@@ -133,7 +133,7 @@
     inMaker=true;sheet.innerHTML=makerHTML();wrap.classList.add('on')}
   function meHTML(){var m=who();
     if(m)return '<div class="hb-me"><div class="hb-av">'+(hero()?heroHTML(36):esc(m.av||'🙂'))+'</div><div style="flex:1;min-width:0"><b>'+esc(m.nick)+'</b><span>Your HB Pass works in every HB game</span></div><button class="gh" data-a="out">Switch</button></div>';
-    return '<div class="hb-me"><div class="hb-av">🎟️</div><div style="flex:1;min-width:0"><b>HB Pass</b><span>Same name + code as Game Builder</span></div><button data-a="in">Sign in</button></div><div class="hb-in" style="display:none"><input maxlength="20" placeholder="Nickname" autocomplete="off"><input class="pin" inputmode="numeric" maxlength="4" placeholder="••••" type="password"><button data-a="go">Go</button></div>'}
+    return '<div class="hb-me"><div class="hb-av">🎟️</div><div style="flex:1;min-width:0"><b>HB Pass</b><span>Same name + code as Game Spark</span></div><button data-a="in">Sign in</button></div><div class="hb-in" style="display:none"><input maxlength="20" placeholder="Nickname" autocomplete="off"><input class="pin" inputmode="numeric" maxlength="4" placeholder="••••" type="password"><button data-a="go">Go</button></div>'}
   function boostHTML(){var b=Math.round((boost()-1)*100);
     return '<div class="hb-boost"><b>+'+b+'%</b><span>'+(HUB||HERE==='builder'?'HB Boost: play each game to power up the others':'HB Boost on earnings here, from your other HB games')+'</span></div>'}
   function draw(){drawTiles();

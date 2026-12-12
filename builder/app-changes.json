@@ -85,6 +85,18 @@
    "decided_by": "Gary (in chat)",
    "done": "2026-12-12T04:05:00Z",
    "note": "App v20"
+  },
+  {
+   "rid": "gary-20261212-gamespark",
+   "by": "Gary",
+   "area": "app",
+   "title": "Rename to Game Spark + growing-spark icon and animations",
+   "request": "Rename Game Builder to Game Spark; spark graphics: an idea starts as a small spark and grows",
+   "at": "2026-12-12T04:01:00Z",
+   "status": "done",
+   "decided_by": "Gary (in chat)",
+   "done": "2026-12-12T04:25:00Z",
+   "note": "App v21; /builder/ path and saved data unchanged"
   }
  ]
 }

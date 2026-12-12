@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Game Builder · Dashboard</title><meta name="robots" content="noindex,nofollow">
+<title>Game Spark · Dashboard</title><meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#07070b"><link rel="icon" href="icon-192.png">
 <style>
 :root{--bg:#07070b;--panel:#11111a;--line:#24243a;--txt:#e8e8f2;--dim:#8a8aa8;--acc:#7dff9b;--acc2:#ffd166;--bad:#ff6b81;--mono:ui-monospace,Menlo,Consolas,monospace}
@@ -26,20 +26,20 @@ button{background:none;color:var(--txt);border:1px solid var(--line);border-radi
 .app textarea{min-height:90px;resize:vertical}.app .go{background:var(--acc);color:#07070b;border:0;margin-top:10px;padding:10px 16px;font-size:15px}
 .st{font-family:var(--mono);font-size:12px;border-radius:6px;padding:1px 6px;background:#1d1d30}.st.done{color:var(--acc)}.st.waiting{color:var(--acc2)}.st.asked{color:#6bc5ff}.st.skipped{color:var(--bad)}.st.rejected{color:var(--bad)}.st.approved{color:var(--acc)}button:disabled{opacity:.4;cursor:default}
 </style></head><body><main>
-<h1>Game Builder · Dashboard</h1>
-<p class="sub" id="meta">For Gary and Erik: every player, game, request and version. Raw requests are also in the Jotform form "Game Builder Requests".</p>
+<h1>Game Spark · Dashboard</h1>
+<p class="sub" id="meta">For Gary and Erik: every player, game, request and version. Raw requests are also in the Jotform form "Game Spark Requests".</p>
 <div class="tiles" id="tiles"></div>
 <div id="detail"></div>
 <h2>Change the app itself</h2>
-<div class="app"><p class="dim" style="margin:0">For Gary and Erik: ask for a change to Game Builder (the app kids use), this dashboard, or how games get built. The builder applies it on its next run (about once an hour) and posts when it's live. Players see an "Update ready" note.</p>
+<div class="app"><p class="dim" style="margin:0">For Gary and Erik: ask for a change to Game Spark (the app kids use), this dashboard, or how games get built. The builder applies it on its next run (about once an hour) and posts when it's live. Players see an "Update ready" note.</p>
 <label for="aWho">Who's asking</label><select id="aWho"><option>Gary</option><option>Erik</option></select>
 <label for="aCode" id="aCodeLbl">Your team code (only Gary and Erik have one; this browser remembers it)</label><input id="aCode" autocomplete="off" style="width:100%;background:#0b0b12;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:9px;font:15px ui-monospace,monospace;text-transform:uppercase" placeholder="10-letter code"> <span class="dim" id="aCodeOk"></span><div id="aSet" style="display:none;margin-top:6px"><p class="dim" style="margin:0 0 6px">No code set yet for this name. Pick one now (at least 6 letters or numbers, something only you know), type it above, then tap Set. Only a scrambled copy is saved.</p><button id="aSetBtn" style="border-color:var(--acc);color:var(--acc)">Set my team code</button></div>
-<label for="aArea">What part</label><select id="aArea"><option value="app">Game Builder app (what players see)</option><option value="dashboard">This dashboard</option><option value="builds">How games get built (style, rules, difficulty)</option></select>
+<label for="aArea">What part</label><select id="aArea"><option value="app">Game Spark app (what players see)</option><option value="dashboard">This dashboard</option><option value="builds">How games get built (style, rules, difficulty)</option></select>
 <label for="aReq">What should change?</label><div style="display:flex;gap:8px;align-items:flex-start" id="aRow"><textarea id="aReq" maxlength="1500" placeholder="Type it or tap 🎤 Say it. Example: make the welcome screen say Hi + the player's name"></textarea></div>
 <button class="go" id="aSend">Send app change</button> <span class="dim" id="aMsg"></span>
 <div id="aList" style="margin-top:10px"></div></div>
 <h2>Player ideas waiting for approval</h2>
-<div class="app"><p class="dim" style="margin:0 0 6px">Players' ideas for Game Builder and games sent to the HB Games hub wait here. Nothing happens unless Gary or Erik taps Approve (needs your team code above).</p><div id="qList"></div></div>
+<div class="app"><p class="dim" style="margin:0 0 6px">Players' ideas for Game Spark and games sent to the HB Games hub wait here. Nothing happens unless Gary or Erik taps Approve (needs your team code above).</p><div id="qList"></div></div>
 <h2>Players</h2>
 <div class="wrap"><table class="tbl"><thead><tr><th>Player</th><th>Device</th><th>Last request</th><th>Time in app</th><th>Playing</th><th>Sessions</th><th>Games</th><th>Versions</th><th>Avg fun</th></tr></thead><tbody id="players"></tbody></table></div>
 <h2>All activity</h2>
