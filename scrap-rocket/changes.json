@@ -1,6 +1,14 @@
 {
- "version": 11,
+ "version": 12,
  "log": [
+  {
+   "v": 12,
+   "title": "Quicker feedback",
+   "date": "2026-12-11",
+   "items": [
+    "Send feedback now opens our own quick form: tap stars, jot a note, done (Gary's idea, so we never hit a monthly limit)."
+   ]
+  },
   {
    "v": 11,
    "title": "Secrets and small wins",
