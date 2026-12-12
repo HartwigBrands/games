@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tide Pop</title>
+<script src="/intro.js" data-title="Tide Pop" data-sub="Match the tide" data-color="#7df0d0" data-icon="/tide-pop/icon-192.png" data-tips="Match 4 for a rocket, 5 for a whirlpool|Watch the tide arrows: some moves slide sideways|Free critters from kelp to get their powers"></script>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#062a3d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tide Pop">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+/* Tide Pop (HB original, v1 2026-12-12, from the best-games study): swap-match sea glass in short levels.
+   Our twists: the tide turns every few moves so pieces slide sideways, freed critters become one-tap powers,
+   stars rebuild a reef that makes shells while you're away. No lives, no energy, play as much as you like. */
+:root{color-scheme:dark;--bg:#062a3d;--panel:#0b3f5a;--panel2:#125476;--ink:#effbff;--soft:#9fd0e3;--gold:#ffd25a;--mint:#7df0d0;--line:#1f6a8e;--coral:#ff8a6a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:radial-gradient(120% 80% at 50% 0,#0d4a68,#062a3d 60%);background-color:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;min-height:100dvh}
+.wrap{max-width:520px;margin:0 auto;padding:calc(6px + env(safe-area-inset-top)) 8px 70px}
+.top{display:flex;align-items:center;gap:8px;padding:2px 50px 6px 2px}
+.top h1{font-size:19px;margin:0;white-space:nowrap}
+.top .se{color:var(--soft);font-size:13px;white-space:nowrap}
+.top .sh{margin-left:auto;color:var(--gold);font-weight:800;white-space:nowrap}
+.scr{display:none}.scr.on{display:block}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px;font-size:14px}
+.card h3{margin:0 0 4px;font-size:15px}
+.lvcard{text-align:center;padding:14px 12px}
+.lvcard .ln{font:900 34px/1.1 system-ui;margin:2px 0}
+.lvcard .gl{display:flex;justify-content:center;gap:12px;margin:8px 0;font-weight:800;font-size:18px}
+.gi{display:inline-flex;align-items:center;gap:4px}
+.gi img{width:26px;height:26px}
+.path{display:flex;justify-content:center;gap:6px;margin:6px 0 2px}
+.path span{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:800;background:#06263a;border:2px solid var(--line);color:var(--soft)}
+.path span.d{background:#16597d;color:var(--gold);border-color:var(--gold)}
+.path span.n{background:var(--mint);color:#04261d;border-color:#fff;transform:scale(1.15)}
+.big{width:100%;padding:13px;border:0;border-radius:12px;background:var(--mint);color:#04261d;font-weight:900;font-size:18px;margin-top:6px}
+.big:disabled{background:#2c4a5a;color:#88a3b0}
+.big.alt{background:var(--panel2);color:var(--ink);border:1px solid var(--line);font-size:15px;font-weight:800}
+.big.gold{background:var(--gold);color:#2a1a00}
+.pulse{animation:pulse 1s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 6px #7df0d055}}
+.streak{color:var(--gold);font-weight:800;font-size:14px;margin-top:4px}
+.ev{display:flex;gap:10px;align-items:center}
+.ev .e{font-size:30px}
+.ev small{display:block;color:var(--soft)}
+.tabs{display:flex;gap:6px;margin:8px 0 6px}
+.tabs button{flex:1;padding:9px 2px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--soft);font-weight:800;font-size:13px}
+.tabs button.on{background:var(--panel2);color:var(--ink);border-color:var(--mint)}
+.tabs .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--gold);margin-left:3px;vertical-align:middle}
+.pane{display:none}.pane.on{display:block}
+.row{display:flex;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid #ffffff12}
+.row:last-child{border-bottom:0}
+.row .i{font-size:24px;width:32px;text-align:center;flex:none}
+.row small{display:block;color:var(--soft)}
+.row .r{margin-left:auto;white-space:nowrap;font-weight:800;color:var(--gold)}
+.row button{margin-left:auto;flex:none;border:0;border-radius:10px;padding:8px 12px;font-weight:800;background:var(--mint);color:#04261d}
+.row button:disabled{background:#2c4a5a;color:#88a3b0}
+.row.lock{opacity:.5}
+#reefCv{width:100%;aspect-ratio:360/200;border-radius:12px;display:block;touch-action:manipulation}
+.keep{color:var(--mint)}.gain{color:var(--gold)}.reset{color:#f3a0a0}
+.seg{display:flex;gap:6px;margin-top:6px}.seg button{flex:1;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--soft);font-weight:800}
+.seg button.on{background:var(--mint);color:#04261d}
+/* play screen */
+.phud{display:flex;align-items:center;gap:8px;background:var(--panel);border-radius:14px;padding:6px 8px}
+.phud .x{border:0;background:#ffffff14;color:var(--ink);border-radius:10px;width:38px;height:38px;font-size:18px;flex:none}
+.mv{text-align:center;flex:none;min-width:58px}
+.mv b{display:block;font:900 28px/1 system-ui;color:var(--ink)}
+.mv small{color:var(--soft);font-size:11px}
+.mv.low b{color:var(--coral)}
+.goals{display:flex;gap:10px;flex:1;justify-content:center;flex-wrap:wrap;font-weight:900;font-size:17px}
+.goals .gi.ok{opacity:.55}
+.goals .gi.ok::after{content:'✓';color:var(--mint);margin-left:2px}
+.tide{display:flex;align-items:center;gap:6px;margin:6px 2px 4px;font-size:13px;color:var(--soft)}
+.tide .ar{display:flex;gap:4px}
+.tide .ar span{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:#06263a;font-weight:900;color:var(--soft);font-size:16px}
+.tide .ar span.now{outline:2px solid var(--mint);color:var(--ink)}
+.tide .ar span.t{background:#7a5a10;color:var(--gold)}
+.tide .st{margin-left:auto;color:var(--gold);font-weight:800;white-space:nowrap}
+.coach{min-height:22px;text-align:center;font-weight:800;font-size:14px;color:var(--mint);margin:2px 0 4px}
+.board{position:relative;margin:0 auto;width:min(100%,58dvh)}
+canvas#cv{display:block;width:100%;aspect-ratio:1;touch-action:none;border-radius:14px;background:#08344c}
+.toast{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:#000c;color:#fff;padding:7px 14px;border-radius:18px;font-size:15px;font-weight:800;pointer-events:none;opacity:0;transition:opacity .25s;white-space:normal;text-align:center;width:max-content;max-width:92%;z-index:3}
+.toast.on{opacity:1}
+.pw{display:flex;gap:6px;justify-content:center;margin-top:8px}
+.pw button{width:52px;height:58px;border-radius:12px;border:2px solid var(--line);background:var(--panel);color:var(--ink);font:800 10px/1.1 system-ui;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0}
+.pw button .i{font-size:24px;line-height:1}
+.pw button.lock{opacity:.45}
+.pw button.used{opacity:.35}
+.pw button.aim{border-color:var(--gold);background:var(--panel2)}
+.pw button.nudge{animation:pulse 1s infinite;border-color:var(--gold)}
+.modal{position:fixed;inset:0;background:#000b;display:none;place-items:center;padding:16px;z-index:50}
+.modal.on{display:grid}
+.modal .box{background:#0a3a54;border:2px solid var(--mint);border-radius:18px;padding:16px;max-width:380px;width:100%;max-height:calc(100dvh - 32px);overflow-y:auto;text-align:center}
+.modal h2{margin:0 0 6px;font-size:24px}
+.modal .stars{font-size:40px;letter-spacing:4px;margin:4px 0}
+.modal .stars .off{filter:grayscale(1);opacity:.3}
+.lst{text-align:left;font-size:14px}
+.ad{position:fixed;inset:0;z-index:200;background:#000d;display:grid;place-items:center;font:800 20px system-ui;color:#fff;text-align:center}
+.ad div{background:repeating-linear-gradient(45deg,#333 0 10px,#2a2a2a 10px 20px);border-radius:16px;padding:40px 30px}
+</style>
+<link rel="stylesheet" href="/ui-kit.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><h1>🌊 Tide Pop</h1><span class="se" id="seN">Season 1</span><span class="sh" id="shells">🐚 0</span></div>
+
+  <div class="scr on" id="s-home">
+    <div class="card lvcard">
+      <div class="path" id="path"></div>
+      <div class="ln" id="lvN">Level 1</div>
+      <div class="gl" id="lvG"></div>
+      <div style="color:var(--soft);font-size:13px" id="lvM"></div>
+      <button class="big pulse" id="playB">▶ Play</button>
+      <div class="streak" id="stk"></div>
+    </div>
+    <div class="card"><div class="ev" id="evBox"></div></div>
+    <div class="tabs"><button data-t="reef" class="on">🏝️ Reef</button><button data-t="crit" id="tCr">🦀 Critters</button><button data-t="season" id="tSe">🌅 Season</button></div>
+    <div class="pane on" id="p-reef"></div>
+    <div class="pane" id="p-crit"></div>
+    <div class="pane" id="p-season"></div>
+  </div>
+
+  <div class="scr" id="s-play">
+    <div class="phud"><button class="x" id="quitB" aria-label="Home">✕</button><div class="mv" id="mv"><b id="mvN">20</b><small>moves</small></div><div class="goals" id="goals"></div></div>
+    <div class="tide"><span>Tide</span><div class="ar" id="tideAr"></div><span class="st" id="pStk"></span></div>
+    <div class="coach" id="coach"></div>
+    <div class="board"><canvas id="cv" width="400" height="400"></canvas><div class="toast" id="toast"></div></div>
+    <div class="pw" id="pw"></div>
+  </div>
+</div>
+<div class="modal" id="modal"><div class="box" id="mbox"></div></div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const KEY='tidepop-save-v1',N=8,CS=50,SEASON_LEN=20,EV_MS=5*60*1000,OFF_CAP=2*3600*1000;
+const COL=[['#5ab8ff','#1a5aa8'],['#3fe0a6','#127650'],['#ff86b4','#a8306a'],['#ffd04a','#a87410'],['#c39aff','#6538b0'],['#ff9658','#ad4612']];
+const CRIT=[
+ {id:'crab',e:'🦀',n:'Crab',p:'Tap a row to clear it',aim:'row'},
+ {id:'puffer',e:'🐡',n:'Puffer',p:'Tap a spot to pop a 3x3 area',aim:'cell'},
+ {id:'dolphin',e:'🐬',n:'Dolphin',p:'+3 moves right away',aim:''},
+ {id:'shrimp',e:'🦐',n:'Shrimp',p:'Tap a column to clear it',aim:'col'},
+ {id:'octo',e:'🐙',n:'Octopus',p:'Tap a piece to clear all of its color',aim:'color'},
+ {id:'fish',e:'🐠',n:'Fish School',p:'Turns 3 pieces into rockets',aim:''}];
+const REEF=[['arch','🪸','Coral Arch',3,6,62,150],['path','🐚','Shell Path',5,8,122,172],['hut','🛖','Sand Hut',8,12,190,142],['garden','🌿','Kelp Garden',10,14,262,162],['wheel','🎡','Bubble Wheel',14,18,320,120],['fount','⛲','Bubble Fountain',18,22,100,108],['dock','🏮','Lantern Dock',22,26,232,96],['castle','🏰','Reef Castle',28,32,170,70],['rainbow','🌈','Rainbow Reef',35,40,298,58],['fair','🎪','Tide Fair',45,50,42,72]];
+const SECRETS=[['turn','Whirlpool Turn','When the tide turns, line up five.'],['double','Double Trouble','Two powers side by side want to meet.'],['last','Last Breath','Win on your very last move.'],['wave','Big Wave','Let one move set off a chain of five.'],['moon','Moon Wave','The moon over the reef likes taps.'],['full','Full Tide','Clear thirty pieces with one move.']];
+const EVENTS=[{id:'tide',e:'🌊',n:'Normal Tide',d:'The tide turns every 5 moves',every:5,m:1,from:1},{id:'calm',e:'😌',n:'Calm Seas',d:'The tide stays still. Easy going.',every:0,m:1,from:1},{id:'spring',e:'🌕',n:'Spring Tide',d:'Turns every 3 moves, +50% shells',every:3,m:1.5,from:1},{id:'glow',e:'✨',n:'Glow Night',d:'Rockets wash in with new pieces, +20% shells',every:5,m:1.2,glow:1,from:1},{id:'storm',e:'⛈️',n:'Storm Surge',d:'Turns every 2 moves, 2x shells',every:2,m:2,from:2},{id:'moon',e:'🌙',n:'Moon Tide',d:'On the turn pieces float UP, 2x shells',every:4,m:2,up:1,from:3}];
+const AR={d:'↓',l:'←',r:'→',u:'↑'};
+
+function fresh(){return{lvl:1,season:1,sp:0,shells:0,stars:0,starsAll:0,crit:{},secrets:{},reef:{},streak:0,bestStreak:0,best:1,plays:0,wins:0,fails:{},tut:0,freeDay:'',diff:1,reefLast:Date.now(),rushEnd:0,moonTaps:0,total:0,seen:{}}}
+let S=fresh();
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)S=Object.assign(fresh(),s)}catch(e){}
+window.__S=()=>S;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const fmt=x=>{x=Math.floor(x);if(x<1000)return''+x;const u=['K','M','B','T'];let i=-1;while(x>=1000&&i<3){x/=1000;i++}return x.toFixed(1)+u[i]};
+const today=()=>new Date().toDateString();
+const rush=()=>S.rushEnd>Date.now();
+const nSec=()=>Object.keys(S.secrets).length,nReef=()=>Object.keys(S.reef).length;
+function mult(){return(1+0.25*S.sp)*(1+0.1*nSec())*(1+0.05*nReef())*(window.HB?HB.boost():1)*(window.ADB?ADB.mult():1)*(rush()?2:1)*[1,1,1.3][S.diff]}
+function reefRate(){let r=0;REEF.forEach(x=>{if(S.reef[x[0]])r+=x[4]});return r*(1+0.25*S.sp)}
+function reefPending(){return reefRate()*Math.min(OFF_CAP,Date.now()-S.reefLast)/3600000*(window.ADB?ADB.mult():1)}
+function addShells(v){S.shells+=v;S.total+=v;drawTop()}
+function evNow(){const av=EVENTS.filter(e=>e.from<=S.season);const i=Math.floor(Date.now()/EV_MS);return{ev:av[i%av.length],next:av[(i+1)%av.length],left:EV_MS-Date.now()%EV_MS}}
+let toastT=0;function toast(t,ms){const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),ms||1800)}
+const fx=(n,...a)=>{if(window.HBFX&&HBFX[n])try{HBFX[n](...a)}catch(e){}};
+
+/* ---------- piece icons (shape per color so it works for color-blind players too) ---------- */
+function shapePath(x,k,cx,cy,r){x.beginPath();
+ if(k===0){x.arc(cx,cy,r,0,7)}
+ else if(k===1){const s=r*.9,q=r*.35;x.moveTo(cx-s+q,cy-s);x.arcTo(cx+s,cy-s,cx+s,cy+s,q);x.arcTo(cx+s,cy+s,cx-s,cy+s,q);x.arcTo(cx-s,cy+s,cx-s,cy-s,q);x.arcTo(cx-s,cy-s,cx+s,cy-s,q)}
+ else if(k===2){x.moveTo(cx,cy-r*1.08);x.lineTo(cx+r*.95,cy);x.lineTo(cx,cy+r*1.08);x.lineTo(cx-r*.95,cy)}
+ else if(k===3){x.moveTo(cx,cy-r*1.02);x.lineTo(cx+r*1.05,cy+r*.8);x.lineTo(cx-r*1.05,cy+r*.8)}
+ else if(k===4){for(let i=0;i<6;i++){const a=Math.PI/6+i*Math.PI/3;x[i?'lineTo':'moveTo'](cx+Math.cos(a)*r,cy+Math.sin(a)*r)}}
+ else{for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*.5:r*1.08;x[i?'lineTo':'moveTo'](cx+Math.cos(a)*rr,cy+Math.sin(a)*rr)}}
+ x.closePath()}
+function drawGem(x,cx,cy,r,k,sp,t){
+ if(sp==='w'){const g=x.createConicGradient?x.createConicGradient(t*3,cx,cy):null;x.beginPath();x.arc(cx,cy,r*1.02,0,7);
+  if(g){COL.forEach((c,i)=>g.addColorStop(i/6,c[0]));g.addColorStop(1,COL[0][0]);x.fillStyle=g}else x.fillStyle='#fff';x.fill();
+  x.strokeStyle='#ffffffcc';x.lineWidth=2;for(let i=0;i<3;i++){x.beginPath();x.arc(cx,cy,r*(.3+i*.22),t*4+i*2,t*4+i*2+3.6);x.stroke()}
+  x.strokeStyle='#0008';x.lineWidth=2.5;x.beginPath();x.arc(cx,cy,r*1.02,0,7);x.stroke();return}
+ if(k<0||!COL[k]){x.fillStyle='#ffffffb0';x.beginPath();x.arc(cx,cy,r*.8,0,7);x.fill();return}
+ const c=COL[k];const g=x.createLinearGradient(cx-r,cy-r,cx+r,cy+r);g.addColorStop(0,'#fff');g.addColorStop(.18,c[0]);g.addColorStop(1,c[1]);
+ if(sp==='b'){x.save();x.shadowColor='#fff';x.shadowBlur=10+4*Math.sin(t*6)}
+ shapePath(x,k,cx,cy,r);x.fillStyle=g;x.fill();if(sp==='b')x.restore();
+ x.lineWidth=2.5;x.strokeStyle=c[1];x.stroke();
+ if(sp==='h'||sp==='v'){x.save();shapePath(x,k,cx,cy,r);x.clip();x.strokeStyle='#ffffffd0';x.lineWidth=3.2;for(let i=-1;i<=1;i++){x.beginPath();if(sp==='h'){x.moveTo(cx-r,cy+i*r*.42);x.lineTo(cx+r,cy+i*r*.42)}else{x.moveTo(cx+i*r*.42,cy-r);x.lineTo(cx+i*r*.42,cy+r)}x.stroke()}x.restore()}
+ if(sp==='b'){x.fillStyle='#fff';x.beginPath();x.arc(cx,cy,r*.28,0,7);x.fill();x.fillStyle=c[1];x.beginPath();x.arc(cx,cy,r*.15,0,7);x.fill()}
+ x.fillStyle='#ffffff90';x.beginPath();x.ellipse(cx-r*.32,cy-r*.38,r*.26,r*.14,-.6,0,7);x.fill()}
+const ICON={};function icon(k){if(ICON[k])return ICON[k];const c=document.createElement('canvas');c.width=c.height=52;drawGem(c.getContext('2d'),26,26,19,k,0,0);return ICON[k]=c.toDataURL()}
+
+/* ---------- level setup ---------- */
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function nextCrit(){return CRIT.find(c=>!S.crit[c.id])||null}
+function spec(L,se){const R=rng(L*1013+se*7919+7);const nc=L<=6?5:6,hard=1+0.07*(L-1)+0.25*(se-1);
+ let moves=Math.max(14,24-Math.floor(L/4)-Math.min(4,se-1))+[4,0,-2][S.diff];
+ const type=L<=2?'col':L===3?'kelp':L%4===0?'crit':['col','kelp','mix'][L%3];
+ const goals=[],kelp={},crit=[];const pc=()=>Math.floor(R()*nc);const cell=(r0)=>{let k;do{k=(r0+Math.floor(R()*(N-r0)))*N+Math.floor(R()*N)}while(kelp[k]);return k};
+ if(type==='col'||type==='mix'){const a=pc();goals.push({t:'col',c:a,n:Math.round((L===1?12:16)*hard)});if(L>=2&&type==='col'){let b=pc();while(b===a)b=pc();goals.push({t:'col',c:b,n:Math.round(10*hard)})}}
+ if(type==='kelp'||type==='mix'){const n=Math.min(26,Math.round(6*hard)+(type==='kelp'&&L>=7?3:0));for(let i=0;i<n;i++)kelp[cell(2)]=L>=10&&R()<.3?2:1;goals.push({t:'kelp',n})}
+ if(type==='crit'){const n=L>=12?2:1;for(let i=0;i<n;i++){const k=cell(3);kelp[k]=2;crit.push(k)}const a=pc();goals.push({t:'crit',n});goals.push({t:'col',c:a,n:Math.round(10*hard)})}
+ return{moves,goals,kelp,crit,nc}}
+
+/* ---------- board ---------- */
+let G=[],K=[],CR=[],LV=null,pid=0,busy=0,aim=null,sel=null,drag=null,hint=null,idleAt=0,scr='home';
+const mk=(c,sp)=>({id:++pid,c,sp:sp||0,x:0,y:0,s:1,die:0});
+const P=(r,c)=>r>=0&&r<N&&c>=0&&c<N?G[r][c]:null;
+function lineAt(r,c){const p=G[r][c];if(!p||p.c<0)return false;const k=p.c,eq=(rr,cc)=>{const q=P(rr,cc);return q&&q.c===k};
+ let h=1;for(let x=c-1;eq(r,x);x--)h++;for(let x=c+1;eq(r,x);x++)h++;if(h>=3)return true;
+ let v=1;for(let y=r-1;eq(y,c);y--)v++;for(let y=r+1;eq(y,c);y++)v++;return v>=3}
+function findMove(){for(let r=0;r<N;r++)for(let c=0;c<N;c++)for(const[dr,dc]of[[0,1],[1,0]]){const r2=r+dr,c2=c+dc;if(r2>=N||c2>=N)continue;const a=G[r][c],b=G[r2][c2];
+ if(a.sp==='w'||b.sp==='w'||(a.sp&&b.sp))return{a:{r,c},b:{r:r2,c:c2}};G[r][c]=b;G[r2][c2]=a;const ok=lineAt(r,c)||lineAt(r2,c2);G[r][c]=a;G[r2][c2]=b;if(ok)return{a:{r,c},b:{r:r2,c:c2}}}return null}
+function randC(){return Math.floor(Math.random()*LV.nc)}
+function fill(){for(let r=0;r<N;r++){G[r]=G[r]||[];for(let c=0;c<N;c++){let k,t=0;do{k=randC();t++}while(t<20&&((c>=2&&G[r][c-1].c===k&&G[r][c-2].c===k)||(r>=2&&G[r-1][c].c===k&&G[r-2][c].c===k)));const p=mk(k);p.x=c*CS;p.y=r*CS-400-(N-r)*20;G[r][c]=p}}}
+function shuffle(){let t=0;do{for(let r=0;r<N;r++)for(let c=0;c<N;c++){const p=G[r][c];if(!p.sp)p.c=randC()}t++}while(t<60&&(groups().length||!findMove()))}
+function startLevel(){busy=0;aim=null;sel=null;hint=null;drag=null;const L=S.lvl,sp=spec(L,S.season),e=evNow().ev;
+ LV={L,nc:sp.nc,moves:sp.moves,start:sp.moves,made:0,goals:sp.goals.map(g=>Object.assign({got:0},g)),ev:e,grav:'d',pw:{},chain:0,clr:0,cont:0,freed:0};
+ const lucky=(S.fails[L]||0)>=2;if(lucky){LV.moves+=3;LV.start+=3}
+ CRIT.forEach(c=>{if(S.crit[c.id])LV.pw[c.id]=1});
+ K=[];CR=[];for(let r=0;r<N;r++){K[r]=[];CR[r]=[];for(let c=0;c<N;c++){K[r][c]=sp.kelp[r*N+c]||0;CR[r][c]=null}}
+ const nx=nextCrit();sp.crit.forEach((k,i)=>{const own=CRIT.filter(c=>S.crit[c.id]);CR[k/N|0][k%N]=(i===0&&nx)?nx.id:(own.length?own[Math.floor(Math.random()*own.length)].id:CRIT[0].id)});
+ G=[];let t=0;do{G=[];fill();t++}while(t<30&&!findMove());
+ const boost=[];if(S.streak>=3)boost.push(Math.random()<.5?'h':'v');if(S.streak>=5)boost.push('b');
+ boost.forEach(b=>{const r=3+Math.floor(Math.random()*4),c=Math.floor(Math.random()*N);G[r][c].sp=b});
+ S.plays++;save();show('play');renderPlay();idleAt=Date.now();
+ if(lucky)setTimeout(()=>toast('🍀 Lucky tide: +3 moves this try',2600),400);
+ else if(boost.length)setTimeout(()=>toast('🔥 Win streak: you start with '+(boost.length>1?'a rocket and a bomb':'a rocket'),2600),400);
+ else if(e.id!=='tide')setTimeout(()=>toast(e.e+' '+e.n+': '+e.d,2600),400);
+ if(S.tut===0)hint=findMove(),hint&&(hint.t0=performance.now());coach()}
+function tideFor(i){const e=LV.ev;if(!e.every||i%e.every)return'd';return e.up?'u':(Math.floor(i/e.every)%2?'l':'r')}
+
+/* matches -> groups (with which special to make) */
+function runs(){const out=[];for(let r=0;r<N;r++){let c=0;while(c<N){const p=G[r][c];if(!p||p.c<0){c++;continue}let e=c+1;while(e<N&&G[r][e]&&G[r][e].c===p.c)e++;if(e-c>=3){const cs=[];for(let k=c;k<e;k++)cs.push(r*N+k);out.push({d:'h',cells:cs})}c=e}}
+ for(let c=0;c<N;c++){let r=0;while(r<N){const p=G[r][c];if(!p||p.c<0){r++;continue}let e=r+1;while(e<N&&G[e][c]&&G[e][c].c===p.c)e++;if(e-r>=3){const cs=[];for(let k=r;k<e;k++)cs.push(k*N+c);out.push({d:'v',cells:cs})}r=e}}return out}
+function groups(){const R=runs();if(!R.length)return[];const par=R.map((_,i)=>i),f=i=>par[i]===i?i:(par[i]=f(par[i])),own={};
+ R.forEach((run,i)=>run.cells.forEach(k=>{if(own[k]!=null)par[f(i)]=f(own[k]);else own[k]=i}));const gm={};R.forEach((run,i)=>{(gm[f(i)]=gm[f(i)]||[]).push(run)});
+ return Object.values(gm).map(rs=>{const cells=new Set(),cnt={};rs.forEach(x=>x.cells.forEach(k=>{cells.add(k);cnt[k]=(cnt[k]||0)+1}));const L=rs.reduce((a,b)=>b.cells.length>a.cells.length?b:a);
+  const hv=rs.some(x=>x.d==='h')&&rs.some(x=>x.d==='v');let sp=0;if(L.cells.length>=5)sp='w';else if(hv)sp='b';else if(L.cells.length===4)sp=L.d;
+  const cross=Object.keys(cnt).find(k=>cnt[k]>1);const k0=L.cells[0];return{cells,sp,L,cross:cross!=null?+cross:null,color:G[k0/N|0][k0%N].c}})}
+function mostColor(){const n={};G.forEach(row=>row.forEach(p=>{if(p&&p.c>=0)n[p.c]=(n[p.c]||0)+1}));let b=0,bc=0;Object.keys(n).forEach(k=>{if(n[k]>b){b=n[k];bc=+k}});return bc}
+function eff(p,r,c){const o=[];if(p.sp==='h')for(let x=0;x<N;x++)o.push(r*N+x);else if(p.sp==='v')for(let y=0;y<N;y++)o.push(y*N+c);
+ else if(p.sp==='b'){for(let y=r-1;y<=r+1;y++)for(let x=c-1;x<=c+1;x++)if(P(y,x))o.push(y*N+x)}
+ else if(p.sp==='w'){const k=mostColor();for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(G[y][x]&&G[y][x].c===k)o.push(y*N+x)}return o}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function cellXY(r,c){const b=$('cv').getBoundingClientRect(),s=b.width/400;return{x:b.left+(c*CS+CS/2)*s,y:b.top+(r*CS+CS/2)*s}}
+function goal(t,c){LV.goals.forEach(g=>{if(g.t===t&&(t!=='col'||g.c===c)&&g.got<g.n)g.got++})}
+async function blast(cells,creates){const done=new Set(),fin=new Set(),q=[...cells];
+ while(q.length){const k=q.pop();if(fin.has(k))continue;fin.add(k);const r=k/N|0,c=k%N,p=G[r][c];if(p&&p.sp&&!done.has(p.id)){done.add(p.id);eff(p,r,c).forEach(x=>{if(!fin.has(x))q.push(x)})}}
+ if(done.size)fx('sfx','boom');
+ let n=0;fin.forEach(k=>{const r=k/N|0,c=k%N,p=G[r][c];if(p&&!p.die){p.die=1;n++;if(p.c>=0)goal('col',p.c)}
+  if(K[r][c]>0){K[r][c]--;if(K[r][c]===0){goal('kelp');if(CR[r][c])free(r,c)}}});
+ LV.clr+=n;if(n){const m=cellXY(...(()=>{const k=[...fin][0];return[k/N|0,k%N]})());fx('burst',m.x,m.y,{n:Math.min(24,6+n)})}
+ fx('sfx',n>6?'win':'pop');renderHud();
+ await sleep(170);fin.forEach(k=>{const r=k/N|0,c=k%N;if(G[r][c]&&G[r][c].die)G[r][c]=null});
+ (creates||[]).forEach(cr=>{const r=cr.k/N|0,c=cr.k%N;const p=mk(cr.c,cr.sp);p.x=c*CS;p.y=r*CS;p.s=.2;G[r][c]=p;fx('sfx','up')})}
+function free(r,c){const id=CR[r][c];CR[r][c]=null;goal('crit');LV.freed++;const cr=CRIT.find(x=>x.id===id),pt=cellXY(r,c);
+ fx('text',pt.x,pt.y-10,cr.e+' Free!',{color:'#7df0d0'});fx('confetti');
+ if(!S.crit[id]){S.crit[id]=1;LV.pw[id]=1;save();setTimeout(()=>{toast(cr.e+' '+cr.n+' joined your team! '+cr.p,3200);renderPw();coach()},300)}
+ else{const v=Math.round(15*mult());addShells(v);toast(cr.e+' '+cr.n+' says thanks: +'+v+' 🐚')}}
+function collapse(g){for(let i=0;i<N;i++){const seq=[];for(let j=0;j<N;j++){if(g==='d')seq.push([N-1-j,i]);else if(g==='u')seq.push([j,i]);else if(g==='l')seq.push([i,j]);else seq.push([i,N-1-j])}
+  const ps=seq.map(([r,c])=>G[r][c]).filter(Boolean);let spawn=0;
+  seq.forEach(([r,c],j)=>{if(j<ps.length)G[r][c]=ps[j];else{const k=LV.ev.glow&&Math.random()<.04?(Math.random()<.5?'h':'v'):0;const p=mk(randC(),k);spawn++;
+   const d=N-ps.length+spawn,dr=g==='d'?-1:g==='u'?1:0,dc=g==='l'?1:g==='r'?-1:0,[lr,lc]=seq[N-1];p.x=(lc+dc*(spawn))*CS;p.y=(lr+dr*(spawn))*CS;G[r][c]=p}})}}
+async function settle(){const t0=performance.now();await sleep(30);while(performance.now()-t0<700){let ok=true;for(let r=0;r<N;r++)for(let c=0;c<N;c++){const p=G[r][c];if(p&&(Math.abs(p.x-c*CS)>.6||Math.abs(p.y-r*CS)>.6))ok=false}if(ok)break;await sleep(16)}}
+async function cascade(sw){while(true){const gs=groups();if(!gs.length)break;LV.chain++;const cells=new Set(),cr=[];
+  gs.forEach(g=>{g.cells.forEach(k=>cells.add(k));if(!g.sp)return;let spot=null;
+   if(sw)for(const s of sw){const k=s.r*N+s.c;if(g.cells.has(k)){spot=k;break}}
+   if(spot==null&&g.sp==='b')spot=g.cross;if(spot==null)spot=g.L.cells[g.L.cells.length>>1];
+   cr.push({k:spot,sp:g.sp,c:g.sp==='w'?-1:g.color});if(g.sp==='w'&&LV.grav!=='d')secret('turn')});
+  if(LV.chain>=2){const k=[...cells][0],pt=cellXY(k/N|0,k%N);fx('text',pt.x,pt.y,['','','Nice!','Great!','Wow!','Amazing!','Tidal!'][Math.min(6,LV.chain)],{color:'#ffd25a'})}
+  await blast(cells,cr);collapse(LV.grav);await settle();sw=null}}
+async function doSwap(a,b){if(busy||!LV||LV.done)return;busy=1;hint=null;sel=null;
+ const pa=G[a.r][a.c],pb=G[b.r][b.c];const sp=pa.sp==='w'||pb.sp==='w'||(pa.sp&&pb.sp);
+ G[a.r][a.c]=pb;G[b.r][b.c]=pa;fx('sfx','whoosh');await settle();
+ if(!sp&&!groups().length){G[a.r][a.c]=pa;G[b.r][b.c]=pb;await settle();fx('sfx','fail');busy=0;idleAt=Date.now();return}
+ LV.made++;LV.moves--;LV.grav=tideFor(LV.made);LV.chain=0;LV.clr=0;
+ if(LV.grav!=='d'){toast('🌊 The tide turns '+AR[LV.grav]+' pieces slide '+(LV.grav==='u'?'up!':'sideways!'),1600);fx('sfx','whoosh')}
+ if(S.tut===0){S.tut=1;save()}else if(S.tut===1&&LV.grav!=='d'){S.tut=2;save()}
+ renderHud();
+ if(sp){await combo(pa,pb,b);collapse(LV.grav);await settle()}
+ await cascade(sp?null:[a,b]);
+ if(LV.chain>=5)secret('wave');if(LV.clr>=30)secret('full');
+ LV.grav='d';busy=0;idleAt=Date.now();after()}
+async function combo(pa,pb,at){const set=new Set();secretIf(pa.sp&&pb.sp,'double');
+ if(pa.sp==='w'&&pb.sp==='w'){for(let k=0;k<N*N;k++)set.add(k)}
+ else if(pa.sp==='w'||pb.sp==='w'){const w=pa.sp==='w'?pa:pb,o=w===pa?pb:pa,col=o.c;w.sp=0;w.c=-1;
+  for(let r=0;r<N;r++)for(let c=0;c<N;c++){const p=G[r][c];if(p===w)set.add(r*N+c);else if(p.c===col){if(o.sp&&p!==o)p.sp=o.sp==='b'?'b':(Math.random()<.5?'h':'v');set.add(r*N+c)}}
+  if(o.sp){renderBoard(performance.now());await sleep(260)}}
+ else{const A=pa.sp,B=pb.sp;pa.sp=0;pb.sp=0;const R=at.r,C=at.c;
+  if(A==='b'&&B==='b'){for(let y=R-2;y<=R+2;y++)for(let x=C-2;x<=C+2;x++)if(P(y,x))set.add(y*N+x)}
+  else if(A==='b'||B==='b'){for(let d=-1;d<=1;d++)for(let x=0;x<N;x++){if(P(R+d,x))set.add((R+d)*N+x);if(P(x,C+d))set.add(x*N+C+d)}}
+  else{for(let x=0;x<N;x++){set.add(R*N+x);set.add(x*N+C)}}}
+ fx('shake');await blast(set)}
+function after(){if(LV.done)return;if(LV.goals.every(g=>g.got>=g.n))return win();if(LV.moves<=0)return outOfMoves();if(!findMove()){toast('🌀 No moves left, the sea stirs things up');shuffle()}}
+function secret(id){if(S.secrets[id])return;S.secrets[id]=Date.now();save();const s=SECRETS.find(x=>x[0]===id);setTimeout(()=>{toast('🔓 Secret: '+s[1]+'! +10% shells forever',3200);fx('confetti')},500)}
+function secretIf(c,id){if(c)secret(id)}
+
+/* ---------- powers ---------- */
+async function usePower(id,r,c){if(busy)return;busy=1;aim=null;LV.pw[id]=0;const set=new Set();renderPw();
+ if(id==='dolphin'){LV.moves+=3;toast('🐬 +3 moves!');fx('sfx','up');renderHud();busy=0;return}
+ if(id==='fish'){const cand=[];for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(!G[y][x].sp&&G[y][x].c>=0)cand.push(G[y][x]);for(let i=0;i<3&&cand.length;i++){const p=cand.splice(Math.floor(Math.random()*cand.length),1)[0];p.sp=Math.random()<.5?'h':'v';p.s=.3}toast('🐠 3 rockets!');fx('sfx','up');busy=0;if(S.tut<3){S.tut=3;save()}coach();return}
+ if(id==='crab')for(let x=0;x<N;x++)set.add(r*N+x);
+ if(id==='shrimp')for(let y=0;y<N;y++)set.add(y*N+c);
+ if(id==='puffer')for(let y=r-1;y<=r+1;y++)for(let x=c-1;x<=c+1;x++)if(P(y,x))set.add(y*N+x);
+ if(id==='octo'){const k=G[r][c].c>=0?G[r][c].c:mostColor();for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(G[y][x].c===k)set.add(y*N+x)}
+ if(S.tut<3){S.tut=3;save()}coach();
+ LV.grav='d';LV.chain=0;LV.clr=0;await blast(set);collapse('d');await settle();await cascade(null);busy=0;idleAt=Date.now();
+ if(LV.goals.every(g=>g.got>=g.n))win();else if(!findMove())shuffle()}
+function tapPower(id){const cr=CRIT.find(x=>x.id===id);if(!S.crit[id]){toast('🔒 Free a critter from the kelp to unlock');return}
+ if(!LV.pw[id]){toast(cr.e+' is resting. Ready next level');return}if(busy)return;
+ if(!cr.aim)return usePower(id);aim=aim===id?null:id;renderPw();coach()}
+
+/* ---------- win / lose ---------- */
+function stars(){const f=LV.moves/LV.start;return f>=.3?3:f>=.15?2:1}
+async function win(){LV.done=1;busy=1;const st=stars();if(LV.moves===0)secret('last');
+ const left=LV.moves;const m=mult()*LV.ev.m;let v=Math.round((12+LV.L*3)*(1+.25*(st-1))*m),bonus=Math.round(left*2*m);
+ fx('confetti');await sleep(500);
+ S.lvl++;S.best=Math.max(S.best,S.lvl);S.stars+=st;S.starsAll+=st;S.streak++;S.bestStreak=Math.max(S.bestStreak,S.streak);S.wins++;delete S.fails[LV.L];addShells(v+bonus);save();
+ const fin=LV.L>=SEASON_LEN;
+ modal(`<h2>${fin?'🌅 Season complete!':'Level '+LV.L+' clear!'}</h2><div class="stars">${[1,2,3].map(i=>i<=st?'⭐':'<span class="off">⭐</span>').join('')}</div>
+  <div>+${fmt(v)} 🐚${bonus?' and +'+fmt(bonus)+' 🐚 for '+left+' moves left':''}</div><div class="streak">🔥 ${S.streak} win streak${S.streak===2?'. One more for a head start!':S.streak>=3?': next level starts with a rocket':''}</div>
+  ${fin?'<p>You beat every level this season. Start a New Season for more shells per win.</p>':''}
+  <button class="big pulse" id="mNext">${fin?'🌅 See New Season':'▶ Next level'}</button><button class="big alt" id="mHome">🏝️ Build my reef (${S.stars} ⭐)</button>`);
+ $('mNext').onclick=()=>{closeModal();if(fin){show('home');tab('season')}else startLevel()};$('mHome').onclick=()=>{closeModal();show('home');tab('reef')}}
+function remainFrac(){let a=0,b=0;LV.goals.forEach(g=>{a+=Math.max(0,g.n-g.got);b+=g.n});return a/b}
+function outOfMoves(){busy=1;const fr=remainFrac(),close=fr<=.3,free=S.freeDay!==today(),cost=40;let left=0;LV.goals.forEach(g=>left+=Math.max(0,g.n-g.got));
+ modal(`<h2>${close?'😮 So close!':'Out of moves'}</h2><p>${close?'Just <b>'+left+'</b> more to go.':'The tide beat you this time. No lives to lose, try again any time.'}</p>
+  ${free&&close?'<button class="big gold pulse" id="cFree">🎁 +5 moves, free (once a day)</button>':''}
+  <button class="big${close&&!free?' pulse':''}" id="cAd">📺 Watch an ad: +5 moves</button>
+  ${S.shells>=cost?`<button class="big alt" id="cSh">🐚 ${cost} shells: +5 moves</button>`:''}
+  <button class="big alt" id="cRe">↻ Try again</button><button class="big alt" id="cHo">🏝️ Home</button>`);
+ const cont=()=>{closeModal();LV.moves+=5;LV.start+=5;LV.cont++;busy=0;renderHud();toast('+5 moves! You got this');idleAt=Date.now()};
+ if($('cFree'))$('cFree').onclick=()=>{S.freeDay=today();save();cont()};
+ $('cAd').onclick=()=>fakeAd(cont);if($('cSh'))$('cSh').onclick=()=>{S.shells-=cost;drawTop();save();cont()};
+ const lose=()=>{S.fails[LV.L]=(S.fails[LV.L]||0)+1;S.streak=0;LV.done=1;save()};
+ $('cRe').onclick=()=>{lose();closeModal();if(S.fails[LV.L]===2)setTimeout(()=>toast('🍀 The tide feels lucky. +3 moves this try',2600),500);startLevel()};
+ $('cHo').onclick=()=>{lose();closeModal();show('home')}}
+function fakeAd(cb){const o=document.createElement('div');o.className='ad';o.innerHTML='<div>Ad plays here<br><span id="adN">3</span></div>';document.body.appendChild(o);window.HBtrack&&HBtrack.bump('ad');let n=3;const t=setInterval(()=>{n--;const e=$('adN');if(e)e.textContent=n;if(n<=0){clearInterval(t);o.remove();cb()}},1000)}
+function modal(h){$('mbox').innerHTML=h;$('modal').classList.add('on')}
+function closeModal(){$('modal').classList.remove('on')}
+
+/* ---------- drawing ---------- */
+const cv=$('cv'),cx=cv.getContext('2d');let lastT=performance.now();
+function renderBoard(now){const dt=Math.min(.05,(now-lastT)/1000);lastT=now;const t=now/1000;cx.clearRect(0,0,400,400);
+ for(let r=0;r<N;r++)for(let c=0;c<N;c++){cx.fillStyle=(r+c)%2?'#0b405b':'#0d4864';cx.fillRect(c*CS,r*CS,CS,CS);
+  if(K[r]&&K[r][c]){cx.fillStyle=K[r][c]>1?'#1e7a3acc':'#2fa65a99';cx.beginPath();cx.roundRect?cx.roundRect(c*CS+2,r*CS+2,CS-4,CS-4,8):cx.rect(c*CS+2,r*CS+2,CS-4,CS-4);cx.fill();
+   cx.strokeStyle=K[r][c]>1?'#7be08e':'#a8f0b6';cx.lineWidth=2;for(let i=0;i<3;i++){const x0=c*CS+10+i*15;cx.beginPath();cx.moveTo(x0,r*CS+CS-4);cx.quadraticCurveTo(x0+6*Math.sin(t*2+i+r),r*CS+CS/2,x0+2,r*CS+6);cx.stroke()}}}
+ if(aim){cx.fillStyle='#ffd25a22';cx.fillRect(0,0,400,400)}
+ for(let r=0;r<N;r++)for(let c=0;c<N;c++){const p=G[r]&&G[r][c];if(!p)continue;const tx=c*CS,ty=r*CS,k=Math.min(1,dt*16);p.x+=(tx-p.x)*k;p.y+=(ty-p.y)*k;if(Math.abs(tx-p.x)<.5)p.x=tx;if(Math.abs(ty-p.y)<.5)p.y=ty;
+  if(p.die)p.s=Math.max(0,p.s-dt*7);else if(p.s<1)p.s=Math.min(1,p.s+dt*5);let s=p.s;if(sel&&sel.r===r&&sel.c===c)s*=1.12+.04*Math.sin(t*10);
+  if(p.y<-CS||p.y>400||p.x<-CS||p.x>400)continue;drawGem(cx,p.x+CS/2,p.y+CS/2,CS*.38*s,p.c,p.sp,t)}
+ for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(K[r]&&K[r][c]){const two=K[r][c]>1;cx.strokeStyle=two?'#5fd27a':'#9af0ad';cx.lineWidth=two?4:3;cx.beginPath();cx.roundRect?cx.roundRect(c*CS+2.5,r*CS+2.5,CS-5,CS-5,9):cx.rect(c*CS+2.5,r*CS+2.5,CS-5,CS-5);cx.stroke();
+  cx.globalAlpha=.75;cx.lineWidth=2.2;for(let i=0;i<(two?3:2);i++){const x0=c*CS+12+i*(two?13:24);cx.beginPath();cx.moveTo(x0,r*CS+CS-3);cx.quadraticCurveTo(x0+7*Math.sin(t*2+i+r),r*CS+CS*.55,x0+3,r*CS+CS*.35);cx.stroke()}cx.globalAlpha=1}
+ for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(CR[r]&&CR[r][c]){const cr=CRIT.find(x=>x.id===CR[r][c]);cx.fillStyle='#ffffffd8';cx.beginPath();cx.arc(c*CS+13,r*CS+13,12,0,7);cx.fill();cx.strokeStyle='#7df0d0';cx.lineWidth=2;cx.stroke();cx.font='16px system-ui';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(cr.e,c*CS+13,r*CS+14)}
+ if(LV&&LV.grav!=='d'&&busy){cx.fillStyle='#ffd25a';cx.globalAlpha=.25+.15*Math.sin(t*8);cx.font='bold 120px system-ui';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(AR[LV.grav],200,200);cx.globalAlpha=1}
+ if(hint&&!busy){const e=(now-hint.t0)/1000%1.4/1.4,a=cellXY(0,0),q=Math.min(1,e*1.6),x=(hint.a.c+(hint.b.c-hint.a.c)*q)*CS+CS/2+6,y=(hint.a.r+(hint.b.r-hint.a.r)*q)*CS+CS/2+10;
+  cx.save();cx.globalAlpha=.9;cx.shadowColor='#7df0d0';cx.shadowBlur=14;cx.font='34px system-ui';cx.textAlign='center';cx.textBaseline='middle';cx.fillText('👆',x,y);cx.restore()}
+ if(!hint&&!busy&&LV&&!LV.done&&Date.now()-idleAt>7000){hint=findMove();if(hint)hint.t0=now}}
+function loop(now){if(scr==='play')renderBoard(now);else if(scr==='home'&&curTab==='reef')drawReef(now);requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+
+/* ---------- play HUD ---------- */
+function gIcon(g){return g.t==='col'?`<img src="${icon(g.c)}" alt="">`:g.t==='kelp'?'🌿':'🫧'}
+function renderHud(){if(!LV)return;$('mvN').textContent=LV.moves;$('mv').classList.toggle('low',LV.moves<=3);
+ $('goals').innerHTML=LV.goals.map(g=>`<span class="gi${g.got>=g.n?' ok':''}">${gIcon(g)}${g.got>=g.n?'':Math.max(0,g.n-g.got)}</span>`).join('');
+ let a='';for(let i=1;i<=6;i++){const d=tideFor(LV.made+i);a+=`<span class="${i===1?'now ':''}${d!=='d'?'t':''}">${AR[d]}</span>`}$('tideAr').innerHTML=a;
+ $('pStk').textContent=S.streak?'🔥'+S.streak:'';if(LV.ev.id!=='tide')$('pStk').textContent+=' '+LV.ev.e}
+function renderPw(){$('pw').innerHTML=CRIT.map(c=>{const own=S.crit[c.id];return`<button data-p="${c.id}" class="${!own?'lock':''}${own&&LV&&!LV.pw[c.id]?' used':''}${aim===c.id?' aim':''}${own&&LV&&LV.pw[c.id]&&S.tut<3&&!aim?' nudge':''}"><span class="i">${own?c.e:'❔'}</span>${own?c.n.split(' ')[0]:'Locked'}</button>`}).join('');
+ $('pw').querySelectorAll('button').forEach(b=>b.onclick=()=>tapPower(b.dataset.p))}
+function coach(){let t='';if(!LV)return;
+ if(aim){const c=CRIT.find(x=>x.id===aim);t='👇 '+c.p+' (tap '+c.e+' again to cancel)'}
+ else if(S.tut===0)t='Swipe a piece to match 3 in a row';
+ else if(S.tut===1&&LV.ev.every&&tideFor(LV.made+1)!=='d')t='🌊 Next move the tide turns! Pieces slide '+AR[tideFor(LV.made+1)];
+ else if(S.tut===1&&LV.made<3)t='Clear the pieces shown at the top';
+ else if(S.tut<3&&CRIT.some(c=>S.crit[c.id]&&LV.pw[c.id]))t='Tap your critter below to use its power';
+ $('coach').textContent=t}
+function renderPlay(){renderHud();renderPw();coach()}
+function cellOf(e){const b=cv.getBoundingClientRect(),c=Math.floor((e.clientX-b.left)/b.width*N),r=Math.floor((e.clientY-b.top)/b.height*N);return r>=0&&r<N&&c>=0&&c<N?{r,c}:null}
+cv.addEventListener('pointerdown',e=>{const p=cellOf(e);if(!p||!LV||LV.done)return;
+ if(aim){if(!busy)usePower(aim,p.r,p.c);return}if(busy)return;drag={r:p.r,c:p.c,x:e.clientX,y:e.clientY,mv:0};try{cv.setPointerCapture(e.pointerId)}catch(x){}});
+cv.addEventListener('pointermove',e=>{if(!drag||drag.mv||busy)return;const b=cv.getBoundingClientRect(),th=b.width/N*.32,dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+ if(Math.max(Math.abs(dx),Math.abs(dy))<th)return;drag.mv=1;const t=Math.abs(dx)>Math.abs(dy)?{r:drag.r,c:drag.c+Math.sign(dx)}:{r:drag.r+Math.sign(dy),c:drag.c};
+ if(t.r>=0&&t.r<N&&t.c>=0&&t.c<N)doSwap({r:drag.r,c:drag.c},t).then(coach)});
+cv.addEventListener('pointerup',()=>{if(drag&&!drag.mv&&!busy){if(sel&&Math.abs(sel.r-drag.r)+Math.abs(sel.c-drag.c)===1){const a=sel;sel=null;doSwap(a,{r:drag.r,c:drag.c}).then(coach)}else sel=(sel&&sel.r===drag.r&&sel.c===drag.c)?null:{r:drag.r,c:drag.c}}drag=null});
+$('quitB').onclick=()=>{if(busy||!LV)return;if(LV.made===0){LV=null;show('home');return}
+ modal('<h2>Leave this level?</h2><p>Your win streak ends if you leave. No lives lost.</p><button class="big" id="qStay">Keep playing</button><button class="big alt" id="qGo">Leave</button>');
+ $('qStay').onclick=closeModal;$('qGo').onclick=()=>{S.streak=0;LV.done=1;save();closeModal();show('home')}};
+
+/* ---------- home ---------- */
+let curTab='reef';
+function show(s){scr=s;$('s-home').classList.toggle('on',s==='home');$('s-play').classList.toggle('on',s==='play');if(s==='home'){renderHome()}window.scrollTo(0,0)}
+function drawTop(){$('shells').textContent='🐚 '+fmt(S.shells);$('seN').textContent='Season '+S.season}
+function renderHome(){drawTop();const L=S.lvl,sp=spec(L,S.season);
+ let p='';for(let i=Math.max(1,L-2);i<Math.max(1,L-2)+5;i++)p+=`<span class="${i<L?'d':i===L?'n':''}">${i>SEASON_LEN?'🌅':i}</span>`;$('path').innerHTML=p;
+ $('lvN').textContent=L>SEASON_LEN?'Season done!':'Level '+L;
+ $('lvG').innerHTML=L>SEASON_LEN?'':sp.goals.map(g=>`<span class="gi">${gIcon(g)}${g.n}</span>`).join('');
+ $('lvM').textContent=L>SEASON_LEN?'Start a New Season below for more shells.':sp.moves+((S.fails[L]||0)>=2?3:0)+' moves'+(sp.goals.some(g=>g.t==='crit')?' · free the critter from the kelp!':'');
+ $('playB').disabled=L>SEASON_LEN;$('playB').textContent=L>SEASON_LEN?'Season complete':'▶ Play';
+ $('stk').textContent=S.streak>=3?'🔥 '+S.streak+' win streak: you start with a rocket'+(S.streak>=5?' and a bomb':''):S.streak?'🔥 '+S.streak+' win streak. Reach 3 for a head start':'';
+ renderEv();renderTab();
+ const canBuy=REEF.some(x=>!S.reef[x[0]]&&S.stars>=x[3]);$('tCr').innerHTML='🦀 Critters';
+ document.querySelector('[data-t=reef]').innerHTML='🏝️ Reef'+(canBuy||reefPending()>=1?'<span class="dot"></span>':'');
+ $('tSe').innerHTML='🌅 Season'+(S.lvl>SEASON_LEN?'<span class="dot"></span>':'')}
+function renderEv(){const{ev,next,left}=evNow();const lock=EVENTS.filter(e=>e.from>S.season);const m=Math.ceil(left/60000);
+ $('evBox').innerHTML=`<span class="e">${ev.e}</span><div><b>${ev.n}</b> <span style="color:var(--soft);font-size:12px">${m} min left</span><small>${ev.d}</small><small>Next: ${next.e} ${next.n}${lock.length?' · 🔒 '+lock.map(e=>'❔ Season '+e.from).join(', '):''}</small></div>`}
+function tab(t){curTab=t;document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));['reef','crit','season'].forEach(x=>$('p-'+x).classList.toggle('on',x===t));renderTab()}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
+function renderTab(){if(curTab==='reef')renderReef();else if(curTab==='crit')renderCrit();else renderSeason()}
+function renderReef(){const ab=document.querySelector('.adb');const pend=reefPending(),rate=reefRate();const nx=REEF.find(x=>!S.reef[x[0]]);let first=true;
+ $('p-reef').innerHTML=`<div class="card" style="padding:6px"><canvas id="reefCv" width="360" height="200"></canvas>
+  <div class="row"><span class="i">🐚</span><div><b>${fmt(pend)} shells waiting</b><small>${rate?'Your reef makes '+fmt(rate)+' 🐚 an hour, up to 2 hours while you are away':'Build something below and your reef starts making shells'}</small></div><button id="colB" ${pend<1?'disabled':''}>Collect</button></div><div id="adbBox"></div></div>
+  <div class="card"><h3>Build your reef · ⭐ ${S.stars} to spend</h3><small style="color:var(--soft)">Win levels for stars. Each build makes shells and gives +5% shells on wins.</small>
+  ${REEF.map(x=>{const own=S.reef[x[0]],can=S.stars>=x[3];const nd=!own&&can&&first&&(first=false,true);return`<div class="row${!own&&x!==nx&&!can?' lock':''}"><span class="i">${own||x===nx||can?x[1]:'❔'}</span><div><b>${own||x===nx||can?x[2]:'Something new'}</b><small>+${x[4]} 🐚/hour</small></div>${own?'<span class="r">✓ Built</span>':`<button data-b="${x[0]}" ${can?'':'disabled'} class="${nd?'pulse':''}">⭐ ${x[3]}</button>`}</div>`}).join('')}</div>`;
+ $('colB').onclick=()=>{const v=Math.floor(reefPending());if(v<1)return;addShells(v);S.reefLast=Date.now();save();const b=$('colB').getBoundingClientRect();fx('coins',b.left+b.width/2,b.top,$('shells'),{n:8});fx('sfx','coin');renderReef()};
+ $('p-reef').querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{const x=REEF.find(y=>y[0]===b.dataset.b);if(S.stars<x[3])return;if(!rate)S.reefLast=Date.now();S.stars-=x[3];S.reef[x[0]]=Date.now();save();fx('confetti');renderHome()});
+ if(ab)$('adbBox').appendChild(ab);
+ $('reefCv').onclick=e=>{const b=e.target.getBoundingClientRect(),x=(e.clientX-b.left)/b.width*360,y=(e.clientY-b.top)/b.height*200;if(Math.hypot(x-330,y-26)<22){S.moonTaps++;fx('sfx','pop');if(S.moonTaps>=5)secret('moon');save()}}}
+function drawReef(now){const c=$('reefCv');if(!c)return;const x=c.getContext('2d'),t=now/1000;const g=x.createLinearGradient(0,0,0,200);g.addColorStop(0,'#1c78a8');g.addColorStop(1,'#0a3550');x.fillStyle=g;x.fillRect(0,0,360,200);
+ x.fillStyle='#fff6';x.beginPath();x.arc(330,26,14,0,7);x.fill();x.fillStyle='#ffffffe0';x.beginPath();x.arc(330,26,11,0,7);x.fill();
+ x.globalAlpha=.08;x.fillStyle='#fff';for(let i=0;i<4;i++){x.beginPath();x.moveTo(40+i*90+10*Math.sin(t+i),0);x.lineTo(70+i*90,0);x.lineTo(30+i*90,200);x.lineTo(0+i*90,200);x.fill()}x.globalAlpha=1;
+ x.fillStyle='#e8c98a';x.beginPath();x.moveTo(0,178);for(let i=0;i<=360;i+=20)x.lineTo(i,176+5*Math.sin(i/30));x.lineTo(360,200);x.lineTo(0,200);x.fill();
+ x.textAlign='center';x.textBaseline='middle';const nx=REEF.find(r=>!S.reef[r[0]]);
+ REEF.forEach(r=>{if(S.reef[r[0]]){x.font='30px system-ui';x.fillText(r[1],r[5],r[6]+2*Math.sin(t*1.5+r[5]))}else if(r===nx){x.globalAlpha=.35;x.font='bold 22px system-ui';x.fillStyle='#fff';x.fillText('?',r[5],r[6]);x.globalAlpha=1}});
+ CRIT.forEach((cr,i)=>{if(!S.crit[cr.id])return;const px=(t*20*(i%2?1:-1)+i*80)%420;const X=(px+420)%420-30,Y=40+i*22+6*Math.sin(t*2+i);x.font='20px system-ui';x.save();if(i%2===0){x.translate(X,Y);x.scale(-1,1);x.fillText(cr.e,0,0)}else x.fillText(cr.e,X,Y);x.restore()});
+ for(let i=0;i<8;i++){const by=200-((t*30+i*40)%220);x.strokeStyle='#ffffff60';x.lineWidth=1.5;x.beginPath();x.arc(20+i*45+6*Math.sin(t+i),by,3+i%3,0,7);x.stroke()}}
+function renderCrit(){$('p-crit').innerHTML=`<div class="card"><h3>Your critter team</h3><small style="color:var(--soft)">Free a critter from the kelp 🫧 on critter levels. Each one gives you a power every level.</small>
+ ${CRIT.map(c=>{const own=S.crit[c.id];return`<div class="row${own?'':' lock'}"><span class="i">${own?c.e:'❔'}</span><div><b>${own?c.n:'Still trapped'}</b><small>${own?c.p:'Waiting in the kelp on a critter level'}</small></div></div>`}).join('')}</div>
+ <div class="card"><h3>Secrets · ${nSec()}/6 found</h3><small style="color:var(--soft)">Each secret gives +10% shells forever.</small>
+ ${SECRETS.map(s=>`<div class="row${S.secrets[s[0]]?'':' lock'}" style="opacity:1"><span class="i">${S.secrets[s[0]]?'🔓':'🔒'}</span><div><b>${S.secrets[s[0]]?s[1]:'???'}</b><small>${s[2]}</small></div></div>`).join('')}</div>
+ <div class="card"><h3>Pieces</h3><div style="display:flex;justify-content:space-around;font-size:13px;text-align:center"><div><img src="${icon(1)}" width="34" style="filter:drop-shadow(0 0 2px #fff)"><br>Match 4:<br>🚀 rocket</div><div>Match L or T:<br>💥 bomb</div><div>Match 5:<br>🌀 whirlpool</div><div>Swap two<br>powers<br>together!</div></div></div>`}
+function renderSeason(){const pts=Math.max(1,Math.floor((S.lvl-1)/4)),can=S.lvl>=9;
+ $('p-season').innerHTML=`<div class="card"><h3>🌅 New Season</h3><p style="margin:4px 0">Season ${S.season} · you're on level ${Math.min(S.lvl,SEASON_LEN)} of ${SEASON_LEN}. A new season brings new tides and pays more for every win.</p>
+ <div class="lst"><div class="keep">✅ Keep: your critters and powers, reef builds, secrets, shells and stars</div>
+ <div class="gain">⭐ Gain: +${pts} season point${pts>1?'s':''} (+${pts*25}% shells forever, now +${S.sp*25}%), 5 min Tide Rush (2x shells)${S.season<3?', and a new tide event unlocks':''}</div>
+ <div class="reset">↻ Start over: levels go back to 1 with new layouts (a little trickier)</div></div>
+ <button class="big${S.lvl>SEASON_LEN?' pulse':''}" id="nsB" ${can?'':'disabled'}>${can?'🌅 Start Season '+(S.season+1):'Unlocks at level 9'}</button></div>
+ <div class="card"><h3>Pace</h3><small style="color:var(--soft)">Easier gives +4 moves. Harder gives 2 fewer moves and +30% shells.</small><div class="seg">${['Easier','Normal','Harder'].map((n,i)=>`<button data-d="${i}" class="${S.diff===i?'on':''}">${n}</button>`).join('')}</div></div>
+ <div class="card"><h3>Your best</h3>Season ${S.season} · best streak 🔥${S.bestStreak} · ${S.wins} wins · ${fmt(S.total)} 🐚 earned · ${S.starsAll} ⭐</div>`;
+ $('nsB').onclick=()=>{if(!can)return;S.sp+=pts;S.season++;S.lvl=1;S.fails={};S.rushEnd=Date.now()+5*60000;save();fx('confetti');renderHome();const ne=EVENTS.find(e=>e.from===S.season);modal(`<h2>🌅 Season ${S.season}!</h2><p>+${pts*25}% shells forever. Tide Rush is on: 2x shells for 5 minutes.</p>${ne?'<p>'+ne.e+' New tide event unlocked: '+ne.n+'</p>':''}<button class="big" id="mOk">▶ Play</button>`);$('mOk').onclick=()=>{closeModal();startLevel()}};
+ $('p-season').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{S.diff=+b.dataset.d;save();renderHome()})}
+$('playB').onclick=()=>{if(S.lvl<=SEASON_LEN)startLevel()};
+setInterval(()=>{if(scr==='home'){renderEv();if(curTab==='reef'){const b=$('colB');if(b){const p=reefPending();b.disabled=p<1;b.previousElementSibling.querySelector('b').textContent=fmt(p)+' shells waiting'}}}},1000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
+show('home');
+</script>
+<script src="../updates.js?v=2" data-version="1.1.0" data-save="tidepop-save-v1"></script><script src="../track.js"></script><script src="/collect.js"></script><script src="/install.js" data-name="Tide Pop"></script><script src="/fullscreen.js" data-orient="portrait"></script><script src="/hb.js" data-pos="tr"></script><script src="/adboost.js" data-key="tide-pop" data-mount="#adbBox" data-icon="🌊"></script>
+<script src="/fx.js" data-counter="#shells" data-mount=".top" data-tap=".board"></script>
+</body>
+</html>
