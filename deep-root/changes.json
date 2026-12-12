@@ -1,6 +1,16 @@
 {
-  "version": 2,
+  "version": 3,
   "log": [
+    {
+      "v": 3,
+      "title": "Full screen",
+      "date": "2026-12-12",
+      "items": [
+        "Gary asked for games to fill the screen like normal phone games. On Android, your first tap now hides the browser bars and the game fills the screen (the \u26f6 button bottom-left turns it on or off).",
+        "On iPhone, Safari can't hide its bars, so a tip shows how to add Deep Root to your Home Screen, where it opens full screen.",
+        "Turn the phone sideways and it asks you to turn it back upright."
+      ]
+    },
     {
       "v": 2,
       "title": "Real app icon",

@@ -34,7 +34,7 @@ html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui
 .goal .bar i{display:block;height:100%;background:var(--sap);width:0}
 .goal .close{color:var(--gold);font-weight:800}
 .stage{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
-canvas{display:block;width:100%;height:clamp(300px,56dvh,560px);touch-action:none}
+canvas{display:block;width:100%;height:clamp(300px,58dvh,720px);touch-action:none}
 .camb{position:absolute;right:8px;width:40px;height:40px;border-radius:12px;border:0;background:#0009;color:#fff;font-size:18px}
 #bUp{top:8px}#bDn{bottom:8px}
 #bUp.ripe{background:#c0392b}
@@ -391,6 +391,6 @@ addEventListener('pagehide',save);
 requestAnimationFrame(loop);
 </script>
 <a href="/feedback/?game=deep-root" style="position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:40;font:600 13px system-ui,sans-serif;color:#fff;background:#16403e;border:1px solid #3fd0c9;border-radius:20px;padding:10px 14px;text-decoration:none;box-shadow:0 2px 8px #0006">Send feedback</a>
-<script src="../updates.js" data-version="2" data-save="droot-save-v1"></script><script src="../track.js"></script><script src="/install.js" data-name="Deep Root"></script>
+<script src="../updates.js" data-version="3" data-save="droot-save-v1"></script><script src="../track.js"></script><script src="/install.js" data-name="Deep Root"></script><script src="/fullscreen.js" data-orient="portrait"></script>
 </body>
 </html>
