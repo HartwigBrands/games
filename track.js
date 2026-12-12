@@ -55,6 +55,9 @@
     }else if(game==='critter-cup'){
       o.best=n(S.total)+' coins';o.site='League '+((S.leagueMax||0)+1);o.ms=(S.stars||0)+' medals';o.launches=S.races||0;
       o.prog='racer '+(S.racer||'pup')+', shoes '+(S.shoes||0)+', coach '+(S.coach||0)+', '+Object.keys(S.secrets||{}).length+' secrets, tutorial step '+(S.tut||0);
+    }else if(game==='tide-pop'){
+      o.best='Level '+(S.best||1);o.site='Season '+(S.season||1);o.ms=(S.starsAll||0)+' stars';o.launches=S.plays||0;
+      o.prog=Object.keys(S.crit||{}).length+' critters, '+Object.keys(S.reef||{}).length+' reef builds, '+Object.keys(S.secrets||{}).length+' secrets, streak '+(S.streak||0)+', wins '+(S.wins||0)+', tutorial step '+(S.tut||0);
     }else if(game==='turtle-town'){
       o.best=n(S.total)+' coins';o.site='Sea '+((S.seas||0)+1);o.ms=(S.pearls||0)+' pearls';o.launches=S.scouts||0;
       o.prog='shell '+(S.shell||0)+', '+Object.keys(S.vis||{}).length+' visitors, '+Object.keys(S.found||{}).length+' places, '+Object.keys(S.secrets||{}).length+' secrets, '+(S.cards||[]).length+' postcards, quest '+(S.q||0);

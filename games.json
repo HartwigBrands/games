@@ -68,6 +68,12 @@
       "name": "Turtle Town",
       "blurb": "Build a town on a turtle",
       "added": "2026-12-12"
+    },
+    {
+      "id": "tide-pop",
+      "name": "Tide Pop",
+      "blurb": "Match puzzle with tides",
+      "added": "2026-12-12"
     }
   ]
 }
