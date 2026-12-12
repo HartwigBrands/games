@@ -1,6 +1,15 @@
 {
-  "version": 1,
+  "version": 2,
   "log": [
+    {
+      "v": 2,
+      "title": "Tougher bots, fair respawns",
+      "date": "2026-12-12",
+      "items": [
+        "Bots now go home to buy better blades and armor, so mid-game fights hit harder.",
+        "When you come back after falling, you get a 2.5-second shield (you glow blue) so nobody can camp your spawn."
+      ]
+    },
     {
       "v": 1,
       "title": "Island Siege is here",
