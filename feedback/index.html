@@ -45,7 +45,7 @@ try{$('name').value=localStorage.getItem('fb-name')||ctx.name||''}catch(e){}
 if(ctx.best)$('best').placeholder='Best: '+ctx.best+' (filled in for you)';
 function autoLine(){var a=[device];if(ctx.ver)a.push('version '+ctx.ver);if(ctx.mins)a.push(Math.round(ctx.mins)+' min played');$('auto').textContent='Sent with: '+a.join(' · ')}
 autoLine();
-if(!ctx.ver&&GAMES[slug]&&slug!=='hub'&&slug!=='builder')fetch('/'+slug+'/changes.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(j&&j.version){ctx.ver=j.version;autoLine()}}).catch(function(){});
+if(!ctx.ver&&GAMES[slug]&&slug!=='hub'&&slug!=='builder')fetch('/'+slug+'/changes.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(j&&j.version){var v=String(j.version);ctx.ver=/^\d+$/.test(v)?'1.'+v+'.0':v;autoLine()}}).catch(function(){});
 if(window.addMic){var m=addMic($('note'),{label:true});$('note').parentNode.appendChild(m)}
 var rating=0,st=$('stars');for(var i=1;i<=5;i++){var b=document.createElement('button');b.type='button';b.textContent='★';b.setAttribute('aria-label',i+' stars');b.dataset.v=i;st.appendChild(b)}
 st.onclick=function(e){var v=+e.target.dataset.v;if(!v)return;rating=v;[].forEach.call(st.children,function(c){c.classList.toggle('on',+c.dataset.v<=v)})};

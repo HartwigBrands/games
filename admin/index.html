@@ -198,8 +198,12 @@ function pollGit(){return fetch('https://api.github.com/repos/HartwigBrands/game
   BUILT_TODAY=0;(cs||[]).forEach(function(c){var msg=(c.commit.message||'').split('\n')[0],t=Date.parse(c.commit.committer.date),gb=/^Game (Builder|Spark)( Builder)?:/.test(msg);
     if(gb&&new Date(t).toDateString()===new Date().toDateString())BUILT_TODAY++;
     add({id:'g'+c.sha,t:t,type:'push',gb:gb,ic:gb?'🏗️':'🚀',h:gb?'Game Spark Builder update live':'Pushed to the live site',d:msg,url:c.html_url},!FIRST.gh)});FIRST.gh=false}).catch(function(){})}
+/* versions: "1.24.0"; old whole numbers N = 1.N.0 (same rule as /updates.js) */
+function vparse(x){var s=String(x==null?'':x).trim().replace(/^v/i,'');if(/^\d+$/.test(s))return +s>0?[1,+s,0]:[0,0,0];var m=s.split('.');return[0,1,2].map(function(i){return parseInt(m[i],10)||0})}
+function vcmp(a,b){a=vparse(a);b=vparse(b);for(var i=0;i<3;i++)if(a[i]!==b[i])return a[i]>b[i]?1:-1;return 0}
+function vfmt(x){return vparse(x).join('.')}
 function pollVers(){return Promise.all(GAMES.map(function(g){return j('/'+g[0]+'/changes.json').then(function(c){if(!c)return;var old=VERS[g[0]];VERS[g[0]]=c;
-  if(old&&old.version!==c.version){var l=(c.log||[])[0]||{};add({id:'v'+g[0]+c.version,t:Date.now(),type:'push',ic:'⬆️',h:g[1]+' v'+c.version+' is live',d:l.title||''},true)}})}))}
+  if(old&&vcmp(old.version,c.version)!==0){var l=(c.log||[])[0]||{};add({id:'v'+g[0]+vfmt(c.version),t:Date.now(),type:'push',ic:'⬆️',h:g[1]+' v'+vfmt(c.version)+' is live',d:l.title||''},true)}})}))}
 
 /* --- Playing now: live pings from the collector (source=live), else recent play-log rows --- */
 var LIVE=null;
@@ -352,4 +356,4 @@ document.addEventListener('click',function(ev){var a=ev.target.closest&&ev.targe
   .catch(function(){lastFire=0;toast('Couldn\'t reach the collector. Opening the chat instead.');window.open(a.href,'_blank','noopener')})});
 show(ls('hba-tab')||'live');
 pollSite().then(checkCode);tick();
-</script><script src="/collect.js"></script><script src="stats.js?v=12"></script><script src="/updates.js" data-version="14"></script></body></html>
+</script><script src="/collect.js"></script><script src="stats.js?v=12"></script><script src="/updates.js?v=2" data-version="1.15.0"></script></body></html>

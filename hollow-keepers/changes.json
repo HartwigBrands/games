@@ -1,74 +1,83 @@
 {
-  "version": 8,
-  "log": [
-    {
-      "v": 8,
-      "title": "Studio intro",
-      "date": "2026-12-12",
-      "items": [
-        "Gary's idea: like the big studios, the game now opens with a short animated HB Games sting (a spark lands and lights up the HB logo), then the game's title card with a loading bar and a tip. The full intro plays once a day; after that it is a quick title card. Tap anywhere to skip."
-      ]
-    },
-    {
-      "v": 7,
-      "title": "Easier first rub",
-      "date": "2026-12-12",
-      "items": [
-        "Your first rub clears a big patch of gloom fast, with ✨ popping out as you go and a bright flash when you earn your first glow. Before, the start felt too slow (thanks Erik for the play data)."
-      ]
-    },
-    {
-      "v": 6,
-      "title": "Real sounds",
-      "date": "2026-12-12",
-      "items": [
-        "🎵 Real game sounds: clicks, coin chimes, a cheerful jingle and a proper boom, plus glowing sparkle effects. Free CC0 art and sound from Kenney.nl. (Gary asked to use the free packs to make the games better.)"
-      ]
-    },
-    {
-      "v": 5,
-      "title": "Sound and sparkle",
-      "date": "2026-12-12",
-      "items": [
-        "🔊 Sound and sparkle: buttons bounce and click, buying chimes with a burst of stars, and your counter pumps when it grows. Taps in the play area sparkle. Tap 🔊 at the top to mute. (Gary asked for game feel closer to the best idle games.)"
-      ]
-    },
-    {
-      "v": 4,
-      "title": "Quicker feedback",
-      "date": "2026-12-12",
-      "items": [
-        "💬 Send feedback is now just stars and one note. Tap 🎤 Say it to talk instead of typing. The game, version and play time fill in by themselves. (Gary's idea, from testing Critter Cup.)"
-      ]
-    },
-    {
-      "v": 3,
-      "title": "📱 Fewer full-screen pop-ups",
-      "date": "2026-12-12",
-      "items": [
-        "Full screen comes on once when you start, and no longer keeps bringing back Android's \"To exit full screen\" message after you swipe out. Tap the corner ⛶ button to go full screen again.",
-        "Installed from the home screen? It now opens full screen with no message at all. Thanks Gary for spotting it."
-      ]
-    },
-    {
-      "v": 2,
-      "title": "Boost meter",
-      "date": "2026-12-12",
-      "items": [
-        "⚡ New Boost bar under the play area: watch a short ad for 2x earnings for 5 minutes. Stack up to 1 hour. Always optional. (Gary's idea, from studying what makes idle games fun.)"
-      ]
-    },
-    {
-      "v": 1,
-      "title": "Hollow Keepers is here",
-      "date": "2026-12-12",
-      "items": [
-        "A new forest game, built from what players asked for in Game Builder (thanks Nyx for the fox-in-the-woods idea that inspired it).",
-        "Rub the gloom away with your fox's lantern and watch flowers bloom.",
-        "Free trapped animal friends. They keep clearing gloom, even while you're away.",
-        "Light up 5 groves to learn the forest's dark secret, one story chapter at a time.",
-        "New Moon reset: keep your friends and story, gain moonstones. 6 hidden secrets, plus Easy and Hard gloom."
-      ]
-    }
-  ]
+ "version": 9,
+ "log": [
+  {
+   "v": "1.9.0",
+   "title": "Phone-style version numbers",
+   "date": "2026-12-12",
+   "quiet": true,
+   "items": [
+    "Gary's idea: version numbers now look like phone apps, like v1.9.0. The first number is a big overhaul, the middle one is new stuff, and the last one is a small fix. Your old v8 is now v1.8.0, so nothing went backward."
+   ]
+  },
+  {
+   "v": "1.8.0",
+   "title": "Studio intro",
+   "date": "2026-12-12",
+   "items": [
+    "Gary's idea: like the big studios, the game now opens with a short animated HB Games sting (a spark lands and lights up the HB logo), then the game's title card with a loading bar and a tip. The full intro plays once a day; after that it is a quick title card. Tap anywhere to skip."
+   ]
+  },
+  {
+   "v": "1.7.0",
+   "title": "Easier first rub",
+   "date": "2026-12-12",
+   "items": [
+    "Your first rub clears a big patch of gloom fast, with ✨ popping out as you go and a bright flash when you earn your first glow. Before, the start felt too slow (thanks Erik for the play data)."
+   ]
+  },
+  {
+   "v": "1.6.0",
+   "title": "Real sounds",
+   "date": "2026-12-12",
+   "items": [
+    "🎵 Real game sounds: clicks, coin chimes, a cheerful jingle and a proper boom, plus glowing sparkle effects. Free CC0 art and sound from Kenney.nl. (Gary asked to use the free packs to make the games better.)"
+   ]
+  },
+  {
+   "v": "1.5.0",
+   "title": "Sound and sparkle",
+   "date": "2026-12-12",
+   "items": [
+    "🔊 Sound and sparkle: buttons bounce and click, buying chimes with a burst of stars, and your counter pumps when it grows. Taps in the play area sparkle. Tap 🔊 at the top to mute. (Gary asked for game feel closer to the best idle games.)"
+   ]
+  },
+  {
+   "v": "1.4.0",
+   "title": "Quicker feedback",
+   "date": "2026-12-12",
+   "items": [
+    "💬 Send feedback is now just stars and one note. Tap 🎤 Say it to talk instead of typing. The game, version and play time fill in by themselves. (Gary's idea, from testing Critter Cup.)"
+   ]
+  },
+  {
+   "v": "1.3.0",
+   "title": "📱 Fewer full-screen pop-ups",
+   "date": "2026-12-12",
+   "items": [
+    "Full screen comes on once when you start, and no longer keeps bringing back Android's \"To exit full screen\" message after you swipe out. Tap the corner ⛶ button to go full screen again.",
+    "Installed from the home screen? It now opens full screen with no message at all. Thanks Gary for spotting it."
+   ]
+  },
+  {
+   "v": "1.2.0",
+   "title": "Boost meter",
+   "date": "2026-12-12",
+   "items": [
+    "⚡ New Boost bar under the play area: watch a short ad for 2x earnings for 5 minutes. Stack up to 1 hour. Always optional. (Gary's idea, from studying what makes idle games fun.)"
+   ]
+  },
+  {
+   "v": "1.1.0",
+   "title": "Hollow Keepers is here",
+   "date": "2026-12-12",
+   "items": [
+    "A new forest game, built from what players asked for in Game Builder (thanks Nyx for the fox-in-the-woods idea that inspired it).",
+    "Rub the gloom away with your fox's lantern and watch flowers bloom.",
+    "Free trapped animal friends. They keep clearing gloom, even while you're away.",
+    "Light up 5 groves to learn the forest's dark secret, one story chapter at a time.",
+    "New Moon reset: keep your friends and story, gain moonstones. 6 hidden secrets, plus Easy and Hard gloom."
+   ]
+  }
+ ]
 }

@@ -1,16 +1,25 @@
 {
- "version": 22,
+ "version": 23,
  "log": [
   {
-    "v": 22,
-    "title": "Studio intro",
-    "date": "2026-12-12",
-    "items": [
-      "Gary's idea: like the big studios, the game now opens with a short animated HB Games sting (a spark lands and lights up the HB logo), then the game's title card with a loading bar and a tip. The full intro plays once a day; after that it is a quick title card. Tap anywhere to skip."
-    ]
+   "v": "1.23.0",
+   "title": "Phone-style version numbers",
+   "date": "2026-12-12",
+   "quiet": true,
+   "items": [
+    "Gary's idea: version numbers now look like phone apps, like v1.23.0. The first number is a big overhaul, the middle one is new stuff, and the last one is a small fix. Your old v22 is now v1.22.0, so nothing went backward."
+   ]
   },
   {
-   "v": 21,
+   "v": "1.22.0",
+   "title": "Studio intro",
+   "date": "2026-12-12",
+   "items": [
+    "Gary's idea: like the big studios, the game now opens with a short animated HB Games sting (a spark lands and lights up the HB logo), then the game's title card with a loading bar and a tip. The full intro plays once a day; after that it is a quick title card. Tap anywhere to skip."
+   ]
+  },
+  {
+   "v": "1.21.0",
    "title": "Booster you can see",
    "date": "2026-12-12",
    "items": [
@@ -20,7 +29,7 @@
    ]
   },
   {
-   "v": 20,
+   "v": "1.20.0",
    "title": "Real sounds",
    "date": "2026-12-12",
    "items": [
@@ -28,7 +37,7 @@
    ]
   },
   {
-   "v": 19,
+   "v": "1.19.0",
    "title": "Quicker feedback",
    "date": "2026-12-12",
    "items": [
@@ -36,7 +45,7 @@
    ]
   },
   {
-   "v": 18,
+   "v": "1.18.0",
    "title": "📱 Fewer full-screen pop-ups",
    "date": "2026-12-12",
    "items": [
@@ -45,7 +54,7 @@
    ]
   },
   {
-   "v": 17,
+   "v": "1.17.0",
    "title": "Sound and big moments",
    "date": "2026-12-12",
    "items": [
@@ -54,7 +63,7 @@
    ]
   },
   {
-   "v": 16,
+   "v": "1.16.0",
    "title": "Boost meter",
    "date": "2026-12-12",
    "items": [
@@ -62,7 +71,7 @@
    ]
   },
   {
-   "v": 15,
+   "v": "1.15.0",
    "title": "My Hero + 2 new games",
    "date": "2026-12-12",
    "items": [
@@ -71,7 +80,7 @@
    ]
   },
   {
-   "v": 14,
+   "v": "1.14.0",
    "title": "All HB games linked",
    "date": "2026-12-12",
    "items": [
@@ -81,7 +90,7 @@
    ]
   },
   {
-   "v": 13,
+   "v": "1.13.0",
    "title": "Full screen",
    "date": "2026-12-12",
    "items": [
@@ -91,7 +100,7 @@
    ]
   },
   {
-   "v": 12,
+   "v": "1.12.0",
    "title": "Quicker feedback",
    "date": "2026-12-11",
    "items": [
@@ -99,7 +108,7 @@
    ]
   },
   {
-   "v": 11,
+   "v": "1.11.0",
    "title": "Secrets and small wins",
    "date": "2026-12-11",
    "items": [
@@ -109,7 +118,7 @@
    ]
   },
   {
-   "v": 10,
+   "v": "1.10.0",
    "title": "Launch weather",
    "date": "2026-12-11",
    "items": [
@@ -119,7 +128,7 @@
    ]
   },
   {
-   "v": 9,
+   "v": "1.9.0",
    "title": "New programs feel like a level-up",
    "date": "2026-12-11",
    "items": [
@@ -130,7 +139,7 @@
    ]
   },
   {
-   "v": 8,
+   "v": "1.8.0",
    "title": "Earth launch + launch sites",
    "date": "2026-12-11",
    "items": [
@@ -140,7 +149,7 @@
    ]
   },
   {
-   "v": 7,
+   "v": "1.7.0",
    "title": "Update alerts",
    "date": "2026-12-11",
    "items": [
@@ -148,7 +157,7 @@
    ]
   },
   {
-   "v": 6,
+   "v": "1.6.0",
    "title": "Welcome guide",
    "date": "2026-12-11",
    "items": [
@@ -158,7 +167,7 @@
    ]
   },
   {
-   "v": 5,
+   "v": "1.5.0",
    "title": "Real rocket steering",
    "date": "2026-12-11",
    "items": [
@@ -167,7 +176,7 @@
    ]
   },
   {
-   "v": 4,
+   "v": "1.4.0",
    "title": "The road to Mars",
    "date": "2026-12-11",
    "items": [
@@ -177,7 +186,7 @@
    ]
   },
   {
-   "v": 3,
+   "v": "1.3.0",
    "title": "Fuel, steering and stress",
    "date": "2026-12-11",
    "items": [
@@ -187,7 +196,7 @@
    ]
   },
   {
-   "v": 2,
+   "v": "1.2.0",
    "title": "Friendlier tips",
    "date": "2026-12-11",
    "items": [
@@ -196,7 +205,7 @@
    ]
   },
   {
-   "v": 1,
+   "v": "1.1.0",
    "title": "First playable",
    "date": "2026-12-11",
    "items": [

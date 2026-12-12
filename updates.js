@@ -1,12 +1,22 @@
 /* Shared update checker + "What's new" popup for every game in this repo.
    Each game page includes:
-     <script src="../updates.js" data-version="N" data-save="SAVE_KEY"></script>
-   and has a changes.json next to it: {"version":N,"log":[{"v":N,"title":"...","date":"...","items":["..."]}]}
-   To ship a fix: add a log entry with the next number, bump "version" in changes.json,
-   and bump data-version in index.html to the same number. */
+     <script src="../updates.js?v=2" data-version="1.24.0" data-save="SAVE_KEY"></script>
+   and has a changes.json next to it: {"version":"1.24.0","log":[{"v":"1.24.0","title":"...","date":"...","items":["..."]}]}
+   Versions look like phone apps, MAJOR.MINOR.PATCH (Gary, 2026-12-12):
+     MAJOR = big overhaul or a new game era (2.0.0), MINOR = new feature or content (1.24.0), PATCH = fix or tuning (1.24.1).
+   Old whole-number versions N count as 1.N.0, so nothing goes backward. Versions are compared as number triples.
+   To ship: add a log entry with the new version, set "version" in changes.json and data-version in index.html to it.
+   Log entries may carry "quiet":true to skip the push alert for that version. */
 (function(){
   var me=document.currentScript;
-  var CUR=+me.getAttribute('data-version')||1;
+  // "1.24.0" -> [1,24,0]; old whole numbers N -> [1,N,0]; 0/missing -> [0,0,0]
+  function P(x){var s=String(x==null?'':x).trim().replace(/^v/i,'');
+    if(/^\d+$/.test(s))return +s>0?[1,+s,0]:[0,0,0];
+    var m=s.split('.');return[0,1,2].map(function(i){return parseInt(m[i],10)||0})}
+  function CMP(a,b){a=P(a);b=P(b);for(var i=0;i<3;i++)if(a[i]!==b[i])return a[i]>b[i]?1:-1;return 0}
+  function F(x){return P(x).join('.')}
+  window.HBver={parse:P,cmp:CMP,fmt:F};
+  var CUR=F(me.getAttribute('data-version')||'1');
   var SAVEKEY=me.getAttribute('data-save')||'';
   var SEEN='upd-seen:'+location.pathname.replace(/index\.html$/,'');
   var shown=false;
@@ -40,14 +50,18 @@
   function check(){
     if(shown||document.hidden)return;
     get(function(j){
-      if(shown||!(j.version>CUR))return;
+      if(shown||!(CMP(j.version,CUR)>0))return;
+      // no tap loops: if we just reloaded for this version and the old page came back (CDN still warming), wait 3 min
+      var TRY='upd-try:'+location.pathname,t=null;try{t=JSON.parse(sessionStorage.getItem(TRY)||'null')}catch(e){}
+      if(t&&t.v===F(j.version)&&Date.now()-t.at<180000)return;
       shown=true;
       var b=document.createElement('button');b.className='upd-bar';
-      b.textContent='✨ Update ready! Tap to refresh';
+      b.textContent='✨ Update v'+F(j.version)+' ready! Tap to refresh';
       b.onclick=function(){
         try{if(window.__save)window.__save()}catch(e){}
         // a query string skips any cached copy of the old page
-        location.replace(location.pathname+'?v='+j.version+location.hash);
+        try{sessionStorage.setItem(TRY,JSON.stringify({v:F(j.version),at:Date.now()}))}catch(e){}
+        location.replace(location.pathname+'?v='+F(j.version)+location.hash);
       };
       document.body.appendChild(b);
     });
@@ -61,15 +75,15 @@
   // 2) After an update, show what changed since this player last looked.
   var seen=null;try{seen=localStorage.getItem(SEEN)}catch(e){}
   var hadSave=false;try{hadSave=!!(SAVEKEY&&localStorage.getItem(SAVEKEY))}catch(e){}
-  var last=seen!==null?+seen:(hadSave?0:CUR); // brand-new players skip the popup
-  try{localStorage.setItem(SEEN,String(CUR))}catch(e){}
-  if(last>=CUR)return;
+  var last=seen!==null?seen:(hadSave?'0':CUR); // brand-new players skip the popup; old saved "22" counts as 1.22.0
+  try{localStorage.setItem(SEEN,CUR)}catch(e){}
+  if(CMP(last,CUR)>=0)return;
   get(function(j){
-    var news=(j.log||[]).filter(function(e){return e.v>last&&e.v<=CUR}).sort(function(a,b){return b.v-a.v});
+    var news=(j.log||[]).filter(function(e){return e&&e.items&&e.items.length&&CMP(e.v,last)>0&&CMP(e.v,CUR)<=0}).sort(function(a,b){return CMP(b.v,a.v)});
     if(!news.length)return;
-    var h='<h2>What’s new</h2><div class="d">Thanks for playing and sending notes. Here’s what changed:</div>';
+    var h='<h2>What’s new in v'+esc(CUR)+'</h2><div class="d">Thanks for playing and sending notes. Here’s what changed:</div>';
     news.slice(0,3).forEach(function(e,i){
-      if(news.length>1)h+='<h3>'+esc(e.title||e.date||('Update '+e.v))+'</h3>';
+      if(news.length>1)h+='<h3>'+esc(e.title||e.date||'Update')+' · v'+esc(F(e.v))+'</h3>';
       h+='<ul>'+e.items.map(function(t){return'<li>'+esc(t)+'</li>'}).join('')+'</ul>';
     });
     h+='<div class="upd-al"></div><button type="button">Let’s play</button>';

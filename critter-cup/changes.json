@@ -1,89 +1,98 @@
 {
-  "version": 9,
-  "log": [
-    {
-      "v": 9,
-      "title": "Studio intro",
-      "date": "2026-12-12",
-      "items": [
-        "Gary's idea: like the big studios, the game now opens with a short animated HB Games sting (a spark lands and lights up the HB logo), then the game's title card with a loading bar and a tip. The full intro plays once a day; after that it is a quick title card. Tap anywhere to skip."
-      ]
-    },
-    {
-      "v": 8,
-      "title": "Challenge your friends",
-      "date": "2026-12-12",
-      "items": [
-        "After any race, tap 📤 Challenge friends to send a link. Your friend races the same course, and your racer runs next to them as a ghost (GMONEY's idea).",
-        "Every challenge link carries its own leaderboard. Everyone who races it and sends it on gets added.",
-        "New 👥 Friends board on the Team tab shows the best times for each league from every challenge you've raced.",
-        "Pick a racing name the first time you send a challenge. Nicknames only."
-      ]
-    },
-    {
-      "v": 7,
-      "title": "Jumps fixed, run faster, upgrades you can see",
-      "date": "2026-12-12",
-      "items": [
-        "Jumps now clear the hurdles easily. They were too small before (thanks GMONEY).",
-        "New 🏃 RUN button: tap it fast to go faster. Boost now fires by itself when your bone meter fills (GMONEY's idea).",
-        "Your upgrades show on your racer: shoes on your feet, a bigger racer, a glow, and a crown when you're well trained (GMONEY's idea).",
-        "Rivals got a little faster to match."
-      ]
-    },
-    {
-      "v": 6,
-      "title": "New racers + real sounds",
-      "date": "2026-12-12",
-      "items": [
-        "🐻 New racers! Biscuit, Hops and the rival team are now cute cartoon animals instead of emoji (bear, monkey, pig, frog, panda, chick, penguin, owl).",
-        "🎵 Real game sounds: clicks, coin chimes, a cheerful jingle and a proper boom, plus glowing sparkle effects. Free CC0 art and sound from Kenney.nl. (Gary asked to use the free packs to make the games better.)"
-      ]
-    },
-    {
-      "v": 5,
-      "title": "Sound and sparkle",
-      "date": "2026-12-12",
-      "items": [
-        "🔊 Sound and sparkle: buttons bounce and click, buying chimes with a burst of stars, and your counter pumps when it grows. Taps in the play area sparkle. Tap 🔊 at the top to mute. (Gary asked for game feel closer to the best idle games.)"
-      ]
-    },
-    {
-      "v": 4,
-      "title": "Quicker feedback",
-      "date": "2026-12-12",
-      "items": [
-        "💬 Send feedback is now just stars and one note. Tap 🎤 Say it to talk instead of typing. The game, version and play time fill in by themselves. (Gary's idea, from testing Critter Cup.)"
-      ]
-    },
-    {
-      "v": 3,
-      "title": "📱 Fewer full-screen pop-ups",
-      "date": "2026-12-12",
-      "items": [
-        "Full screen comes on once when you start, and no longer keeps bringing back Android's \"To exit full screen\" message after you swipe out. Tap the corner ⛶ button to go full screen again.",
-        "Installed from the home screen? It now opens full screen with no message at all. Thanks Gary for spotting it."
-      ]
-    },
-    {
-      "v": 2,
-      "title": "Boost meter",
-      "date": "2026-12-12",
-      "items": [
-        "🌟 New Boost bar under the play area: watch a short ad for 2x earnings for 5 minutes. Stack up to 1 hour. Always optional. (Gary's idea, from studying what makes idle games fun.)"
-      ]
-    },
-    {
-      "v": 1,
-      "title": "Critter Cup is here",
-      "date": "2026-12-12",
-      "items": [
-        "A new pet racing game, built from what players picked most in Game Builder: race, jump and animal heroes (thanks Phoebe and Emery).",
-        "Tap to jump the hurdles, grab bones to fill your boost, and beat 3 rivals to the line.",
-        "Win 3 races to unlock the next league, from the Backyard Dash to the Star Stadium.",
-        "Train your racer, collect 5 racers with their own powers, and your coach earns coins while you're away.",
-        "Hall of Fame reset for medals. 6 hidden secrets, plus Easy and Hard rivals."
-      ]
-    }
-  ]
+ "version": 10,
+ "log": [
+  {
+   "v": "1.10.0",
+   "title": "Phone-style version numbers",
+   "date": "2026-12-12",
+   "quiet": true,
+   "items": [
+    "Gary's idea: version numbers now look like phone apps, like v1.10.0. The first number is a big overhaul, the middle one is new stuff, and the last one is a small fix. Your old v9 is now v1.9.0, so nothing went backward."
+   ]
+  },
+  {
+   "v": "1.9.0",
+   "title": "Studio intro",
+   "date": "2026-12-12",
+   "items": [
+    "Gary's idea: like the big studios, the game now opens with a short animated HB Games sting (a spark lands and lights up the HB logo), then the game's title card with a loading bar and a tip. The full intro plays once a day; after that it is a quick title card. Tap anywhere to skip."
+   ]
+  },
+  {
+   "v": "1.8.0",
+   "title": "Challenge your friends",
+   "date": "2026-12-12",
+   "items": [
+    "After any race, tap 📤 Challenge friends to send a link. Your friend races the same course, and your racer runs next to them as a ghost (GMONEY's idea).",
+    "Every challenge link carries its own leaderboard. Everyone who races it and sends it on gets added.",
+    "New 👥 Friends board on the Team tab shows the best times for each league from every challenge you've raced.",
+    "Pick a racing name the first time you send a challenge. Nicknames only."
+   ]
+  },
+  {
+   "v": "1.7.0",
+   "title": "Jumps fixed, run faster, upgrades you can see",
+   "date": "2026-12-12",
+   "items": [
+    "Jumps now clear the hurdles easily. They were too small before (thanks GMONEY).",
+    "New 🏃 RUN button: tap it fast to go faster. Boost now fires by itself when your bone meter fills (GMONEY's idea).",
+    "Your upgrades show on your racer: shoes on your feet, a bigger racer, a glow, and a crown when you're well trained (GMONEY's idea).",
+    "Rivals got a little faster to match."
+   ]
+  },
+  {
+   "v": "1.6.0",
+   "title": "New racers + real sounds",
+   "date": "2026-12-12",
+   "items": [
+    "🐻 New racers! Biscuit, Hops and the rival team are now cute cartoon animals instead of emoji (bear, monkey, pig, frog, panda, chick, penguin, owl).",
+    "🎵 Real game sounds: clicks, coin chimes, a cheerful jingle and a proper boom, plus glowing sparkle effects. Free CC0 art and sound from Kenney.nl. (Gary asked to use the free packs to make the games better.)"
+   ]
+  },
+  {
+   "v": "1.5.0",
+   "title": "Sound and sparkle",
+   "date": "2026-12-12",
+   "items": [
+    "🔊 Sound and sparkle: buttons bounce and click, buying chimes with a burst of stars, and your counter pumps when it grows. Taps in the play area sparkle. Tap 🔊 at the top to mute. (Gary asked for game feel closer to the best idle games.)"
+   ]
+  },
+  {
+   "v": "1.4.0",
+   "title": "Quicker feedback",
+   "date": "2026-12-12",
+   "items": [
+    "💬 Send feedback is now just stars and one note. Tap 🎤 Say it to talk instead of typing. The game, version and play time fill in by themselves. (Gary's idea, from testing Critter Cup.)"
+   ]
+  },
+  {
+   "v": "1.3.0",
+   "title": "📱 Fewer full-screen pop-ups",
+   "date": "2026-12-12",
+   "items": [
+    "Full screen comes on once when you start, and no longer keeps bringing back Android's \"To exit full screen\" message after you swipe out. Tap the corner ⛶ button to go full screen again.",
+    "Installed from the home screen? It now opens full screen with no message at all. Thanks Gary for spotting it."
+   ]
+  },
+  {
+   "v": "1.2.0",
+   "title": "Boost meter",
+   "date": "2026-12-12",
+   "items": [
+    "🌟 New Boost bar under the play area: watch a short ad for 2x earnings for 5 minutes. Stack up to 1 hour. Always optional. (Gary's idea, from studying what makes idle games fun.)"
+   ]
+  },
+  {
+   "v": "1.1.0",
+   "title": "Critter Cup is here",
+   "date": "2026-12-12",
+   "items": [
+    "A new pet racing game, built from what players picked most in Game Builder: race, jump and animal heroes (thanks Phoebe and Emery).",
+    "Tap to jump the hurdles, grab bones to fill your boost, and beat 3 rivals to the line.",
+    "Win 3 races to unlock the next league, from the Backyard Dash to the Star Stadium.",
+    "Train your racer, collect 5 racers with their own powers, and your coach earns coins while you're away.",
+    "Hall of Fame reset for medals. 6 hidden secrets, plus Easy and Hard rivals."
+   ]
+  }
+ ]
 }

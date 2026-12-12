@@ -1,180 +1,189 @@
 {
-  "version": 20,
-  "log": [
-    {
-      "v": 20,
-      "title": "Studio intro",
-      "date": "2026-12-12",
-      "items": [
-        "Gary's idea: like the big studios, the game now opens with a short animated HB Games sting (a spark lands and lights up the HB logo), then the game's title card with a loading bar and a tip. The full intro plays once a day; after that it is a quick title card. Tap anywhere to skip."
-      ]
-    },
-    {
-      "v": 19,
-      "title": "Real shoppers",
-      "date": "2026-12-12",
-      "items": [
-        "🚶 The crowd is now real cartoon shoppers who walk down the street (free CC0 Toon Characters from Kenney.nl), instead of little blocks. (Gary asked to use the free packs.)"
-      ]
-    },
-    {
-      "v": 18,
-      "title": "Real sounds",
-      "date": "2026-12-12",
-      "items": [
-        "🎵 Real game sounds: clicks, coin chimes, a cheerful jingle and a proper boom, plus glowing sparkle effects. Free CC0 art and sound from Kenney.nl. (Gary asked to use the free packs to make the games better.)"
-      ]
-    },
-    {
-      "v": 17,
-      "title": "Quicker feedback",
-      "date": "2026-12-12",
-      "items": [
-        "💬 Send feedback is now just stars and one note. Tap 🎤 Say it to talk instead of typing. The game, version and play time fill in by themselves. (Gary's idea, from testing Critter Cup.)"
-      ]
-    },
-    {
-      "v": 16,
-      "title": "📱 Fewer full-screen pop-ups",
-      "date": "2026-12-12",
-      "items": [
-        "Full screen comes on once when you start, and no longer keeps bringing back Android's \"To exit full screen\" message after you swipe out. Tap the corner ⛶ button to go full screen again.",
-        "Installed from the home screen? It now opens full screen with no message at all. Thanks Gary for spotting it."
-      ]
-    },
-    {
-      "v": 15,
-      "title": "New look: glowing street",
-      "date": "2026-12-12",
-      "items": [
-        "✨ The market got a big art upgrade: swaying paper lanterns that glow, twinkling stars, a moon halo, lit windows, wet street reflections, stalls with food on the counter and warm light, and people with shadows.",
-        "💰 Serving now pops sparkles and flies coins up to your money bar, with sound. Tap 🔊 at the top to mute. Bigger, chunkier buttons too. (Gary asked for graphics closer to the best idle games.)"
-      ]
-    },
-    {
-      "v": 14,
-      "title": "Boost meter + city goals",
-      "date": "2026-12-12",
-      "items": [
-        "⚡ New Boost button under the street: watch a short ad for 2x earnings for 5 minutes. Stack up to 1 hour. Always optional.",
-        "★ When a stall hits Lv 10, 25, 50 or 100 you get a burst, speed x2 and a bonus tip. \"So close!\" shows when you're 3 levels away.",
-        "New city goal bar: see how close you are to finishing this city. When it glows, tap it to move up. (Gary's idea, from studying what makes idle games fun.)"
-      ]
-    },
-    {
-      "v": 13,
-      "title": "My Hero + 2 new games",
-      "date": "2026-12-12",
-      "items": [
-        "✨ My Hero: tap 🎮 to make one cartoon hero (animal or kid, a hat, a color, a made-up name). It greets you in every HB game. (Gary asked for this.)",
-        "Two new HB games on the 🎮 shelf: Critter Couture and Midnight Snack Raid. Play each one 3 minutes for +5% here."
-      ]
-    },
-    {
-      "v": 12,
-      "title": "Easy 2nd stall",
-      "date": "2026-12-12",
-      "items": [
-        "Your 2nd stall (Grilled skewers) now opens for just 30, and a glowing hand points to it once you can afford it. (From player data: nobody was opening a 2nd stall.)"
-      ]
-    },
-    {
-      "v": 11,
-      "title": "All HB games linked",
-      "date": "2026-12-12",
-      "items": [
-        "New 🎮 button: see all the HB games in one place. NEW marks the ones you haven't tried.",
-        "HB Boost: play any other HB game for 3 minutes and you earn +5% more here (+10% after 10 minutes). Up to +50%.",
-        "Sign in once with your Game Builder name and code, and your HB Pass follows you to every HB game. (Gary asked for this.)"
-      ]
-    },
-    {
-      "v": 10,
-      "title": "Full screen",
-      "date": "2026-12-12",
-      "items": [
-        "On Android the game now fills the whole screen after your first tap, like a normal phone game. Tap the corner button to leave or go back to full screen.",
-        "Added to your home screen, it opens full screen with no browser bars. (Gary asked for this.)"
-      ]
-    },
-    {
-      "v": 9,
-      "title": "Whole street fits",
-      "date": "2026-12-12",
-      "items": [
-        "All eight stall spots now fit on screen. The far-right stalls were cut off before."
-      ]
-    },
-    {
-      "v": 8,
-      "title": "One popup at a time",
-      "date": "2026-12-11",
-      "items": [
-        "The Welcome back and What's new popups no longer pile on top of each other. You see one, then the other."
-      ]
-    },
-    {
-      "v": 7,
-      "title": "Quicker feedback",
-      "date": "2026-12-11",
-      "items": [
-        "Send feedback now opens our own quick form: tap stars, jot a note, done (Gary's idea, so we never hit a monthly limit)."
-      ]
-    },
-    {
-      "v": 6,
-      "title": "Easier first minute",
-      "date": "2026-12-11",
-      "items": [
-        "New players see a tapping hand on the first stall that shows how to serve. It goes away after your first tap."
-      ]
-    },
-    {
-      "v": 5,
-      "title": "Market secrets",
-      "date": "2026-12-11",
-      "items": [
-        "There are 5 hidden market tricks to discover, each a faster path to big earnings. The line under the street shows a clue for the next one.",
-        "Every 25th tap is a Big tipper worth 10x, with a countdown so you can see it coming.",
-        "If the golden lantern hasn't shown up in a while, it's guaranteed to appear soon."
-      ]
-    },
-    {
-      "v": 4,
-      "title": "The market keeps changing",
-      "date": "2026-12-11",
-      "items": [
-        "Surprise events roll in every minute or two, with a warning first: a Hungry crowd at one stall (5x), a Rain shower (taps pay 4x), a Food critic to tap for a huge tip, and a Lantern festival (decor boosts doubled).",
-        "A banner on the street says what's happening and exactly what to do.",
-        "Stalls you haven't reached yet show as mystery stalls until you open the one before."
-      ]
-    },
-    {
-      "v": 3,
-      "title": "Moving city feels like a reward",
-      "date": "2026-12-11",
-      "items": [
-        "Moving to a new city no longer feels like a wipe. Before you move, you see what you keep and your big boost, like x1.50 on all earnings forever.",
-        "Stars are worth more: each one adds 25% to all earnings, forever.",
-        "Your decorations pack up and come with you. You also start with a head start of about 10 minutes of earnings and a 60-second Grand Opening rush.",
-        "Every city has its own colors and a new perk. Riverside Steps sends golden lanterns twice as often."
-      ]
-    },
-    {
-      "v": 2,
-      "title": "Update alerts",
-      "date": "2026-12-11",
-      "items": [
-        "When we fix something from your feedback, a yellow \"Update ready\" banner pops up. Tap it to get the new version, and this list shows what changed."
-      ]
-    },
-    {
-      "v": 1,
-      "title": "First playable",
-      "date": "2026-12-11",
-      "items": [
-        "The first test build."
-      ]
-    }
-  ]
+ "version": 21,
+ "log": [
+  {
+   "v": "1.21.0",
+   "title": "Phone-style version numbers",
+   "date": "2026-12-12",
+   "quiet": true,
+   "items": [
+    "Gary's idea: version numbers now look like phone apps, like v1.21.0. The first number is a big overhaul, the middle one is new stuff, and the last one is a small fix. Your old v20 is now v1.20.0, so nothing went backward."
+   ]
+  },
+  {
+   "v": "1.20.0",
+   "title": "Studio intro",
+   "date": "2026-12-12",
+   "items": [
+    "Gary's idea: like the big studios, the game now opens with a short animated HB Games sting (a spark lands and lights up the HB logo), then the game's title card with a loading bar and a tip. The full intro plays once a day; after that it is a quick title card. Tap anywhere to skip."
+   ]
+  },
+  {
+   "v": "1.19.0",
+   "title": "Real shoppers",
+   "date": "2026-12-12",
+   "items": [
+    "🚶 The crowd is now real cartoon shoppers who walk down the street (free CC0 Toon Characters from Kenney.nl), instead of little blocks. (Gary asked to use the free packs.)"
+   ]
+  },
+  {
+   "v": "1.18.0",
+   "title": "Real sounds",
+   "date": "2026-12-12",
+   "items": [
+    "🎵 Real game sounds: clicks, coin chimes, a cheerful jingle and a proper boom, plus glowing sparkle effects. Free CC0 art and sound from Kenney.nl. (Gary asked to use the free packs to make the games better.)"
+   ]
+  },
+  {
+   "v": "1.17.0",
+   "title": "Quicker feedback",
+   "date": "2026-12-12",
+   "items": [
+    "💬 Send feedback is now just stars and one note. Tap 🎤 Say it to talk instead of typing. The game, version and play time fill in by themselves. (Gary's idea, from testing Critter Cup.)"
+   ]
+  },
+  {
+   "v": "1.16.0",
+   "title": "📱 Fewer full-screen pop-ups",
+   "date": "2026-12-12",
+   "items": [
+    "Full screen comes on once when you start, and no longer keeps bringing back Android's \"To exit full screen\" message after you swipe out. Tap the corner ⛶ button to go full screen again.",
+    "Installed from the home screen? It now opens full screen with no message at all. Thanks Gary for spotting it."
+   ]
+  },
+  {
+   "v": "1.15.0",
+   "title": "New look: glowing street",
+   "date": "2026-12-12",
+   "items": [
+    "✨ The market got a big art upgrade: swaying paper lanterns that glow, twinkling stars, a moon halo, lit windows, wet street reflections, stalls with food on the counter and warm light, and people with shadows.",
+    "💰 Serving now pops sparkles and flies coins up to your money bar, with sound. Tap 🔊 at the top to mute. Bigger, chunkier buttons too. (Gary asked for graphics closer to the best idle games.)"
+   ]
+  },
+  {
+   "v": "1.14.0",
+   "title": "Boost meter + city goals",
+   "date": "2026-12-12",
+   "items": [
+    "⚡ New Boost button under the street: watch a short ad for 2x earnings for 5 minutes. Stack up to 1 hour. Always optional.",
+    "★ When a stall hits Lv 10, 25, 50 or 100 you get a burst, speed x2 and a bonus tip. \"So close!\" shows when you're 3 levels away.",
+    "New city goal bar: see how close you are to finishing this city. When it glows, tap it to move up. (Gary's idea, from studying what makes idle games fun.)"
+   ]
+  },
+  {
+   "v": "1.13.0",
+   "title": "My Hero + 2 new games",
+   "date": "2026-12-12",
+   "items": [
+    "✨ My Hero: tap 🎮 to make one cartoon hero (animal or kid, a hat, a color, a made-up name). It greets you in every HB game. (Gary asked for this.)",
+    "Two new HB games on the 🎮 shelf: Critter Couture and Midnight Snack Raid. Play each one 3 minutes for +5% here."
+   ]
+  },
+  {
+   "v": "1.12.0",
+   "title": "Easy 2nd stall",
+   "date": "2026-12-12",
+   "items": [
+    "Your 2nd stall (Grilled skewers) now opens for just 30, and a glowing hand points to it once you can afford it. (From player data: nobody was opening a 2nd stall.)"
+   ]
+  },
+  {
+   "v": "1.11.0",
+   "title": "All HB games linked",
+   "date": "2026-12-12",
+   "items": [
+    "New 🎮 button: see all the HB games in one place. NEW marks the ones you haven't tried.",
+    "HB Boost: play any other HB game for 3 minutes and you earn +5% more here (+10% after 10 minutes). Up to +50%.",
+    "Sign in once with your Game Builder name and code, and your HB Pass follows you to every HB game. (Gary asked for this.)"
+   ]
+  },
+  {
+   "v": "1.10.0",
+   "title": "Full screen",
+   "date": "2026-12-12",
+   "items": [
+    "On Android the game now fills the whole screen after your first tap, like a normal phone game. Tap the corner button to leave or go back to full screen.",
+    "Added to your home screen, it opens full screen with no browser bars. (Gary asked for this.)"
+   ]
+  },
+  {
+   "v": "1.9.0",
+   "title": "Whole street fits",
+   "date": "2026-12-12",
+   "items": [
+    "All eight stall spots now fit on screen. The far-right stalls were cut off before."
+   ]
+  },
+  {
+   "v": "1.8.0",
+   "title": "One popup at a time",
+   "date": "2026-12-11",
+   "items": [
+    "The Welcome back and What's new popups no longer pile on top of each other. You see one, then the other."
+   ]
+  },
+  {
+   "v": "1.7.0",
+   "title": "Quicker feedback",
+   "date": "2026-12-11",
+   "items": [
+    "Send feedback now opens our own quick form: tap stars, jot a note, done (Gary's idea, so we never hit a monthly limit)."
+   ]
+  },
+  {
+   "v": "1.6.0",
+   "title": "Easier first minute",
+   "date": "2026-12-11",
+   "items": [
+    "New players see a tapping hand on the first stall that shows how to serve. It goes away after your first tap."
+   ]
+  },
+  {
+   "v": "1.5.0",
+   "title": "Market secrets",
+   "date": "2026-12-11",
+   "items": [
+    "There are 5 hidden market tricks to discover, each a faster path to big earnings. The line under the street shows a clue for the next one.",
+    "Every 25th tap is a Big tipper worth 10x, with a countdown so you can see it coming.",
+    "If the golden lantern hasn't shown up in a while, it's guaranteed to appear soon."
+   ]
+  },
+  {
+   "v": "1.4.0",
+   "title": "The market keeps changing",
+   "date": "2026-12-11",
+   "items": [
+    "Surprise events roll in every minute or two, with a warning first: a Hungry crowd at one stall (5x), a Rain shower (taps pay 4x), a Food critic to tap for a huge tip, and a Lantern festival (decor boosts doubled).",
+    "A banner on the street says what's happening and exactly what to do.",
+    "Stalls you haven't reached yet show as mystery stalls until you open the one before."
+   ]
+  },
+  {
+   "v": "1.3.0",
+   "title": "Moving city feels like a reward",
+   "date": "2026-12-11",
+   "items": [
+    "Moving to a new city no longer feels like a wipe. Before you move, you see what you keep and your big boost, like x1.50 on all earnings forever.",
+    "Stars are worth more: each one adds 25% to all earnings, forever.",
+    "Your decorations pack up and come with you. You also start with a head start of about 10 minutes of earnings and a 60-second Grand Opening rush.",
+    "Every city has its own colors and a new perk. Riverside Steps sends golden lanterns twice as often."
+   ]
+  },
+  {
+   "v": "1.2.0",
+   "title": "Update alerts",
+   "date": "2026-12-11",
+   "items": [
+    "When we fix something from your feedback, a yellow \"Update ready\" banner pops up. Tap it to get the new version, and this list shows what changed."
+   ]
+  },
+  {
+   "v": "1.1.0",
+   "title": "First playable",
+   "date": "2026-12-11",
+   "items": [
+    "The first test build."
+   ]
+  }
+ ]
 }
