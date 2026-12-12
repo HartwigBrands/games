@@ -62,6 +62,12 @@
       "name": "Critter Cup",
       "blurb": "Pet hurdle races",
       "added": "2026-12-12"
+    },
+    {
+      "id": "turtle-town",
+      "name": "Turtle Town",
+      "blurb": "Build a town on a turtle",
+      "added": "2026-12-12"
     }
   ]
 }

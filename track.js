@@ -55,6 +55,9 @@
     }else if(game==='critter-cup'){
       o.best=n(S.total)+' coins';o.site='League '+((S.leagueMax||0)+1);o.ms=(S.stars||0)+' medals';o.launches=S.races||0;
       o.prog='racer '+(S.racer||'pup')+', shoes '+(S.shoes||0)+', coach '+(S.coach||0)+', '+Object.keys(S.secrets||{}).length+' secrets, tutorial step '+(S.tut||0);
+    }else if(game==='turtle-town'){
+      o.best=n(S.total)+' coins';o.site='Sea '+((S.seas||0)+1);o.ms=(S.pearls||0)+' pearls';o.launches=S.scouts||0;
+      o.prog='shell '+(S.shell||0)+', '+Object.keys(S.vis||{}).length+' visitors, '+Object.keys(S.found||{}).length+' places, '+Object.keys(S.secrets||{}).length+' secrets, '+(S.cards||[]).length+' postcards, quest '+(S.q||0);
     }else if(game==='lighthouse'){
       o.best=n(S.earned)+' coins earned';o.site='Coast '+((S.coast||0)+1);o.ms=(S.charts||0)+' charts';
       o.prog=Object.keys(S.up||{}).length+' upgrades, streak '+(S.streak||0);
