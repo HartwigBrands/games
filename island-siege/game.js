@@ -3,7 +3,7 @@ import * as THREE from './lib/three.min.js';
 import { Sim, TEAMS, N, C, DT, SHOP, SWORDS, ARMOR, itemCost, CORE_HP, PLAYER_HP, STORM_AT, makeMap } from './sim.js';
 import * as Net from './net.js';
 
-const VERSION = 1;
+const VERSION = 2;
 // The lead designer gets her nickname here once she picks one (nickname only).
 const DESIGNER = '';
 const $ = (id) => document.getElementById(id);
@@ -364,6 +364,7 @@ function fx(kind, x, z, c) {
   else if (kind === 'chest') { burst(x, 0.6, z, 0xffd34d, 40, 6, 0.15, 1.2, 6); if (c === myId) { ftext(x, 1.5, z, '+3 💎 +10 🔶', '#7cf5ff'); sfx('win'); } }
   else if (kind === 'hitc') { burst(x, 0.5, z, 0xffd34d, 6, 2, 0.1, 0.5); if (near) sfx('hit'); }
   else if (kind === 'fall') { }
+  else if (kind === 'shield') { burst(x, 0.9, z, 0x9fe8ff, 5, 2, 0.08, 0.4); }
 }
 function feed(text, team) {
   const d = document.createElement('div'); d.textContent = text; d.style.borderRightColor = team >= 0 ? TEAMS[team].css : '#fff';
@@ -547,7 +548,7 @@ function animate(dt, now) {
     ch.armR.rotation.x = st < 1 ? -2.6 + st * 2.0 : sw * 0.8;
     ch.body.position.y = moving ? Math.abs(Math.sin(ch.walk)) * 0.06 : 0;
     ch.blade.material.color.setHex(BLADE_COL[p.sword] || BLADE_COL[0]);
-    ch.shirt.emissive.setHex(p.flags & 8 ? 0xff2222 : 0x000000);
+    ch.shirt.emissive.setHex(p.flags & 8 ? 0xff2222 : p.flags & 16 ? 0x2a6a8a : 0x000000);
     ch.bar.set(Math.max(0, p.hp) / PLAYER_HP); ch.bar.visible = p.hp < PLAYER_HP;
     ch.tag.visible = p.id !== myId;
   });

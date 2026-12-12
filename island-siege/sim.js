@@ -100,7 +100,7 @@ export class Sim {
   }
   spawn(p) {
     const s = this.map.spawns[p.team], mates = this.players.filter((q) => q.team === p.team && q !== p).length;
-    p.x = s.x + (mates % 2) * 0.8 - 0.4; p.z = s.z; p.vx = p.vz = 0; p.hp = PLAYER_HP; p.alive = true; p.fall = 0;
+    p.x = s.x + (mates % 2) * 0.8 - 0.4; p.z = s.z; p.vx = p.vz = 0; p.hp = PLAYER_HP; p.alive = true; p.fall = 0; p.shield = 2.5;
     p.face = Math.atan2(C - p.z, C - p.x);
   }
   idx(x, z) { return z * N + x; }
@@ -148,7 +148,7 @@ export class Sim {
 
   stepPlayer(p, dt) {
     const m = this.map;
-    p.atkCd -= dt; p.bldCd -= dt; p.swing = Math.max(0, p.swing - dt); p.hitT -= dt; p.flash = Math.max(0, p.flash - dt);
+    p.atkCd -= dt; p.bldCd -= dt; p.shield = Math.max(0, (p.shield || 0) - dt); p.swing = Math.max(0, p.swing - dt); p.hitT -= dt; p.flash = Math.max(0, p.flash - dt);
     if (!p.alive) {
       if (p.respawn > 0) { p.respawn -= dt; if (p.respawn <= 0) { this.spawn(p); this.fxAdd('spawn', p.x, p.z, p.team); } }
       return;
@@ -247,6 +247,7 @@ export class Sim {
     }
   }
   hurt(q, dmg, from, kx, kz) {
+    if (q.shield > 0) { this.fxAdd('shield', q.x, q.z, q.team); return; }
     const cut = ARMOR[q.armor].cut;
     q.hp -= dmg * (1 - cut); q.vx += kx; q.vz += kz; q.flash = 0.18;
     if (from) { q.hitBy = from.id; q.hitT = 6; }
@@ -346,9 +347,13 @@ export class Sim {
     const goTo = (x, z) => { const dx = x - p.x, dz = z - p.z, d = Math.hypot(dx, dz); if (d < 0.3) { inp.mx = inp.mz = 0; return true; } inp.mx = dx / d; inp.mz = dz / d; return d < 1.2; };
     // fight anyone close
     const foes = this.enemies(p).map((q) => [q, Math.hypot(q.x - p.x, q.z - p.z)]).sort((a, b) => a[1] - b[1]);
-    const near = foes[0];
+    const near = foes.find((f) => !(B.ignore === f[0].id && this.time < B.ignoreT));
     const reach = [3.2, 4.5, 5.5][this.skill];
     if (near && near[1] < reach && this.floorAt(Math.round(near[0].x), Math.round(near[0].z))) {
+      // can't reach them (void in the way)? give up on that one for a while
+      if (B.chase !== near[0].id) { B.chase = near[0].id; B.chaseD = near[1]; B.chaseT = this.time; }
+      else if (near[1] < B.chaseD - 0.4) { B.chaseD = near[1]; B.chaseT = this.time; }
+      else if (this.time - B.chaseT > 1.5 && near[1] > 1.75) { B.ignore = near[0].id; B.ignoreT = this.time + 8; B.chase = 0; }
       if (p.booms > 0 && near[1] > 2.5 && near[1] < 5 && Math.random() < 0.3) { p.face = Math.atan2(near[0].z - p.z, near[0].x - p.x); inp.boom = 1; }
       goTo(near[0].x, near[0].z);
       if (near[1] < 1.75 && Math.random() < [0.55, 0.8, 0.95][this.skill]) inp.atk = 1;
@@ -378,6 +383,8 @@ export class Sim {
       if (p.shards >= 8 && !atShop) { goTo(shop.x + Math.sign(home[0] - shop.x), shop.z); return; }
       goTo(gen.x, gen.z); return;
     }
+    const upgrade = (p.shards >= 12 && p.sword < 1) || (p.shards >= 28 && p.sword < 2) || (p.prisms >= 5 && p.sword === 2) || (p.shards >= 20 && p.armor < 1 && this.skill > 0) || (p.prisms >= 4 && p.armor === 1 && this.skill === 2);
+    if ((poor || upgrade) && Math.hypot(home[0] - p.x, home[1] - p.z) < 9) { if (!atShop) { goTo(shop.x + Math.sign(home[0] - shop.x), shop.z); return; } }
     if (poor) { if (!atShop) { goTo(shop.x + Math.sign(home[0] - shop.x), shop.z); return; } }
     // raid: pick a target core (or the prism forges early, or survivors after the storm)
     let tx, tz;
@@ -409,6 +416,7 @@ export class Sim {
     const tryBuy = (id) => this.buy(p, id);
     if (p.blocks < 24) tryBuy('planks');
     if (p.sword < 2) tryBuy('sword');
+    if (p.sword < 2) tryBuy('sword');
     if (p.armor < 1 && p.shards > 24) tryBuy('armor');
     if (p.prisms >= 5 && p.sword === 2) tryBuy('sword');
     if (p.prisms >= 4 && !T.forge && Math.random() < 0.5) tryBuy('forge');
@@ -438,7 +446,7 @@ export class Sim {
 
   // ---------- network snapshots ----------
   snapshot() {
-    const ps = this.players.map((p) => [p.id, Math.round(p.x * 100), Math.round(p.z * 100), Math.round(p.face * 100), Math.ceil(p.hp), (p.alive ? 1 : 0) | (p.fall ? 2 : 0) | (p.swing > 0 ? 4 : 0) | (p.flash > 0 ? 8 : 0), Math.round(p.fall * 100), Math.ceil(p.respawn), p.sword, p.armor]);
+    const ps = this.players.map((p) => [p.id, Math.round(p.x * 100), Math.round(p.z * 100), Math.round(p.face * 100), Math.ceil(p.hp), (p.alive ? 1 : 0) | (p.fall ? 2 : 0) | (p.swing > 0 ? 4 : 0) | (p.flash > 0 ? 8 : 0) | (p.shield > 0 ? 16 : 0), Math.round(p.fall * 100), Math.ceil(p.respawn), p.sword, p.armor]);
     return { t: 's', tm: Math.round(this.time * 10) / 10, p: ps, c: this.map.cores.map((c) => Math.ceil(c.hp)), g: this.map.gens.map((g) => g.pile), tf: this.teams.map((T) => (T.forge ? 1 : 0) | (T.guard ? 2 : 0) | (T.out ? 4 : 0)), st: this.storm ? 1 : 0, b: this.booms.map((b) => [Math.round(b.x * 10), Math.round(b.z * 10), Math.round(b.tx * 10), Math.round(b.tz * 10), Math.round(b.t * 100)]) };
   }
   inv(p) { return [p.shards, p.prisms, p.blocks, p.stones, p.booms, p.sword, p.armor, p.kills, p.kos, p.cores, p.placed, p.chests, p.deaths]; }
