@@ -13,7 +13,7 @@ NOTEAM=ls('hba-stats-noteam')!=='0';
 /* this device's own game id is a team device (same site, same storage) */
 (function(){var me=ls('play-id');if(me&&TEAM[me]==null){TEAM[me]=1;saveTeam()}})();
 function saveTeam(){ls(TK,JSON.stringify(TEAM))}
-var KEEP={play:['q2','q3','q4','q5','q7','q13','q14','q15','q16','q17','q18','q19'],feedback:['q2','q3','q4','q5','q6'],builder:['q3','q4','q5','q13','q14','q17','q19'],hub:['q2','q3','q4','q5']};
+var KEEP={play:['q2','q3','q4','q5','q7','q13','q14','q15','q16','q17','q18','q19','q20','q21','q22'],feedback:['q2','q3','q4','q5','q6'],builder:['q3','q4','q5','q13','q14','q17','q19'],hub:['q2','q3','q4','q5']};
 function compact(src,f){var o={};(KEEP[src]||[]).forEach(function(k){var v=f[k];if(v==null||v==='')return;v=String(v);
   if(src==='feedback'&&(k==='q5'||k==='q6'))v=v.slice(0,40);
   if(src==='feedback'&&k==='q2'&&v!=='Quick vote')return; // tester names aren't needed for stats
@@ -54,7 +54,7 @@ function compute(noTeam){var t0=from(),all=Object.keys(R).map(function(k){return
   var first={},daysBy={};plays.forEach(function(r){var p=r.f.q4,d=day(r.t);var f=r.f.q18&&/^\d{4}-\d\d-\d\d$/.test(r.f.q18)?r.f.q18:d;if(!first[p]||f<first[p])first[p]=f;if(!first[p]||d<first[p])first[p]=d;(daysBy[p]||(daysBy[p]={}))[d]=1});
   var P=plays.filter(function(r){return r.t>=t0}),S={mins:0,n:P.length,pl:{},g:{},days:{},app:0,appN:0,ads:0,fromHB:0,boostSum:0,boostN:0,lens:[]};
   P.forEach(function(r){var m=parseFloat(r.f.q7)||0,p=r.f.q4,g=r.f.q2,d=day(r.t);S.mins+=m;S.lens.push(m);S.days[d]=(S.days[d]||0)+m;
-    var pl=S.pl[p]||(S.pl[p]={mins:0,n:0,g:{},d:{},last:0,name:'',dev:r.f.q3||''});pl.mins+=m;pl.n++;pl.g[g]=(pl.g[g]||0)+m;pl.d[d]=1;if(!pl.first||r.t<pl.first)pl.first=r.t;if(r.t>pl.last){pl.last=r.t;if(r.f.q19||r.f.q5)pl.name=r.f.q19||r.f.q5}if(window.seeName)seeName(p,r.f.q19||r.f.q5,r.t,r.f.q3)
+    var pl=S.pl[p]||(S.pl[p]={mins:0,n:0,g:{},d:{},last:0,name:'',dev:r.f.q3||''});pl.mins+=m;pl.n++;pl.g[g]=(pl.g[g]||0)+m;pl.d[d]=1;if(!pl.first||r.t<pl.first)pl.first=r.t;if(r.t>pl.last){pl.last=r.t;if(r.f.q19||r.f.q5)pl.name=r.f.q19||r.f.q5}if(r.f.q20&&r.t>=(pl.lvT||0)){pl.lvT=r.t;pl.lv=+r.f.q20||1;pl.xp=+r.f.q21||0;pl.st=+r.f.q22||0}if(window.seeName)seeName(p,r.f.q19||r.f.q5,r.t,r.f.q3)
     var G=S.g[g]||(S.g[g]={mins:0,n:0,pl:{},yes:0,no:0,rs:0,rn:0,ads:0,lens:[]});G.mins+=m;G.n++;G.pl[p]=1;G.lens.push(m);
     if(r.f.q15!=null){S.appN++;if(r.f.q15==='1')S.app++}
     var a=+r.f.q16||0;S.ads+=a;G.ads+=a;
@@ -112,11 +112,18 @@ function draw(){if(!$('stats'))return;if($('stNeedCode'))$('stNeedCode').hidden=
   var ps=Object.keys(total.pl).sort(function(a,b){return total.pl[b].mins-total.pl[a].mins}).slice(0,60);
   $('stPlayers').innerHTML=ps.map(function(p){var x=total.pl[p],tm=!!TEAM[p];
     var nm=window.pname?pname(p,x.name):(x.name||(x.dev+' player '+p.slice(0,4)));
-    return'<div class="ev"><div class="ic">'+(tm?'🛠️':'👤')+'</div><div class="b"><div class="h">'+esc(nm)+' · '+mm(x.mins)+' <span class="dim">'+x.n+' sessions, '+Object.keys(x.d).length+' day'+(Object.keys(x.d).length===1?'':'s')+'</span> <button class="act" data-lbl="'+esc(p)+'" title="Name this device">✏️</button></div><div class="d dim">'+esc(x.dev||'?')+' · first seen '+(window.day0?day0(x.first):'')+' · last '+(window.day0?day0(x.last):'')+'</div><div class="d">'+
+    return'<div class="ev"><div class="ic">'+(tm?'🛠️':'👤')+'</div><div class="b"><div class="h">'+esc(nm)+(x.lv?' <span class="lvp">Lv '+x.lv+' '+rankName(x.lv)+(x.st?' · 🔥'+x.st:'')+'</span>':'')+' · '+mm(x.mins)+' <span class="dim">'+x.n+' sessions, '+Object.keys(x.d).length+' day'+(Object.keys(x.d).length===1?'':'s')+'</span> <button class="act" data-lbl="'+esc(p)+'" title="Name this device">✏️</button></div><div class="d dim">'+esc(x.dev||'?')+' · first seen '+(window.day0?day0(x.first):'')+' · last '+(window.day0?day0(x.last):'')+'</div><div class="d">'+
     Object.keys(x.g).sort(function(a,b){return x.g[b]-x.g[a]}).map(function(g){return esc(gname(g))+' '+mm(x.g[g])}).join(' · ')+'</div></div><button class="act'+(tm?' ok':'')+'" data-team="'+esc(p)+'">'+(tm?'team ✓':'team?')+'</button></div>'}).join('')||'<div class="ev dim">No plays in this period.</div>';
   $('stNoTeam').checked=NOTEAM;
   $('stOut').value=investor(S);
 }
+/* ---------- HB Level ranks (same ladder as /level.js) ---------- */
+var RANKS=[[1,'Fresh Spark','✨'],[3,'Button Tapper','👆'],[5,'Game Hopper','🐸'],[8,'Combo Crafter','🧩'],[12,'Record Breaker','🏅'],[16,'Boss Beater','⚔️'],[20,'Arcade Ace','🕹️'],[25,'Star Player','🌟'],[30,'Legend','🦁'],[40,'Mythic','🐉'],[50,'Cosmic','🪐'],[75,'Galaxy Brain','🌌'],[100,'HB Grand Master','👑']];
+function rankOf(lv){var r=RANKS[0];RANKS.forEach(function(x){if(lv>=x[0])r=x});return r}
+function rankName(lv){var r=rankOf(lv);return r[2]+' '+r[1]}
+/* anonymous rank spread: players (devices) per rank, latest level each, no names */
+function rankSpread(S){var c={},n=0,st=0,sum=0;Object.keys(S.pl).forEach(function(p){var x=S.pl[p];if(!x.lv)return;n++;sum+=x.lv;if(x.st>=3)st++;var r=rankOf(x.lv);c[r[1]]=(c[r[1]]||0)+1});
+  return{n:n,avg:n?sum/n:0,st3:st,rows:RANKS.filter(function(r){return c[r[1]]}).map(function(r){return[r,c[r[1]]]})}}
 /* ---------- investor / case-study export: aggregate only ---------- */
 function investor(S){var gs=Object.keys(S.g).filter(function(g){return S.g[g].n}).sort(function(a,b){return S.g[b].mins-S.g[a].mins}),d=new Date().toISOString().slice(0,10);
   var L=['# HB Games: play stats ('+periodName()+')','','As of '+d+'. Early test stage: family and friends playing rough mobile-web versions. All numbers are anonymous and counted per device (no accounts, no personal data).'+(NOTEAM?' Our own team test devices are left out.':''),'',
@@ -130,6 +137,9 @@ function investor(S){var gs=Object.keys(S.g).filter(function(g){return S.g[g].n}
   S.b.makers?'- Game Builder (players describe a game, we build it): **'+S.b.makers+'** makers, **'+S.b.nw+'** games started, **'+S.b.ch+'** change requests, **'+S.b.built+'** requests built so far.':'',
   '','## By game','','| Game | Play time | Share | Sessions | Players | Avg session | Came back | Votes yes |','|---|---|---|---|---|---|---|---|'];
   gs.forEach(function(g){var G=S.g[g];L.push('| '+gname(g)+' | '+mm(G.mins)+' | '+pct(G.mins,S.mins)+' | '+G.n+' | '+G.players+' | '+mm(G.mins/G.n)+' | '+pct(G.back,G.players)+' | '+((G.yes+G.no)?pct(G.yes,G.yes+G.no)+' of '+(G.yes+G.no):'–')+' |')});
+  var RS=rankSpread(S);if(RS.n){L.push('','## Player levels (HB Level, all games)','','Every player has one level earned from real play across all HB games (active minutes, daily streaks, new games tried, records, challenges). Anonymous spread, latest level per player:','','| Rank | Levels | Players | Share |','|---|---|---|---|');
+    RS.rows.forEach(function(x){var i=RANKS.indexOf(x[0]),nx=RANKS[i+1];L.push('| '+x[0][2]+' '+x[0][1]+' | '+x[0][0]+(nx?'-'+(nx[0]-1):'+')+' | '+x[1]+' | '+pct(x[1],RS.n)+' |')});
+    L.push('','Average level **'+RS.avg.toFixed(1)+'**; **'+pct(RS.st3,RS.n)+'** of these players are on a 3+ day streak.')}
   L.push('','## How to read this','','- A session is one stretch of play of 10 seconds or more. A player is one device; one person on two devices counts twice.','- Return rates count only devices old enough to have had the chance (the "of" number).','- Small numbers: treat as early signals, not proof.');
   return L.join('\n').replace(/\n\n\n+/g,'\n\n')}
 
@@ -143,6 +153,6 @@ $('stSave').onclick=function(){var d=new Date(),n=d.getFullYear()+String(d.getMo
   a.href=URL.createObjectURL(new Blob([$('stOut').value],{type:'text/markdown'}));a.download=n;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500)};
 document.querySelector('nav button[data-s="stats"]').addEventListener('click',function(){draw();pull(false)});
 setInterval(function(){if($('stats').classList.contains('on'))pull(false)},60000);
-window.HBstats={pull:pull,draw:draw,compute:compute,investor:investor,_R:function(){return R}};
+window.HBstats={rankName:rankName,rankSpread:rankSpread,pull:pull,draw:draw,compute:compute,investor:investor,_R:function(){return R}};
 loadCat().then(function(){draw();setTimeout(function(){pull(false)},2500)});
 })();

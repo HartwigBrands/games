@@ -1,6 +1,15 @@
 {
- "version": 15,
+ "version": "1.16.0",
  "log": [
+  {
+   "v": "1.16.0",
+   "title": "Stats: player levels",
+   "date": "2026-12-12",
+   "items": [
+    "Gary's idea: HB Level shows beside each player in Players and Stats (level, rank title, 🔥 streak).",
+    "The investor export adds an anonymous rank spread: how many players sit at each rank, average level and how many are on a 3+ day streak. No names or ids."
+   ]
+  },
   {
    "v": "1.15.0",
    "title": "Phone-style version numbers",

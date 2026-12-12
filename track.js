@@ -71,6 +71,8 @@
     q(2,game);q(3,device);q(4,pid);q(5,s.name||'');q(6,new Date(start).toISOString().replace('T',' ').slice(0,16)+' UTC');
     q(7,(active/60000).toFixed(1));q(8,s.best||'');q(9,s.site||'');q(10,s.ms||'');q(11,s.launches==null?'':s.launches);q(12,s.prog||'');q(13,ver);
     q(14,from);q(15,app);q(16,C.ad||0);q(17,window.HB&&HB.boost?Math.round((HB.boost()-1)*100):'');q(18,first);q(19,nick());
+    /* HB Level (2026-12-12): player level, total XP and day streak from /level.js, for HB Admin and the anonymous rank spread */
+    try{if(window.HBL){var li=HBL.info();q(20,li.lv);q(21,li.xp);q(22,li.streak)}}catch(e){}
     if(window.HBcollect)HBcollect.send('play',v);else{var f=new FormData();f.append('formID',FORM);f.append('simple_spc',FORM+'-'+FORM);Object.keys(v).forEach(function(k){f.append(k,v[k])});try{navigator.sendBeacon('https://submit.jotform.com/submit/'+FORM,f)}catch(e){}}
     active=0;start=Date.now();C={};from='same game';
   }

@@ -47,7 +47,7 @@ label{display:block;color:var(--dim);font-size:12px;margin:10px 0 4px}
 #toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#1d1d30;border:1px solid var(--acc);color:var(--txt);padding:10px 16px;border-radius:12px;font-weight:600;z-index:20;max-width:92vw;display:none}
 .stt{width:100%;border-collapse:collapse;font-size:13px}.stt th,.stt td{padding:6px 8px;border-bottom:1px solid #1a1a2a;text-align:right;white-space:nowrap}.stt th:first-child,.stt td:first-child{text-align:left}.stt th{color:var(--dim);font-weight:600}
 .scroll{overflow-x:auto}.days{display:flex;gap:3px;align-items:flex-end;height:90px}.bar{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}.bar i{display:block;width:100%;background:var(--acc);border-radius:4px 4px 0 0;opacity:.85}.bar span{font:10px var(--mono);color:var(--dim);margin-top:2px}
-#stPlayers .act{align-self:center}textarea{width:100%;min-height:220px;background:#0b0b12;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:10px;font:12px var(--mono)}
+#stPlayers .act{align-self:center}.lvp{display:inline-block;background:#2b1a3a;border:1px solid #8a6cff;color:#e8defc;border-radius:8px;padding:1px 6px;font-size:12px;font-weight:700}textarea{width:100%;min-height:220px;background:#0b0b12;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:10px;font:12px var(--mono)}
 </style></head><body>
 <header><div class="top"><h1>HB Admin</h1><span><span class="dot" id="dot"></span><span id="ago">starting</span></span><button class="act" id="refresh" title="Check now">↻</button></div>
 <nav id="nav"><button data-s="live" class="on">Live<span class="n" id="newN" hidden></span></button><button data-s="shop">Build shop<span class="n" id="waitN" hidden></span></button><button data-s="players">Players</button><button data-s="stats">Stats</button><button data-s="games">Games</button><button data-s="setup">Setup</button></nav></header>
@@ -150,7 +150,7 @@ function cut(s,n){s=String(s||'');return s.length>n?s.slice(0,n-1)+'…':s}
 function fromJot(r){var f=r.form_id,t=r._t||nyTime(r.created_at),imp=r._c&&/^j\d+$/.test(r.id),e={id:imp?r.id:(r._c?'c':'j')+r.id,sid:imp?r.id.slice(1):r.id,t:t};
   if(f===FP){var g=A(r,'2'),gn=(GAMES.find(function(x){return x[0]===g})||[0,g||'hub'])[1];
     e.pid=A(r,'4');e.dev=A(r,'3');seeName(e.pid,A(r,'19')||A(r,'5'),t,e.dev);e.who=A(r,'19')||A(r,'5')||(A(r,'3')||'?')+' player '+(A(r,'4')||'').slice(0,4);e.game=gn;e.mins=A(r,'7');
-    e.type='play';e.ic='🎮';e.h=gn+' · '+(A(r,'7')||'?')+' min on '+(A(r,'3')||'?');
+    e.lv=A(r,'20');e.st=A(r,'22');e.type='play';e.ic='🎮';e.h=gn+' · '+(A(r,'7')||'?')+' min on '+(A(r,'3')||'?');
     e.d=[A(r,'5')&&('pilot '+A(r,'5')),A(r,'8')&&(/best/.test(A(r,'8'))?A(r,'8'):'best '+A(r,'8')),A(r,'9'),A(r,'10'),A(r,'13')&&('v'+A(r,'13'))].filter(Boolean).join(' · ');return e}
   if(f===FB){var k=A(r,'4'),nick=A(r,'3')||'?',req=A(r,'9');e.rid=A(r,'2');e.kind=k;
     if(/^TEST/i.test(k)||/^(hubsubmit|invite|join|unlock)$/.test(k))return null;
@@ -229,11 +229,11 @@ function pollHist(){if(Date.now()-lastHist<600000)return Promise.resolve();lastH
 function renderPlayers(){var rows=HIST.slice();list().forEach(function(e){if(e.type==='play'&&e.pid!=null&&!rows.some(function(x){return x.id===e.id}))rows.push(e)});
   var from=PLD?Date.now()-PLD*864e5:0;if(PLD===1){var d=new Date();d.setHours(0,0,0,0);from=+d}
   rows.forEach(function(e){if(e.type==='play'&&e.pid)seeName(e.pid,'',e.t,e.dev)});
-  var P={};rows.filter(function(e){return e.t>=from&&e.type==='play'&&e.pid!=null}).forEach(function(e){var k=e.pid||e.who,p=P[k]||(P[k]={who:e.who,mins:0,n:0,last:0,g:{}});
+  var P={};rows.filter(function(e){return e.t>=from&&e.type==='play'&&e.pid!=null}).forEach(function(e){var k=e.pid||e.who,p=P[k]||(P[k]={who:e.who,mins:0,n:0,last:0,g:{}});if(e.lv&&e.t>=(p.lvT||0)){p.lvT=e.t;p.lv=+e.lv;p.st=+e.st||0}
     var m=parseFloat(e.mins)||0;p.mins+=m;p.n++;if(e.t>p.last){p.last=e.t;p.who=e.who}var g=p.g[e.game]||(p.g[e.game]={mins:0,n:0,best:0});g.mins+=m;g.n++;g.best=Math.max(g.best,m)});
   var ks=Object.keys(P).sort(function(a,b){return P[b].mins-P[a].mins});
   function mm(m){return m<60?m.toFixed(m<10?1:0)+' min':(m/60).toFixed(1)+' h'}
-  $('plList').innerHTML=ks.map(function(k){var p=P[k];return'<div class="ev"><div class="ic">👤</div><div class="b"><div class="h">'+esc(pname(k,p.who))+' · '+mm(p.mins)+' <span class="dim">in '+p.n+' session'+(p.n===1?'':'s')+'</span> <button class="act" data-lbl="'+esc(k)+'" title="Name this device">✏️</button></div>'+
+  $('plList').innerHTML=ks.map(function(k){var p=P[k];return'<div class="ev"><div class="ic">👤</div><div class="b"><div class="h">'+esc(pname(k,p.who))+(p.lv?' <span class="lvp">Lv '+p.lv+(window.HBstats&&HBstats.rankName?' '+HBstats.rankName(p.lv):'')+(p.st?' · 🔥'+p.st:'')+'</span>':'')+' · '+mm(p.mins)+' <span class="dim">in '+p.n+' session'+(p.n===1?'':'s')+'</span> <button class="act" data-lbl="'+esc(k)+'" title="Name this device">✏️</button></div>'+
     '<div class="d dim">'+esc(DEVN[k]||'?')+' · first seen '+day0(FIRSTS[k])+' · last '+day0(p.last)+' · id '+esc(String(k).slice(0,4))+'</div>'+
     Object.keys(p.g).map(function(g){var x=p.g[g];return'<div class="d">'+esc(g)+': '+mm(x.mins)+', '+x.n+' session'+(x.n===1?'':'s')+', longest '+mm(x.best)+'</div>'}).join('')+'</div><time>'+esc(ago(p.last))+'</time></div>'}).join('')||'<div class="ev dim">'+(key()?'No plays in this period.':'Add your Jotform key in Setup to see this.')+'</div>'}
 document.querySelectorAll('#plChips button').forEach(function(b){b.onclick=function(){PLD=+b.getAttribute('data-d');document.querySelectorAll('#plChips button').forEach(function(x){x.classList.toggle('on',x===b)});renderPlayers()}});
@@ -356,4 +356,4 @@ document.addEventListener('click',function(ev){var a=ev.target.closest&&ev.targe
   .catch(function(){lastFire=0;toast('Couldn\'t reach the collector. Opening the chat instead.');window.open(a.href,'_blank','noopener')})});
 show(ls('hba-tab')||'live');
 pollSite().then(checkCode);tick();
-</script><script src="/collect.js"></script><script src="stats.js?v=12"></script><script src="/updates.js?v=2" data-version="1.15.0"></script></body></html>
+</script><script src="/collect.js"></script><script src="stats.js?v=13"></script><script src="/updates.js?v=2" data-version="1.16.0"></script></body></html>
