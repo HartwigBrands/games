@@ -20,7 +20,8 @@
   var COL=(window.HBcollect&&HBcollect.url)||'https://script.google.com/macros/s/AKfycbxsiTSM1IgCLcqzo4pVlKYNQQCeCy4KhI3GWFUHaASggJOnXzRgQmq61OKS0-H4ctNq/exec';
   var CAT=[{id:'builder',name:'Game Builder',blurb:'Make your own game'},{id:'scrap-rocket',name:'Scrap Rocket',blurb:'Build a rocket to Mars'},
     {id:'lighthouse',name:'Lighthouse Keeper',blurb:'Guide ships home'},{id:'night-market',name:'Night Market',blurb:'Run a food market'},
-    {id:'deep-root',name:'Deep Root',blurb:'Grow a giant tree'}];
+    {id:'deep-root',name:'Deep Root',blurb:'Grow a giant tree'},
+    {id:'pup-haven',name:'Pup Haven',blurb:'Rescue cute puppies'}];
   var HERE=(location.pathname.split('/')[1]||'').toLowerCase(),HUB=!HERE||HERE==='index.html';
   var T1=180,T2=600,STEP1=.05,STEP2=.10,MAX=.5;
   function ls(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}

@@ -49,6 +49,30 @@
    "decided_by": "Gary (in chat)",
    "done": "2026-12-12T03:10:00Z",
    "note": "App v18"
+  },
+  {
+   "rid": "gary-20261212-surprise",
+   "by": "Gary",
+   "area": "app",
+   "title": "🎲 Surprise me start",
+   "request": "3 picture cards (animal + action + world) for kids with no idea; tap one to build it",
+   "at": "2026-12-12T03:13:00Z",
+   "status": "done",
+   "decided_by": "Gary (in chat)",
+   "done": "2026-12-12T03:25:00Z",
+   "note": "App v19"
+  },
+  {
+   "rid": "gary-20261212-difficulty",
+   "by": "Gary",
+   "area": "app",
+   "title": "😌 Easier / 😤 Harder in every build",
+   "request": "Small in-game difficulty buttons (speed + enemy count) so kids don't spend a request on it",
+   "at": "2026-12-12T03:13:00Z",
+   "status": "done",
+   "decided_by": "Gary (in chat)",
+   "done": "2026-12-12T03:25:00Z",
+   "note": "App v19"
   }
  ]
 }

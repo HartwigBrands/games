@@ -1,13 +1,24 @@
 {
-  "version": 16,
+  "version": 17,
   "log": [
     {
-      "v": 16,
+      "v": 17,
       "title": "My Hero + 2 new games",
       "date": "2026-12-12",
       "items": [
         "✨ My Hero: tap 🎮 to make one cartoon hero (animal or kid, a hat, a color, a made-up name). It greets you in every HB game. (Gary asked for this.)",
         "Two new HB games on the 🎮 shelf: Critter Couture and Midnight Snack Raid. Play each one 3 minutes for +5% here."
+      ]
+    },
+    {
+      "v": 16,
+      "title": "Faster first win, difficulty choice",
+      "date": "2026-12-12",
+      "items": [
+        "The first ship now sails right into the channel, so your first win comes in a few seconds.",
+        "A glowing hand points at your first upgrade as soon as you can afford it.",
+        "New Channel buttons under the tips: Easier (wider gap, slower ships), Normal, or Harder (+30% pay).",
+        "Hit the rocks 4 times in a row and the channel opens wider for a minute. (From player data and Nyx and Emery asking for difficulty changes.)"
       ]
     },
     {

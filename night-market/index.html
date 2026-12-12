@@ -39,6 +39,7 @@ h1{font:800 24px/1.05 'Baloo 2',sans-serif;margin:0;letter-spacing:.2px}
 .stall:active .bump{transform:translateY(2px)}
 .pop{position:absolute;font:800 18px 'Baloo 2';color:var(--gold);pointer-events:none;text-shadow:0 2px 0 #0008;animation:up .9s ease-out forwards}
 @keyframes up{to{transform:translateY(-46px);opacity:0}}
+.nudge{position:relative;animation:nudge 1s ease-in-out infinite}@keyframes nudge{50%{box-shadow:0 0 0 7px #ffc94a99,0 0 18px #ffc94a}}.nudge::after{content:'\1F446';position:absolute;right:-4px;bottom:-26px;font-size:26px;animation:nb 1s ease-in-out infinite;pointer-events:none}@keyframes nb{50%{transform:translateY(-7px)}}
 .walker{animation:walk linear infinite}
 @keyframes walk{from{transform:translateX(-30px)}to{transform:translateX(430px)}}
 .steam{animation:steam 2.2s ease-in-out infinite;opacity:.0}
@@ -163,7 +164,7 @@ function evTick(now){const B=$('ev');if(!B)return;
  if(ev){B.className='ev on';B.innerHTML=evText()+' '+Math.ceil((evEnd-now)/1000)+'s'}}
 function spawnCritic(){const b=document.createElement('button');b.className='critic';b.setAttribute('aria-label','Food critic: tap for a big tip');b.innerHTML='<svg viewBox="0 0 52 64" width="52" height="64"><ellipse cx="26" cy="40" rx="24" ry="26" fill="#ffc94a" opacity=".25"/><rect x="18" y="30" width="16" height="26" rx="6" fill="#5a2d82"/><circle cx="26" cy="22" r="8" fill="#f3c9a4"/><rect x="14" y="12" width="24" height="4" rx="2" fill="#ffc94a"/><rect x="18" y="2" width="16" height="11" rx="2" fill="#ffc94a"/><rect x="30" y="34" width="10" height="13" rx="1" fill="#fff"/></svg>';
  b.addEventListener('click',e=>{const n=Math.max(50,rate()*120);gain(n);popAt(e,'Rave review! +'+fmt(n));b.remove();evEnd=performance.now()+1500;save()});$('scene').appendChild(b);setTimeout(()=>b.remove(),13000)}
-const cost1=(s,l)=>s.cost*Math.pow(1.15,l);
+const cost1=(s,l)=>(s.id==='skew'&&l===0)?30:s.cost*Math.pow(1.15,l); /* 2nd stall opens cheap so players find it early */
 function costN(s,n){let c=0,l=lv(s.id);for(let i=0;i<n;i++)c+=cost1(s,l+i);return c}
 function maxN(s){let n=0,c=0,l=lv(s.id);while(n<1000){const k=cost1(s,l+n);if(c+k>S.coins)break;c+=k;n++}return n}
 const nextMile=l=>[10,25,50,100].find(m=>m>l)||null;
@@ -239,7 +240,7 @@ function update(){
  $('coins').textContent=fmt(S.coins);$('rate').textContent=fmt(rate())+'/s';
  $('rush').textContent=rushOn()?'Rush hour x3 '+Math.ceil((S.rushEnd-Date.now())/1000)+'s':'';
  $('stars').textContent=S.stars?'★ '+S.stars+' (x'+starMult(S.stars).toFixed(2)+')':'';$('city').textContent=CITIES[S.city%CITIES.length]+(S.city>=CITIES.length?' '+(Math.floor(S.city/CITIES.length)+1):'');
- if(tab==='stalls')STALLS.forEach(s=>{const b=$('k-'+s.id),r=$('r-'+s.id);if(!b)return;const l=lv(s.id);let n=buyN==='Max'?Math.max(1,maxN(s)):buyN;const c=costN(s,n);b.disabled=c>S.coins;b.innerHTML=(l?'Upgrade':'Open')+(n>1?' x'+n:'')+'<small>'+fmt(c)+'</small>';r.textContent=l?fmt(sRate(s))+'/s':'Earns '+fmt(s.base*gmult())+'/s'});
+ if(tab==='stalls')STALLS.forEach(s=>{const b=$('k-'+s.id),r=$('r-'+s.id);if(!b)return;const l=lv(s.id);let n=buyN==='Max'?Math.max(1,maxN(s)):buyN;const c=costN(s,n);b.disabled=c>S.coins;b.innerHTML=(l?'Upgrade':'Open')+(n>1?' x'+n:'')+'<small>'+fmt(c)+'</small>';r.textContent=l?fmt(sRate(s))+'/s':'Earns '+fmt(s.base*gmult())+'/s';b.classList.toggle('nudge',s.id==='skew'&&!l&&!b.disabled)});
  if(tab==='decor')DECOR.forEach(d=>{const b=$('d-'+d.id);if(!b)return;const own=S.decor[d.id];b.disabled=own||S.coins<d.cost;b.innerHTML=own?'Owned':'Buy<small>'+fmt(d.cost)+'</small>'});
  if(tab==='move'&&$('mv-m')){const n=starsFor();$('mv-m').textContent='x'+starMult(S.stars+n).toFixed(2);$('mv-h').textContent=fmt(Math.max(100,rate()/(rushOn()?3:1)*600));$('mv').disabled=n<1;const need=Math.pow(n+1,2)*1e6;$('mv-hint').textContent='Next star at '+fmt(need)+' earned in this city ('+fmt(S.earned)+' so far).'}
 }
@@ -264,6 +265,6 @@ scene();setTab();requestAnimationFrame(loop);
 }
 </script>
 <a href="/feedback/?game=night-market" style="position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:9999;font:600 13px system-ui,sans-serif;color:#fff;background:#16403e;border:1px solid #3fd0c9;border-radius:20px;padding:10px 14px;text-decoration:none;box-shadow:0 2px 8px #0006">Send feedback</a>
-<script src="../updates.js" data-version="12" data-save="nmt-save-v1"></script><script src="../track.js"></script><script src="/install.js" data-name="Night Market"></script><script src="/fullscreen.js" data-orient="portrait"></script><script src="/hb.js"></script>
+<script src="../updates.js" data-version="13" data-save="nmt-save-v1"></script><script src="../track.js"></script><script src="/install.js" data-name="Night Market"></script><script src="/fullscreen.js" data-orient="portrait"></script><script src="/hb.js"></script>
 </body>
 </html>
