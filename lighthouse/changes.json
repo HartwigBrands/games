@@ -1,6 +1,14 @@
 {
-  "version": 12,
+  "version": 13,
   "log": [
+    {
+      "v": 13,
+      "title": "Easier first ship",
+      "date": "2026-12-12",
+      "items": [
+        "The first ship shows up right away and sails slowly, so new keepers have time to learn the beam before it reaches the rocks. (From Erik's 'make it intuitive' note.)"
+      ]
+    },
     {
       "v": 12,
       "title": "One popup at a time",

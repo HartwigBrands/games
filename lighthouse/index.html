@@ -150,7 +150,7 @@ const ang=(x,y)=>Math.atan2(y-LY,x-LX)*180/Math.PI;
 const adiff=(a,b)=>{let d=((a-b)%360+540)%360-180;return Math.abs(d)};
 
 /* scene: static layer rebuilt on change, beam and ships moved every frame */
-let ships=[],due=0;
+let ships=[],due=.95;
 function band(y0,y1){const w=y=>10+(y-60)*.074;return `<path d="M${LX-w(y0)} ${y0} L${LX+w(y0)} ${y0} L${LX+w(y1)} ${y1} L${LX-w(y1)} ${y1} Z" fill="#d9443a"/><path d="M${LX+w(y0)*.35} ${y0} L${LX+w(y0)} ${y0} L${LX+w(y1)} ${y1} L${LX+w(y1)*.35} ${y1} Z" fill="#000" opacity=".12"/>`}
 function scene(){
  const I=S.isle,T=theme();RX=T.rx;GAP0=T.gap[0];GAP1=T.gap[1];
@@ -302,7 +302,7 @@ const SC=['#b23a2e','#2d5f9e','#2a7d58','#a8791f','#6b4a9a','#5a6b78'];
 let lastT=performance.now(),acc=0;
 function loop(now){const dt=Math.min((now-lastT)/1000,.1);lastT=now;
  due+=perMin()/60*dt;
- while(due>=1){due--;if(ships.length<16){const g=Math.random()<goldChance();ships.push({x:-30,y:166+Math.random()*68,c:g?'#d9a93a':SC[Math.floor(Math.random()*SC.length)],v:value()*(g?5:1),gold:g,lit:false,past:false,vy:(Math.random()-.5)*(10+S.coast*3),held:0,dz:0})}else gain(value()*.5)}
+ while(due>=1){due--;if(ships.length<16){const g=Math.random()<goldChance();ships.push({x:-30,y:166+Math.random()*68,c:g?'#d9a93a':SC[Math.floor(Math.random()*SC.length)],v:value()*(g?5:1),gold:g,lit:false,past:false,vy:(Math.random()-.5)*(10+S.coast*3),held:0,dz:0,tut:S.guided===0&&!ships.some(x=>x.tut)})}else gain(value()*.5)}
  const ar=aim*Math.PI/180,dx=Math.cos(ar),dy=Math.sin(ar);
  /* the lamp heats while held: herding takes short, smart bursts */
  const idle=now-lastInput>2500;
@@ -320,7 +320,7 @@ function loop(now){const dt=Math.min((now-lastT)/1000,.1);lastT=now;
   else s.held=Math.max(0,s.held-dt*.5);
   if(!inB&&!s.dz)s.y+=s.vy*dt*(evOn('storm')?3:1);if(s.glowT>0)s.glowT-=dt;
   s.y=Math.max(158,Math.min(236,s.y));
-  const ox=s.x;s.x+=SPEED()*(inB?.6:1)*dt;
+  const ox=s.x;s.x+=SPEED()*(inB?.6:1)*(s.tut?.45:1)*dt;
   if(!s.past&&ox+14<RX&&s.x+14>=RX){s.past=true;if(cy>GAP0&&cy<GAP1)throughGap(s);else aground(s)}
  });
  ships=ships.filter(s=>{if(s.sink){return s.sink<1}if(s.x>232){arrive(s);return false}return true});
@@ -340,6 +340,6 @@ scene();setTab();requestAnimationFrame(loop);
 }
 </script>
 <a href="/feedback/?game=lighthouse" style="position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:9999;font:600 13px system-ui,sans-serif;color:#fff;background:#16403e;border:1px solid #3fd0c9;border-radius:20px;padding:10px 14px;text-decoration:none;box-shadow:0 2px 8px #0006">Send feedback</a>
-<script src="../updates.js" data-version="12" data-save="lhk-save-v1"></script><script src="../track.js"></script><script src="/install.js" data-name="Lighthouse"></script>
+<script src="../updates.js" data-version="13" data-save="lhk-save-v1"></script><script src="../track.js"></script><script src="/install.js" data-name="Lighthouse"></script>
 </body>
 </html>
