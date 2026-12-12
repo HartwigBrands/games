@@ -86,7 +86,7 @@ label{display:block;color:var(--dim);font-size:12px;margin:10px 0 4px}
 <label for="code">Team code (same one as the dashboard; this device remembers it)</label><input id="code" autocomplete="off" style="text-transform:uppercase"> <span class="dim" id="codeMsg"></span>
 <p class="dim">No code yet? Set one on the <a href="/builder/admin.html">dashboard</a> first.</p></div>
 <h2>Install</h2><div class="box"><p class="dim" style="margin:0 0 8px" id="instHelp">Install this as its own app on your phone and your computer.</p><button class="go" id="inst" hidden>Install HB Admin</button></div>
-<h2>One-tap Build now</h2><div class="box"><p class="dim" style="margin:0">Paste the collector's web app link (ends in /exec) once it's set up. With it and your team code, ⚡ Build now starts the build right away instead of opening the chat.</p>
+<h2>One-tap Build now</h2><div class="box"><p class="dim" style="margin:0">The collector link is filled in already. With it and your team code, ⚡ Build now starts the build right away instead of opening the chat.</p>
 <label for="col">Collector link</label><input id="col" autocomplete="off" spellcheck="false" placeholder="https://script.google.com/macros/s/.../exec"><p class="dim" id="colMsg"></p></div>
 <h2>Usage</h2><div class="box"><p class="dim" style="margin:0" id="usage">Jotform free plan allows 1,000 API reads a day. The app reads every 30 seconds while open and slows down if the day's reads run low.</p></div>
 </section>
@@ -277,8 +277,9 @@ window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();def
 $('inst').onclick=function(){if(deferred){deferred.prompt();deferred=null;$('inst').hidden=true}};
 notifState();
 function toast(t){var x=$('toast');x.textContent=t;x.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(function(){x.style.display='none'},6000)}
-function colUrl(){var u=(ls('hba-collect')||'').trim();return/^https:\/\/script\.google(usercontent)?\.com\/[\w\/.-]+$/.test(u)?u:''}
-$('col').value=ls('hba-collect')||'';$('col').oninput=function(){ls('hba-collect',$('col').value.trim());$('colMsg').textContent=colUrl()?'✓ Saved. Build now is one tap'+(CODE_OK?'.':' once your team code is entered above.'):($('col').value?'That should be a script.google.com link ending in /exec.':'')};
+var COLLECT_DEFAULT='https://script.google.com/macros/s/AKfycbxsiTSM1IgCLcqzo4pVlKYNQQCeCy4KhI3GWFUHaASggJOnXzRgQmq61OKS0-H4ctNq/exec';
+function colUrl(){var u=(ls('hba-collect')||COLLECT_DEFAULT).trim();return/^https:\/\/script\.google(usercontent)?\.com\/[\w\/.-]+$/.test(u)?u:''}
+$('col').value=ls('hba-collect')||COLLECT_DEFAULT;$('col').oninput=function(){ls('hba-collect',$('col').value.trim());$('colMsg').textContent=colUrl()?'✓ Saved. Build now is one tap'+(CODE_OK?'.':' once your team code is entered above.'):($('col').value?'That should be a script.google.com link ending in /exec.':'')};
 var lastFire=0;
 document.addEventListener('click',function(ev){var a=ev.target.closest&&ev.target.closest('a.bn,#buildNow');if(!a)return;var u=colUrl();if(!u||!CODE_OK)return;ev.preventDefault();
   if(Date.now()-lastFire<120000){toast('Already started. Give it a few minutes.');return}lastFire=Date.now();toast('⚡ Starting the build…');
@@ -287,4 +288,4 @@ document.addEventListener('click',function(ev){var a=ev.target.closest&&ev.targe
   .catch(function(){lastFire=0;toast('Couldn\'t reach the collector. Opening the chat instead.');window.open(a.href,'_blank','noopener')})});
 show(ls('hba-tab')||'live');
 pollSite().then(checkCode);tick();
-</script><script src="/updates.js" data-version="4"></script></body></html>
+</script><script src="/updates.js" data-version="5"></script></body></html>
