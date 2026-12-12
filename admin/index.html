@@ -78,7 +78,7 @@ label{display:block;color:var(--dim);font-size:12px;margin:10px 0 4px}
 <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="go" id="saveKey">Save and test</button><button class="act" id="clearKey">Remove key from this device</button></div>
 <p class="dim" id="keyMsg"></p></div>
 <h2>Alerts</h2><div class="box">
-<p class="dim" style="margin:0 0 8px">Get a notification and a buzz when something new comes in while this app is open (or minimized on your computer).</p>
+<p class="dim" style="margin:0 0 8px">Get a notification and a red number on the app icon when requests, ideas or feedback come in, even with the app closed (checked every 15 minutes; instant while it's open). iPhone: open HB Admin from the Home Screen first.</p>
 <button class="act ok" id="notif">Turn on alerts</button> <span class="dim" id="notifMsg"></span>
 <label><input type="checkbox" id="alPlay" style="width:auto"> Also alert for every play session (can be a lot)</label></div>
 <h2>Team (for approvals)</h2><div class="box">
@@ -92,6 +92,7 @@ label{display:block;color:var(--dim);font-size:12px;margin:10px 0 4px}
 </section>
 </main>
 <div id="toast"></div>
+<script src="/alerts.js"></script>
 <script>
 'use strict';
 var $=function(id){return document.getElementById(id)};
@@ -281,8 +282,11 @@ $('saveKey').onclick=function(){lastHist=0;var k=$('key').value.trim();if(!/^[A-
   ls('hba-key',k);$('keyMsg').textContent='Testing…';FIRST.jf=true;pollJot().then(function(){$('keyMsg').textContent=LAST_OK?'✓ Live. Reads left today: '+LIMIT:'Didn\'t work: '+$('ago').textContent+'. Check the key and that it has Read access.';render()})};
 $('clearKey').onclick=function(){ls('hba-key',null);$('key').value='';LAST_OK=0;setDot('');$('keyMsg').textContent='Removed from this device.';render()};
 function notifState(){if(!window.Notification){$('notifMsg').textContent='This browser can\'t show alerts; you still get the buzz and badge.';$('notif').hidden=true;return}
-  $('notifMsg').textContent=Notification.permission==='granted'&&ls('hba-notif')==='1'?'✓ Alerts on':Notification.permission==='denied'?'Blocked in browser settings.':'';$('notif').textContent=ls('hba-notif')==='1'?'Turn off alerts':'Turn on alerts'}
-$('notif').onclick=function(){if(ls('hba-notif')==='1'){ls('hba-notif','0');notifState();return}Notification.requestPermission().then(function(p){if(p==='granted')ls('hba-notif','1');notifState()})};
+  $('notifMsg').textContent=Notification.permission==='granted'&&ls('hba-notif')==='1'?(window.HBalerts&&HBalerts.isOn()?'✓ Alerts on, even when closed':'✓ Alerts on'):Notification.permission==='denied'?'Blocked in browser settings.':'';$('notif').textContent=ls('hba-notif')==='1'?'Turn off alerts':'Turn on alerts'}
+$('notif').onclick=function(){if(ls('hba-notif')==='1'){ls('hba-notif','0');if(window.HBalerts)HBalerts.drop(['admin']);notifState();return}
+  if(window.HBalerts&&HBalerts.state()!=='no'&&HBalerts.state()!=='install'){HBalerts.on(['admin']).then(function(){if(Notification.permission==='granted')ls('hba-notif','1');notifState()});return}
+  Notification.requestPermission().then(function(p){if(p==='granted')ls('hba-notif','1');notifState()})};
+if(window.HBalerts&&ls('hba-notif')==='1'&&window.Notification&&Notification.permission==='granted'&&!HBalerts.isOn())HBalerts.on(['admin']);
 $('alPlay').checked=ls('hba-alplay')==='1';$('alPlay').onchange=function(){ls('hba-alplay',$('alPlay').checked?'1':'0')};
 $('who').value=ls('hba-who')||'Gary';$('code').value=ls('gb-teamcode')||'';$('who').onchange=checkCode;$('code').oninput=checkCode;
 /* install */
@@ -306,4 +310,4 @@ document.addEventListener('click',function(ev){var a=ev.target.closest&&ev.targe
   .catch(function(){lastFire=0;toast('Couldn\'t reach the collector. Opening the chat instead.');window.open(a.href,'_blank','noopener')})});
 show(ls('hba-tab')||'live');
 pollSite().then(checkCode);tick();
-</script><script src="/collect.js"></script><script src="/updates.js" data-version="7"></script></body></html>
+</script><script src="/collect.js"></script><script src="/updates.js" data-version="8"></script></body></html>
