@@ -88,6 +88,11 @@ label{display:block;color:var(--dim);font-size:12px;margin:10px 0 4px}
 <label for="who">I am</label><select id="who"><option>Gary</option><option>Erik</option></select>
 <label for="code">Team code (same one as the dashboard; this device remembers it)</label><input id="code" autocomplete="off" inputmode="numeric" style="text-transform:uppercase"><div id="codeMsg" style="margin-top:8px;font-weight:700"></div>
 <p class="dim">No code yet? Set one on the <a href="/builder/admin.html">dashboard</a> first.</p></div>
+<h2>Check times</h2><div class="box">
+<label for="refSel">How often this app refreshes (this device)</label><select id="refSel"><option value="15">Every 15 seconds</option><option value="30">Every 30 seconds</option><option value="60">Every minute</option><option value="0">Only when I tap ↻</option></select>
+<label for="bldSel">How often Game Builder checks for new requests (everyone)</label><select id="bldSel"><option value="15">Every 15 minutes</option><option value="30">Every 30 minutes</option><option value="45">Every 45 minutes</option><option value="60">Every hour</option></select>
+<div style="margin-top:10px"><button class="go" id="bldSave">Save build checks</button> <span class="dim" id="bldMsg"></span></div>
+<p class="dim">Daytime only (7am to 10pm ET). Takes effect from the next check. The hourly check at :24 always runs as a backup. Needs your team code above.</p></div>
 <h2>Alerts</h2><div class="box">
 <p class="dim" style="margin:0 0 8px">Get a notification and a red number on the app icon when requests, ideas or feedback come in, even with the app closed (checked every 15 minutes; instant while it's open). iPhone: open HB Admin from the Home Screen first.</p>
 <button class="act ok" id="notif">Turn on alerts</button> <span class="dim" id="notifMsg"></span>
@@ -295,11 +300,11 @@ function renderApprovals(L){var dd=decided(),items=[],seen={};
     var x=decided();x[r]=dec==='approve'?'Approval':'Rejection';ls('gb-decided',JSON.stringify(x));render()}})}
 
 /* --- loop --- */
-function interval(){if(LIMIT!=null&&LIMIT<100)return 300000;if(LIMIT!=null&&LIMIT<300)return 120000;return document.hidden?60000:30000}
+function interval(){var R=ls('hba-refresh');R=R==null?30:+R;if(!R)return 0;if(LIMIT!=null&&LIMIT<100)return 300000;if(LIMIT!=null&&LIMIT<300)return 120000;return document.hidden?Math.max(60,R)*1000:R*1000}
 var lastGit=0,timer=null;
 function tick(){clearTimeout(timer);var slow=Date.now()-lastGit>120000;if(slow)lastGit=Date.now();
   pollSite().then(function(){return Promise.all([pollJot(),pollCol(),pollLive(),pollHist(),slow?pollGit():0,slow?pollVers():0])}).then(function(){if(!key()&&!LAST_OK){LAST_OK=0;setDot('')}render()}).catch(render)
-  .then(function(){timer=setTimeout(tick,interval())})}
+  .then(function(){var iv=interval();if(iv)timer=setTimeout(tick,iv)})}
 document.addEventListener('visibilitychange',function(){if(!document.hidden){seen();tick()}});
 
 /* --- UI --- */
@@ -318,6 +323,12 @@ $('notif').onclick=function(){if(ls('hba-notif')==='1'){ls('hba-notif','0');if(w
   if(window.HBalerts&&HBalerts.state()!=='no'&&HBalerts.state()!=='install'){HBalerts.on(['admin']).then(function(){if(Notification.permission==='granted')ls('hba-notif','1');notifState()});return}
   Notification.requestPermission().then(function(p){if(p==='granted')ls('hba-notif','1');notifState()})};
 if(window.HBalerts&&ls('hba-notif')==='1'&&window.Notification&&Notification.permission==='granted'&&!HBalerts.isOn())HBalerts.on(['admin']);
+$('refSel').value=String(ls('hba-refresh')==null?30:ls('hba-refresh'));$('refSel').onchange=function(){ls('hba-refresh',$('refSel').value);tick()};
+function colPost(o){var u;try{u=colUrl()}catch(e){u=''}if(!u)return Promise.reject(new Error('no collector'));return fetch(u,{method:'POST',body:new URLSearchParams(o)}).then(function(r){return r.json()})}
+setTimeout(function(){colPost({action:'getsettings'}).then(function(j){if(j&&j.ok&&j.settings&&j.settings.buildEvery){$('bldSel').value=String(j.settings.buildEvery);$('bldMsg').textContent='Now: every '+j.settings.buildEvery+' min'+(j.settings.by?' (set by '+j.settings.by+')':'')}}).catch(function(){})},0);
+$('bldSave').onclick=function(){if(!CODE_OK){$('bldMsg').textContent='Enter your team code above first.';return}var v=$('bldSel').value;$('bldMsg').textContent='Saving…';
+  colPost({action:'setsetting',key:'buildEvery',value:v,code:$('code').value.trim().toUpperCase(),name:$('who').value}).then(function(j){
+    $('bldMsg').textContent=j&&j.ok?'✓ Saved: every '+v+' min, starting from the next check.':j&&j.error==='bad action'?'The collector needs a quick update before this works (coming soon).':'Didn\'t save: '+((j&&j.error)||'no answer')}).catch(function(){$('bldMsg').textContent='Couldn\'t reach the collector.'})};
 $('alPlay').checked=ls('hba-alplay')==='1';$('alPlay').onchange=function(){ls('hba-alplay',$('alPlay').checked?'1':'0')};
 $('who').value=ls('hba-who')||'Gary';$('code').value=ls('gb-teamcode')||'';$('who').onchange=checkCode;$('code').oninput=checkCode;
 /* install */
@@ -341,4 +352,4 @@ document.addEventListener('click',function(ev){var a=ev.target.closest&&ev.targe
   .catch(function(){lastFire=0;toast('Couldn\'t reach the collector. Opening the chat instead.');window.open(a.href,'_blank','noopener')})});
 show(ls('hba-tab')||'live');
 pollSite().then(checkCode);tick();
-</script><script src="/collect.js"></script><script src="stats.js?v=12"></script><script src="/updates.js" data-version="13"></script></body></html>
+</script><script src="/collect.js"></script><script src="stats.js?v=12"></script><script src="/updates.js" data-version="14"></script></body></html>
