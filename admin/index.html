@@ -100,7 +100,7 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){retur
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}}
 var FB='263445001970048',FP='263440850989065',FF='263439363302051';
 var RUN={at:24,day:[9,24,39,54],dayFrom:7,dayTo:22}; /* Game Builder checks: :24 every hour, plus every 15 min 7am-10pm ET (Gary, 2026-12-11). Change here if the schedule changes. */
-var GAMES=[['scrap-rocket','Scrap Rocket'],['night-market','Night Market Tycoon'],['deep-root','Deep Root'],['lighthouse','Lighthouse Keeper'],['builder','Game Builder']];
+var GAMES=[['scrap-rocket','Scrap Rocket'],['night-market','Night Market Tycoon'],['deep-root','Deep Root'],['pup-haven','Pup Haven'],['lighthouse','Lighthouse Keeper'],['builder','Game Builder']];
 var EV={},PROCESSED={},APPCH=[],TEAM={},VERS={},FIRST={jf:true,gh:true,ver:true,col:true},LAST_OK=0,LIMIT=null,FILTER='all',UNSEEN=0,BUILT_TODAY=0;
 
 /* Jotform times are in US Eastern; convert to real time */

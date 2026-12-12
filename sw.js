@@ -1,7 +1,7 @@
 /* HB Games service worker: loads games offline, but always tries the network first
    so new versions (and the update banner) come through right away. */
-const C='hb-games-v5', A='hb-alerts';
-const CORE=['/','/updates.js','/track.js','/install.js','/qrcode.js','/fullscreen.js','/alerts.js','/scrap-rocket/','/night-market/','/lighthouse/','/deep-root/','/critter-couture/','/snack-raid/','/builder/'];
+const C='hb-games-v6', A='hb-alerts';
+const CORE=['/','/updates.js','/track.js','/install.js','/qrcode.js','/fullscreen.js','/alerts.js','/scrap-rocket/','/night-market/','/lighthouse/','/deep-root/','/critter-couture/','/snack-raid/','/pup-haven/','/builder/'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(CORE)).catch(()=>{}))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C&&k!==A).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const r=e.request,u=new URL(r.url);

@@ -5,6 +5,7 @@
     {"id": "scrap-rocket", "name": "Scrap Rocket", "blurb": "Build a rocket to Mars", "added": "2026-12-10"},
     {"id": "lighthouse", "name": "Lighthouse Keeper", "blurb": "Guide ships home", "added": "2026-12-10"},
     {"id": "night-market", "name": "Night Market", "blurb": "Run a food market", "added": "2026-12-10"},
-    {"id": "deep-root", "name": "Deep Root", "blurb": "Grow a giant tree", "added": "2026-12-11"}
+    {"id": "deep-root", "name": "Deep Root", "blurb": "Grow a giant tree", "added": "2026-12-11"},
+    {"id": "pup-haven", "name": "Pup Haven", "blurb": "Rescue cute puppies", "added": "2026-12-12"}
   ]
 }

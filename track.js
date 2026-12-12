@@ -32,6 +32,9 @@
     }else if(game==='snack-raid'){
       o.best=n(S.best)+' best night';o.site='Camp '+((S.campMax||0)+1);o.ms=(S.stars||0)+' stars';o.launches=S.nights||0;
       o.prog='belly '+(S.belly||0)+', quiet '+(S.quiet||0)+', buddies '+(S.bud||0)+', bear '+(S.bear||0)+', '+Object.keys(S.secrets||{}).length+' secrets, tutorial step '+(S.tut||0);
+    }else if(game==='pup-haven'){
+      o.best=(S.homes||0)+' pups homed';o.site='Shelter '+((S.adoptDays||0)+1);o.ms=(S.stars||0)+' stars';
+      o.prog=(S.pups||[]).length+' pups now, '+Object.keys(S.album||{}).length+' breeds, '+Object.values(S.rib||{}).reduce(function(a,b){return a+b},0)+' ribbons, '+Object.keys(S.secrets||{}).length+' secrets, goal '+(S.goal||0);
     }else if(game==='lighthouse'){
       o.best=n(S.earned)+' coins earned';o.site='Coast '+((S.coast||0)+1);o.ms=(S.charts||0)+' charts';
       o.prog=Object.keys(S.up||{}).length+' upgrades, streak '+(S.streak||0);

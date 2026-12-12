@@ -29,7 +29,7 @@ textarea{min-height:76px;resize:vertical}.stars{display:flex;gap:6px}.stars butt
 <script>
 (function(){
 var $=function(i){return document.getElementById(i)},q=new URLSearchParams(location.search);
-var GAMES={'scrap-rocket':'Scrap Rocket','night-market':'Night Market Tycoon','lighthouse':'Lighthouse Keeper','deep-root':'Deep Root','critter-couture':'Critter Couture','snack-raid':'Midnight Snack Raid','builder':'Game Builder','hub':'HB Games hub'};
+var GAMES={'scrap-rocket':'Scrap Rocket','night-market':'Night Market Tycoon','lighthouse':'Lighthouse Keeper','deep-root':'Deep Root','critter-couture':'Critter Couture','snack-raid':'Midnight Snack Raid','pup-haven':'Pup Haven','builder':'Game Builder','hub':'HB Games hub'};
 var slug=q.get('game')||'';if(GAMES[slug])$('game').value=GAMES[slug];
 var home=GAMES[slug]&&slug!=='hub'?'/'+slug+'/':'/';$('back').href=$('back2').href=home;
 var ua=navigator.userAgent,device=/Android/i.test(ua)?'Android phone':/iPhone|iPod/i.test(ua)?'iPhone':(/iPad/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1))?'iPad':/Mobi/i.test(ua)?'Other phone':'Computer';
