@@ -1,0 +1,45 @@
+{
+ "nickname": "Emery",
+ "stars": 5,
+ "slots": 3,
+ "games": [
+  {
+   "id": "gmxjoyqir2d3kw",
+   "title": "Dino Deep Cuts",
+   "about": "Make it similar to krillion",
+   "hero": "Make the hero a baby dinosaur that is small and green with pink accents",
+   "action": "Jump, Solve puzzles, Fly",
+   "extra": "You win by guessing the most niche answer",
+   "created": "2026-12-12T01:05:00Z",
+   "updated": "2026-12-12T01:05:00Z",
+   "versions": [
+    {
+     "n": 1,
+     "rid": "rmxjoyqismolgs",
+     "file": "gmxjoyqir2d3kw-v1.html",
+     "request": "",
+     "notes": "Dino Deep Cuts is ready, Emery! Your baby dino (green with pink spikes) hops around and flaps tiny wings to fly to answer bubbles. Each round says something like Name a fruit. The rarer your answer, the more points you get, and rare picks in a row stack up a DEEP CUT combo. Watch out for the one trick bubble that doesn't fit, because it costs a heart. It's an original game, so it isn't a copy of any other one. Next you could ask for your own categories, a timer or a boss round.",
+     "rating": null,
+     "built": "2026-12-12T01:05:00Z"
+    }
+   ]
+  }
+ ],
+ "failed": [],
+ "log": [
+  {
+   "at": "2026-12-12T01:05:00Z",
+   "sid": "6728454160147650368",
+   "kind": "new",
+   "game": "gmxjoyqir2d3kw",
+   "base": "",
+   "request": "",
+   "rating": "",
+   "play_min": 0.0,
+   "app_min": 2.2,
+   "sessions": 1,
+   "device": "iPhone",
+   "result": "built v1"
+  }
+ ]
+}

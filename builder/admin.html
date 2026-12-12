@@ -39,7 +39,7 @@ button{background:none;color:var(--txt);border:1px solid var(--line);border-radi
 <button class="go" id="aSend">Send app change</button> <span class="dim" id="aMsg"></span>
 <div id="aList" style="margin-top:10px"></div></div>
 <h2>Player ideas waiting for approval</h2>
-<div class="app"><p class="dim" style="margin:0 0 6px">Players can suggest changes to Game Builder itself. Nothing gets built unless Gary or Erik taps Approve (needs your team code above).</p><div id="qList"></div></div>
+<div class="app"><p class="dim" style="margin:0 0 6px">Players' ideas for Game Builder and games sent to the HB Games hub wait here. Nothing happens unless Gary or Erik taps Approve (needs your team code above).</p><div id="qList"></div></div>
 <h2>Players</h2>
 <div class="wrap"><table class="tbl"><thead><tr><th>Player</th><th>Device</th><th>Last request</th><th>Time in app</th><th>Playing</th><th>Sessions</th><th>Games</th><th>Versions</th><th>Avg fun</th></tr></thead><tbody id="players"></tbody></table></div>
 <h2>All activity</h2>
@@ -119,8 +119,9 @@ function renderApp(){
 }
 function decided(){try{return JSON.parse(localStorage.getItem('gb-decided')||'{}')}catch(e){return{}}}
 function renderQueue(){var dd=decided(),q=APPCH.filter(function(c){return c.status==='pending'});
-  $('qList').innerHTML=q.map(function(c){var d=dd[c.rid];return'<div class="ver"><div style="flex:1"><p><b>'+esc(c.by)+'</b> <span class="dim">(player) · '+when(c.at)+'</span></p><p>“'+esc(c.request)+'”</p></div>'+
-    (d?'<span class="st waiting">'+esc(d)+' sent</span>':'<button class="qa" data-r="'+esc(c.rid)+'" data-d="approve" style="border-color:var(--acc);color:var(--acc)"'+(CODE_OK?'':' disabled')+'>Approve</button> <button class="qa" data-r="'+esc(c.rid)+'" data-d="reject"'+(CODE_OK?'':' disabled')+'>Reject</button>')+'</div>'}).join('')||'<p class="dim">No player ideas waiting.</p>';
+  $('qList').innerHTML=q.map(function(c){var d=dd[c.rid];return'<div class="ver"><div style="flex:1"><p><b>'+esc(c.by)+'</b> <span class="dim">(player) · '+when(c.at)+'</span></p><p>'+(c.area==='hub'?'🌟 ':'')+'“'+esc(c.request)+'”'+(c.play?' <button class="play" data-f="'+esc(c.play)+'" data-t="'+esc(c.title||'Game')+'">▶ Play it</button>':'')+'</p></div>'+
+    (d?'<span class="st waiting">'+esc(d)+' sent</span>':'<button class="qa" data-r="'+esc(c.rid)+'" data-d="approve" style="border-color:var(--acc);color:var(--acc)"'+(CODE_OK?'':' disabled')+'>Approve</button> <button class="qa" data-r="'+esc(c.rid)+'" data-d="reject"'+(CODE_OK?'':' disabled')+'>Reject</button>')+'</div>'}).join('')||'<p class="dim">Nothing waiting for approval.</p>';
+  document.querySelectorAll('#qList .play').forEach(function(b){b.onclick=function(){fetch('games/'+b.getAttribute('data-f')).then(function(r){return r.text()}).then(function(html){$('mTitle').textContent=b.getAttribute('data-t');$('mFrame').srcdoc=html;$('modal').classList.add('on')})}});
   document.querySelectorAll('#qList .qa').forEach(function(b){b.onclick=function(){if(!CODE_OK){$('aCode').focus();return}var r=b.getAttribute('data-r'),dec=b.getAttribute('data-d');
     post({rid:'d'+Date.now().toString(36),nick:$('aWho').value,kind:dec,base:r,extra:code(),request:dec==='approve'?'Approved':'Rejected',device:'dashboard',ver:'dash2'});
     var dd=decided();dd[r]=dec==='approve'?'Approval':'Rejection';try{localStorage.setItem('gb-decided',JSON.stringify(dd))}catch(e){}renderQueue()}});
