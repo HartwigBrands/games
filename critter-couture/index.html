@@ -83,6 +83,7 @@ h4{margin:6px 0 0;font-size:13px;color:var(--soft);text-transform:uppercase;lett
 .reveal{font-size:72px;line-height:1.1;animation:pop .5s ease-out}
 @keyframes pop{0%{transform:scale(.2) rotate(-20deg)}70%{transform:scale(1.2)}}
 .rar{font-weight:800;letter-spacing:.08em}
+#diffB button{border:1px solid var(--line);background:var(--panel2);color:var(--soft);border-radius:8px;padding:6px 7px;font:700 12px system-ui}#diffB button.on{border-color:var(--pink);color:var(--ink);background:#4a2450}
 </style>
 </head>
 <body>
@@ -98,6 +99,7 @@ h4{margin:6px 0 0;font-size:13px;color:var(--soft);text-transform:uppercase;lett
     <button class="up" id="uFans"><span class="ic">📣</span><div><b>Fans</b><span>Buzz every second, more with a better look</span></div><span class="cost"></span></button>
     <button class="up" id="uLights"><span class="ic">💡</span><div><b>Stage Lights</b><span>Every walk pays more</span></div><span class="cost"></span></button>
     <button class="up" id="uModel"><span class="ic">🐾</span><div><b id="mName">New model</b><span>Joins the show: +25% buzz</span></div><span class="cost"></span></button>
+    <div class="card" style="display:flex;gap:6px;align-items:center">Pose timing<span style="margin-left:auto;display:flex;gap:4px" id="diffB"><button data-d="0">😌 Easy</button><button data-d="1">🙂 Normal</button><button data-d="2">😤 Hard x1.5</button></span></div>
     <button class="up" id="uAd"><span class="ic">▶️</span><div><b>Free Mystery Box</b><span>Watch an ad (free while we test)</span></div><span class="cost"></span></button>
   </div>
   <div class="pane" id="p-season"></div>
@@ -165,7 +167,7 @@ function n(x){x=+x||0;if(x<1000)return String(Math.floor(x));const u=['K','M','B
 
 function fresh(){const now=Date.now();return{buzz:0,fame:0,season:1,trophies:0,own:{'sporty-hat-0':1,'beach-top-0':1,'beach-shoe-0':1},wear:{hat:'sporty-hat-0',top:'beach-top-0',shoe:'beach-shoe-0',pal:''},
   newI:{},fans:0,lights:0,models:1,boxes:0,dry:0,dryEpic:0,secrets:{},album:[],best:null,bestStyle:0,streak:0,waves:0,tut:0,
-  ev:'week',evTh:'beach',evEnd:now+EV_MS,nextEv:'paps',adAt:0,rushEnd:0,walks:0,perfects:0,last:now}}
+  ev:'week',evTh:'beach',evEnd:now+EV_MS,nextEv:'paps',adAt:0,rushEnd:0,walks:0,perfects:0,diff:1,misses:0,last:now}}
 let S=fresh();
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)S=Object.assign(fresh(),s)}catch(e){}
 window.__S=()=>S;
@@ -292,7 +294,7 @@ function drawScene(now){
   drawModel(g,W/2,y,s,M,S.wear,tm,ph!=='pose',ph==='out');
   // pose ring
   if(ph==='pose'&&poseQ===0){const r=ring;g.lineWidth=4;g.strokeStyle='#ffd25a';g.setLineDash([6,6]);g.beginPath();g.arc(W/2,y-70,38,0,7);g.stroke();g.setLineDash([]);
-    g.strokeStyle=Math.abs(r-38)<7?'#ffd25a':'#ffffff';g.lineWidth=5;g.beginPath();g.arc(W/2,y-70,Math.max(4,r),0,7);g.stroke()}
+    g.strokeStyle=Math.abs(r-38)<[11,7,4][S.diff]?'#ffd25a':'#ffffff';g.lineWidth=5;g.beginPath();g.arc(W/2,y-70,Math.max(4,r),0,7);g.stroke()}
   if(ph==='pose'&&poseQ>0){g.save();g.translate(W/2,y-70);const a=tm*3;for(let k=0;k<8;k++){g.rotate(Math.PI/4);g.fillStyle='#ffd25a88';g.beginPath();g.moveTo(0,0);g.lineTo(6,50+Math.sin(a+k)*6);g.lineTo(-6,50);g.fill()}g.restore()}
   // teach: a hand taps POSE when the ring is close
   if(S.tut===0&&ph==='pose'&&poseQ===0){const close=Math.abs(ring-38)<12;g.font='34px serif';g.fillText(close?'👇':'👆',W/2+70,y-70+(close?0:10))}
@@ -302,8 +304,9 @@ function drawScene(now){
   if(Date.now()<S.rushEnd){g.font='800 13px system-ui';g.fillStyle='#ffd25a';g.fillText('⚡ SPOTLIGHT RUSH x3 · '+Math.ceil((S.rushEnd-Date.now())/1000)+'s',W/2,ROW_B+50)}
 }
 function doPose(){if(ph!=='pose'||poseQ)return;
-  const d=Math.abs(ring-38);const q=d<7?3:d<16?2:1;poseQ=q;
-  const pay=walkPay(q);earn(pay);S.walks++;
+  const d=Math.abs(ring-38),pw=[11,7,4][S.diff];const q=d<pw?3:d<pw*2.3?2:1;poseQ=q;
+  const pay=walkPay(q)*(S.diff===2?1.5:1);
+  if(q===1){S.misses++;if(S.misses===4&&S.diff>0){toast('Tricky? Try 😌 Easy timing in the Studio tab',3000)}}else S.misses=0;earn(pay);S.walks++;
   const M=curModel();
   pops.push({s:q===3?'PERFECT!':q===2?'Great!':'Nice',x:W/2,y:150,big:1,c:q===3?'#ffd25a':'#fff'},{s:'+'+n(pay)+' ✨',x:W/2,y:180,c:'#ff6fb5'});
   if(q===3){S.perfects++;S.streak++;flash=0.8;crowdJump=1.2;if(S.streak>=5)secret('streak')}else S.streak=0;
@@ -318,7 +321,7 @@ $('bPose').onclick=doPose;
 // ---------- loop ----------
 let last=performance.now(),uiDirty=1,acc=0;
 function step(now){const dt=Math.min(0.1,(now-last)/1000);last=now;
-  const dur=ph==='in'?2.2:ph==='pose'?1.7:1.1;pt+=dt/dur;
+  const dur=ph==='in'?2.2:ph==='pose'?[2.2,1.7,1.3][S.diff]:1.1;pt+=dt/dur;
   if(ph==='pose'&&!poseQ)ring=90-pt*86;
   crowdJump=Math.max(0,crowdJump-dt);
   if(pt>=1){pt=0;
@@ -365,6 +368,7 @@ document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{tab=b.datase
 function buy(k){const c=COST[k]();if(S.buzz<c)return;S.buzz-=c;if(k==='model'){S.models++;walkIdx=S.models-1;toast(MODELS[S.models-1].n+' joins the show!',2200);checkLook()}else S[k]++;uiDirty=1;save();hud()}
 $('uFans').onclick=()=>buy('fans');$('uLights').onclick=()=>buy('lights');$('uModel').onclick=()=>buy('model');
 $('uAd').onclick=()=>{if(Date.now()<S.adAt)return;S.adAt=Date.now()+ADCD;openBox(true)};
+document.querySelectorAll('#diffB button').forEach(b=>b.onclick=()=>{S.diff=+b.dataset.d;S.misses=0;save();hud()});
 function coach(){
   if(S.tut===0)return'Tap 📸 POSE when the ring hits gold!';
   if(S.tut===1)return'Open a 🎁 Mystery Box for a new outfit piece';
@@ -384,6 +388,7 @@ function hud(){
   [['uFans','fans'],['uLights','lights'],['uModel','model']].forEach(([id,k])=>{const c=COST[k]();$(id).querySelector('.cost').textContent=c===Infinity?'All here':n(c)+' ✨';$(id).disabled=S.buzz<c});
   $('mName').textContent=S.models<MODELS.length?'Hire '+MODELS[S.models].n:'Full cast';
   const ad=S.adAt-Date.now();$('uAd').querySelector('.cost').textContent=ad>0?Math.ceil(ad/1000)+'s':'Free';$('uAd').disabled=ad>0;
+  document.querySelectorAll('#diffB button').forEach(b=>b.classList.toggle('on',+b.dataset.d===S.diff));
   $('tCloset').innerHTML='Closet'+(Object.keys(S.newI).length?'<span class="dot"></span>':'');
   $('tSeason').innerHTML='Season'+(S.fame>=G?'<span class="dot"></span>':'');
   if(uiDirty)render()}
@@ -429,6 +434,6 @@ setInterval(save,10000);document.addEventListener('visibilitychange',()=>{if(doc
 fit();hud();requestAnimationFrame(step);
 </script>
 <a href="/feedback/?game=critter-couture" style="position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:40;font:600 13px system-ui,sans-serif;color:#fff;background:#4a2450;border:1px solid #ff6fb5;border-radius:20px;padding:10px 14px;text-decoration:none;box-shadow:0 2px 8px #0006">Send feedback</a>
-<script src="../updates.js" data-version="2" data-save="ccouture-save-v1"></script><script src="../track.js"></script><script src="/install.js" data-name="Critter Couture"></script><script src="/fullscreen.js" data-orient="portrait"></script><script src="/hb.js"></script>
+<script src="../updates.js" data-version="3" data-save="ccouture-save-v1"></script><script src="../track.js"></script><script src="/install.js" data-name="Critter Couture"></script><script src="/fullscreen.js" data-orient="portrait"></script><script src="/hb.js"></script>
 </body>
 </html>

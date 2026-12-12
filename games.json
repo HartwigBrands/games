@@ -1,13 +1,67 @@
 {
   "note": "HB-made games for the More HB Games shelf (/hb.js) and new-game push alerts. Add a game here when it goes live; a new id sends one 'New HB game' alert to everyone with alerts on (\"quiet\": true skips it, e.g. when the v1 alert already went out).",
   "games": [
-    {"id": "builder", "name": "Game Builder", "blurb": "Make your own game", "added": "2026-12-11"},
-    {"id": "scrap-rocket", "name": "Scrap Rocket", "blurb": "Build a rocket to Mars", "added": "2026-12-10"},
-    {"id": "lighthouse", "name": "Lighthouse Keeper", "blurb": "Guide ships home", "added": "2026-12-10"},
-    {"id": "night-market", "name": "Night Market", "blurb": "Run a food market", "added": "2026-12-10"},
-    {"id": "deep-root", "name": "Deep Root", "blurb": "Grow a giant tree", "added": "2026-12-11"},
-    {"id": "critter-couture", "name": "Critter Couture", "blurb": "Dress up animal models", "added": "2026-12-12", "quiet": true},
-    {"id": "snack-raid", "name": "Midnight Snack Raid", "blurb": "Sneak snacks at night", "added": "2026-12-12", "quiet": true},
-    {"id": "pup-haven", "name": "Pup Haven", "blurb": "Rescue cute puppies", "added": "2026-12-12"}
+    {
+      "id": "builder",
+      "name": "Game Builder",
+      "blurb": "Make your own game",
+      "added": "2026-12-11"
+    },
+    {
+      "id": "scrap-rocket",
+      "name": "Scrap Rocket",
+      "blurb": "Build a rocket to Mars",
+      "added": "2026-12-10"
+    },
+    {
+      "id": "lighthouse",
+      "name": "Lighthouse Keeper",
+      "blurb": "Guide ships home",
+      "added": "2026-12-10"
+    },
+    {
+      "id": "night-market",
+      "name": "Night Market",
+      "blurb": "Run a food market",
+      "added": "2026-12-10"
+    },
+    {
+      "id": "deep-root",
+      "name": "Deep Root",
+      "blurb": "Grow a giant tree",
+      "added": "2026-12-11"
+    },
+    {
+      "id": "critter-couture",
+      "name": "Critter Couture",
+      "blurb": "Dress up animal models",
+      "added": "2026-12-12",
+      "quiet": true
+    },
+    {
+      "id": "snack-raid",
+      "name": "Midnight Snack Raid",
+      "blurb": "Sneak snacks at night",
+      "added": "2026-12-12",
+      "quiet": true
+    },
+    {
+      "id": "pup-haven",
+      "name": "Pup Haven",
+      "blurb": "Rescue cute puppies",
+      "added": "2026-12-12"
+    },
+    {
+      "id": "hollow-keepers",
+      "name": "Hollow Keepers",
+      "blurb": "Light a gloomy forest",
+      "added": "2026-12-12"
+    },
+    {
+      "id": "critter-cup",
+      "name": "Critter Cup",
+      "blurb": "Pet hurdle races",
+      "added": "2026-12-12"
+    }
   ]
 }

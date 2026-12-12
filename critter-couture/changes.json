@@ -1,6 +1,14 @@
 {
-  "version": 2,
+  "version": 3,
   "log": [
+    {
+      "v": 3,
+      "title": "Easier or harder, your pick",
+      "date": "2026-12-12",
+      "items": [
+        "New Pose timing setting in the Studio tab: 😌 Easy gives a wider gold ring and a slower countdown, and 😤 Hard pays x1.5. Players asked to pick their own difficulty (thanks Nyx and Emery)."
+      ]
+    },
     {
       "v": 2,
       "title": "Linked to all HB games",

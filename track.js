@@ -38,6 +38,12 @@
     }else if(game==='island-siege'){
       o.name=S.name||'';o.best=(S.wins||0)+' wins';o.site='Level '+(S.lv||1);o.ms=(S.cores||0)+' cores broken';o.launches=S.games||0;
       o.prog=(S.kos||0)+' knock-offs, '+(S.kills||0)+' beaten, '+(S.ideas||0)+' ideas sent, bots '+['easy','normal','hard'][S.skill||0]+', tutorial step '+(S.tut||0);
+    }else if(game==='hollow-keepers'){
+      o.best=n(S.total)+' glow';o.site='Grove '+((S.grove||0)+1);o.ms=(S.moons||0)+' moonstones';
+      o.prog=(S.friends||[]).length+' friends, size '+(S.size||0)+', chapters '+(S.chapters||0)+', '+Object.keys(S.secrets||{}).length+' secrets, tutorial step '+(S.tut||0);
+    }else if(game==='critter-cup'){
+      o.best=n(S.total)+' coins';o.site='League '+((S.leagueMax||0)+1);o.ms=(S.stars||0)+' medals';o.launches=S.races||0;
+      o.prog='racer '+(S.racer||'pup')+', shoes '+(S.shoes||0)+', coach '+(S.coach||0)+', '+Object.keys(S.secrets||{}).length+' secrets, tutorial step '+(S.tut||0);
     }else if(game==='lighthouse'){
       o.best=n(S.earned)+' coins earned';o.site='Coast '+((S.coast||0)+1);o.ms=(S.charts||0)+' charts';
       o.prog=Object.keys(S.up||{}).length+' upgrades, streak '+(S.streak||0);

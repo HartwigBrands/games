@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Hollow Keepers</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0f1a22">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Hollow Keepers">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+/* Hollow Keepers: a fennec fox lights up a gloomy forest, grove by grove. Rub the gloom away with your lantern,
+   rescue animal friends who keep clearing while you're away, and learn the forest's dark secret. */
+:root{color-scheme:dark;--bg:#0f1a22;--panel:#18282f;--panel2:#22383f;--ink:#f2f7ee;--soft:#a9c0b4;--glow:#ffe27a;--gold:#ffd25a;--line:#2f4a4a;--mint:#8ff0c0}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:560px;margin:0 auto;padding:calc(6px + env(safe-area-inset-top)) 10px 80px}
+.top{display:flex;align-items:center;gap:10px;padding:4px 2px 6px}
+.top h1{font-size:20px;margin:0}
+.top .gv{color:var(--soft);font-size:13px}
+.top .moon{margin-left:auto;color:var(--gold);font-weight:800;white-space:nowrap}
+.hud{display:flex;align-items:center;gap:10px;background:var(--panel);border-radius:14px;padding:8px 12px}
+.gl{font:800 28px/1 system-ui;color:var(--glow);white-space:nowrap}
+.rate{color:var(--soft);font-size:13px;white-space:nowrap}
+.ev{margin-left:auto;text-align:right;font-size:12px;color:var(--soft);line-height:1.25}
+.ev b{display:block;color:var(--ink);font-size:14px}
+.goal{margin:6px 0;background:var(--panel);border-radius:12px;padding:6px 10px;font-size:14px}
+.goal .bar{height:6px;background:#081014;border-radius:4px;margin-top:5px;overflow:hidden}
+.goal .bar i{display:block;height:100%;background:var(--mint);width:0}
+.goal .close{color:var(--gold);font-weight:800}
+.stage{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+canvas#cv{display:block;width:100%;height:clamp(320px,56dvh,580px);touch-action:none}
+.toast{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:#000c;color:#fff;padding:7px 12px;border-radius:18px;font-size:14px;font-weight:700;pointer-events:none;opacity:0;transition:opacity .25s;white-space:nowrap;max-width:86%;overflow:hidden;text-overflow:ellipsis}
+.toast.on{opacity:1}
+.tabs{display:flex;gap:6px;margin:8px 0 6px}
+.tabs button{flex:1;padding:9px 4px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--soft);font-weight:700;font-size:14px}
+.tabs button.on{background:var(--panel2);color:var(--ink);border-color:var(--mint)}
+.tabs .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--gold);margin-left:4px;vertical-align:middle}
+.pane{display:none}.pane.on{display:block}
+.up{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:6px;font:inherit}
+.up .ic{font-size:26px}
+.up b{display:block;font-size:15px}.up span{color:var(--soft);font-size:13px}
+.up .cost{margin-left:auto;font-weight:800;color:var(--glow);white-space:nowrap}
+.up:disabled{opacity:.5}
+.pulse{animation:pulse 1s infinite;border-color:var(--gold)!important}
+@keyframes pulse{50%{box-shadow:0 0 0 5px #ffd25a66}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:6px;font-size:14px}
+.card h3{margin:0 0 4px;font-size:15px}
+.card ul{margin:4px 0;padding-left:18px}
+.big{width:100%;padding:13px;border:0;border-radius:12px;background:var(--mint);color:#0b2a1c;font-weight:800;font-size:16px}
+.big:disabled{background:#2c3a3a;color:#7d8b8b}
+.sec{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid #ffffff10}
+.sec .i{font-size:20px;width:26px;text-align:center}
+.sec small{display:block;color:var(--soft)}
+.modal{position:fixed;inset:0;background:#000b;display:none;place-items:center;padding:16px;z-index:50}
+.modal.on{display:grid}
+.modal .box{background:#132126;border:2px solid var(--mint);border-radius:16px;padding:16px;max-width:400px;width:100%;max-height:calc(100dvh - 32px);overflow-y:auto;text-align:center}
+.modal h2{margin:0 0 8px;font-size:21px}
+.lst{text-align:left}
+.keep{color:var(--mint)}.gain{color:var(--gold)}.reset{color:#f0a3a3}
+.story{font-size:17px;line-height:1.5;font-style:italic}
+#diffB button{border:1px solid var(--line);background:var(--panel2);color:var(--soft);border-radius:8px;padding:6px 7px;font:700 12px system-ui}#diffB button.on{border-color:var(--mint);color:var(--ink);background:#2a4a44}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><h1>🦊 Hollow Keepers</h1><span class="gv" id="gvN">The Glade</span><span class="moon" id="moonN">🌙 0</span></div>
+  <div class="hud"><div><div class="gl" id="gl">0</div><div class="rate" id="rate">✨ glow</div></div><div class="ev" id="ev"></div></div>
+  <div class="goal"><span id="goalT"></span><div class="bar"><i id="goalB"></i></div></div>
+  <div class="stage"><canvas id="cv"></canvas><div class="toast" id="toast"></div></div>
+  <div class="tabs"><button data-t="lantern" class="on">Lantern</button><button data-t="friends" id="tFriends">Friends</button><button data-t="story" id="tStory">Story</button><button data-t="moon" id="tMoon">New Moon</button></div>
+  <div class="pane on" id="p-lantern">
+    <button class="up" id="uSize"><span class="ic">🔦</span><div><b>Bigger Lantern</b><span>Clear a wider circle of gloom</span></div><span class="cost"></span></button>
+    <button class="up" id="uBright"><span class="ic">✨</span><div><b>Brighter Glow</b><span>Clear faster and get more glow</span></div><span class="cost"></span></button>
+    <button class="up" id="uSnack"><span class="ic">🫐</span><div><b>Berry Snacks</b><span>Your friends clear gloom faster</span></div><span class="cost"></span></button>
+    <button class="up" id="uAd"><span class="ic">▶️</span><div><b>Firefly Swarm</b><span>Watch an ad: 2x glow for 3 min (free while we test)</span></div><span class="cost"></span></button>
+    <div class="card" style="display:flex;gap:6px;align-items:center">Gloom<span style="margin-left:auto;display:flex;gap:4px" id="diffB"><button data-d="0">😌 Easy</button><button data-d="1">🙂 Normal</button><button data-d="2">😤 Hard x1.5</button></span></div>
+  </div>
+  <div class="pane" id="p-friends"></div>
+  <div class="pane" id="p-story"></div>
+  <div class="pane" id="p-moon"></div>
+</div>
+<div class="modal" id="modal"><div class="box" id="mbox"></div></div>
+
+<script>
+const KEY='hkeep-save-v1',W=360,H=420,GW=24,GH=28,CS=15,EV_MS=50000;
+const GROVES=[
+ {n:'The Glade',sky:'#1b3a3a',f:{id:'owl',e:'🦉',n:'Hoot the Owl'},story:'The gloom crept in one night. Hoot the owl says it came from deep in the woods, where the old trees grow.'},
+ {n:'Babbling Brook',sky:'#183444',f:{id:'hog',e:'🦔',n:'Bristle the Hedgehog'},story:'Bristle found big black hoofprints by the water. Something huge walked here, and every flower it passed went dark.'},
+ {n:'Mushroom Ring',sky:'#2a2244',f:{id:'bun',e:'🐇',n:'Clover the Rabbit'},story:'The mushrooms whisper one name, over and over: the Shadow Stag.'},
+ {n:'The Old Oak',sky:'#2c2432',f:{id:'deer',e:'🦌',n:'Fawn the Deer'},story:'Carved deep in the bark: "The Stag kept the forest\'s light. Then the light was stolen." The gloom gets colder here.'},
+ {n:'The Heart Tree',sky:'#2a1630',f:{id:'badger',e:'🦡',n:'Mossy the Badger'},story:'The Shadow Stag isn\'t angry. It\'s sad. Its light was stolen, and the gloom is its tears. You hold up your lantern and share your glow... and the whole forest shines.'}];
+const SECRETS=[
+ ['circle','Lantern Circle','⭕','Draw a circle of light.'],
+ ['moon','Moon Wish','🌙','Make a wish on the moon.'],
+ ['shroom','Mushroom Hop','🍄','Mushrooms like to be bopped.'],
+ ['quick','Quick Paws','⚡','Clear a big patch fast.'],
+ ['night','Night Owl','🦉','Visit when the real moon is up.'],
+ ['stag','Stag Friend','🦌','Learn the forest\'s dark secret.']];
+const EVENTS=[
+ {id:'fire',n:'Firefly Night',i:'🪲',d:'Glow x2'},
+ {id:'fog',n:'Fog Roll',i:'🌫️',d:'Gloom grows back faster. Glow x1.5'},
+ {id:'full',n:'Full Moon',i:'🌕',d:'Friends clear x2'},
+ {id:'storm',n:'Shadow Storm',i:'⛈️',d:'Gloom surges, glow x3',u:1}];
+function n(x){x=+x||0;if(x<1000)return String(Math.floor(x));const u=['K','M','B','T','Qa'];let i=-1;while(x>=1000&&i<u.length-1){x/=1000;i++}return x.toFixed(x<10?2:1)+u[i]}
+function fresh(){const now=Date.now();return{glow:0,total:0,grove:0,moons:0,size:0,bright:0,snack:0,friends:[],chapters:0,secrets:{},diff:1,tut:0,moonTaps:0,
+  ev:'fire',nextEv:'full',evEnd:now+EV_MS,rushEnd:0,adAt:0,gloom:null,stag:0,last:now}}
+let S=fresh();
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)S=Object.assign(fresh(),s)}catch(e){}
+window.__S=()=>S;
+function save(){S.last=Date.now();try{localStorage.setItem(KEY,JSON.stringify(Object.assign({},S,{gloom:Array.from(G).map(v=>Math.round(v*100)/100)})))}catch(e){}}
+window.__save=save;
+const $=id=>document.getElementById(id);
+let tt=0;function toast(t,ms){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),ms||1800)}
+
+// ---------- numbers ----------
+const secretMult=()=>1+0.15*Object.keys(S.secrets).length;
+const evMult=()=>S.ev==='fire'?2:S.ev==='fog'?1.5:S.ev==='storm'?3:1;
+const mult=()=>(window.HB?HB.boost():1)*(1+0.25*S.moons)*secretMult()*(1+0.25*S.bright)*Math.pow(1.8,S.grove)*evMult()*(Date.now()<S.rushEnd?2:1)*(S.diff===2?1.5:1);
+const radius=()=>26+4*S.size;
+const clearRate=()=>2.4*(1+0.15*S.bright)*[1.4,1,0.85][S.diff];
+const friendRate=()=>0.5*(1+0.5*S.snack)*(S.ev==='full'?2:1);
+const regrow=()=>(0.012+0.006*S.grove)*(S.ev==='fog'?2.5:S.ev==='storm'?4:1)*[0.5,1,1.3][S.diff];
+const maxD=()=>1+0.4*S.grove;
+const COST={size:()=>Math.floor(20*Math.pow(1.6,S.size)),bright:()=>Math.floor(30*Math.pow(1.7,S.bright)),snack:()=>Math.floor(50*Math.pow(1.8,S.snack))};
+function earn(x){S.glow+=x;S.total+=x}
+function secret(id){if(S.secrets[id])return;S.secrets[id]=1;const s=SECRETS.find(a=>a[0]===id);toast('🔓 Secret: '+s[1]+'! +15% glow',3200);uiDirty=1;save()}
+
+// ---------- gloom grid ----------
+let G=new Float32Array(GW*GH),startGloom=1,mush=[],trees=[],trapped=null,fr=[],blooms=new Uint8Array(GW*GH);
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function buildGrove(keepGrid){
+  const R=mulberry(1000+S.grove*77+S.moons*13);
+  trees=[];for(let k=0;k<9;k++)trees.push({x:R()*W,y:30+R()*(H-60),s:0.6+R()*0.7,c:R()});
+  trees.sort((a,b)=>a.y-b.y);
+  mush=[];for(let k=0;k<5;k++)mush.push({x:20+R()*(W-40),y:60+R()*(H-90),hit:0});
+  if(!keepGrid){const md=maxD();for(let j=0;j<GH;j++)for(let i=0;i<GW;i++){const x=i*CS+7,y=j*CS+7;const dn=Math.hypot(x-W/2,y-(H-50));
+      let v=md*(0.65+0.35*Math.sin(i*0.7+R()*2)*Math.cos(j*0.5));if(dn<60)v*=Math.max(0,(dn-25)/35);G[j*GW+i]=Math.max(0,v)}}
+  blooms=new Uint8Array(GW*GH);
+  startGloom=0;for(let k=0;k<G.length;k++)startGloom+=maxD()*0.8;
+  const gf=GROVES[S.grove]&&GROVES[S.grove].f;
+  trapped=gf&&!S.friends.includes(gf.id)?{x:60+R()*(W-120),y:60+R()*140,f:gf}:null;
+  if(trapped){for(let j=0;j<GH;j++)for(let i=0;i<GW;i++){const d=Math.hypot(i*CS+7-trapped.x,j*CS+7-trapped.y);if(d<40)G[j*GW+i]=Math.max(G[j*GW+i],maxD())}}
+  fr=S.friends.map((id,k)=>({id,e:allF().find(f=>f.id===id).e,x:40+k*60,y:H-80,tx:W/2,ty:H/2,t:0}));
+}
+const allF=()=>GROVES.map(g=>g.f);
+function gloomLeft(){let s=0;for(let k=0;k<G.length;k++)s+=Math.min(G[k],1);return s/G.length}
+function clearAt(x,y,r,rate,dt,who){let got=0;const i0=Math.max(0,Math.floor((x-r)/CS)),i1=Math.min(GW-1,Math.floor((x+r)/CS)),j0=Math.max(0,Math.floor((y-r)/CS)),j1=Math.min(GH-1,Math.floor((y+r)/CS));
+  for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const d=Math.hypot(i*CS+7-x,j*CS+7-y);if(d>r)continue;const k=j*GW+i;if(G[k]<=0)continue;
+    const c=Math.min(G[k],rate*dt*(1-d/r*0.5));G[k]-=c;got+=c;if(G[k]<0.05&&!blooms[k]){blooms[k]=1+Math.floor(Math.random()*4)}}
+  return got}
+
+// ---------- input ----------
+const cv=$('cv'),cx=cv.getContext('2d');let DPR=1,SC=1,OX=0,OY=0;
+function fit(){DPR=Math.min(2,window.devicePixelRatio||1);const r=cv.getBoundingClientRect();cv.width=r.width*DPR;cv.height=r.height*DPR;SC=Math.min(r.width/W,r.height/H);OX=(r.width/SC-W)/2;OY=(r.height/SC-H)/2}
+window.addEventListener('resize',fit);
+let ptr=null,fox={x:W/2,y:H-50,face:1},turn=0,lastHead=null,quick=[];
+function wpos(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/SC-OX,y:(e.clientY-r.top)/SC-OY}}
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);const p=wpos(e);ptr=p;turn=0;lastHead=null;
+  if(Math.hypot(p.x-(W-28),p.y-28)<22){S.moonTaps++;if(S.moonTaps>=3)secret('moon');pops.push({s:'🌙✨',x:W-28,y:40})}
+  mush.forEach(m=>{if(Math.hypot(p.x-m.x,p.y-m.y)<14&&!m.hit){m.hit=1;pops.push({s:'boing!',x:m.x,y:m.y-10});if(mush.every(q=>q.hit))secret('shroom')}})});
+cv.addEventListener('pointermove',e=>{if(!ptr)return;const p=wpos(e),dx=p.x-ptr.x,dy=p.y-ptr.y;if(Math.hypot(dx,dy)>3){const h=Math.atan2(dy,dx);if(lastHead!=null){let d=h-lastHead;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;turn+=d;if(Math.abs(turn)>6.6)secret('circle')}lastHead=h;ptr=p}});
+['pointerup','pointercancel'].forEach(t=>cv.addEventListener(t,()=>ptr=null));
+
+// ---------- loop ----------
+let pops=[],motes=[],done=0;
+function update(dt){
+  const now=Date.now();if(now>S.evEnd)rollEvent();
+  // lantern
+  if(ptr){const dx=ptr.x-fox.x,dy=ptr.y-fox.y,d=Math.hypot(dx,dy);if(d>2){const v=Math.min(220,d*6);fox.x+=dx/d*v*dt;fox.y+=dy/d*v*dt;if(Math.abs(dx)>1)fox.face=dx>0?1:-1}
+    const got=clearAt(ptr.x,ptr.y,radius(),clearRate(),dt);if(got>0){earn(got*mult());if(Math.random()<got*3)motes.push({x:ptr.x+(Math.random()-.5)*radius(),y:ptr.y+(Math.random()-.5)*radius(),t:0});
+      quick.push([now,got]);if(S.tut===0&&S.total>3){S.tut=1;toast('Glow! Spend it on a Bigger Lantern 🔦',2600)}}}
+  quick=quick.filter(q=>now-q[0]<6000);if(quick.reduce((a,q)=>a+q[1],0)>startGloom*0.25&&!done)secret('quick');
+  // friends
+  fr.forEach(f=>{f.t-=dt;if(f.t<=0){let best=null,bv=0;for(let k=0;k<12;k++){const i=Math.floor(Math.random()*GW),j=Math.floor(Math.random()*GH);if(G[j*GW+i]>bv){bv=G[j*GW+i];best=[i*CS+7,j*CS+7]}}if(best){f.tx=best[0];f.ty=best[1]}f.t=3}
+    const dx=f.tx-f.x,dy=f.ty-f.y,d=Math.hypot(dx,dy);if(d>2){f.x+=dx/d*50*dt;f.y+=dy/d*50*dt}
+    const got=clearAt(f.x,f.y,18,friendRate(),dt);earn(got*mult())});
+  // regrowth from gloomy neighbors
+  if(!done){const rg=regrow()*dt,md=maxD();for(let k=0;k<30;k++){const i=Math.floor(Math.random()*GW),j=Math.floor(Math.random()*GH),c=j*GW+i;
+    if(G[c]<md){const nb=[c-1,c+1,c-GW,c+GW].filter(q=>q>=0&&q<G.length);let mx=0;nb.forEach(q=>mx=Math.max(mx,G[q]));if(mx>0.5&&!(ptr&&Math.hypot(i*CS+7-ptr.x,j*CS+7-ptr.y)<radius()))G[c]=Math.min(md,G[c]+rg*30*mx)}}}
+  // rescue
+  if(trapped){const i=Math.floor(trapped.x/CS),j=Math.floor(trapped.y/CS);if(G[j*GW+i]<0.2){const f=trapped.f;S.friends.push(f.id);trapped=null;fr.push({id:f.id,e:f.e,x:fox.x,y:fox.y,tx:W/2,ty:H/2,t:0});
+    showModal('<h2>'+f.e+' You freed '+f.n+'!</h2><p>'+f.n.split(' ')[0]+' will help clear the gloom, even while you\'re away.</p><button class="big" id="mOk">Yay!</button>');$('mOk').onclick=closeModal;if(S.tut<3)S.tut=3;uiDirty=1;save()}}
+  // grove done
+  if(!done&&gloomLeft()<0.06){done=1;restored()}
+}
+function restored(){const g=GROVES[S.grove];S.chapters=Math.max(S.chapters,S.grove+1);for(let k=0;k<G.length;k++){G[k]=0;if(!blooms[k])blooms[k]=1+Math.floor(Math.random()*4)}
+  if(S.grove===GROVES.length-1){S.stag=1;secret('stag')}
+  save();
+  showModal('<h2>🌸 '+g.n+' is bright again!</h2><p class="story">'+g.story+'</p><p style="color:var(--soft);font-size:13px">Chapter '+(S.grove+1)+' of '+GROVES.length+' saved in the Story tab</p>'+
+    (S.grove<GROVES.length-1?'<button class="big" id="mOk">Walk to '+GROVES[S.grove+1].n+' →</button>':'<button class="big" id="mOk">🌙 Open New Moon</button>'));
+  $('mOk').onclick=()=>{closeModal();if(S.grove<GROVES.length-1){S.grove++;done=0;buildGrove(false);save()}else{document.querySelector('[data-t=moon]').click()}uiDirty=1;hud()};uiDirty=1}
+function rollEvent(){S.ev=S.nextEv;const pool=EVENTS.filter(e=>(!e.u||S.moons>=e.u)&&e.id!==S.ev).map(e=>e.id);S.nextEv=pool[Math.floor(Math.random()*pool.length)];S.evEnd=Date.now()+EV_MS;const e=EVENTS.find(x=>x.id===S.ev);toast(e.i+' '+e.n+'!',2400);uiDirty=1}
+
+// ---------- draw ----------
+const fog=document.createElement('canvas');fog.width=GW;fog.height=GH;const fg=fog.getContext('2d');
+const FL=['','🌼','🌷','🍀','🌸'];
+function draw(now){const g=cx;g.setTransform(DPR*SC,0,0,DPR*SC,DPR*SC*OX,DPR*SC*OY);const tm=now/1000;const gr=GROVES[Math.min(S.grove,GROVES.length-1)];
+  const bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,gr.sky);bg.addColorStop(1,'#16341f');g.fillStyle=bg;g.fillRect(-OX,-OY,W+2*OX,H+2*OY);
+  // moon
+  g.fillStyle='#fff6d0';g.beginPath();g.arc(W-28,28,13,0,7);g.fill();g.fillStyle=gr.sky;g.beginPath();g.arc(W-22,24,11,0,7);g.fill();
+  // brook / ring / oak / heart features
+  if(S.grove===1){g.strokeStyle='#3a7ca5';g.lineWidth=18;g.beginPath();g.moveTo(-10,140);g.bezierCurveTo(120,100,220,220,370,170);g.stroke()}
+  if(S.grove===4){g.fillStyle='#5a3a2a';g.fillRect(W/2-16,90,32,120);g.fillStyle='#ff8fab';g.beginPath();g.arc(W/2,85,60,0,7);g.fill();g.fillStyle='#ffd6e0';g.font='28px serif';g.textAlign='center';g.fillText('💗',W/2,90)}
+  // grass + blooms
+  g.textAlign='center';g.textBaseline='middle';g.font='11px serif';
+  for(let k=0;k<G.length;k++)if(blooms[k]&&G[k]<0.3){const i=k%GW,j=(k/GW)|0;g.fillText(FL[blooms[k]],i*CS+7+((k*37)%7-3),j*CS+7+((k*53)%7-3))}
+  // trees
+  trees.forEach(t=>{g.fillStyle='#4a3020';g.fillRect(t.x-4*t.s,t.y,8*t.s,26*t.s);g.fillStyle=t.c>0.5?'#2f6b45':'#3d7f50';g.beginPath();g.arc(t.x,t.y-6*t.s,22*t.s,0,7);g.fill();g.fillStyle='#ffffff10';g.beginPath();g.arc(t.x-6*t.s,t.y-12*t.s,9*t.s,0,7);g.fill()});
+  mush.forEach(m=>{g.font='16px serif';g.fillText('🍄',m.x,m.y+(m.hit?Math.sin(tm*8)*2:0))});
+  // friends
+  fr.forEach(f=>{g.font='22px serif';g.fillText(f.e,f.x,f.y+Math.sin(tm*6+f.x)*2);g.fillStyle='#ffe27a33';g.beginPath();g.arc(f.x,f.y,18,0,7);g.fill()});
+  // trapped friend silhouette
+  if(trapped){g.font='26px serif';g.globalAlpha=0.5+Math.sin(tm*3)*0.2;g.fillText(trapped.f.e,trapped.x,trapped.y);g.globalAlpha=1}
+  // gloom fog (soft, low-res)
+  const id=fg.createImageData(GW,GH);for(let k=0;k<G.length;k++){const v=Math.min(1,G[k]);id.data[k*4]=26;id.data[k*4+1]=10;id.data[k*4+2]=44;id.data[k*4+3]=Math.floor(Math.min(1,v*1.05)*235)}
+  fg.putImageData(id,0,0);g.imageSmoothingEnabled=true;g.drawImage(fog,0,0,W,H+CS*0.2);
+  // gloom swirls
+  g.fillStyle='#6b3fa022';for(let k=0;k<25;k++){const i=(k*7)%GW,j=(k*11)%GH;if(G[j*GW+i]>0.6){g.beginPath();g.arc(i*CS+7+Math.sin(tm+k)*6,j*CS+7+Math.cos(tm*.8+k)*6,10,0,7);g.fill()}}
+  if(trapped){g.font='800 16px system-ui';g.fillStyle='#ffe27a';g.fillText('?',trapped.x,trapped.y-22+Math.sin(tm*4)*3);g.strokeStyle='#ffe27a66';g.lineWidth=2;g.beginPath();g.arc(trapped.x,trapped.y,24+Math.sin(tm*3)*3,0,7);g.stroke()}
+  // fox walks on top of the gloom with its lantern
+  drawFox(g,fox.x,fox.y,fox.face,tm,!!ptr);
+  // lantern light
+  if(ptr){const r=radius();const lg=g.createRadialGradient(ptr.x,ptr.y,0,ptr.x,ptr.y,r);lg.addColorStop(0,'#fff3b066');lg.addColorStop(1,'#fff3b000');g.fillStyle=lg;g.beginPath();g.arc(ptr.x,ptr.y,r,0,7);g.fill()}
+  // motes
+  motes=motes.filter(m=>(m.t+=0.02)<1);motes.forEach(m=>{g.fillStyle='rgba(255,226,122,'+(1-m.t)+')';g.beginPath();g.arc(m.x,m.y-m.t*30,2,0,7);g.fill()});
+  // teach: rub the gloom
+  if(S.tut===0&&!ptr){const t=now/600,hx=W/2+Math.sin(t)*40,hy=H-130;g.font='30px serif';g.fillText('👆',hx,hy+16);g.font='700 14px system-ui';g.fillStyle='#fff';g.fillText('Rub the gloom away',W/2,H-170)}
+  pops=pops.filter(p=>(p.t=(p.t||0)+0.016)<1.2);pops.forEach(p=>{g.globalAlpha=Math.max(0,1-p.t/1.2);g.font='800 15px system-ui';g.fillStyle='#fff';g.fillText(p.s,p.x,p.y-p.t*30);g.globalAlpha=1});
+}
+function drawFox(g,x,y,face,tm,walk){g.save();g.translate(x,y);g.scale(face,1);const b=walk?Math.abs(Math.sin(tm*10))*-2:0;g.translate(0,b);
+  g.fillStyle='#0005';g.beginPath();g.ellipse(0,12,16,4,0,0,7);g.fill();
+  g.fillStyle='#f0c987';g.beginPath();g.ellipse(-14,0,12,6,-0.5,0,7);g.fill();g.fillStyle='#fff8e8';g.beginPath();g.ellipse(-22,-4,5,4,-0.5,0,7);g.fill();
+  g.fillStyle='#f0c987';g.beginPath();g.ellipse(0,2,12,9,0,0,7);g.fill();
+  g.fillRect(-8,6,4,7);g.fillRect(5,6,4,7);
+  g.beginPath();g.arc(9,-8,9,0,7);g.fill();
+  g.beginPath();g.moveTo(3,-12);g.lineTo(-2,-34);g.lineTo(9,-16);g.fill();g.beginPath();g.moveTo(11,-15);g.lineTo(20,-35);g.lineTo(17,-12);g.fill();
+  g.fillStyle='#ffc2b0';g.beginPath();g.moveTo(4,-14);g.lineTo(1,-29);g.lineTo(8,-16);g.fill();g.beginPath();g.moveTo(12,-15);g.lineTo(18,-30);g.lineTo(16,-13);g.fill();
+  g.fillStyle='#fff8e8';g.beginPath();g.ellipse(14,-5,6,4,0,0,7);g.fill();
+  g.fillStyle='#222';g.beginPath();g.arc(19,-6,1.8,0,7);g.fill();g.beginPath();g.arc(10,-10,1.8,0,7);g.fill();
+  // lantern
+  g.strokeStyle='#8a6a3a';g.lineWidth=1.5;g.beginPath();g.moveTo(14,4);g.lineTo(20,-2);g.stroke();
+  g.fillStyle='#ffe27a';g.beginPath();g.arc(21,2,4,0,7);g.fill();g.fillStyle='#ffe27a44';g.beginPath();g.arc(21,2,10+Math.sin(tm*6),0,7);g.fill();
+  g.restore()}
+
+// ---------- UI ----------
+let tab='lantern',uiDirty=1;
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='p-'+tab));uiDirty=1;hud()});
+function buy(k){const c=COST[k]();if(S.glow<c)return;S.glow-=c;S[k]++;if(S.tut===1){S.tut=2;toast('Find the trapped friend in the gloom ❓',3000)}uiDirty=1;save();hud()}
+$('uSize').onclick=()=>buy('size');$('uBright').onclick=()=>buy('bright');$('uSnack').onclick=()=>buy('snack');
+$('uAd').onclick=()=>{if(Date.now()<S.adAt)return;S.adAt=Date.now()+600000;S.rushEnd=Date.now()+180000;toast('🪲 Firefly Swarm: 2x glow!',2000);hud()};
+document.querySelectorAll('#diffB button').forEach(b=>b.onclick=()=>{S.diff=+b.dataset.d;save();hud()});
+function coach(){if(S.tut===0)return'Rub the gloom away with your lantern 🔦';if(S.tut===1)return'Tap Bigger Lantern 🔦';if(S.tut===2&&trapped)return'Someone is trapped! Clear the gloom around the ❓';return null}
+function hud(){
+  $('gl').textContent=n(S.glow);$('rate').textContent='✨ glow · '+S.friends.length+' friend'+(S.friends.length===1?'':'s')+' helping';
+  const e=EVENTS.find(x=>x.id===S.ev),nx=EVENTS.find(x=>x.id===S.nextEv),left=Math.max(0,Math.ceil((S.evEnd-Date.now())/1000));
+  $('ev').innerHTML='<b>'+e.i+' '+e.n+'</b>'+e.d+'<br>Next: '+(nx.u&&S.moons<nx.u?'❓ ???':nx.i+' '+nx.n)+' in '+left+'s';
+  const c=coach(),gl=gloomLeft();
+  if(c){$('goalT').textContent=c;$('goalB').style.width=((1-gl)*100)+'%'}
+  else if(done&&S.grove===GROVES.length-1){$('goalT').innerHTML='🌙 <b class="close">The forest shines!</b> Start a New Moon for moonstones';$('goalB').style.width='100%'}
+  else{const p=Math.min(1,(1-gl)/0.94);$('goalT').innerHTML='Light up '+GROVES[S.grove].n+': '+Math.floor(p*100)+'%'+(p>0.85?' <span class="close">So close!</span>':'');$('goalB').style.width=(p*100)+'%'}
+  $('gvN').textContent=GROVES[S.grove].n;$('moonN').textContent='🌙 '+S.moons;
+  [['uSize','size'],['uBright','bright'],['uSnack','snack']].forEach(([id,k])=>{const c=COST[k]();$(id).querySelector('.cost').textContent=n(c)+' ✨';$(id).disabled=S.glow<c||(k==='snack'&&!S.friends.length)});
+  $('uSize').classList.toggle('pulse',S.tut===1&&S.glow>=COST.size());
+  const ad=S.adAt-Date.now();$('uAd').querySelector('.cost').textContent=Date.now()<S.rushEnd?'On!':ad>0?Math.ceil(ad/60000)+'m':'Free';$('uAd').disabled=ad>0;
+  document.querySelectorAll('#diffB button').forEach(b=>b.classList.toggle('on',+b.dataset.d===S.diff));
+  $('tMoon').innerHTML='New Moon'+(S.grove>=2?'<span class="dot"></span>':'');
+  if(uiDirty)render()}
+function render(){uiDirty=0;
+  if(tab==='friends'){$('p-friends').innerHTML='<div class="card">Friends you free keep clearing gloom, even while you\'re away. Feed them 🫐 Berry Snacks to make them faster.</div>'+allF().map(f=>{const has=S.friends.includes(f.id);return'<div class="up" style="cursor:default"><span class="ic">'+(has?f.e:'❔')+'</span><div><b>'+(has?f.n:'???')+'</b><span>'+(has?'Helping you':'Trapped somewhere in the gloom')+'</span></div></div>'}).join('')}
+  if(tab==='story'){$('p-story').innerHTML=GROVES.map((g,i)=>'<div class="card"><h3>'+(i<S.chapters?'📖 Chapter '+(i+1)+': '+g.n:'🔒 Chapter '+(i+1))+'</h3>'+(i<S.chapters?'<span class="story">'+g.story+'</span>':'<span style="color:var(--soft)">Light up '+(i===S.chapters?g.n:'more groves')+' to read it.</span>')+'</div>').join('')}
+  if(tab==='moon'){const ok=S.grove>=2,gain=Math.max(1,S.grove-1+(done&&S.grove===GROVES.length-1?2:0));
+    $('p-moon').innerHTML='<div class="card"><h3>🌙 New Moon</h3>The gloom rolls back in under a new moon, but you come back stronger.<ul class="lst">'+
+      '<li class="keep">Keep: your friends ('+S.friends.length+'), story chapters, secrets</li><li class="gain">Gain: +'+gain+' 🌙 moonstone (+25% glow each), Bigger Lantern 2, and a 3-minute Firefly Swarm</li><li class="reset">Reset: glow, groves, lantern upgrades</li></ul>'+
+      '<button class="big" id="bMoon"'+(ok?'':' disabled')+'>'+(ok?'🌙 Start a New Moon':'Light up the Mushroom Ring first')+'</button></div>'+
+      '<div class="card"><h3>🔒 Secrets ('+Object.keys(S.secrets).length+'/'+SECRETS.length+')</h3>'+SECRETS.map(s=>'<div class="sec"><span class="i">'+(S.secrets[s[0]]?s[2]:'❔')+'</span><div>'+(S.secrets[s[0]]?'<b>'+s[1]+'</b> +15% glow':'<b>???</b>')+'<small>'+s[3]+'</small></div></div>').join('')+'</div>';
+    if(ok)$('bMoon').onclick=()=>{S.moons+=gain;Object.assign(S,{glow:0,grove:0,size:2,bright:0,snack:0,rushEnd:Date.now()+180000});done=0;buildGrove(false);save();
+      showModal('<h2>🌙 A New Moon rises</h2><p class="gain">+'+gain+' 🌙 · Firefly Swarm 2x for 3 min</p><p>Your friends are ready to help. Light it up again!</p><button class="big" id="mOk">Let\'s go 🦊</button>');$('mOk').onclick=closeModal;document.querySelector('[data-t=lantern]').click()}}}
+function showModal(h){$('mbox').innerHTML=h;$('modal').classList.add('on')}
+function closeModal(){$('modal').classList.remove('on')}
+
+// ---------- start ----------
+if(S.gloom&&S.gloom.length===G.length){G=Float32Array.from(S.gloom);buildGrove(true)}else buildGrove(false);
+{const h=new Date().getHours();if(h>=21||h<5)setTimeout(()=>secret('night'),4000)}
+(function(){const away=Math.min(7200000,Date.now()-(S.last||Date.now()));if(away>60000&&S.friends.length){const g=S.friends.length*friendRate()*4*mult()/evMult()*away/1000*0.5;earn(g);
+  setTimeout(()=>{showModal('<h2>🦉 Your friends kept glowing!</h2><p>While you were away: <b style="color:var(--glow)">+'+n(g)+' ✨</b></p><button class="big" id="mOk">Back to the woods</button>');$('mOk').onclick=closeModal},300)}})();
+let last=performance.now(),acc=0;
+function loop(now){const dt=Math.min(0.05,(now-last)/1000);last=now;if(!$('modal').classList.contains('on'))update(dt);draw(now);acc+=dt;if(acc>0.25){acc=0;hud()}requestAnimationFrame(loop)}
+setInterval(save,10000);document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
+fit();hud();requestAnimationFrame(loop);
+</script>
+<a href="/feedback/?game=hollow-keepers" style="position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:40;font:600 13px system-ui,sans-serif;color:#fff;background:#22383f;border:1px solid #8ff0c0;border-radius:20px;padding:10px 14px;text-decoration:none;box-shadow:0 2px 8px #0006">Send feedback</a>
+<script src="../updates.js" data-version="1" data-save="hkeep-save-v1"></script><script src="../track.js"></script><script src="/install.js" data-name="Hollow Keepers"></script><script src="/fullscreen.js" data-orient="portrait"></script><script src="/hb.js"></script>
+</body>
+</html>
