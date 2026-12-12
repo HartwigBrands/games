@@ -1,6 +1,14 @@
 {
-  "version": 6,
+  "version": 7,
   "log": [
+    {
+      "v": 7,
+      "title": "Easier first rub",
+      "date": "2026-12-12",
+      "items": [
+        "Your first rub clears a big patch of gloom fast, with ✨ popping out as you go and a bright flash when you earn your first glow. Before, the start felt too slow (thanks Erik for the play data)."
+      ]
+    },
     {
       "v": 6,
       "title": "Real sounds",
