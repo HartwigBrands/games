@@ -81,6 +81,9 @@ dialog{border:0;border-radius:18px;background:var(--panel);color:var(--ink);max-
 dialog::backdrop{background:#0009}
 dialog .big.alt{background:var(--jade);color:#06281e}
 .adbox{height:120px;border-radius:12px;background:repeating-linear-gradient(45deg,#3a2760 0 10px,#33225a 10px 20px);display:grid;place-items:center;font:800 18px 'Baloo 2';color:var(--soft);margin:10px 0}
+.chap{margin-top:8px;background:var(--panel);border-radius:14px;padding:8px 12px;font-size:14px;cursor:pointer}.chap .bar{height:8px}.chap .bar i{background:var(--gold)}.chap.done{border:2px solid var(--gold);animation:nudge 1.2s ease-in-out infinite}
+.burst{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);font:800 24px 'Baloo 2';color:var(--gold);text-align:center;pointer-events:none;z-index:5;text-shadow:0 2px 0 #000a,0 0 18px #ffc94a;animation:bst 1.8s ease-out forwards;white-space:nowrap}.burst small{display:block;font:800 15px Nunito;color:#fff}@keyframes bst{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}15%{transform:translate(-50%,-50%) scale(1.15);opacity:1}75%{opacity:1}100%{transform:translate(-50%,-90%) scale(1);opacity:0}}
+.close{color:var(--gold);font-weight:800}
 .note{font-size:13px;color:var(--soft);text-align:center;margin-top:14px}
 button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.walker,.steam,.glow,.firework,.golden,.pop{animation-duration:0s!important;animation-iteration-count:1!important}}
@@ -92,6 +95,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
   <div class="money"><span class="coins" id="coins">0</span><span class="rate" id="rate"></span><span class="rush" id="rush"></span></div>
   <div class="scene" id="scene"></div>
   <div class="sub" id="sec" style="background:var(--panel);border-radius:14px;padding:8px 12px;margin-top:8px"></div>
+  <div id="chap" class="chap"></div>
   <div class="tabs" role="tablist">
     <button role="tab" data-t="stalls" aria-selected="true">Stalls</button>
     <button role="tab" data-t="decor" aria-selected="false">Decor</button>
@@ -146,7 +150,7 @@ const evenOn=()=>{const o=STALLS.filter(x=>lv(x.id)>0);return o.length>=3&&lv(o[
 const owl=()=>{const h=new Date().getHours();return h>=22||h<5};
 const secretMult=()=>(has('match')&&matchOn()?1.15:1)*(has('even')&&evenOn()?1.25:1)*(has('owl')&&owl()?1.1:1);
 let tapLog=[],goldAt=0,lastGold=performance.now();
-const gmult=()=>secretMult()*decorMult()*starMult(S.stars)*(rushOn()?3:1)*(window.HB?HB.boost():1);
+const gmult=()=>secretMult()*decorMult()*starMult(S.stars)*(rushOn()?3:1)*(window.HB?HB.boost():1)*(window.ADB?ADB.mult():1);
 const sRate=s=>s.base*lv(s.id)*mile(lv(s.id))*gmult()*(ev&&ev.id==='crowd'&&ev.stall===s.id?5:1)*(ev&&ev.id==='rain'?.5:1);
 const rate=()=>STALLS.reduce((a,s)=>a+sRate(s),0);
 /* rotating market events, teased before they arrive */
@@ -212,7 +216,7 @@ function spawnGolden(){if(rushOn()||document.querySelector('.golden'))return;gol
 function renderPanel(){
  const P=$('panel');
  if(tab==='stalls'){
-  P.innerHTML=`<div class="mult">${[1,10,'Max'].map(n=>`<button data-n="${n}" aria-pressed="${buyN===n}">x${n}</button>`).join('')}</div>`+STALLS.map((s,i)=>{const l=lv(s.id),nm=nextMile(l);if(!l&&i>0&&!lv(STALLS[i-1].id))return `<div class="row locked"><div class="ico" style="background:#3b2559">?</div><div><div class="nm">Mystery stall</div><div class="sub">Open the ${STALLS[i-1].name} stall to reveal it.</div></div><button class="buy" disabled>Locked</button></div>`;return `<div class="row ${l?'':'locked'}"><div class="ico" style="background:${s.col}">${s.ab}</div><div><div class="nm">${s.name} <span class="sub">${l?'Lv '+l:'Locked'}</span></div><div class="sub" id="r-${s.id}"></div>${l?`<div class="bar"><i id="b-${s.id}" style="width:${nm?(l/nm*100):100}%"></i></div><div class="sub">${nm?'Lv '+nm+': speed x2':'All speed bonuses earned'}</div>`:''}</div><button class="buy" data-s="${s.id}" id="k-${s.id}"></button></div>`}).join('');
+  P.innerHTML=`<div class="mult">${[1,10,'Max'].map(n=>`<button data-n="${n}" aria-pressed="${buyN===n}">x${n}</button>`).join('')}</div>`+STALLS.map((s,i)=>{const l=lv(s.id),nm=nextMile(l);if(!l&&i>0&&!lv(STALLS[i-1].id))return `<div class="row locked"><div class="ico" style="background:#3b2559">?</div><div><div class="nm">Mystery stall</div><div class="sub">Open the ${STALLS[i-1].name} stall to reveal it.</div></div><button class="buy" disabled>Locked</button></div>`;return `<div class="row ${l?'':'locked'}"><div class="ico" style="background:${s.col}">${s.ab}</div><div><div class="nm">${s.name} <span class="sub">${l?'Lv '+l:'Locked'}</span></div><div class="sub" id="r-${s.id}"></div>${l?`<div class="bar"><i id="b-${s.id}" style="width:${nm?(l/nm*100):100}%"></i></div><div class="sub">${nm?(nm-l<=3?'<span class="close">So close! </span>':'')+'Lv '+nm+': speed x2':'All speed bonuses earned'}</div>`:''}</div><button class="buy" data-s="${s.id}" id="k-${s.id}"></button></div>`}).join('');
   P.querySelectorAll('.mult button').forEach(b=>b.onclick=()=>{buyN=b.dataset.n==='Max'?'Max':+b.dataset.n;dirty=true});
   P.querySelectorAll('.buy').forEach(b=>b.onclick=()=>buyStall(b.dataset.s));
  }else if(tab==='decor'){
@@ -233,10 +237,16 @@ function renderPanel(){
  }
  dirty=false;update();
 }
-function buyStall(id){const s=STALLS.find(x=>x.id===id);let n=buyN==='Max'?maxN(s):buyN;if(n<1)return;const c=costN(s,n);if(c>S.coins)return;const was=lv(id);S.coins-=c;S.lv[id]=was+n;save();if(!was||nextMile(was)!==nextMile(was+n))scene();renderPanel()}
+function buyStall(id){const s=STALLS.find(x=>x.id===id);let n=buyN==='Max'?maxN(s):buyN;if(n<1)return;const c=costN(s,n);if(c>S.coins)return;const was=lv(id);S.coins-=c;S.lv[id]=was+n;save();if(!was||nextMile(was)!==nextMile(was+n))scene();
+ if(was&&nextMile(was)!==nextMile(was+n)){const m=[100,50,25,10].find(k=>was+n>=k&&was<k);const tip=Math.max(20,rate()*30);gain(tip);burst('★ '+s.name+' Lv '+m+'!','Speed x2 · bonus +'+fmt(tip))}
+ renderPanel()}
+function burst(t,sub){const b=document.createElement('div');b.className='burst';b.innerHTML=t+'<small>'+sub+'</small>';$('scene').appendChild(b);setTimeout(()=>b.remove(),1800)}
 function update(){
  if(matchOn())found('match');if(evenOn())found('even');if(owl()&&S.earned>500)found('owl');
  {const nf=Object.keys(S.secrets||{}).length,nc=SECRETS.find(x=>!has(x.id)),left=25-((S.taps||0)%25);$('sec').innerHTML=`Big tipper in <b style="color:var(--gold)">${left}</b> taps · Market secrets ${nf} of ${SECRETS.length}${nc?' · Clue: <i>'+nc.clue+'</i>':' · All found!'}`}
+ {const n=starsFor(),lo=Math.pow(n,2)*1e6,hi=Math.pow(n+1,2)*1e6,cn=CITIES[S.city%CITIES.length],nx=CITIES[(S.city+1)%CITIES.length],C=$('chap');
+  if(n<1){C.className='chap';C.innerHTML=`<div style="display:flex;justify-content:space-between"><span>Finish <b>${cn}</b></span><span class="sub">${Math.floor(S.earned/1e6*100)}%</span></div><div class="bar"><i style="width:${Math.min(100,S.earned/1e6*100)}%"></i></div><div class="sub">Earn your first ★ here, then move up to ${nx}.</div>`}
+  else{C.className='chap done';C.innerHTML=`<div><b style="color:var(--gold)">★ ${cn} complete!</b> Move up to ${nx} for <b style="color:var(--gold)">x${starMult(S.stars+n).toFixed(2)}</b> forever.</div><div class="bar"><i style="width:${Math.min(100,(S.earned-lo)/(hi-lo)*100)}%"></i></div><div class="sub">${n} ★ ready · keep going for ★ ${n+1}, or tap to move up.</div>`}}
  $('coins').textContent=fmt(S.coins);$('rate').textContent=fmt(rate())+'/s';
  $('rush').textContent=rushOn()?'Rush hour x3 '+Math.ceil((S.rushEnd-Date.now())/1000)+'s':'';
  $('stars').textContent=S.stars?'★ '+S.stars+' (x'+starMult(S.stars).toFixed(2)+')':'';$('city').textContent=CITIES[S.city%CITIES.length]+(S.city>=CITIES.length?' '+(Math.floor(S.city/CITIES.length)+1):'');
@@ -246,6 +256,7 @@ function update(){
 }
 function setTab(){document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===tab));renderPanel()}
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;setTab()});
+$('chap').onclick=()=>{tab='move';setTab();$('panel').scrollIntoView({behavior:'smooth'})};
 
 /* dialog and offline earnings with optional rewarded ad (simulated) */
 function showDlg(h){const d=$('dlg');d.innerHTML=h;if(!d.open)d.showModal()}
@@ -265,6 +276,6 @@ scene();setTab();requestAnimationFrame(loop);
 }
 </script>
 <a href="/feedback/?game=night-market" style="position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:9999;font:600 13px system-ui,sans-serif;color:#fff;background:#16403e;border:1px solid #3fd0c9;border-radius:20px;padding:10px 14px;text-decoration:none;box-shadow:0 2px 8px #0006">Send feedback</a>
-<script src="../updates.js" data-version="13" data-save="nmt-save-v1"></script><script src="../track.js"></script><script src="/install.js" data-name="Night Market"></script><script src="/fullscreen.js" data-orient="portrait"></script><script src="/hb.js"></script>
+<script src="../updates.js" data-version="14" data-save="nmt-save-v1"></script><script src="../track.js"></script><script src="/install.js" data-name="Night Market"></script><script src="/fullscreen.js" data-orient="portrait"></script><script src="/hb.js"></script><script src="/adboost.js" data-key="nmt" data-mount="scene"></script>
 </body>
 </html>

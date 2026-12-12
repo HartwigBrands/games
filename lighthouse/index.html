@@ -76,6 +76,8 @@ dialog::backdrop{background:#000a}
 .adbox{height:120px;border-radius:12px;background:repeating-linear-gradient(45deg,#1b5466 0 10px,#164a5a 10px 20px);display:grid;place-items:center;font-weight:700;color:var(--soft);margin:10px 0}
 .note{font-size:14px;color:var(--soft);text-align:center;margin-top:16px}
 button:focus-visible{outline:3px solid var(--beam);outline-offset:2px}
+.chap{margin-top:8px;background:var(--panel);border-radius:14px;padding:8px 12px;font-size:14px;cursor:pointer}.chap .cb{height:8px;border-radius:4px;background:#0005;overflow:hidden;margin:4px 0}.chap .cb i{display:block;height:100%;background:var(--beam)}.chap.done{border:2px solid var(--beam);animation:nudge 1.2s ease-in-out infinite}.close{color:var(--beam);font-weight:700}
+.burst{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);font:700 22px Lexend;color:var(--beam);text-align:center;pointer-events:none;z-index:6;text-shadow:0 2px 0 #000a,0 0 18px #ffe28a;animation:bst 1.8s ease-out forwards;white-space:nowrap}.burst small{display:block;font:400 14px Lexend;color:#fff}@keyframes bst{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}15%{transform:translate(-50%,-50%) scale(1.15);opacity:1}75%{opacity:1}100%{transform:translate(-50%,-90%);opacity:0}}
 @media (prefers-reduced-motion:reduce){.twinkle,.wave,.pop{animation:none!important}}
 </style>
 </head>
@@ -85,6 +87,7 @@ button:focus-visible{outline:3px solid var(--beam);outline-offset:2px}
   <div class="money"><span class="coins" id="coins">0</span><span class="rate" id="rate"></span><span class="chain" id="chain" style="margin-left:auto"></span></div>
   <div class="scene" id="scene"><svg viewBox="0 0 400 240" role="img" aria-label="Your lighthouse island at dusk. Drag to aim the light at ships." id="svg"></svg><div class="heat" id="heat"><span id="heatT">Lamp ready</span><div class="hb"><i id="heatB"></i></div></div><div class="ev" id="ev"></div><div class="hint" id="hint">Drag the light onto a ship</div><div class="hand" id="hand"><svg viewBox="0 0 40 40" width="40" height="40"><circle cx="14" cy="10" r="9" fill="#ffe28a" opacity=".45"/><path d="M12 8 q2 -3 4 0 v12 l2 -1 q2 -2 4 0 l1 1 q2 -2 4 0 l1 1 q3 -1 4 2 v8 q0 7 -8 8 h-5 q-5 0 -8 -5 l-5 -8 q-1 -3 2 -3 l4 3 z" fill="#fff" stroke="#2b2b2b" stroke-width="1.6"/></svg></div></div>
   <div class="goal" id="goal"></div>
+  <div class="chap" id="chap"></div>
   <div class="tabs" role="tablist">
     <button role="tab" data-t="light" aria-selected="true">Light</button>
     <button role="tab" data-t="island" aria-selected="false">Island</button>
@@ -125,13 +128,14 @@ const milesDone=()=>MILES.filter(m=>S.guided>=m).length;
 const nextMileG=()=>MILES.find(m=>m>S.guided)||null;
 const windOn=()=>Date.now()<S.windEnd;
 const perMin=()=>(8+2*L('lamp')+Math.min(12,Math.floor(S.guided/40)))*(windOn()?3:1)*(typeof ev!=='undefined'&&ev&&ev.id==='fleet'?2:1);
-const value=()=>diffPay()*secretMult()*5*(1+L('lens'))*mile(L('lens'))*isleMult()*chartMult(S.charts)*(1+.1*milesDone())*(window.HB?HB.boost():1);
+const value=()=>diffPay()*secretMult()*5*(1+L('lens'))*mile(L('lens'))*isleMult()*chartMult(S.charts)*(1+.1*milesDone())*(window.HB?HB.boost():1)*(window.ADB?ADB.mult():1);
 const chainMult=()=>1+Math.min(chain,20)*.05;
 const rate=()=>perMin()/60*value()*.6;
 const cost=u=>u.cost*Math.pow(u.g,L(u.id));
 const awayCap=()=>(1+L('oil'))*3600;
 const chartsFor=()=>Math.floor(Math.sqrt(S.earned/1e5));
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+function burst(t,sub){const b=document.createElement('div');b.className='burst';b.innerHTML=t+'<small>'+sub+'</small>';$('scene').appendChild(b);setTimeout(()=>b.remove(),1800)}
 function save(){S.last=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function gain(n){S.coins+=n;S.earned+=n}
 
@@ -192,8 +196,8 @@ if(S.guided>0)teachDone();
 function renderPanel(){
  const P=$('panel');
  if(tab==='light'){
-  P.innerHTML=`<div class="card" style="margin-bottom:10px"><div>Drag the light onto ships. Steer them through the gap in the rocks for <b style="color:var(--beam)">3x</b> pay.</div><details class="more"><summary>More tips</summary><div class="sub">The light pushes ships away from its beam and slows them. Holding heats the lamp, and a ship lit too long gets dazzled. Guide ships in a row for a chain, or 3 together for a convoy bonus.</div></details><div class="diff">Channel: ${[[-1,'Easier'],[0,'Normal'],[1,'Harder +30%']].map(([v,t])=>`<button data-d="${v}" aria-pressed="${(S.diff||0)===v}">${t}</button>`).join('')}</div></div></div>`+UP.map(u=>`<div class="row"><div><div class="nm">${u.name} <span class="sub">Lv ${L(u.id)}</span></div><div class="sub">${u.desc}${u.id==='oil'?' (now '+(awayCap()/3600)+' hours)':''}${u.id==='lens'&&[25,50,100].find(m=>m>L('lens'))?'. Lv '+[25,50,100].find(m=>m>L('lens'))+': thanks x2':''}</div></div><button class="buy" data-u="${u.id}" id="u-${u.id}"></button></div>`).join('');
-  P.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{S.diff=+b.dataset.d;save();renderPanel()});P.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{const u=UP.find(x=>x.id===b.dataset.u);if(u.max&&L(u.id)>=u.max)return;const c=cost(u);if(c>S.coins)return;S.coins-=c;S.up[u.id]=L(u.id)+1;save();renderPanel()});
+  P.innerHTML=`<div class="card" style="margin-bottom:10px"><div>Drag the light onto ships. Steer them through the gap in the rocks for <b style="color:var(--beam)">3x</b> pay.</div><details class="more"><summary>More tips</summary><div class="sub">The light pushes ships away from its beam and slows them. Holding heats the lamp, and a ship lit too long gets dazzled. Guide ships in a row for a chain, or 3 together for a convoy bonus.</div></details><div class="diff">Channel: ${[[-1,'Easier'],[0,'Normal'],[1,'Harder +30%']].map(([v,t])=>`<button data-d="${v}" aria-pressed="${(S.diff||0)===v}">${t}</button>`).join('')}</div></div></div>`+UP.map(u=>`<div class="row"><div><div class="nm">${u.name} <span class="sub">Lv ${L(u.id)}</span></div><div class="sub">${u.desc}${u.id==='oil'?' (now '+(awayCap()/3600)+' hours)':''}${u.id==='lens'&&[25,50,100].find(m=>m>L('lens'))?'. '+([25,50,100].find(m=>m>L('lens'))-L('lens')<=3?'<span class="close">So close! </span>':'')+'Lv '+[25,50,100].find(m=>m>L('lens'))+': thanks x2':''}</div></div><button class="buy" data-u="${u.id}" id="u-${u.id}"></button></div>`).join('');
+  P.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{S.diff=+b.dataset.d;save();renderPanel()});P.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{const u=UP.find(x=>x.id===b.dataset.u);if(u.max&&L(u.id)>=u.max)return;const c=cost(u);if(c>S.coins)return;S.coins-=c;const was=L(u.id);S.up[u.id]=was+1;save();if(u.id==='lens'&&[25,50,100].includes(was+1)){const tip=Math.max(30,rate()*30);gain(tip);burst('✦ Lens Lv '+(was+1)+'!','Thanks x2 · bonus +'+fmt(tip))}else if(u.id==='lamp'&&(was+1)%10===0){const tip=Math.max(20,rate()*15);gain(tip);burst('✦ Lamp Lv '+(was+1)+'!','More ships · bonus +'+fmt(tip))}renderPanel()});
  }else if(tab==='island'){
   P.innerHTML=`<p class="sub" style="margin:0 0 10px">Buildings boost all thanks, and you can see each one on your island.</p>`+(()=>{const first=ISLE.findIndex(b=>!S.isle[b.id]);return ISLE.map((b,i)=>first>=0&&i>first?`<div class="row" style="opacity:.6"><div><div class="nm">? ? ?</div><div class="sub">A mystery building. Build the ${ISLE[i-1].name} to reveal it.</div></div><button class="buy" disabled>Locked</button></div>`:`<div class="row"><div><div class="nm">${b.name}</div><div class="sub">${b.desc||'All thanks x'+b.mult}</div></div><button class="buy" data-b="${b.id}" id="i-${b.id}"></button></div>`).join('')})();
   P.querySelectorAll('[data-b]').forEach(x=>x.onclick=()=>{const b=ISLE.find(y=>y.id===x.dataset.b);if(S.isle[b.id]||S.coins<b.cost)return;S.coins-=b.cost;S.isle[b.id]=1;save();scene();renderPanel()});
@@ -224,6 +228,9 @@ function update(){
  $('chain').textContent=chain>1?'Chain '+chain+' (x'+chainMult().toFixed(2)+')':'';
  $('charts').textContent=windOn()?'Fair Winds '+Math.ceil((S.windEnd-Date.now())/1000)+'s':S.charts?'x'+chartMult(S.charts).toFixed(2)+' charts':'';
  $('coast').textContent=COASTS[S.coast%COASTS.length]+(S.coast>=COASTS.length?' '+(Math.floor(S.coast/COASTS.length)+1):'');
+ {const n=chartsFor(),lo=Math.pow(n,2)*1e5,hi=Math.pow(n+1,2)*1e5,cn=COASTS[S.coast%COASTS.length],nx=COASTS[(S.coast+1)%COASTS.length],C=$('chap');
+  if(n<1){C.className='chap';C.innerHTML=`<div style="display:flex;justify-content:space-between"><span>Light up <b>${cn}</b></span><span class="sub">${Math.floor(S.earned/1e5*100)}%</span></div><div class="cb"><i style="width:${Math.min(100,S.earned/1e5*100)}%"></i></div><div class="sub">Earn your first sea chart here, then sail on to ${nx}.</div>`}
+  else{C.className='chap done';C.innerHTML=`<div><b style="color:var(--beam)">${cn} is lit!</b> Sail to ${nx} for <b style="color:var(--beam)">x${chartMult(S.charts+n).toFixed(2)}</b> forever, plus a new kind of ship.</div><div class="cb"><i style="width:${Math.min(100,(S.earned-lo)/(hi-lo)*100)}%"></i></div><div class="sub">${n} chart${n>1?'s':''} ready · keep going for more, or tap to sail.</div>`}}
  const nm=nextMileG(),prev=MILES.filter(m=>m<=S.guided).pop()||0;
  if(balanced())found('balance');if(owl()&&S.guided>=5)found('owl');
  const nf=Object.keys(S.secrets||{}).length,nextClue=SECRETS.find(x=>!has(x.id));
@@ -235,6 +242,7 @@ function update(){
 }
 function setTab(){document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===tab));renderPanel()}
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;setTab()});
+$('chap').onclick=()=>{tab='coast';setTab();$('panel').scrollIntoView({behavior:'smooth'})};
 
 /* daily puzzle: seeded by date, built from a solved board so it is always solvable */
 function rng(seed){let h=2166136261;for(const c of seed)h=Math.imul(h^c.charCodeAt(0),16777619);return()=>{h=Math.imul(h^(h>>>15),2246822507);h=Math.imul(h^(h>>>13),3266489909);h^=h>>>16;return (h>>>0)/4294967296}}
@@ -344,6 +352,6 @@ scene();setTab();requestAnimationFrame(loop);
 }
 </script>
 <a href="/feedback/?game=lighthouse" style="position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:9999;font:600 13px system-ui,sans-serif;color:#fff;background:#16403e;border:1px solid #3fd0c9;border-radius:20px;padding:10px 14px;text-decoration:none;box-shadow:0 2px 8px #0006">Send feedback</a>
-<script src="../updates.js" data-version="17" data-save="lhk-save-v1"></script><script src="../track.js"></script><script src="/install.js" data-name="Lighthouse"></script><script src="/fullscreen.js" data-orient="portrait"></script><script src="/hb.js"></script>
+<script src="../updates.js" data-version="18" data-save="lhk-save-v1"></script><script src="../track.js"></script><script src="/install.js" data-name="Lighthouse"></script><script src="/fullscreen.js" data-orient="portrait"></script><script src="/hb.js"></script><script src="/adboost.js" data-key="lhk" data-mount="scene"></script>
 </body>
 </html>

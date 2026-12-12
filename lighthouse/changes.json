@@ -1,6 +1,16 @@
 {
-  "version": 17,
+  "version": 18,
   "log": [
+    {
+      "v": 18,
+      "title": "Boost meter + coast goals",
+      "date": "2026-12-12",
+      "items": [
+        "⚡ New Boost button under the sea: watch a short ad for 2x thanks for 5 minutes. Stack up to 1 hour. Always optional.",
+        "✦ Lens Lv 25, 50 and 100 (and every 10 lamp levels) now give a burst and a bonus. \"So close!\" shows when you're 3 levels away.",
+        "New coast goal bar: see how close you are to lighting up this coast. When it glows, tap it to sail on and keep your charts, lamp and goals. (Gary's idea, from studying what makes idle games fun; also for Erik's note that the reset felt like a wipe.)"
+      ]
+    },
     {
       "v": 17,
       "title": "My Hero + 2 new games",

@@ -1,6 +1,16 @@
 {
-  "version": 13,
+  "version": 14,
   "log": [
+    {
+      "v": 14,
+      "title": "Boost meter + city goals",
+      "date": "2026-12-12",
+      "items": [
+        "⚡ New Boost button under the street: watch a short ad for 2x earnings for 5 minutes. Stack up to 1 hour. Always optional.",
+        "★ When a stall hits Lv 10, 25, 50 or 100 you get a burst, speed x2 and a bonus tip. \"So close!\" shows when you're 3 levels away.",
+        "New city goal bar: see how close you are to finishing this city. When it glows, tap it to move up. (Gary's idea, from studying what makes idle games fun.)"
+      ]
+    },
     {
       "v": 13,
       "title": "My Hero + 2 new games",
