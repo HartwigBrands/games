@@ -9,7 +9,7 @@
    "action": "Solve puzzles, Build, Collect stuff",
    "extra": "Fennec fox and I would like interactions with other foxes or woodland animals",
    "created": "2026-12-11T21:45:00Z",
-   "updated": "2026-12-12T02:19:00Z",
+   "updated": "2026-12-12T03:40:00Z",
    "versions": [
     {
      "n": 1,
@@ -46,6 +46,15 @@
      "notes": "Glimmerwood v4: it's easier now. The wisps move slower, Shadow Hollow has fewer of them and needs only 2 sticks, and a wisp only pushes you back a few steps instead of to the start. The dark secret is darker too: claw marks on the Heart Tree, a trail of dead leaves, and the true story of who the Shadows really were. Next you could ask for a third area or a new friend.",
      "rating": null,
      "built": "2026-12-12T02:19:00Z"
+    },
+    {
+     "n": 5,
+     "rid": "rmxjuisfatwkgb",
+     "file": "gmxjggq6q48mj1-v5.html",
+     "request": "Better graphics, more lively characters, make the wisps slower",
+     "notes": "Glimmerwood v5: the woods got a glow-up! Your fox and friends blink, wiggle and bounce, the wisps are ghostly and much slower, and leaves fall. Try 😌/😤 to change the challenge.",
+     "rating": null,
+     "built": "2026-12-12T03:40:00Z"
     }
    ]
   },
@@ -57,7 +66,7 @@
    "action": "They are trying to escape someone who is a yandere",
    "extra": "The bad guy is a girl with light pink and white hair and light pink eyes with small cow horns and cow ears that are like a strawberry cow and you have to collect three keys to ove",
    "created": "2026-12-12T01:48:00Z",
-   "updated": "2026-12-12T02:19:00Z",
+   "updated": "2026-12-12T03:40:00Z",
    "versions": [
     {
      "n": 1,
@@ -85,6 +94,15 @@
      "notes": "Strawberry Escape v3 is here, Nyx! Your hero is now a puppy boy with floppy dog ears and a wagging tail. The strawberry cow girl is named Rosie, and she wears a dark shirt with a skull on it. Both are redrawn in a smooth, high-quality cartoon style with outlines, blinking eyes and blushing cheeks, and dust floats in the school air. Next you could ask for outfits, a pet, or more school floors.",
      "rating": null,
      "built": "2026-12-12T02:19:00Z"
+    },
+    {
+     "n": 4,
+     "rid": "rmxjubxp7ww9pp",
+     "file": "gmxjqv6jnnuxpf-v4.html",
+     "request": "Make it anime and add another girl as a distraction, they are a deer girl and they are cool looking \nRosie needs to have her right eye be full black and a yellow skull pupil",
+     "notes": "Strawberry Escape v4, Nyx! Everyone has big anime eyes now, and Rosie's right eye is all black with a yellow skull pupil. Meet Fawn, a cool deer girl: touch her and she distracts Rosie for a few seconds. Use 😌/😤 to make it easier or harder.",
+     "rating": null,
+     "built": "2026-12-12T03:40:00Z"
     }
    ]
   }
@@ -188,7 +206,35 @@
    "sessions": 0,
    "device": "iPhone",
    "result": "built v4"
+  },
+  {
+   "at": "2026-12-12T03:40:00Z",
+   "sid": "r1797045230592765",
+   "kind": "change",
+   "game": "gmxjqv6jnnuxpf",
+   "base": "3",
+   "request": "Make it anime and add another girl as a distraction, they are a deer girl and they are cool looking \nRosie needs to have her right eye be full black and a yellow skull pupil",
+   "rating": "",
+   "play_min": 4.6,
+   "app_min": 4.6,
+   "sessions": 1,
+   "device": "iPhone",
+   "result": "built v4 (boosted)"
+  },
+  {
+   "at": "2026-12-12T03:40:00Z",
+   "sid": "r1797045550329392",
+   "kind": "change",
+   "game": "gmxjggq6q48mj1",
+   "base": "4",
+   "request": "Better graphics, more lively characters, make the wisps slower",
+   "rating": "",
+   "play_min": 0.7,
+   "app_min": 0.8,
+   "sessions": 0,
+   "device": "iPhone",
+   "result": "built v5"
   }
  ],
- "stars": 25
+ "stars": 35
 }
