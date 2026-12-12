@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Midnight Snack Raid</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0d1a24">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Snack Raid">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+/* Midnight Snack Raid: sneak a raccoon through a campsite at night, grab snacks, dodge flashlights,
+   hide in bushes, bring it all home to the den. Raccoon buddies keep raiding while you're away. */
+:root{color-scheme:dark;--bg:#0d1a24;--panel:#162a38;--panel2:#1f3a4d;--ink:#eef6ff;--soft:#9fb7c9;--snack:#ffb347;--gold:#ffd25a;--line:#2c4a60;--green:#7bdc8f}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:560px;margin:0 auto;padding:calc(6px + env(safe-area-inset-top)) 10px 80px}
+.top{display:flex;align-items:center;gap:10px;padding:4px 2px 6px}
+.top h1{font-size:20px;margin:0}
+.top .camp{color:var(--soft);font-size:13px}
+.top .stars{margin-left:auto;color:var(--gold);font-weight:800;white-space:nowrap}
+.hud{display:flex;align-items:center;gap:10px;background:var(--panel);border-radius:14px;padding:8px 12px}
+.sn{font:800 28px/1 system-ui;color:var(--snack);white-space:nowrap}
+.rate{color:var(--soft);font-size:13px;white-space:nowrap}
+.night{margin-left:auto;text-align:right;font-size:12px;color:var(--soft);line-height:1.25}
+.night b{display:block;color:var(--ink);font-size:15px}
+.goal{margin:6px 0;background:var(--panel);border-radius:12px;padding:6px 10px;font-size:14px}
+.goal .bar{height:6px;background:#06111a;border-radius:4px;margin-top:5px;overflow:hidden}
+.goal .bar i{display:block;height:100%;background:var(--snack);width:0}
+.goal .close{color:var(--gold);font-weight:800}
+.stage{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+canvas#cv{display:block;width:100%;height:clamp(320px,58dvh,600px);touch-action:none}
+.toast{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:#000c;color:#fff;padding:7px 12px;border-radius:18px;font-size:14px;font-weight:700;pointer-events:none;opacity:0;transition:opacity .25s;white-space:nowrap;max-width:86%;overflow:hidden;text-overflow:ellipsis}
+.toast.on{opacity:1}
+.bear{position:absolute;right:8px;bottom:8px;width:52px;height:52px;border-radius:14px;border:2px solid var(--gold);background:#000a;font-size:28px;display:none}
+.bear.on{display:block}.bear:disabled{opacity:.35;border-color:#555}
+.tabs{display:flex;gap:6px;margin:8px 0 6px}
+.tabs button{flex:1;padding:9px 4px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--soft);font-weight:700;font-size:14px}
+.tabs button.on{background:var(--panel2);color:var(--ink);border-color:var(--snack)}
+.tabs .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--gold);margin-left:4px;vertical-align:middle}
+.pane{display:none}.pane.on{display:block}
+.up{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:6px;font:inherit}
+.up .ic{font-size:26px}
+.up b{display:block;font-size:15px}.up span{color:var(--soft);font-size:13px}
+.up .cost{margin-left:auto;font-weight:800;color:var(--snack);white-space:nowrap}
+.up:disabled{opacity:.5}
+.up.on{border-color:var(--green)}
+.pulse{animation:pulse 1s infinite;border-color:var(--gold)!important}
+@keyframes pulse{50%{box-shadow:0 0 0 5px #ffd25a66}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:6px;font-size:14px}
+.card h3{margin:0 0 4px;font-size:15px}
+.card ul{margin:4px 0;padding-left:18px}
+.big{width:100%;padding:13px;border:0;border-radius:12px;background:var(--snack);color:#2a1500;font-weight:800;font-size:16px}
+.big:disabled{background:#2c3a44;color:#7d8b95}
+.sec{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid #ffffff10}
+.sec .i{font-size:20px;width:26px;text-align:center}
+.sec small{display:block;color:var(--soft)}
+.modal{position:fixed;inset:0;background:#000b;display:none;place-items:center;padding:16px;z-index:50}
+.modal.on{display:grid}
+.modal .box{background:#13222e;border:2px solid var(--snack);border-radius:16px;padding:16px;max-width:400px;width:100%;max-height:calc(100dvh - 32px);overflow-y:auto;text-align:center}
+.modal h2{margin:0 0 8px;font-size:21px}
+.lst{text-align:left}
+.keep{color:var(--green)}.gain{color:var(--gold)}.reset{color:#f0a3a3}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><h1>🦝 Snack Raid</h1><span class="camp" id="campN">Backyard</span><span class="stars" id="starN">⭐ 0</span></div>
+  <div class="hud"><div><div class="sn" id="sn">0</div><div class="rate" id="rate">🍪 snacks</div></div><div class="night" id="night"></div></div>
+  <div class="goal"><span id="goalT"></span><div class="bar"><i id="goalB"></i></div></div>
+  <div class="stage"><canvas id="cv"></canvas><button class="bear" id="bBear" aria-label="Bear Pal">🐻</button><div class="toast" id="toast"></div></div>
+  <div class="tabs"><button data-t="den" class="on">Den</button><button data-t="camps" id="tCamps">Camps</button><button data-t="forest" id="tForest">New Forest</button></div>
+  <div class="pane on" id="p-den">
+    <button class="up" id="uBelly"><span class="ic">🍽️</span><div><b>Bigger Belly</b><span>Carry 1 more snack each trip</span></div><span class="cost"></span></button>
+    <button class="up" id="uQuiet"><span class="ic">🐾</span><div><b>Quiet Paws</b><span>Running makes less noise</span></div><span class="cost"></span></button>
+    <button class="up" id="uFeet"><span class="ic">💨</span><div><b>Quick Feet</b><span>Sneak and run faster</span></div><span class="cost"></span></button>
+    <button class="up" id="uNose"><span class="ic">👃</span><div><b>Sniffer</b><span>Snacks are worth more. Finds golden snacks</span></div><span class="cost"></span></button>
+    <button class="up" id="uBud"><span class="ic">🦝</span><div><b>Raccoon Buddy</b><span>Brings snacks every second, even when you're away</span></div><span class="cost"></span></button>
+    <button class="up" id="uAd"><span class="ic">▶️</span><div><b>Snack Rush</b><span>Watch an ad: 2x snacks for 3 min (free while we test)</span></div><span class="cost"></span></button>
+  </div>
+  <div class="pane" id="p-camps"></div>
+  <div class="pane" id="p-forest"></div>
+</div>
+<div class="modal" id="modal"><div class="box" id="mbox"></div></div>
+
+<script>
+const KEY='sraid-save-v1',W=360,H=440,NIGHT=75,DEN={x:180,y:410};
+const CAMPS=[['Backyard','🏡',0,1],['Campground','⛺',150,2],['Lake Lodge','🛶',1500,2],['Summer Fair','🎡',15000,3],['Ranger HQ Pantry','🏕️',150000,4]];
+const FOOD=['🌭','🍪','🥧','🍫','🌽','🍎','🧁','🍩','🥨','🍉'];
+const SECRETS=[
+ ['ghost','Ghost Paws','👻','Some nights nobody sees a thing.'],
+ ['full','Full Belly','🍽️','Bring it all home in one trip.'],
+ ['gold','Golden Snack','✨','A shiny treat shows up for good noses.'],
+ ['close','Whisker Close','🤫','Tiptoe right behind them.'],
+ ['bush','Bush Hopper','🌿','Hop from bush to bush in one night.'],
+ ['hat','Undercover','🎩','Dress like them and they won\'t mind.']];
+function n(x){x=+x||0;if(x<1000)return String(Math.floor(x));const u=['K','M','B','T','Qa'];let i=-1;while(x>=1000&&i<u.length-1){x/=1000;i++}return x.toFixed(x<10?2:1)+u[i]}
+function fresh(){return{snacks:0,total:0,camp:0,campMax:0,stars:0,belly:0,quiet:0,feet:0,nose:0,bud:0,bear:0,secrets:{},nights:0,best:0,tut:0,rushEnd:0,adAt:0,last:Date.now()}}
+let S=fresh();
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)S=Object.assign(fresh(),s)}catch(e){}
+window.__S=()=>S;
+function save(){S.last=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+window.__save=save;
+const $=id=>document.getElementById(id);
+let tt=0;function toast(t,ms){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),ms||1800)}
+
+// ---------- numbers ----------
+const secretMult=()=>1+0.15*Object.keys(S.secrets).length;
+const mult=()=>(1+0.25*S.stars)*secretMult()*(1+0.25*S.nose)*(Date.now()<S.rushEnd?2:1);
+const snackVal=()=>Math.pow(4,S.camp)*mult();
+const cap=()=>3+S.belly;
+const budRate=()=>S.bud*0.35*Math.pow(4,S.camp)*mult();
+const COST={belly:()=>Math.floor(15*Math.pow(1.6,S.belly)),quiet:()=>Math.floor(25*Math.pow(1.7,S.quiet)),feet:()=>Math.floor(20*Math.pow(1.6,S.feet)),
+  nose:()=>Math.floor(40*Math.pow(1.8,S.nose)),bud:()=>Math.floor(30*Math.pow(1.55,S.bud))};
+function earn(x){S.snacks+=x;S.total+=x}
+function secret(id){if(S.secrets[id])return;S.secrets[id]=1;const s=SECRETS.find(a=>a[0]===id);toast('🔓 Secret: '+s[1]+'! +15% snacks',3200);uiDirty=1;save()}
+
+// ---------- night world ----------
+let R={};
+function rnd(a,b){return a+Math.random()*(b-a)}
+function far(x,y,list,d){return list.every(o=>Math.hypot(o.x-x,o.y-y)>d)}
+function newNight(){
+  const c=CAMPS[S.camp],tents=[],bushes=[],tables=[];
+  for(let k=0;k<3+S.camp;k++){for(let t=0;t<40;t++){const x=rnd(40,320),y=rnd(60,320);if(far(x,y,tents,70)){tents.push({x,y});break}}}
+  for(let k=0;k<5;k++){for(let t=0;t<40;t++){const x=rnd(30,330),y=rnd(70,370);if(far(x,y,tents.concat(bushes),55)&&Math.hypot(x-DEN.x,y-DEN.y)>60){bushes.push({x,y,r:18,cool:0});break}}}
+  for(let k=0;k<2;k++)tables.push({x:rnd(60,300),y:rnd(120,300)});
+  const fire={x:rnd(120,240),y:rnd(150,250)};
+  const rangers=[];for(let k=0;k<c[3];k++){const pts=[];for(let p=0;p<3;p++)pts.push({x:rnd(40,320),y:rnd(50,330)});
+    rangers.push({x:pts[0].x,y:pts[0].y,a:Math.PI/2,pts,wp:1,st:'walk',look:0,spot:0,tx:0,ty:0,flee:0})}
+  if(S.tut===0&&rangers[0]){rangers[0].x=60;rangers[0].y=60;rangers[0].pts=[{x:60,y:60},{x:300,y:70}]}
+  R={t:NIGHT,run:S.tut>0,tents,bushes,tables,fire,rangers,snacks:[],me:{x:DEN.x,y:DEN.y-20,vx:0,vy:0,carry:0,hidden:0,hideT:0,lastBush:-1,dis:0,spicy:0},
+    banked:0,caught:0,seen:0,bushes3:{},noise:[],noiseCd:0,pops:[],hatAt:rnd(15,40),pepAt:rnd(25,55),bearUsed:0,goldOn:0,over:0};
+  const want=6+S.camp;for(let k=0;k<want;k++)spawnSnack(k===0&&S.tut===0);
+}
+function spawnSnack(first,kind){
+  for(let t=0;t<60;t++){let x=rnd(30,330),y=rnd(50,350);if(first){x=DEN.x+40;y=DEN.y-110}
+    if(!first&&(Math.hypot(x-DEN.x,y-DEN.y)<90||!far(x,y,R.tents,26)))continue;
+    let k=kind||'food';if(!kind&&S.nose>0&&!R.goldOn&&Math.random()<0.04*S.nose){k='gold';R.goldOn=1}
+    R.snacks.push({x,y,k,e:k==='gold'?'⭐':k==='hat'?'🎩':k==='pep'?'🌶️':FOOD[Math.floor(Math.random()*FOOD.length)],bob:Math.random()*6});return}}
+
+// ---------- input ----------
+const cv=$('cv'),cx=cv.getContext('2d');let DPR=1,SC=1,OX=0,OY=0;
+function fit(){DPR=Math.min(2,window.devicePixelRatio||1);const r=cv.getBoundingClientRect();cv.width=r.width*DPR;cv.height=r.height*DPR;SC=Math.min(r.width/W,r.height/H);OX=(r.width/SC-W)/2;OY=(r.height/SC-H)/2}
+window.addEventListener('resize',fit);
+let ptr=null;
+function wpos(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/SC-OX,y:(e.clientY-r.top)/SC-OY}}
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptr=wpos(e)});
+cv.addEventListener('pointermove',e=>{if(ptr)ptr=wpos(e)});
+['pointerup','pointercancel'].forEach(t=>cv.addEventListener(t,()=>ptr=null));
+$('bBear').onclick=()=>{if(!S.bear||R.bearUsed||R.over)return;R.bearUsed=1;R.rangers.forEach(g=>{g.flee=5;g.spot=0});R.pops.push({s:'🐻 ROAR!',x:R.me.x,y:R.me.y-30,big:1});toast('Bear Pal scared the rangers off!',2000)};
+
+// ---------- update ----------
+function angDiff(a,b){let d=a-b;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;return d}
+function update(dt){
+  earn(budRate()*dt);
+  if(R.over)return;
+  const me=R.me,yawn=R.caught>=3;
+  if(R.run){R.t-=dt;if(R.t<=0){endNight();return}}
+  // move
+  const maxV=110*(1+0.12*S.feet)*(me.spicy>0?1.6:1);let v=0;
+  if(ptr){const dx=ptr.x-me.x,dy=ptr.y-me.y,d=Math.hypot(dx,dy);if(d>4){v=Math.min(maxV,d*3.2);me.x+=dx/d*v*dt;me.y+=dy/d*v*dt;me.face=Math.atan2(dy,dx)}}
+  me.x=Math.max(10,Math.min(W-10,me.x));me.y=Math.max(30,Math.min(H-10,me.y));me.v=v;
+  me.dis=Math.max(0,me.dis-dt);me.spicy=Math.max(0,me.spicy-dt);
+  // noise when running
+  R.noiseCd-=dt;
+  if(v>58&&me.spicy<=0&&R.noiseCd<=0&&!inDen()){R.noiseCd=0.45;const rad=75*Math.pow(0.85,S.quiet);R.noise.push({x:me.x,y:me.y,r:rad,t:0});
+    R.rangers.forEach(g=>{if(g.flee<=0&&Math.hypot(g.x-me.x,g.y-me.y)<rad){g.st='look';g.tx=me.x;g.ty=me.y;g.look=1.6}});
+    if(S.tut===1&&!R.noiseTip){R.noiseTip=1;toast('Running is noisy! Slow drags keep you quiet 🤫',3000)}}
+  R.noise=R.noise.filter(o=>(o.t+=dt*1.8)<1);
+  // bushes
+  let inB=-1;R.bushes.forEach((b,i)=>{b.cool=Math.max(0,b.cool-dt);if(b.cool<=0&&Math.hypot(b.x-me.x,b.y-me.y)<b.r)inB=i});
+  if(inB>=0){if(!me.hidden){me.hidden=1;me.hideT=0;R.bushes3[inB]=1;if(Object.keys(R.bushes3).length>=3)secret('bush')}me.hideT+=dt;
+    if(me.hideT>4){R.bushes[inB].cool=6;me.hidden=0;toast('The bush rustled! Find another hiding spot',1600)}}
+  else me.hidden=0;
+  // pickups
+  R.snacks=R.snacks.filter(s=>{if(Math.hypot(s.x-me.x,s.y-me.y)>16)return true;
+    if(s.k==='hat'){me.dis=6;R.pops.push({s:'🎩 Undercover!',x:me.x,y:me.y-24});return false}
+    if(s.k==='pep'){me.spicy=4;R.pops.push({s:'🌶️ Spicy dash!',x:me.x,y:me.y-24});return false}
+    if(me.carry>=cap()){if(!R.fullTip){R.fullTip=1;toast('Belly full! Bring it home to the den 🪵',2000)}return true}
+    me.carry+=s.k==='gold'?10:1;R.pops.push({s:s.e,x:s.x,y:s.y});
+    if(s.k==='gold'){secret('gold');R.goldOn=0}
+    if(me.dis>0&&R.rangers.some(g=>Math.hypot(g.x-me.x,g.y-me.y)<70))secret('hat');
+    if(S.tut===0){S.tut=1;R.run=true;toast('Got it! Now bring it home to the den 🪵',2600)}
+    setTimeout(()=>{if(!R.over)spawnSnack()},1500);return false});
+  R.hatAt-=dt;if(R.hatAt<=0){R.hatAt=999;spawnSnack(false,'hat')}
+  R.pepAt-=dt;if(R.pepAt<=0){R.pepAt=rnd(30,50);spawnSnack(false,'pep')}
+  // bank
+  if(inDen()&&me.carry>0){const got=me.carry*snackVal();earn(got);R.banked+=got;R.pops.push({s:'+'+n(got)+' 🍪',x:DEN.x,y:DEN.y-30,big:1});
+    if(me.carry>=5&&me.carry>=cap())secret('full');me.carry=0;if(S.tut===1){S.tut=2;toast('Banked! Buy a Bigger Belly to carry more 🍽️',3000)}uiDirty=1}
+  // rangers
+  R.rangers.forEach(g=>{
+    const sp=34+S.camp*3;
+    if(g.flee>0){g.flee-=dt;const a=Math.atan2(g.y-me.y,g.x-me.x);g.x+=Math.cos(a)*sp*1.8*dt;g.y+=Math.sin(a)*sp*1.8*dt;g.a=a;g.x=Math.max(5,Math.min(W-5,g.x));g.y=Math.max(30,Math.min(H-60,g.y));return}
+    let tx,ty;if(g.st==='look'){tx=g.tx;ty=g.ty}else{const p=g.pts[g.wp];tx=p.x;ty=p.y}
+    const dx=tx-g.x,dy=ty-g.y,d=Math.hypot(dx,dy);
+    if(d>3){const ta=Math.atan2(dy,dx);g.a+=angDiff(ta,g.a)*Math.min(1,dt*4);g.x+=Math.cos(g.a)*sp*dt;g.y+=Math.sin(g.a)*sp*dt}
+    else if(g.st==='look'){g.look-=dt;g.a+=Math.sin(Date.now()/300)*dt*2;if(g.look<=0)g.st='walk'}
+    else g.wp=(g.wp+1)%g.pts.length;
+    // flashlight
+    const range=(110+S.camp*8)*(yawn?0.7:1),dm=Math.hypot(me.x-g.x,me.y-g.y),am=Math.atan2(me.y-g.y,me.x-g.x);
+    const inCone=dm<range&&Math.abs(angDiff(am,g.a))<0.45&&!me.hidden&&me.dis<=0&&!inDen();
+    if(inCone){g.spot+=dt;if(g.spot>0.35){caught(g)}}else g.spot=Math.max(0,g.spot-dt*2);
+    if(dm<24&&Math.abs(angDiff(am,g.a))>2.4&&!me.hidden)secret('close');
+  });
+}
+function inDen(){return Math.hypot(R.me.x-DEN.x,R.me.y-DEN.y)<32}
+function caught(g){const me=R.me;R.caught++;R.seen++;g.spot=0;R.pops.push({s:'❗',x:g.x,y:g.y-20,big:1});
+  if(me.carry)R.pops.push({s:'-'+me.carry+' dropped',x:me.x,y:me.y-20});me.carry=0;me.x=DEN.x;me.y=DEN.y-20;ptr=null;flash=0.6;
+  toast(R.caught===3?'😴 The rangers are getting sleepy...':'Spotted! Back to the den',2000)}
+function endNight(){R.over=1;S.nights++;const b=R.banked;if(b>S.best)S.best=b;if(R.seen===0&&b>=10*Math.pow(4,S.camp))secret('ghost');save();
+  const nx=CAMPS[S.campMax+1];let close='';if(nx&&S.snacks<nx[2]){const p=S.snacks/nx[2];if(p>0.8)close='<p class="gain">So close to '+nx[1]+' '+nx[0]+'!</p>'}
+  showModal('<h2>🌅 Dawn! Night '+S.nights+' done</h2><p style="font-size:44px;margin:4px">🦝💤</p><p>Brought home <b style="color:var(--snack)">'+n(b)+' 🍪</b>'+(b>=S.best&&b>0?' · new best!':'')+'</p><p style="color:var(--soft);font-size:14px">Spotted '+R.seen+' times</p>'+close+'<button class="big" id="mOk">Next night 🌙</button>');
+  $('mOk').onclick=()=>{closeModal();newNight()};uiDirty=1}
+
+// ---------- draw ----------
+let flash=0;const dark=document.createElement('canvas');dark.width=W;dark.height=H;const dk=dark.getContext('2d');
+function draw(now){const g=cx;g.setTransform(DPR*SC,0,0,DPR*SC,DPR*SC*OX,DPR*SC*OY);const tm=now/1000;
+  g.fillStyle='#14321f';g.fillRect(-OX,-OY,W+2*OX,H+2*OY);
+  // grass tufts + path
+  g.fillStyle='#1b4128';for(let k=0;k<60;k++){const x=(k*73)%W,y=(k*131)%H;g.fillRect(x,y,3,2)}
+  g.strokeStyle='#4a3b2a';g.lineWidth=26;g.lineCap='round';g.beginPath();g.moveTo(DEN.x,DEN.y);g.quadraticCurveTo(120,260,R.fire.x,R.fire.y);g.stroke();
+  // den
+  g.fillStyle='#5b3a1f';g.beginPath();g.ellipse(DEN.x,DEN.y,40,18,0,0,7);g.fill();g.fillStyle='#2a1a0c';g.beginPath();g.ellipse(DEN.x,DEN.y+2,22,10,0,0,7);g.fill();
+  g.font='700 11px system-ui';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#ffd9a0';g.fillText('DEN',DEN.x,DEN.y-24);
+  // fire
+  const fl=Math.sin(tm*12)*2;g.fillStyle='#ff9f1c';g.beginPath();g.arc(R.fire.x,R.fire.y,8+fl,0,7);g.fill();g.fillStyle='#ffd166';g.beginPath();g.arc(R.fire.x,R.fire.y,4,0,7);g.fill();
+  g.strokeStyle='#6b4423';g.lineWidth=4;g.beginPath();g.moveTo(R.fire.x-12,R.fire.y+8);g.lineTo(R.fire.x+12,R.fire.y+4);g.stroke();
+  // tables, tents
+  R.tables.forEach(t=>{g.fillStyle='#8a5a32';g.fillRect(t.x-22,t.y-12,44,24);g.fillStyle='#6d4524';g.fillRect(t.x-26,t.y-18,52,5);g.fillRect(t.x-26,t.y+13,52,5)});
+  R.tents.forEach((t,i)=>{g.fillStyle=['#e76f51','#2a9d8f','#e9c46a','#8e7dbe','#f4a261','#5390d9','#d62828'][i%7];g.beginPath();g.moveTo(t.x,t.y-24);g.lineTo(t.x+26,t.y+16);g.lineTo(t.x-26,t.y+16);g.fill();g.fillStyle='#0006';g.beginPath();g.moveTo(t.x,t.y-24);g.lineTo(t.x+6,t.y+16);g.lineTo(t.x-6,t.y+16);g.fill()});
+  // noise rings
+  R.noise.forEach(o=>{g.strokeStyle='rgba(255,255,255,'+(0.5*(1-o.t))+')';g.lineWidth=2;g.beginPath();g.arc(o.x,o.y,o.r*o.t,0,7);g.stroke()});
+  // me
+  const me=R.me;drawRaccoon(g,me.x,me.y,me.face||-Math.PI/2,tm,me.v>2,me.hidden?0.35:1,me.dis>0);
+  if(me.carry){g.font='700 12px system-ui';g.fillStyle='#ffb347';g.fillText('🍪'+me.carry+'/'+cap(),me.x,me.y+22)}
+  if(me.v>58&&me.spicy<=0){g.font='12px serif';g.fillText('👣',me.x-14,me.y+14)}
+  // bushes on top (hiding)
+  R.bushes.forEach(b=>{const c=b.cool>0?'#2d4a2f':'#2f7a3d';g.fillStyle=c;[[0,0,b.r],[-11,4,12],[11,4,12],[0,-9,11]].forEach(([dx,dy,r])=>{g.beginPath();g.arc(b.x+dx,b.y+dy,r,0,7);g.fill()});
+    g.fillStyle='#ffffff18';g.beginPath();g.arc(b.x-5,b.y-7,5,0,7);g.fill()});
+  if(me.hidden){const left=Math.max(0,4-me.hideT)/4;g.fillStyle='#000a';g.fillRect(me.x-16,me.y-28,32,5);g.fillStyle='#7bdc8f';g.fillRect(me.x-16,me.y-28,32*left,5)}
+  // rangers
+  R.rangers.forEach(r=>drawRanger(g,r,tm));
+  // darkness with light holes
+  dk.globalCompositeOperation='source-over';dk.clearRect(0,0,W,H);dk.fillStyle='rgba(4,10,28,0.52)';dk.fillRect(0,0,W,H);dk.globalCompositeOperation='destination-out';
+  const hole=(x,y,r)=>{const gr=dk.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,'#000');gr.addColorStop(1,'#0000');dk.fillStyle=gr;dk.beginPath();dk.arc(x,y,r,0,7);dk.fill()};
+  hole(R.fire.x,R.fire.y,90+fl*2);hole(me.x,me.y,55);hole(DEN.x,DEN.y,50);
+  R.snacks.forEach(s=>hole(s.x,s.y,22));
+  const yawn=R.caught>=3;
+  R.rangers.forEach(r=>{if(r.flee>0)return;const range=(110+S.camp*8)*(yawn?0.7:1);dk.fillStyle='#000';dk.beginPath();dk.moveTo(r.x,r.y);dk.arc(r.x,r.y,range,r.a-0.45,r.a+0.45);dk.closePath();dk.fill()});
+  g.drawImage(dark,0,0);
+  // snacks glow on top of the dark so the goal is always easy to see
+  R.snacks.forEach(s=>{const y=s.y+Math.sin(tm*3+s.bob)*2;g.fillStyle=s.k==='gold'?'#ffd25a55':'#ffb34744';g.beginPath();g.arc(s.x,y,13,0,7);g.fill();g.font=(s.k==='gold'?22:18)+'px serif';g.fillText(s.e,s.x,y)});
+  // cone tint
+  R.rangers.forEach(r=>{if(r.flee>0)return;const range=(110+S.camp*8)*(yawn?0.7:1);g.fillStyle=r.spot>0?'rgba(255,90,60,0.25)':'rgba(255,240,160,0.13)';g.beginPath();g.moveTo(r.x,r.y);g.arc(r.x,r.y,range,r.a-0.45,r.a+0.45);g.closePath();g.fill();
+    if(r.st==='look'){g.font='800 16px system-ui';g.fillStyle='#ffd25a';g.fillText('?',r.x,r.y-22)}
+    if(r.spot>0){g.font='800 18px system-ui';g.fillStyle='#ff5a3c';g.fillText('!',r.x+12,r.y-22)}});
+  // teach: a hand drags from the raccoon to the first snack, then to the den
+  if(S.tut<2&&!ptr){let tx,ty;if(S.tut===0&&R.snacks[0]){tx=R.snacks[0].x;ty=R.snacks[0].y}else if(S.tut===1&&me.carry){tx=DEN.x;ty=DEN.y}
+    if(tx!=null){const t=(now%2200)/2200,e=Math.min(1,t*1.3);g.globalAlpha=t>0.85?0:1;g.font='30px serif';g.fillText('👆',me.x+(tx-me.x)*e,me.y+(ty-me.y)*e+18);g.globalAlpha=1}}
+  // pops
+  R.pops=R.pops.filter(p=>(p.t=(p.t||0)+0.016)<1.2);R.pops.forEach(p=>{g.globalAlpha=Math.max(0,1-p.t/1.2);g.font='800 '+(p.big?20:15)+'px system-ui';g.fillStyle='#fff';g.strokeStyle='#000';g.lineWidth=3;g.strokeText(p.s,p.x,p.y-p.t*36);g.fillText(p.s,p.x,p.y-p.t*36);g.globalAlpha=1});
+  if(flash>0){g.fillStyle='rgba(255,60,40,'+flash*.5+')';g.fillRect(-OX,-OY,W+2*OX,H+2*OY);flash=Math.max(0,flash-0.03)}
+  // stars + moon
+  g.fillStyle='#fff';g.font='22px serif';g.fillText('🌙',W-22,22);
+}
+function drawRaccoon(g,x,y,a,tm,walk,alpha,hat){g.save();g.globalAlpha=alpha;g.translate(x,y);g.rotate(a+Math.PI/2);
+  const w=walk?Math.sin(tm*14)*3:0;
+  // tail with rings
+  for(let k=0;k<5;k++){g.fillStyle=k%2?'#2b2b2b':'#9a9a9a';g.beginPath();g.arc(Math.sin(tm*6)*2*(k/4),12+k*4.5,5.5-k*0.4,0,7);g.fill()}
+  g.fillStyle='#4a4a4a';[[-7,-4+w],[7,-4-w],[-7,8-w],[7,8+w]].forEach(([px,py])=>{g.beginPath();g.arc(px,py,3,0,7);g.fill()});
+  g.fillStyle='#8d8d8d';g.beginPath();g.ellipse(0,2,9,12,0,0,7);g.fill();
+  g.fillStyle='#a8a8a8';g.beginPath();g.arc(0,-11,8,0,7);g.fill();
+  g.beginPath();g.moveTo(-7,-15);g.lineTo(-5,-21);g.lineTo(-2,-16);g.fill();g.beginPath();g.moveTo(7,-15);g.lineTo(5,-21);g.lineTo(2,-16);g.fill();
+  g.fillStyle='#1d1d1d';g.beginPath();g.ellipse(0,-12,8,3,0,0,7);g.fill();
+  g.fillStyle='#fff';g.beginPath();g.arc(-3,-12,1.6,0,7);g.arc(3,-12,1.6,0,7);g.fill();
+  g.fillStyle='#111';g.beginPath();g.arc(0,-18.5,1.6,0,7);g.fill();
+  if(hat){g.fillStyle='#6b4f2a';g.beginPath();g.ellipse(0,-12,11,7,0,0,7);g.fill();g.fillStyle='#8a6a3a';g.beginPath();g.arc(0,-12,5,0,7);g.fill()}
+  g.restore()}
+function drawRanger(g,r,tm){g.save();g.translate(r.x,r.y);g.rotate(r.a);
+  g.fillStyle='#3d5a3d';g.beginPath();g.ellipse(0,0,10,13,0,0,7);g.fill();
+  g.fillStyle='#f1c27d';g.beginPath();g.arc(2,0,6,0,7);g.fill();
+  g.fillStyle='#8a6a3a';g.beginPath();g.ellipse(0,0,9,9,0,0,7);g.fill();g.fillStyle='#6b4f2a';g.beginPath();g.arc(0,0,4.5,0,7);g.fill();
+  g.fillStyle='#222';g.fillRect(9,4,8,3);g.fillStyle='#ffe066';g.fillRect(16,3.5,3,4);
+  g.restore();if(r.flee>0){g.font='14px serif';g.textAlign='center';g.fillText('😱',r.x,r.y-18)}}
+
+// ---------- UI ----------
+let tab='den',uiDirty=1;
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='p-'+tab));uiDirty=1;hud()});
+function buy(k){const c=COST[k]();if(S.snacks<c)return;S.snacks-=c;S[k]++;if(k==='belly'&&S.tut===2)S.tut=3;uiDirty=1;save();hud()}
+['belly','quiet','feet','nose','bud'].forEach(k=>$('u'+k[0].toUpperCase()+k.slice(1)).onclick=()=>buy(k));
+$('uAd').onclick=()=>{if(Date.now()<S.adAt)return;S.adAt=Date.now()+600000;S.rushEnd=Date.now()+180000;toast('⚡ Snack Rush: 2x for 3 min!',2000);hud()};
+function coach(){if(S.tut===0)return'Drag Rascal to the snack 🌭';if(S.tut===1)return'Bring snacks home to the den 🪵. Stay out of the flashlights!';if(S.tut===2)return'Tap Bigger Belly to carry more 🍽️';return null}
+function hud(){
+  $('sn').textContent=n(S.snacks);$('rate').textContent='🍪 '+n(budRate())+'/s · '+n(snackVal())+' each';
+  $('night').innerHTML=R.run?'<b>🌙 '+Math.ceil(Math.max(0,R.t))+'s to dawn</b>'+(R.caught>=3?'Rangers are sleepy 😴':'Spotted '+R.seen+'×'):'<b>🌙 Night '+(S.nights+1)+'</b>Clock starts at your first snack';
+  const c=coach(),nx=CAMPS[S.campMax+1];
+  if(c){$('goalT').textContent=c;$('goalB').style.width='0'}
+  else if(nx){const p=Math.min(1,S.snacks/nx[2]);$('goalT').innerHTML=p>=1?'🗺️ <b class="close">'+nx[1]+' '+nx[0]+' is ready!</b> Open Camps':'Next camp, '+nx[1]+' '+nx[0]+': '+n(S.snacks)+' / '+n(nx[2])+(p>0.8?' <span class="close">So close!</span>':'');$('goalB').style.width=(p*100)+'%'}
+  else{$('goalT').innerHTML='🏆 You reached the Ranger HQ Pantry! Start a New Forest for ⭐';$('goalB').style.width='100%'}
+  $('campN').textContent=CAMPS[S.camp][1]+' '+CAMPS[S.camp][0];$('starN').textContent='⭐ '+S.stars;
+  [['uBelly','belly'],['uQuiet','quiet'],['uFeet','feet'],['uNose','nose'],['uBud','bud']].forEach(([id,k])=>{const c=COST[k]();$(id).querySelector('.cost').textContent=n(c)+' 🍪';$(id).disabled=S.snacks<c});
+  $('uBelly').classList.toggle('pulse',S.tut===2);
+  const ad=S.adAt-Date.now();$('uAd').querySelector('.cost').textContent=Date.now()<S.rushEnd?'On!':ad>0?Math.ceil(ad/60000)+'m':'Free';$('uAd').disabled=ad>0;
+  $('bBear').classList.toggle('on',!!S.bear);$('bBear').disabled=!!R.bearUsed;
+  $('tCamps').innerHTML='Camps'+(nx&&S.snacks>=nx[2]?'<span class="dot"></span>':'');
+  $('tForest').innerHTML='New Forest'+(S.campMax>=2?'<span class="dot"></span>':'');
+  if(uiDirty)render()}
+function render(){uiDirty=0;
+  if(tab==='camps'){let h='';CAMPS.forEach((c,i)=>{const open=i<=S.campMax,next=i===S.campMax+1;
+      h+='<button class="up'+(i===S.camp?' on':'')+'" data-c="'+i+'"'+(open||next&&S.snacks>=c[2]?'':' disabled')+'><span class="ic">'+(open||next?c[1]:'❓')+'</span><div><b>'+(open||next?c[0]:'???')+'</b><span>'+(open?c[3]+' ranger'+(c[3]>1?'s':'')+' · snacks x'+n(Math.pow(4,i)):next?'Unlock for '+n(c[2])+' 🍪':'Find it later')+'</span></div><span class="cost">'+(i===S.camp?'Here':open?'Go':next?n(c[2]):'')+'</span></button>'});
+    h+='<button class="up" id="uBear"'+(S.bear||S.campMax<1?' disabled':'')+'><span class="ic">🐻</span><div><b>Bear Pal</b><span>'+(S.bear?'Your friend! Tap 🐻 once a night to scare rangers away':'Make a bear friend (Campground or later). Kept forever')+'</span></div><span class="cost">'+(S.bear?'Friend':'500 🍪')+'</span></button>';
+    $('p-camps').innerHTML=h;
+    $('p-camps').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const i=+b.dataset.c,c=CAMPS[i];if(i===S.campMax+1){if(S.snacks<c[2])return;S.snacks-=c[2];S.campMax=i;toast(c[1]+' '+c[0]+' unlocked!',2200)}if(i<=S.campMax){S.camp=i;save();newNight();closeModal()}uiDirty=1;hud()});
+    $('uBear').onclick=()=>{if(S.bear||S.snacks<500)return;S.snacks-=500;S.bear=1;toast('🐻 Bear Pal joined you!',2200);save();uiDirty=1;hud()}}
+  if(tab==='forest'){const ok=S.campMax>=2,gain=Math.max(1,S.campMax-1+Math.floor(Math.log10(Math.max(1,S.total))/2));
+    $('p-forest').innerHTML='<div class="card"><h3>🌲 Move to a New Forest</h3>Pack up the den and start fresh in a bigger forest. Your raids pay more forever.<ul class="lst">'+
+      '<li class="keep">Keep: secrets, Bear Pal, best night</li><li class="gain">Gain: +'+gain+' ⭐ (+25% snacks each), start with Bigger Belly 2 and a Raccoon Buddy, and a 3-minute Snack Rush</li><li class="reset">Reset: snacks, camps, den upgrades</li></ul>'+
+      '<button class="big" id="bNew"'+(ok?'':' disabled')+'>'+(ok?'🌲 Move to a New Forest':'Reach 🛶 Lake Lodge first')+'</button></div>'+
+      '<div class="card"><h3>🔒 Secrets ('+Object.keys(S.secrets).length+'/'+SECRETS.length+')</h3>'+SECRETS.map(s=>'<div class="sec"><span class="i">'+(S.secrets[s[0]]?s[2]:'❔')+'</span><div>'+(S.secrets[s[0]]?'<b>'+s[1]+'</b> +15% snacks':'<b>???</b>')+'<small>'+s[3]+'</small></div></div>').join('')+'</div>';
+    if(ok)$('bNew').onclick=()=>{S.stars+=gain;Object.assign(S,{snacks:0,camp:0,campMax:0,belly:2,quiet:0,feet:0,nose:0,bud:1,rushEnd:Date.now()+180000});save();newNight();
+      showModal('<h2>🌲 New Forest!</h2><p class="gain">+'+gain+' ⭐ · Snack Rush 2x for 3 min</p><p>Belly 2 and a buddy are ready. Go raid!</p><button class="big" id="mOk">Let\'s go 🦝</button>');$('mOk').onclick=closeModal;uiDirty=1;hud()}}}
+function showModal(h){$('mbox').innerHTML=h;$('modal').classList.add('on')}
+function closeModal(){$('modal').classList.remove('on')}
+
+// ---------- loop ----------
+let last=performance.now(),acc=0;
+function loop(now){const dt=Math.min(0.05,(now-last)/1000);last=now;if(!$('modal').classList.contains('on'))update(dt);draw(now);acc+=dt;if(acc>0.25){acc=0;hud()}requestAnimationFrame(loop)}
+newNight();
+// buddies kept raiding while you were away: honest 2-hour cap at half speed
+(function(){const away=Math.min(7200000,Date.now()-(S.last||Date.now()));if(away>60000&&S.bud>0){const g=budRate()*away/1000*0.5;earn(g);setTimeout(()=>{showModal('<h2>🦝 Your buddies kept raiding!</h2><p>While you were away: <b style="color:var(--snack)">+'+n(g)+' 🍪</b></p><button class="big" id="mOk">Back to the raid</button>');$('mOk').onclick=closeModal},300)}})();
+setInterval(save,10000);document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
+fit();hud();requestAnimationFrame(loop);
+</script>
+<a href="/feedback/?game=snack-raid" style="position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:40;font:600 13px system-ui,sans-serif;color:#fff;background:#1f3a4d;border:1px solid #ffb347;border-radius:20px;padding:10px 14px;text-decoration:none;box-shadow:0 2px 8px #0006">Send feedback</a>
+<script src="../updates.js" data-version="1" data-save="sraid-save-v1"></script><script src="../track.js"></script><script src="/install.js" data-name="Snack Raid"></script><script src="/fullscreen.js" data-orient="portrait"></script>
+</body>
+</html>
