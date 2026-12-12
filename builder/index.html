@@ -77,6 +77,7 @@ textarea:focus,input:focus{border-color:var(--acc)}
 .card b{display:block;font-size:17px}
 .card span{color:var(--dim);font-size:13px}
 .newg{width:100%;margin:6px 0 18px}
+.surp{width:100%;margin:-8px 0 18px}.scards{display:grid;gap:10px;margin-bottom:12px}.scard{display:flex;align-items:center;gap:12px;text-align:left;background:#22160f;border:2px solid #3a2a20;border-radius:14px;padding:12px;color:inherit;font:inherit;cursor:pointer}.scard:active{border-color:var(--acc)}.scard .em{font-size:34px;letter-spacing:2px;flex:0 0 auto}.scard b{display:block;font-size:17px}.scard span{font-size:14px;opacity:.75}
 .demo{background:#2a2410;border:1px solid #6b5a1c;color:#ffd166;border-radius:10px;padding:9px 12px;font-size:13px;margin-bottom:14px}
 .foot{color:var(--dim);font-size:13px;text-align:center;margin-top:20px}
 .foot button{background:none;border:0;color:var(--dim);text-decoration:underline;font-size:13px}
@@ -185,6 +186,7 @@ textarea:focus,input:focus{border-color:var(--acc)}
       <h2>Build a new game</h2>
       <p class="sub" id="newInfo"></p>
       <button class="btn newg" id="newBtn">✨ Start a new game</button>
+      <button class="btn ghost surp" id="surpBtn">🎲 No idea? Surprise me!</button>
       <p class="sub"><span id="quota"></span></p>
       <h2 style="margin-top:22px">🤝 Friends</h2>
       <button class="btn ghost" id="joinBtn" style="width:100%">🤝 Join a friend's game</button>
@@ -245,6 +247,11 @@ textarea:focus,input:focus{border-color:var(--acc)}
   <div class="row"><button class="btn ghost" id="fbCancel">Cancel</button><button class="btn" id="fbGo" style="flex:1">Send to the builder ▸</button></div>
 </div></div>
 
+<div class="sheet" id="surpSheet"><div class="in">
+  <h3>🎲 Pick one!</h3>
+  <div class="scards" id="scards"></div>
+  <div class="row"><button class="btn ghost" id="surpNew" style="flex:1">🔀 New ones</button><button class="btn ghost" id="surpNo">✕</button></div>
+</div></div>
 <div class="sheet" id="avSheet"><div class="in">
   <h3>✏️ Pick your picture</h3>
   <div class="avs" id="avGrid"></div>
@@ -287,7 +294,7 @@ textarea:focus,input:focus{border-color:var(--acc)}
    - Each request carries how long the player spent in the app since the last request. */
 var FORM='263445001970048';
 var F={rid:'q2_textbox0',folder:'q19_playerFolder',nick:'q3_textbox1',kind:'q4_textbox2',game:'q5_textbox3',base:'q6_textbox4',about:'q7_textarea5',extra:'q8_textarea6',request:'q9_textarea7',hero:'q10_textbox8',action:'q11_textbox9',rating:'q12_textbox10',play:'q13_textbox11',app:'q14_textbox12',sessions:'q15_textbox13',device:'q16_textbox14',ver:'q17_textbox15'};
-var APP_VER='18', DAILY=10;
+var APP_VER='19', DAILY=10;
 var $=function(id){return document.getElementById(id)};
 var store={get:function(k){try{return JSON.parse(localStorage.getItem('gb-'+k))}catch(e){return null}},set:function(k,v){try{localStorage.setItem('gb-'+k,JSON.stringify(v))}catch(e){}},del:function(k){try{localStorage.removeItem('gb-'+k)}catch(e){}}};
 var ua=navigator.userAgent, DEVICE=/Android/i.test(ua)?'Android':/iPhone|iPod/i.test(ua)?'iPhone':(/iPad/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1))?'iPad':/Mobi/i.test(ua)?'Other phone':'Computer';
@@ -513,7 +520,7 @@ function renderHome(){
   var used=slotsUsed(),full=used>=maxG();
   $('slots').textContent=used+' of '+maxG()+' game slots used';
   if(!d.games.length){var p=document.createElement('p');p.className='sub';p.textContent=pending().length?'Your first game is being built. It shows up here when it\'s ready.':'No games yet. Let\'s make your first one!';gl.appendChild(p);
-    if(!pending().length){var nb=document.createElement('button');nb.className='btn newg';nb.textContent='✨ Build my first game';nb.onclick=function(){newGameChat(false)};$('emptyNew').appendChild(nb)}}
+    if(!pending().length){var nb=document.createElement('button');nb.className='btn newg';nb.textContent='✨ Build my first game';nb.onclick=function(){newGameChat(false)};$('emptyNew').appendChild(nb);var sb=document.createElement('button');sb.className='btn ghost surp';sb.textContent='🎲 No idea? Surprise me!';sb.onclick=openSurprise;$('emptyNew').appendChild(sb)}}
   var all=d.games.slice().sort(function(a,b){return(b.updated||'')>(a.updated||'')?1:-1}).concat(sharedGames()),seen=seenV(all),fresh=0;
   all.forEach(function(g){
     var vs=g.versions||[],n=vs.length?vs[vs.length-1].n:0,wait=pending().some(function(p){return p.game===g.id}),isNew=n>(seen[g.id]||0);if(isNew)fresh++;
@@ -529,7 +536,7 @@ function renderHome(){
     gl.appendChild(c)});
   redDot(fresh);
   $('newInfo').textContent=full?'All slots full. Make a game better! 🛠':(maxG()-used)+' of '+maxG()+' slots free';
-  $('newBtn').disabled=full;
+  $('newBtn').disabled=full;$('surpBtn').disabled=full;
   renderStars();renderBadges();var left=DAILY-todayCount();$('quota').textContent=left+' request'+(left===1?'':'s')+' left today';
 }
 /* red counters: versions the player hasn't opened yet (first visit counts everything as seen) */
@@ -543,6 +550,19 @@ function pixelIcon(cv,seed){var x=cv.getContext('2d'),h=0;for(var i=0;i<seed.len
   var cols=['#7dff9b','#ffd166','#ff6b81','#6bc5ff','#c38bff'],c=cols[Math.abs(h)%5];x.fillStyle='#16162a';x.fillRect(0,0,8,8);x.fillStyle=c;
   for(var y=0;y<8;y++)for(var k=0;k<4;k++){h=(h*1103515245+12345)|0;if((h>>>16)&1){x.fillRect(k,y,1,1);x.fillRect(7-k,y,1,1)}}}
 $('newBtn').onclick=function(){newGameChat(false)};
+// v19 (Gary 2026-12-12, from player data): kids with no idea pick one of 3 surprise cards.
+var SA=[['🐱','Cat'],['🐶','Puppy'],['🦊','Fox'],['🐸','Frog'],['🐧','Penguin'],['🦖','Dino'],['🐼','Panda'],['🐰','Bunny'],['🦄','Unicorn'],['🐙','Octopus'],['🐝','Bee'],['🐢','Turtle'],['🤖','Robot'],['🐲','Dragon'],['🦉','Owl']],
+ SB=[['🏃','runs and jumps','run and jump'],['🛹','skates','skate and do tricks'],['🚀','flies','fly and dodge'],['🧺','collects','collect treasure'],['🫣','hides and sneaks','sneak past guards'],['⚽','plays ball','score goals'],['🍳','cooks','cook food fast'],['🧩','solves puzzles','solve puzzles'],['🏁','races','race to the finish'],['🎈','bounces','bounce higher and higher']],
+ SW=[['🌋','on a volcano'],['🌊','under the sea'],['🌌','in space'],['🍭','in Candy Land'],['🏰','in a castle'],['🌲','in a magic forest'],['❄️','on an ice mountain'],['🏙️','in a big city'],['🏜️','in the desert'],['☁️','in the clouds']];
+function pickN(a,n){a=a.slice();var o=[];while(o.length<n&&a.length)o.push(a.splice(Math.floor(Math.random()*a.length),1)[0]);return o}
+function dealSurprise(){var a=pickN(SA,3),b=pickN(SB,3),w=pickN(SW,3),box=$('scards');box.innerHTML='';
+  for(var i=0;i<3;i++)(function(A,B,W){var c=document.createElement('button');c.className='scard';c.innerHTML='<div class="em"></div><div><b></b><span></span></div>';
+    c.querySelector('.em').textContent=A[0]+B[0]+W[0];c.querySelector('b').textContent=A[1]+' '+B[1];c.querySelector('span').textContent=W[1];
+    c.onclick=function(){surprisePick(A,B,W)};box.appendChild(c)})(a[i],b[i],w[i])}
+function openSurprise(){if(slotsUsed()>=maxG())return toast('All slots full. Make a game better! 🛠');if(todayCount()>=DAILY)return toast('That\'s all for today. Come back tomorrow! 🌙');dealSurprise();$('surpSheet').classList.add('on')}
+function surprisePick(A,B,W){var g={game:rid('g'),about:'A '+A[1].toLowerCase()+' who '+B[1]+' '+W[1],hero:'A cute '+A[1].toLowerCase()+' '+A[0],action:B[2],extra:'🎲 Surprise pick: you choose the fun details'};
+  var id=queue('new',g,'New game: '+g.about);$('surpSheet').classList.remove('on');if(!id)return;queued('Version 1 of your new game',g.about+' '+A[0]+B[0]+W[0])}
+$('surpBtn').onclick=openSurprise;$('surpNew').onclick=dealSurprise;$('surpNo').onclick=function(){$('surpSheet').classList.remove('on')};
 $('outBtn').onclick=function(){if(confirm('Switch player? Get back in any time with your nickname and secret code.')){store.del('me');S.me=null;S.data=null;welcome()}};
 
 // ---------- play ----------
@@ -740,7 +760,7 @@ $('helpPlay').onclick=function(){tut('play')};
 </script>
 <script src="/collect.js"></script>
 <script src="/alerts.js"></script>
-<script src="/updates.js" data-version="18"></script>
+<script src="/updates.js" data-version="19"></script>
 <script src="/hb.js" data-button="off"></script><script>HB.tiles(document.getElementById('hbTiles'))</script>
 <script src="/install.js" data-name="Game Builder"></script>
 </body></html>
