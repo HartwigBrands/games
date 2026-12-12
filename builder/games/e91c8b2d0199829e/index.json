@@ -9,7 +9,7 @@
    "action": "Solve puzzles, Build, Collect stuff",
    "extra": "Fennec fox and I would like interactions with other foxes or woodland animals",
    "created": "2026-12-11T21:45:00Z",
-   "updated": "2026-12-12T01:59:00Z",
+   "updated": "2026-12-12T02:19:00Z",
    "versions": [
     {
      "n": 1,
@@ -37,6 +37,15 @@
      "notes": "Glimmerwood v3 looks a lot better, Nyx! The woods are drawn twice as sharp, with rounder swaying trees, grass, flowers and little mushrooms, shiny water, sparkly glow stones, fireflies drifting around, and a softer warm light. Your fennec fox got a new look too, with big ears, a white-tipped tail and blinking eyes, and now glides smoothly from spot to spot. Next you could ask for a new area or a fox that can dig.",
      "rating": null,
      "built": "2026-12-12T01:59:00Z"
+    },
+    {
+     "n": 4,
+     "rid": "rmxjs87iqs7xc4",
+     "file": "gmxjggq6q48mj1-v4.html",
+     "request": "Make it a bit easier and the dark secret a bit darker",
+     "notes": "Glimmerwood v4: it's easier now. The wisps move slower, Shadow Hollow has fewer of them and needs only 2 sticks, and a wisp only pushes you back a few steps instead of to the start. The dark secret is darker too: claw marks on the Heart Tree, a trail of dead leaves, and the true story of who the Shadows really were. Next you could ask for a third area or a new friend.",
+     "rating": null,
+     "built": "2026-12-12T02:19:00Z"
     }
    ]
   },
@@ -48,7 +57,7 @@
    "action": "They are trying to escape someone who is a yandere",
    "extra": "The bad guy is a girl with light pink and white hair and light pink eyes with small cow horns and cow ears that are like a strawberry cow and you have to collect three keys to ove",
    "created": "2026-12-12T01:48:00Z",
-   "updated": "2026-12-12T01:59:00Z",
+   "updated": "2026-12-12T02:19:00Z",
    "versions": [
     {
      "n": 1,
@@ -67,6 +76,15 @@
      "notes": "Strawberry Escape v2 is here, Nyx! Now the whole escape happens after school: the School Hallway with lockers to hide in, the Library with tall bookshelves and reading nooks, and the Gym. It looks much nicer, with desks, shadows, and a spooky dim light around your cat boy. Berry is harder now too. She's faster, sees farther, and if she watches you hide she'll come check that spot, so hide when she can't see you! Next you could ask for a map, a sneaky item, or more floors of the school.",
      "rating": null,
      "built": "2026-12-12T01:59:00Z"
+    },
+    {
+     "n": 3,
+     "rid": "rmxjs9bcbsj19r",
+     "file": "gmxjqv6jnnuxpf-v3.html",
+     "request": "The boy she's chaseing should be a puppy boy. and MUCH MUCH better quality. The strawberry cow should b named Rosie and have a skull on her shirt",
+     "notes": "Strawberry Escape v3 is here, Nyx! Your hero is now a puppy boy with floppy dog ears and a wagging tail. The strawberry cow girl is named Rosie, and she wears a dark shirt with a skull on it. Both are redrawn in a smooth, high-quality cartoon style with outlines, blinking eyes and blushing cheeks, and dust floats in the school air. Next you could ask for outfits, a pet, or more school floors.",
+     "rating": null,
+     "built": "2026-12-12T02:19:00Z"
     }
    ]
   }
@@ -142,7 +160,35 @@
    "sessions": 0,
    "device": "iPhone",
    "result": "built v3"
+  },
+  {
+   "at": "2026-12-12T02:19:00Z",
+   "sid": "r1797041749163517",
+   "kind": "change",
+   "game": "gmxjqv6jnnuxpf",
+   "base": "2",
+   "request": "The boy she's chaseing should be a puppy boy. and MUCH MUCH better quality. The strawberry cow should b named Rosie and have a skull on her shirt",
+   "rating": "",
+   "play_min": 0.9,
+   "app_min": 0.9,
+   "sessions": 0,
+   "device": "iPhone",
+   "result": "built v3"
+  },
+  {
+   "at": "2026-12-12T02:19:00Z",
+   "sid": "r1797041697542589",
+   "kind": "change",
+   "game": "gmxjggq6q48mj1",
+   "base": "3",
+   "request": "Make it a bit easier and the dark secret a bit darker",
+   "rating": "",
+   "play_min": 1.9,
+   "app_min": 2.4,
+   "sessions": 0,
+   "device": "iPhone",
+   "result": "built v4"
   }
  ],
- "stars": 15
+ "stars": 25
 }
