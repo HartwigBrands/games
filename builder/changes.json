@@ -1,6 +1,15 @@
 {
- "version": "1.28.1",
+ "version": "1.29.0",
  "log": [
+  {
+   "v": "1.29.0",
+   "title": "Studio intro for Game Spark and every player game",
+   "date": "2026-12-13",
+   "items": [
+    "Gary's idea: Game Spark Builder now opens with the same HB Games studio intro as our other games, with its own spark title card (full once a day, tap to skip).",
+    "Every player-made game now starts with a quick launch card: its own icon, title and maker, with a spark burst. The games themselves don't change."
+   ]
+  },
   {
    "v": "1.28.1",
    "title": "Likes show up right away",
