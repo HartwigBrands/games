@@ -8,7 +8,7 @@ canvas{display:block;margin:0 auto;image-rendering:pixelated}</style></head>
 // Squatch Runway v3: 8 timed shows, 100-piece closet, 15 random pose sets surfed on a wave,
 // a new look after every pose, and a photo-shoot recap at the end of each show.
 const W=180,H=320,cv=document.getElementById('c'),x=cv.getContext('2d');
-function fit(){const s=Math.min(innerWidth/W,innerHeight/H);cv.style.width=W*s+'px';cv.style.height=H*s+'px';cv.style.marginTop=(innerHeight-H*s)/2+'px'}
+let RES=2;function fit(){const s=Math.min(innerWidth/W,innerHeight/H),dpr=Math.min(3,window.devicePixelRatio||1);RES=Math.max(2,Math.round(s*dpr*100)/100);cv.width=Math.round(W*RES);cv.height=Math.round(H*RES);cv.style.width=W*s+'px';cv.style.height=H*s+'px';cv.style.marginTop=(innerHeight-H*s)/2+'px'}
 fit();addEventListener('resize',fit);
 let ac=null;function tone(f,d,ty,v){try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=ty||'square';o.frequency.value=f;g.gain.value=v||.04;g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
 function cheer(){[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,.12),i*90))}
@@ -310,5 +310,8 @@ function draw(){
   if(state==='over')card('BUSTED BY THE SPIES!','#ff3a3a',['Made it to show '+(lv+1)+' of 8','Score '+total+'   Best '+best,'Closet '+ownedCount()+'/100',newBest?'NEW HIGH SCORE!':''],'Tap to walk again');
   if(state==='win')card('DIVA OF THE YEAR!','#ffd23a',['All 8 shows slayed!','Score '+total+'   Best '+best,'Closet '+ownedCount()+'/100',newBest?'NEW HIGH SCORE!':''],'Tap to play again');
 }
-(function loop(){try{if(tapLock>0)tapLock--;if(state==='play')update();else if(state==='pose')updatePose();else{t++;stepParts()}draw()}catch(e){console.error(e)}requestAnimationFrame(loop)})();
+
+// HB art pass (Gary 2026-12-13): warm top light, cool shadows and a soft vignette over every frame for depth.
+function postFX(){x.save();x.setTransform(RES,0,0,RES,0,0);x.globalCompositeOperation='soft-light';const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'rgba(255,236,200,.45)');g.addColorStop(.55,'rgba(128,128,128,0)');g.addColorStop(1,'rgba(10,20,60,.45)');x.fillStyle=g;x.fillRect(0,0,W,H);x.globalCompositeOperation='source-over';const v=x.createRadialGradient(W/2,H*.45,H*.28,W/2,H*.5,H*.78);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,20,.32)');x.fillStyle=v;x.fillRect(0,0,W,H);x.restore()}
+(function loop(){try{if(tapLock>0)tapLock--;if(state==='play')update();else if(state==='pose')updatePose();else{t++;stepParts()}x.setTransform(RES,0,0,RES,0,0);x.imageSmoothingQuality="high";draw();postFX()}catch(e){console.error(e)}requestAnimationFrame(loop)})();
 </script></body></html>

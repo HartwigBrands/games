@@ -8,7 +8,7 @@ canvas{display:block;margin:0 auto;image-rendering:pixelated}</style></head>
 // Zombie Dash v1: Adriana (blonde, blue eyes) fights off zombie waves in the town square.
 // Drag anywhere to move. She throws stars at the nearest zombie by herself. Grab power-ups, beat 5 waves + the Big Boss.
 const W=180,H=320,TOP=26,BOT=300,cv=document.getElementById('c'),x=cv.getContext('2d');
-function fit(){const s=Math.min(innerWidth/W,innerHeight/H);cv.style.width=W*s+'px';cv.style.height=H*s+'px';cv.style.marginTop=(innerHeight-H*s)/2+'px'}
+let RES=2;function fit(){const s=Math.min(innerWidth/W,innerHeight/H),dpr=Math.min(3,window.devicePixelRatio||1);RES=Math.max(2,Math.round(s*dpr*100)/100);cv.width=Math.round(W*RES);cv.height=Math.round(H*RES);cv.style.width=W*s+'px';cv.style.height=H*s+'px';cv.style.marginTop=(innerHeight-H*s)/2+'px'}
 fit();addEventListener('resize',fit);
 let ac=null;function tone(f,d,ty,v){try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=ty||'square';o.frequency.value=f;g.gain.value=v||.035;g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
 
@@ -117,5 +117,8 @@ function draw(){
   if(state==='over')card('THE ZOMBIES GOT YOU!','#ff5a7a',['Made it to '+(WAVES[wave].boss?'the boss':'wave '+(wave+1)),'Score '+score+'   Best '+best],'Tap to fight again');
   if(state==='win')card('ZOMBIE QUEEN!','#ffd23a',['You beat all 5 waves','and the Big Boss!','Score '+score+'   Best '+best],'Tap to play again');
 }
-(function loop(){try{update();draw()}catch(e){console.error(e)}requestAnimationFrame(loop)})();
+
+// HB art pass (Gary 2026-12-13): warm top light, cool shadows and a soft vignette over every frame for depth.
+function postFX(){x.save();x.setTransform(RES,0,0,RES,0,0);x.globalCompositeOperation='soft-light';const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'rgba(255,236,200,.45)');g.addColorStop(.55,'rgba(128,128,128,0)');g.addColorStop(1,'rgba(10,20,60,.45)');x.fillStyle=g;x.fillRect(0,0,W,H);x.globalCompositeOperation='source-over';const v=x.createRadialGradient(W/2,H*.45,H*.28,W/2,H*.5,H*.78);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,20,.32)');x.fillStyle=v;x.fillRect(0,0,W,H);x.restore()}
+(function loop(){try{update();x.setTransform(RES,0,0,RES,0,0);x.imageSmoothingQuality="high";draw();postFX()}catch(e){console.error(e)}requestAnimationFrame(loop)})();
 </script></body></html>

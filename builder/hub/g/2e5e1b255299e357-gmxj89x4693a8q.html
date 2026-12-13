@@ -259,6 +259,9 @@ function draw(){btns=[];x.save();if(shake)x.translate((Math.random()-.5)*shake*.
   coinFly.forEach(c=>{if(c.d>0)return;x.beginPath();x.arc(c.x,c.y,5,0,7);x.fillStyle=grad(c.y-5,c.y+5,'#fff2a0','#ffb02a');x.fill();x.strokeStyle='#c08a00';x.lineWidth=1;x.stroke()});
   if(nextBoost>1&&!panel)T('⚡ x2 PAY next '+(nextBoost-1)+' rolls',180,438,'#ffd23a',10);
   if(panel)drawPanel();drawToast();x.restore()}
-(function loop(){try{update();draw()}catch(e){console.error(e)}requestAnimationFrame(loop)})();
+const RES=1;
+// HB art pass (Gary 2026-12-13): warm top light, cool shadows and a soft vignette over every frame for depth.
+function postFX(){x.save();x.setTransform(DPR,0,0,DPR,0,0);x.globalCompositeOperation='soft-light';const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'rgba(255,236,200,.45)');g.addColorStop(.55,'rgba(128,128,128,0)');g.addColorStop(1,'rgba(10,20,60,.45)');x.fillStyle=g;x.fillRect(0,0,W,H);x.globalCompositeOperation='source-over';const v=x.createRadialGradient(W/2,H*.45,H*.28,W/2,H*.5,H*.78);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,20,.32)');x.fillStyle=v;x.fillRect(0,0,W,H);x.restore()}
+(function loop(){try{update();draw();postFX()}catch(e){console.error(e)}requestAnimationFrame(loop)})();
 say('Welcome to Lucky Spin!','Tap ROLL · build your city','#ffd23a');
 </script></body></html>

@@ -18,7 +18,7 @@
      "rid": "rmxjpidehb9oov",
      "file": "gmxjpidefkxxgd-v1.html",
      "request": "",
-     "notes": "Pup Kick is ready, Phoebe! Your dog plays soccer against a team of monkeys. Drag to run, and the ball sticks to your paws. Tap KICK to shoot at the goal, and tap JUMP to hop over banana peels and slide tackles. Grab \ud83e\uddb4 bones to run super fast and \ud83d\ude80 rocket boots to fly. Win 3 matches: Jungle Park, Beach Cup and the Volcano Final. Next you could ask for a teammate, new tricks or a monkey king boss.",
+     "notes": "Pup Kick is ready, Phoebe! Your dog plays soccer against a team of monkeys. Drag to run, and the ball sticks to your paws. Tap KICK to shoot at the goal, and tap JUMP to hop over banana peels and slide tackles. Grab 🦴 bones to run super fast and 🚀 rocket boots to fly. Win 3 matches: Jungle Park, Beach Cup and the Volcano Final. Next you could ask for a teammate, new tricks or a monkey king boss.",
      "rating": null,
      "built": "2026-12-12T01:05:00Z"
     },
@@ -61,7 +61,7 @@
  "hub": {
   "gmxjpidefkxxgd": {
    "status": "live",
-   "v": 1,
+   "v": 2,
    "rank": 11,
    "pick": false
   }

@@ -11,7 +11,7 @@ const LS=(()=>{try{const s=window.localStorage;s.getItem("x");return s}catch(e){
 // Each round asks for something in a category. The RARER your answer, the more points.
 // But watch out: one bubble is a trick that doesn't fit, and it costs a heart.
 const W=180,H=320,cv=document.getElementById('c'),x=cv.getContext('2d');
-function fit(){const s=Math.min(innerWidth/W,innerHeight/H);cv.style.width=W*s+'px';cv.style.height=H*s+'px';cv.style.marginTop=(innerHeight-H*s)/2+'px'}
+let RES=2;function fit(){const s=Math.min(innerWidth/W,innerHeight/H),dpr=Math.min(3,window.devicePixelRatio||1);RES=Math.max(2,Math.round(s*dpr*100)/100);cv.width=Math.round(W*RES);cv.height=Math.round(H*RES);cv.style.width=W*s+'px';cv.style.height=H*s+'px';cv.style.marginTop=(innerHeight-H*s)/2+'px'}
 fit();addEventListener('resize',fit);
 let ac=null;function tone(f,d,ty,v){try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=ty||'sine';o.frequency.value=f;g.gain.value=v||.05;o.connect(g);g.connect(ac.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.stop(ac.currentTime+d)}catch(e){}}
 function R(a,b,w,h,c){x.fillStyle=c;x.fillRect(Math.round(a*2)/2,Math.round(b*2)/2,w,h)}
@@ -146,5 +146,8 @@ function draw(){sky();
     const rank=score>=2400?'Legendary Niche Dino':score>=1600?'Rare Thinker':score>=800?'Clever Hatchling':'Baby Steps';txt(rank,W/2,134,'#2a8a2a',8);
     txt('Score '+score+'   Best '+best,W/2,154,'#2a2a4a',8);if(score>=best&&score>0)txt('NEW BEST!',W/2,170,'#ff5ab8',8);if(t>30&&(t>>4)%2)txt(state==='over'?'Tap to retry World '+(lvl+1):'Tap to play again',W/2,196,'#2a2a4a',8)}}
 window.__S={get state(){return state},get score(){return score},get level(){return lvl+1}};
-(function loop(){try{update();x.setTransform(2,0,0,2,0,0);draw()}catch(e){console.error(e)}requestAnimationFrame(loop)})();
+
+// HB art pass (Gary 2026-12-13): warm top light, cool shadows and a soft vignette over every frame for depth.
+function postFX(){x.save();x.setTransform(RES,0,0,RES,0,0);x.globalCompositeOperation='soft-light';const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'rgba(255,236,200,.45)');g.addColorStop(.55,'rgba(128,128,128,0)');g.addColorStop(1,'rgba(10,20,60,.45)');x.fillStyle=g;x.fillRect(0,0,W,H);x.globalCompositeOperation='source-over';const v=x.createRadialGradient(W/2,H*.45,H*.28,W/2,H*.5,H*.78);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,20,.32)');x.fillStyle=v;x.fillRect(0,0,W,H);x.restore()}
+(function loop(){try{update();x.setTransform(RES,0,0,RES,0,0);x.imageSmoothingQuality="high";draw();postFX()}catch(e){console.error(e)}requestAnimationFrame(loop)})();
 </script></body></html>

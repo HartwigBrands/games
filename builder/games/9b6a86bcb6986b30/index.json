@@ -6,7 +6,7 @@
   {
    "id": "gmxjp9qy1cfpg9",
    "title": "Lantern Links",
-   "about": "Don\u2019t have any ideas",
+   "about": "Don’t have any ideas",
    "hero": "Can you just give me a game to play",
    "action": "Solve puzzles",
    "extra": "",
@@ -61,7 +61,7 @@
  "hub": {
   "gmxjp9qy1cfpg9": {
    "status": "live",
-   "v": 1,
+   "v": 2,
    "rank": 7,
    "pick": false
   }

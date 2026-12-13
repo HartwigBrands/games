@@ -9,7 +9,7 @@ const LS=(()=>{try{const s=window.localStorage;s.getItem("x");return s}catch(e){
 // Lantern Links v1 for Ang: a calm puzzle. Tap tiles to turn them and lead the firefly's light
 // from the glowing jar to every lantern. 15 levels that grow from 3x3 to 7x7. Fewer taps = more stars.
 const W=180,H=320,cv=document.getElementById('c'),x=cv.getContext('2d');
-function fit(){const s=Math.min(innerWidth/W,innerHeight/H);cv.style.width=W*s+'px';cv.style.height=H*s+'px';cv.style.marginTop=(innerHeight-H*s)/2+'px'}
+let RES=2;function fit(){const s=Math.min(innerWidth/W,innerHeight/H),dpr=Math.min(3,window.devicePixelRatio||1);RES=Math.max(2,Math.round(s*dpr*100)/100);cv.width=Math.round(W*RES);cv.height=Math.round(H*RES);cv.style.width=W*s+'px';cv.style.height=H*s+'px';cv.style.marginTop=(innerHeight-H*s)/2+'px'}
 fit();addEventListener('resize',fit);
 let ac=null;function tone(f,d,ty,v){try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=ty||'sine';o.frequency.value=f;g.gain.value=v||.05;o.connect(g);g.connect(ac.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.stop(ac.currentTime+d)}catch(e){}}
 function R(a,b,w,h,c){x.fillStyle=c;x.fillRect(a,b,w,h)}
@@ -85,5 +85,8 @@ function draw(){bg();
     if(t-winT>40){txt(lv<SIZES.length-1?'Tap for next level ▸':'You lit them all! 🎉',W/2,204,'#9fffe0',8)}
     if(t-winT>40){R(0,256,W/2,22,'#2a2050');txt('Levels',W/4,270,'#fff',8)}}}
 window.__S={get level(){return lv},get state(){return state}};
-(function loop(){try{update();x.setTransform(2,0,0,2,0,0);draw()}catch(e){console.error(e)}requestAnimationFrame(loop)})();
+
+// HB art pass (Gary 2026-12-13): warm top light, cool shadows and a soft vignette over every frame for depth.
+function postFX(){x.save();x.setTransform(RES,0,0,RES,0,0);x.globalCompositeOperation='soft-light';const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'rgba(255,236,200,.45)');g.addColorStop(.55,'rgba(128,128,128,0)');g.addColorStop(1,'rgba(10,20,60,.45)');x.fillStyle=g;x.fillRect(0,0,W,H);x.globalCompositeOperation='source-over';const v=x.createRadialGradient(W/2,H*.45,H*.28,W/2,H*.5,H*.78);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,20,.32)');x.fillStyle=v;x.fillRect(0,0,W,H);x.restore()}
+(function loop(){try{update();x.setTransform(RES,0,0,RES,0,0);x.imageSmoothingQuality="high";draw();postFX()}catch(e){console.error(e)}requestAnimationFrame(loop)})();
 </script></body></html>

@@ -25,7 +25,7 @@
      "rid": "rmxjdxlqapcpf6",
      "file": "gmxj89x4693a8q-v2.html",
      "request": "there is a Monopoly slot app game that I like to play all the time there's things that you could take in that overall General structure there to use as a kind of a guide on new features and things to add for mine",
-     "notes": "Lucky Spin now has its own board game, GMONEY! Land \ud83c\udfb2 dice on the spin line to earn rolls, then roll around Lucky Lane to grab coin bags, chance cards, free spins and a jackpot. Collect landmark pairs for big bonuses that boost every win, and level up to unlock Space Jackpot and Gold Rush. There's a free gift every 2 minutes too. Next you could ask for daily missions or a bigger city.",
+     "notes": "Lucky Spin now has its own board game, GMONEY! Land 🎲 dice on the spin line to earn rolls, then roll around Lucky Lane to grab coin bags, chance cards, free spins and a jackpot. Collect landmark pairs for big bonuses that boost every win, and level up to unlock Space Jackpot and Gold Rush. There's a free gift every 2 minutes too. Next you could ask for daily missions or a bigger city.",
      "rating": 1,
      "built": "2026-12-11T20:40:00Z"
     },
@@ -42,7 +42,7 @@
      "n": 4,
      "rid": "rmxkpr6y40md27",
      "file": "gmxj89x4693a8q-v4.html",
-     "request": "\u2728 Shinier: same game, better graphics, effects and animation",
+     "request": "✨ Shinier: same game, better graphics, effects and animation",
      "notes": "Lucky Spin v4 is shinier, GMONEY! Glowing sunburst, glossy tiles with a shine, clouds and birds over your city, a sparkly token trail and a felt dice table. Same game, same rules. Next idea: ask for a new city or a bonus wheel!",
      "rating": "",
      "built": "2026-12-12T18:05:00Z"
@@ -123,7 +123,7 @@
    "kind": "change",
    "game": "gmxj89x4693a8q",
    "base": "3",
-   "request": "\u2728 Shinier: same game, better graphics, effects and animation",
+   "request": "✨ Shinier: same game, better graphics, effects and animation",
    "rating": "",
    "play_min": 2.3,
    "app_min": 12.1,
@@ -143,7 +143,7 @@
  "hub": {
   "gmxj89x4693a8q": {
    "status": "live",
-   "v": 4,
+   "v": 5,
    "rank": 10,
    "pick": false
   }

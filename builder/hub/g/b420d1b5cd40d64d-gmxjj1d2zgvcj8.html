@@ -12,7 +12,7 @@ canvas{display:block;margin:0 auto}</style></head>
 // and rangers that HEAR you: walking makes noise, sneaking (small drag) is quieter, eating is loud.
 // Hearing range is never shown, so it's a risk every time.
 const W=180,H=320,TOP=28,BOT=292,cv=document.getElementById('c'),x=cv.getContext('2d');
-function fit(){const s=Math.min(innerWidth/W,innerHeight/H);cv.style.width=W*s+'px';cv.style.height=H*s+'px';cv.style.marginTop=(innerHeight-H*s)/2+'px'}
+let RES=2;function fit(){const s=Math.min(innerWidth/W,innerHeight/H),dpr=Math.min(3,window.devicePixelRatio||1);RES=Math.max(2,Math.round(s*dpr*100)/100);cv.width=Math.round(W*RES);cv.height=Math.round(H*RES);cv.style.width=W*s+'px';cv.style.height=H*s+'px';cv.style.marginTop=(innerHeight-H*s)/2+'px'}
 fit();addEventListener('resize',fit);
 let ac=null;function tone(f,d,ty,v){try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=ty||'square';o.frequency.value=f;g.gain.value=v||.04;g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
 function yum(){[523,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,.08,'triangle',.05),i*60))}
@@ -199,5 +199,8 @@ function draw(){
   if(state==='over')card('OH NO!','#ff5a3a',[msg.length>28?msg.slice(0,28):msg,msg.length>28?msg.slice(28):'','Score '+score+'   Best '+best],'Tap to try again');
   if(state==='win')card('KING OF THE CAMP!','#ffd23a',['3 nights, 0 hungry tummies','Score '+score+'   Best '+best,score>=best?'NEW HIGH SCORE!':''],'Tap to play again');
 }
-(function loop(){try{update();x.setTransform(2,0,0,2,0,0);draw()}catch(e){console.error(e)}requestAnimationFrame(loop)})();
+
+// HB art pass (Gary 2026-12-13): warm top light, cool shadows and a soft vignette over every frame for depth.
+function postFX(){x.save();x.setTransform(RES,0,0,RES,0,0);x.globalCompositeOperation='soft-light';const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'rgba(255,236,200,.45)');g.addColorStop(.55,'rgba(128,128,128,0)');g.addColorStop(1,'rgba(10,20,60,.45)');x.fillStyle=g;x.fillRect(0,0,W,H);x.globalCompositeOperation='source-over';const v=x.createRadialGradient(W/2,H*.45,H*.28,W/2,H*.5,H*.78);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,20,.32)');x.fillStyle=v;x.fillRect(0,0,W,H);x.restore()}
+(function loop(){try{update();x.setTransform(RES,0,0,RES,0,0);x.imageSmoothingQuality="high";draw();postFX()}catch(e){console.error(e)}requestAnimationFrame(loop)})();
 </script></body></html>

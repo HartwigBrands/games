@@ -91,7 +91,7 @@
      "n": 3,
      "rid": "rmxjlq72bh3r1y",
      "file": "gmxjj1d2zgvcj8-v3.html",
-     "request": "Increase the graphics to 64 bit create hiding spots that only last for a short time, enough for the danger to pass. Add searcher senses. If the searcher hear something they turn towards it. Make the hearing distance reasonable but don\u2019t show the safe area so it\u2019s a challenge and risk",
+     "request": "Increase the graphics to 64 bit create hiding spots that only last for a short time, enough for the danger to pass. Add searcher senses. If the searcher hear something they turn towards it. Make the hearing distance reasonable but don’t show the safe area so it’s a challenge and risk",
      "notes": "Snack Dash v3, bing bong Masters! The art is now double resolution with a furrier Sasquatch and detailed rangers. Hiding spots only last about 4 seconds (watch the bar over your head), then you get squeezed out and that spot needs a rest. Rangers can now HEAR you. Walking makes noise, eating is loud, and a small drag lets you sneak quietly. When they hear something, they turn and walk over with a '?'. The hearing range is never shown, so it's a gamble. Next you could ask for a distraction like throwing a pinecone.",
      "rating": 4,
      "built": "2026-12-11T23:45:00Z"
@@ -101,7 +101,7 @@
      "rid": "rmxjosuwzxlwrl",
      "file": "gmxjj1d2zgvcj8-v4.html",
      "request": "Let's add a bear friend. Add a food that makes the Sasquatch attack the seeker. Add a human costume that the Sasquatch can dress up in for a certain time. add bonus food that does something special. Adjust the seeker reaction to the sound to only direction change not increasing approach speed.",
-     "notes": "Snack Dash v4 is ready, bing bong Masters! Bear Buddy now follows Sasquatch, and when a ranger chases you he ROARS and pulls the ranger away (then rests 12 seconds). Grab a \ud83c\udf36\ufe0f Hot Pepper to charge rangers and knock them out cold. A \ud83e\udde2 Camper Costume makes rangers think you're just a human camper. \ud83c\udf6f Golden Honey fills your tummy and doubles your points. Rangers who hear you now just turn toward the sound, with no speed-up. Next you could ask for a bear-friend upgrade or a boss ranger.",
+     "notes": "Snack Dash v4 is ready, bing bong Masters! Bear Buddy now follows Sasquatch, and when a ranger chases you he ROARS and pulls the ranger away (then rests 12 seconds). Grab a 🌶️ Hot Pepper to charge rangers and knock them out cold. A 🧢 Camper Costume makes rangers think you're just a human camper. 🍯 Golden Honey fills your tummy and doubles your points. Rangers who hear you now just turn toward the sound, with no speed-up. Next you could ask for a bear-friend upgrade or a boss ranger.",
      "rating": null,
      "built": "2026-12-12T00:50:00Z"
     },
@@ -223,7 +223,7 @@
    "kind": "change",
    "game": "gmxjj1d2zgvcj8",
    "base": "1",
-   "request": "Increase the graphics to 64 bit create hiding spots that only last for a short time, enough for the danger to pass. Add searcher senses. If the searcher hear something they turn towards it. Make the hearing distance reasonable but don\u2019t show the safe area so it\u2019s a challenge and risk",
+   "request": "Increase the graphics to 64 bit create hiding spots that only last for a short time, enough for the danger to pass. Add searcher senses. If the searcher hear something they turn towards it. Make the hearing distance reasonable but don’t show the safe area so it’s a challenge and risk",
    "rating": "4",
    "play_min": 5.6,
    "app_min": 5.9,
@@ -250,13 +250,13 @@
  "hub": {
   "gmxj8xztzp6mnm": {
    "status": "live",
-   "v": 3,
+   "v": 4,
    "rank": 2,
    "pick": false
   },
   "gmxjj1d2zgvcj8": {
    "status": "live",
-   "v": 4,
+   "v": 5,
    "rank": 3,
    "pick": false
   }
