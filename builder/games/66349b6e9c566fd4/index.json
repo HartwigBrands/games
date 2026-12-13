@@ -1,6 +1,6 @@
 {
  "nickname": "kenna",
- "stars": 15,
+ "stars": 20,
  "slots": 3,
  "games": [
   {
@@ -11,7 +11,7 @@
    "action": "teleport",
    "extra": "you win by tricking them",
    "created": "2026-12-12T23:10:00Z",
-   "updated": "2026-12-13T04:16:58Z",
+   "updated": "2026-12-13T04:27:47Z",
    "versions": [
     {
      "n": 1,
@@ -30,6 +30,15 @@
      "notes": "Sweet Spot Bakery, kenna! Tap an oven to bake, tap the food, then tap the customer before their bar runs out. Each day you earn coins for new food (cupcakes, donuts, pies, cake), helpers (Baker Bo, Server Sky) and supplies. Shinier art with depth too.",
      "rating": "",
      "built": "2026-12-13T04:16:58Z"
+    },
+    {
+     "n": 3,
+     "rid": "gary-art-20261213",
+     "file": "gmxl0fiiiuify6-v3.html",
+     "request": "Gary: make Sweet Spot much better (graphics)",
+     "notes": "Big art upgrade: cozy bakery with window and sunbeam, chalkboard menu, pendant lamps, glass pastry case, steel ovens that glow while baking, shaded customers with hair styles and blinking eyes who walk in from the sides.",
+     "rating": null,
+     "built": "2026-12-13T04:27:47Z"
     }
    ]
   },
@@ -89,6 +98,11 @@
    "game": "gmxlbprsy92tkh",
    "request": "fishing",
    "result": "built v1"
+  },
+  {
+   "at": "2026-12-13T04:27:47Z",
+   "built": "gmxl0fiiiuify6 v3",
+   "note": "art upgrade (Gary)"
   }
  ],
  "hub": {
