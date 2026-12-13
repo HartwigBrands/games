@@ -87,7 +87,8 @@ function ls(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){r
 var MINE=ls('hb-arcade-me')||{},ME=(function(){var m=ls('hb-me'),g=ls('gb-me');return String((m&&m.nick)||(g&&g.nickname)||'').slice(0,14)})();
 var bulbs=function(el){for(var i=0;i<16;i++)el.appendChild(document.createElement('i'))};[].forEach.call(document.querySelectorAll('.bulbs'),bulbs);
 var Q=new URLSearchParams(location.search),CH=Q.get('c')?{g:Q.get('c'),v:Math.floor(+Q.get('s')||0),n:String(Q.get('n')||'').replace(/[<>"'&]/g,'').slice(0,14)}:null;
-var TAB=CH&&CH.g.indexOf('hub:')===0?'pm':'hb',HB=[],PM=[],DATA=null;
+var FOC=CH?CH.g:decodeURIComponent(location.hash.slice(1)).replace(/[^a-z0-9:-]/g,'');
+var TAB=FOC.indexOf('hub:')===0?'pm':'hb',HB=[],PM=[],DATA=null;
 
 function toast(t){var e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(function(){e.style.display='none'},2600)}
 function board(key,max){if(!DATA||!DATA.ok)return null;return key.indexOf('hub:')===0?(DATA.hub||{})[key.slice(4)]||[]:(DATA.hb||{})[key]||[]}
@@ -106,7 +107,7 @@ function cab(g){/* g: {key,name,icon|gicon,play,unit,pm} */
     else if(!list)you='YOUR BEST ON THIS PHONE: '+sc(v,g.unit);
     else if(myPlace)you=myPlace===1?'👑 YOU HOLD THE RECORD!':'YOU ARE #'+myPlace+(list[myPlace-2]?' · '+fmt(list[myPlace-2].v-v+1)+' more to pass '+esc(String(list[myPlace-2].n).toUpperCase()):'');}
   var top=list&&list[0],cv=g.pm?'<span class="gi" data-gi></span>':'<img src="'+g.icon+'" alt="">';
-  var d=document.createElement('div');d.className='cab'+(CH&&CH.g===g.key?' lit':'');d.id='c-'+g.key.replace(':','-');
+  var d=document.createElement('div');d.className='cab'+(FOC===g.key?' lit':'');d.id='c-'+g.key.replace(':','-');
   d.innerHTML='<div class="hd">'+cv+'<div class="t"><b>'+esc(g.name)+(g.pm?'<span class="pm">PLAYER-MADE</span>':'')+'</b><span>'+esc(g.what.toUpperCase())+'</span></div></div>'+
     '<div class="scr">'+h+'</div>'+(you?'<div class="you">'+you+'</div>':'')+
     '<div class="bt"><a class="pl" href="'+g.play+'">▶ PLAY</a><button class="ch" data-ch>⚔ CHALLENGE</button></div>';
@@ -125,7 +126,7 @@ function draw(){var w=$('wall');w.innerHTML='';
   gs.sort(function(a,b){var A=(board(a.key)||[]).length*10+(MINE[a.key]?1:0),B=(board(b.key)||[]).length*10+(MINE[b.key]?1:0);return B-A||a.i-b.i});
   if(!gs.length)w.innerHTML='<p class="note">'+(TAB==='pm'?'No player-made games yet. Make one in Game Spark Builder!':'Loading…')+'</p>';
   gs.forEach(function(g){w.appendChild(cab(g))});
-  if(CH){var el=$('c-'+CH.g.replace(':','-'));if(el&&!draw.once){draw.once=1;setTimeout(function(){el.scrollIntoView({behavior:'smooth',block:'center'})},300)}}}
+  if(FOC){var el=$('c-'+FOC.replace(':','-'));if(el&&!(draw.once>1)){draw.once=(draw.once||0)+1;setTimeout(function(){el.scrollIntoView({behavior:draw.once>1?'auto':'smooth',block:'center'})},300)}}}
 function ticker(){if(!DATA||!DATA.ok)return;var bits=[];HB.concat(PM).forEach(function(g){var r=(board(g.key)||[])[0];if(r)bits.push(g.name.toUpperCase()+' CHAMP '+String(r.n).toUpperCase()+' '+sc(r.v,g.unit))});
   if(bits.length)$('tick').textContent=bits.join('  ★  ')+'  ★  CAN YOU BEAT THEM?  ★'}
 function challenge(){if(!CH)return;var g=HB.concat(PM).filter(function(x){return x.key===CH.g})[0];if(!g)return;
@@ -142,5 +143,5 @@ Promise.all([gamesP,pmP]).then(function(){challenge();draw();
   return Promise.race([dataP,new Promise(function(r){setTimeout(r,8000)})])}).then(function(){
   $('note').innerHTML=DATA?(DATA.players||0)+' players on the wall · one best score each · updates every 10 min':'🕹 The big wall lights up soon. Your best scores on this phone are saved and will show up here.';
   ticker();draw()});
-</script><script src="/updates.js?v=2" data-version="1.0.0"></script>
+</script><script src="/updates.js?v=2" data-version="1.0.1"></script>
 </body></html>
