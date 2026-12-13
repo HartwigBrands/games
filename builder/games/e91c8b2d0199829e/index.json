@@ -9,7 +9,7 @@
    "action": "Solve puzzles, Build, Collect stuff",
    "extra": "Fennec fox and I would like interactions with other foxes or woodland animals",
    "created": "2026-12-11T21:45:00Z",
-   "updated": "2026-12-12T03:40:00Z",
+   "updated": "2026-12-13T02:11:55Z",
    "versions": [
     {
      "n": 1,
@@ -52,7 +52,7 @@
      "rid": "rmxjuisfatwkgb",
      "file": "gmxjggq6q48mj1-v5.html",
      "request": "Better graphics, more lively characters, make the wisps slower",
-     "notes": "Glimmerwood v5: the woods got a glow-up! Your fox and friends blink, wiggle and bounce, the wisps are ghostly and much slower, and leaves fall. Try 😌/😤 to change the challenge.",
+     "notes": "Glimmerwood v5: the woods got a glow-up! Your fox and friends blink, wiggle and bounce, the wisps are ghostly and much slower, and leaves fall. Try \ud83d\ude0c/\ud83d\ude24 to change the challenge.",
      "rating": null,
      "built": "2026-12-12T03:40:00Z"
     },
@@ -73,6 +73,15 @@
      "notes": "Glimmerwood v7, Nyx! Now you can really chat: bump into a friend and pick what to say (Ollie, Pip, Bun and Rusty all answer and give you friendship hearts). The woods look more real too: grassy ground, tree shadows, shiny water and soft forest light.",
      "rating": "6",
      "built": "2026-12-12T21:40:00Z"
+    },
+    {
+     "n": 8,
+     "rid": "rmxl7fcp7qos8h",
+     "file": "gmxjggq6q48mj1-v8.html",
+     "request": "Make it more realistic",
+     "notes": "v8: painted leafy trees with real light and shade, bark and moss, shaded mossy rocks, rippling water, drifting sun dapples and light rays, soft shadows.",
+     "rating": "",
+     "built": "2026-12-13T02:11:55Z"
     }
    ]
   },
@@ -84,7 +93,7 @@
    "action": "They are trying to escape someone who is a yandere",
    "extra": "The bad guy is a girl with light pink and white hair and light pink eyes with small cow horns and cow ears that are like a strawberry cow and you have to collect three keys to ove",
    "created": "2026-12-12T01:48:00Z",
-   "updated": "2026-12-12T03:40:00Z",
+   "updated": "2026-12-13T02:11:55Z",
    "versions": [
     {
      "n": 1,
@@ -118,7 +127,7 @@
      "rid": "rmxjubxp7ww9pp",
      "file": "gmxjqv6jnnuxpf-v4.html",
      "request": "Make it anime and add another girl as a distraction, they are a deer girl and they are cool looking \nRosie needs to have her right eye be full black and a yellow skull pupil",
-     "notes": "Strawberry Escape v4, Nyx! Everyone has big anime eyes now, and Rosie's right eye is all black with a yellow skull pupil. Meet Fawn, a cool deer girl: touch her and she distracts Rosie for a few seconds. Use 😌/😤 to make it easier or harder.",
+     "notes": "Strawberry Escape v4, Nyx! Everyone has big anime eyes now, and Rosie's right eye is all black with a yellow skull pupil. Meet Fawn, a cool deer girl: touch her and she distracts Rosie for a few seconds. Use \ud83d\ude0c/\ud83d\ude24 to make it easier or harder.",
      "rating": null,
      "built": "2026-12-12T03:40:00Z"
     },
@@ -126,10 +135,19 @@
      "n": 5,
      "rid": "rmxkwvusp8o7d9",
      "file": "gmxjqv6jnnuxpf-v5.html",
-     "request": "✨ Shinier + Even better graphics and when in hiding she can't get you at all also the deer girls name is ivy and she dresses grunge. Rosie swipes, 3 and you're out",
-     "notes": "Strawberry Escape v5, Nyx! Shinier: light beams, glowing keys and a spooky vignette. Hiding spots are now 100% safe (you'll see 🛡 safe!). The deer girl is Ivy now, in red flannel, ripped jeans, boots and dark shades. Rosie does a big cartoon swoosh swipe: 3 swipes and you're out!",
+     "request": "\u2728 Shinier + Even better graphics and when in hiding she can't get you at all also the deer girls name is ivy and she dresses grunge. Rosie swipes, 3 and you're out",
+     "notes": "Strawberry Escape v5, Nyx! Shinier: light beams, glowing keys and a spooky vignette. Hiding spots are now 100% safe (you'll see \ud83d\udee1 safe!). The deer girl is Ivy now, in red flannel, ripped jeans, boots and dark shades. Rosie does a big cartoon swoosh swipe: 3 swipes and you're out!",
      "rating": "4",
      "built": "2026-12-12T21:40:00Z"
+    },
+    {
+     "n": 6,
+     "rid": "rmxl7cayk1l7e6",
+     "file": "gmxjqv6jnnuxpf-v6.html",
+     "request": "Ivy has short brown hair and Rosie should call the main character a good boy when he gets a key; 3 swipes and you're out",
+     "notes": "v6: Ivy now has short brown hair; Rosie says 'Good boy~!' when you grab a key; her swipes stay cartoon swooshes (no knives), 3 and you're out.",
+     "rating": "",
+     "built": "2026-12-13T02:11:55Z"
     }
    ]
   }
@@ -279,9 +297,13 @@
   {
    "at": "2026-12-12T21:40:00Z",
    "what": "Built Strawberry Escape v5 (shinier + Nyx's 2 requests combined) and Glimmerwood v7"
+  },
+  {
+   "at": "2026-12-13T02:11:55Z",
+   "what": "Built Strawberry Escape v6 (Ivy short brown hair, Rosie says good boy on keys; knife kept as cartoon swipes) and Glimmerwood v8 (more realistic forest)"
   }
  ],
- "stars": 50,
+ "stars": 60,
  "hub": {
   "gmxjggq6q48mj1": {
    "status": "live",
