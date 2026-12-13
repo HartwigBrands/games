@@ -1,6 +1,16 @@
 {
- "version": "1.0.0",
+ "version": "1.1.0",
  "log": [
+  {
+   "v": "1.1.0",
+   "title": "Remix Studio: make Go Viral your own",
+   "date": "2026-12-12",
+   "items": [
+    "✏️ Tap Remix to make your own version of Go Viral: rename the game and the video app, change your creator, every card, creator friend, brand, studio, secret combo and cheer, and how fast trends and posts go.",
+    "✨ Start from the original or a ready-made remix (🚀 Space Streamer, 🐙 Ocean Stars). Each remix keeps its own save, so your original Go Viral progress never changes.",
+    "🔗 Share sends a link; friends play your remix and can remix it again. Nicknames only. (Gary's idea: a game for everyone to edit and change.)"
+   ]
+  },
   {
    "v": "1.0.0",
    "title": "Go Viral! is here",
