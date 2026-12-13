@@ -1,6 +1,17 @@
 {
- "version": "1.1.0",
+ "version": "1.2.0",
  "log": [
+  {
+   "v": "1.2.0",
+   "title": "New look: real creators, new studios",
+   "date": "2026-12-13",
+   "items": [
+    "🧑‍🎤 Your creator is now a person, not an animal. Tap 👕 Change look to pick skin, hair, hair color, eyes, outfit, color and an extra like a cap, headphones or a crown. Add a pet buddy if you like.",
+    "🏠 Every studio is redrawn: fairy lights in the bedroom, a pegboard garage, a camper van with the road rolling by, a city rooftop at night, and a neon Buzzly HQ.",
+    "📱 New phone posts with hearts, live cheers and a camera flash. Your crew and creator friends are people now too.",
+    "✏️ Remixes keep working: old ones get a person with their animal as a buddy, and Remix Studio has the new look pickers. (Gary's ask: better graphics and people.)"
+   ]
+  },
   {
    "v": "1.1.0",
    "title": "Remix Studio: make Go Viral your own",

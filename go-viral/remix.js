@@ -26,7 +26,7 @@
   function sane(r){if(!r||typeof r!=='object')return null;var o={id:clean(r.id,16).replace(/[^a-z0-9]/gi,'')||uid(),
       name:clean(r.name,22)||'My Go Viral',by:clean(r.by,16)||'a player',from:clean(r.from,40),app:clean(r.app,12)||'Buzzly',
       hero:null,cards:{},fr:[],brands:[],sets:[],combos:[],cheers:[],speed:{}};
-    if(r.hero)o.hero={a:emo(r.hero.a,'🦊'),h:emo(r.hero.h,''),c:col(r.hero.c,'#ff9a3d')};
+    if(r.hero){o.hero={a:r.hero.k?emo(r.hero.a,''):emo(r.hero.a,'🦊'),h:emo(r.hero.h,''),c:col(r.hero.c,'#ff9a3d')};var k=window.GVP&&GVP.sane(r.hero.k);if(k){o.hero.k=k;o.hero.c=k.oc}}
     ['t','s','p'].forEach(function(k){o.cards[k]=((r.cards&&r.cards[k])||[]).slice(0,6).map(function(c){return c?[emo(c[0],''),clean(c[1],12)]:null})});
     o.fr=(r.fr||[]).slice(0,6).map(function(f){return f?[clean(f[0],16),emo(f[1],'')]:null});
     o.brands=(r.brands||[]).slice(0,6).map(function(b){return b?[emo(b[0],''),clean(b[1],24)]:null});
@@ -61,14 +61,14 @@
 
   // ---------- ready-made remixes to start from (teach by showing) ----------
   var PRESETS=[
-   {name:'Space Streamer',app:'Orbitly',hero:{a:'👽',h:'🪐',c:'#7a5cff'},
+   {name:'Space Streamer',app:'Orbitly',hero:{a:'👽',h:'🪐',c:'#7a5cff',k:{sk:4,hs:4,hc:6,ey:2,ou:2,oc:'#7a5cff',ac:12}},
     cards:{t:[['🚀','Rockets'],['👾','Aliens'],['🌙','Moon'],['☄️','Comets'],['🛸','UFOs'],['🌌','Galaxies']],
       s:[['📚','How-to'],['🏆','Challenge'],['🐢','Zero-G'],['👯','Duet'],['🎤','Song'],['⏱️','Speed run']],
       p:[['🧑‍🚀','Helmet'],['✨','Stardust'],['🎈','Moon ball'],['🤖','Rover'],['🛰️','Satellite'],['🧀','Moon cheese']]},
     fr:[['Captain Zoom','🧑‍🚀'],['Zorp','👽'],['Dr. Nova','🔭'],['Comet Cat','🐱'],['Glitch','👾'],['Astra','🌟']],
     sets:[['Bunk Pod','#1b1f4a','#3a3a5a'],['Moon Base','#2a2a3a','#8a8a9a'],['Star Ship','#0d1a3a','#3a4a6a'],['Ring Station','#1a1040','#4a3a6a'],['Galaxy HQ','#2b0f4e','#1a1a3a']],
     cheers:['🚀','🌟','Out of this world!','👽','WOW','Again!','🪐','To the moon!','🤩','👏','Zoom!','🛸']},
-   {name:'Ocean Stars',app:'Splashly',hero:{a:'🐙',h:'🎀',c:'#1fa3b8'},
+   {name:'Ocean Stars',app:'Splashly',hero:{a:'🐙',h:'🎀',c:'#1fa3b8',k:{sk:1,hs:2,hc:5,ey:3,ou:4,oc:'#1fa3b8',ac:4}},
     cards:{t:[['🐠','Fish'],['🐬','Dolphins'],['🦀','Crabs'],['🐢','Turtles'],['🦈','Sharks'],['🐚','Shells']],
       s:[['📚','How-to'],['🏆','Challenge'],['🐌','Slow-mo'],['👯','Duet'],['🎤','Song'],['🌊','Surf race']],
       p:[['🫧','Bubbles'],['⭐','Starfish'],['🏖️','Bucket'],['🧜','Mermaid tail'],['🔱','Trident'],['🍉','Melon']]},
@@ -100,7 +100,9 @@
   // a full remix filled in from the original data, then overlaid with r
   function full(r){r=r||{};var o=sane(r)||sane({});var base=function(L,i,f){return L[i]?f(L[i]):null};
     var me=nick();o.by=r.by?o.by:me;
-    if(!o.hero){var h=window.HB&&HB.hero&&HB.hero();o.hero={a:(h&&h.a)||'🦊',h:(h&&h.h)||'🧢',c:(h&&h.c)||'#ff9a3d'}}
+    if(!o.hero){var h=window.HB&&HB.hero&&HB.hero(),sv=null;try{sv=JSON.parse(localStorage.getItem('goviral-save-v1')||'null')}catch(e){}
+      o.hero={a:(sv&&sv.buddy)||'',h:'',c:(h&&h.c)||'#ff9a3d',k:(sv&&sv.look)||{sk:2,hs:0,hc:1,ey:0,ou:0,oc:(h&&h.c)||'#ff9a3d',ac:1}}}
+    if(window.GVP){o.hero.k=GVP.from(o.hero,o.id);o.hero.c=o.hero.k.oc}
     var rows={t:D.TOP,s:D.STY,p:D.PRO};
     ['t','s','p'].forEach(function(k){o.cards[k]=rows[k].map(function(c,i){var x=o.cards[k][i];return[(x&&x[0])||c[1],(x&&x[1])||c[2]]})});
     o.fr=D.FR.map(function(f,i){var x=o.fr[i];return[(x&&x[0])||f[1],(x&&x[1])||f[2]]});
@@ -123,7 +125,7 @@
       '<div class="ln"><span class="lb">Game name</span>'+inp('t',r.name,'name','My Go Viral',22)+'</div>'+
       '<div class="ln"><span class="lb">Video app</span>'+inp('t',r.app,'app','Buzzly',12)+'</div>'+
       '<div class="ln"><span class="lb">Your nickname</span>'+inp('t',r.by,'by','Nickname only',16)+'</div>'+
-      '<div class="ln"><span class="lb">Creator</span>'+inp('e',r.hero.a,'hero.a','🦊',4)+inp('e',r.hero.h,'hero.h','🧢',4)+colI(r.hero.c,'hero.c')+'<span class="sm">face, hat, color</span></div>'+
+      creatorUI(r)+
       '<div class="sm" style="margin-bottom:8px">Nicknames only, please. No real names or schools.</div></details>';
     [['t','📌 Topic cards'],['s','🎬 Style cards'],['p','🎁 Prop cards']].forEach(function(g){h+='<details><summary>'+g[1]+'</summary>';
       r.cards[g[0]].forEach(function(c,i){h+='<div class="ln">'+inp('e',c[0],'cards.'+g[0]+'.'+i+'.0','',4)+inp('t',c[1],'cards.'+g[0]+'.'+i+'.1','',12)+'</div>'});h+='</details>'});
@@ -141,10 +143,16 @@
     h+='<div class="bx"><b>💡 Want a totally new game?</b><div class="sm">Type any idea in <a href="/builder/" style="color:#3fe0ff">⚡ Game Spark Builder</a> and get your own game.</div></div>';
     h+='</div><div class="bar"><button class="alt" id="gvBack">↩ Original</button><button class="alt" id="gvShare">🔗 Share</button><button class="warm" id="gvPlay">▶ Play it!</button></div>';
     var w=document.getElementById('gvr');w.innerHTML=h;wire(w)}
+  function creatorUI(r){if(!window.GVP||!r.hero.k)return '<div class="ln"><span class="lb">Creator</span>'+inp('e',r.hero.a,'hero.a','🦊',4)+colI(r.hero.c,'hero.c')+'</div>';
+    var O=GVP.OPTS,k=r.hero.k,ks=function(lb,f,L){return '<div class="ln"><span class="lb">'+lb+'</span><select data-f="hero.k.'+f+'" data-n="1">'+L.map(function(v,i){return '<option value="'+i+'"'+(k[f]===i?' selected':'')+'>'+v+'</option>'}).join('')+'</select></div>'},
+      tones=['Light','Fair','Medium','Tan','Brown','Deep'],hcs=['Black','Brown','Auburn','Blonde','Pink','Blue','Purple','Silver'],eyes=['Brown','Dark','Blue','Green'];
+    return '<div class="ln"><span class="lb">Creator</span><img id="gvFace" src="'+GVP.portrait(k,64)+'" style="width:64px;height:64px;border-radius:50%"><span class="sm">Pick a look below. Buddy is an optional pet emoji.</span></div>'+
+      ks('Skin','sk',tones)+ks('Hair','hs',O.HS)+ks('Hair color','hc',hcs)+ks('Eyes','ey',eyes)+ks('Outfit','ou',O.OU)+ks('Extra','ac',O.AC)+
+      '<div class="ln"><span class="lb">Color</span>'+colI(k.oc,'hero.k.oc')+'<span class="lb" style="width:auto">Buddy</span>'+inp('e',r.hero.a,'hero.a','🐶',4)+'</div>'}
   function setF(path,v){var p=path.split('.');if(p[0]==='combos'&&p.length===4)p.pop();var o=ed;for(var i=0;i<p.length-1;i++)o=o[p[i]];o[p[p.length-1]]=v}
   function wire(w){w.querySelectorAll('[data-f]').forEach(function(e){var ev=e.tagName==='SELECT'||e.type==='color'?'change':'input';e.addEventListener(ev,function(){
       var f=e.dataset.f,v=e.value;if(e.type==='range'){v=+v;var m={'speed.trend':['gvT',v+'s'],'speed.power':['gvP','x'+v],'speed.energy':['gvE',v+'s']}[f];document.getElementById(m[0]).textContent=m[1]}
-      if(f==='by')ls('goviral-nick',clean(v,16));setF(f,v)})});
+      if(f==='by')ls('goviral-nick',clean(v,16));if(e.dataset.n)v=+v;setF(f,v);if(f.indexOf('hero.k')===0&&window.GVP){ed.hero.c=ed.hero.k.oc;var im=document.getElementById('gvFace');if(im)im.src=GVP.portrait(ed.hero.k,64)}})});
     w.querySelectorAll('[data-pre]').forEach(function(b){b.onclick=function(){var i=+b.dataset.pre;var p=i<0?{}:JSON.parse(JSON.stringify(PRESETS[i]));
       ed=full(Object.assign(p,{id:uid(),by:ed.by,from:i<0?'':p.name}));if(i<0)ed.name=(ed.by?ed.by+"'s ":'My ')+'Go Viral';render();w.scrollTop=0}});
     w.querySelectorAll('[data-play]').forEach(function(b){b.onclick=function(){go(b.dataset.play)}});
@@ -175,7 +183,7 @@
 
   // offer a shared remix when the game opens from a link
   function offer(){if(!pending)return;addCss();var r=pending,x=document.createElement('div');x.id='gvrIn';
-    x.innerHTML='<div class="b"><div style="font-size:44px">'+esc((r.hero&&r.hero.a)||'📣')+'</div><h2 style="margin:4px 0">'+esc(r.name)+'</h2><p>A Go Viral remix made by <b>'+esc(r.by)+'</b>.<br>Play it, then change it your way!</p>'+
+    x.innerHTML='<div class="b"><div style="font-size:44px">'+(window.GVP?'<img src="'+GVP.portrait(GVP.from(r.hero,r.id),80)+'" style="width:80px;height:80px;border-radius:50%">':esc((r.hero&&r.hero.a)||'📣'))+'</div><h2 style="margin:4px 0">'+esc(r.name)+'</h2><p>A Go Viral remix made by <b>'+esc(r.by)+'</b>.<br>Play it, then change it your way!</p>'+
       '<button id="gvIy">▶ Play this remix</button><button class="alt" id="gvIn">Not now</button></div>';
     document.body.appendChild(x);
     document.getElementById('gvIy').onclick=function(){var me=nick(),c=Object.assign({},r,{id:uid(),from:r.name+' by '+r.by});
