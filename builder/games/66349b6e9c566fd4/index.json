@@ -1,6 +1,6 @@
 {
  "nickname": "kenna",
- "stars": 90,
+ "stars": 95,
  "slots": 3,
  "games": [
   {
@@ -18,7 +18,7 @@
      "rid": "rmxl0fiiihw6yh",
      "file": "gmxl0fiiiuify6-v1.html",
      "request": "truth or dare, batman but she's a woman, teleport, win by tricking them",
-     "notes": "Dare Duel v1, kenna! You're a caped bat hero girl (our own character). Spin the bottle: pick Truth (or fib to trick everyone!) or Dare (teleport to grab stars). When the bottle picks a friend, hide in a smoke cloud and trick them. First to 15 ⭐ wins. Next idea: ask for new dares or a new friend!",
+     "notes": "Dare Duel v1, kenna! You're a caped bat hero girl (our own character). Spin the bottle: pick Truth (or fib to trick everyone!) or Dare (teleport to grab stars). When the bottle picks a friend, hide in a smoke cloud and trick them. First to 15 \u2b50 wins. Next idea: ask for new dares or a new friend!",
      "rating": null,
      "built": "2026-12-12T23:10:00Z"
     },
@@ -26,7 +26,7 @@
      "n": 2,
      "rid": "rmxlbrvv6lfqjb",
      "file": "gmxl0fiiiuify6-v2.html",
-     "request": "Change everything: a bakery game. Make food in the kitchen and serve customers before they get angry; money unlocks more food, employees and supplies. (+ ✨ Shinier)",
+     "request": "Change everything: a bakery game. Make food in the kitchen and serve customers before they get angry; money unlocks more food, employees and supplies. (+ \u2728 Shinier)",
      "notes": "Sweet Spot Bakery, kenna! Tap an oven to bake, tap the food, then tap the customer before their bar runs out. Each day you earn coins for new food (cupcakes, donuts, pies, cake), helpers (Baker Bo, Server Sky) and supplies. Shinier art with depth too.",
      "rating": "",
      "built": "2026-12-13T04:16:58Z"
@@ -59,7 +59,7 @@
    "action": "fish",
    "extra": "gain as much money as you can",
    "created": "2026-12-13T04:16:58Z",
-   "updated": "2026-12-13T04:54:23Z",
+   "updated": "2026-12-13T05:10:23Z",
    "versions": [
     {
      "n": 1,
@@ -96,6 +96,15 @@
      "notes": "More detail on top of the new fish art: everything draws sharp at full phone resolution and the painted fish are higher detail.",
      "rating": null,
      "built": "2026-12-13T04:54:23Z"
+    },
+    {
+     "n": 5,
+     "rid": "gary-up-20261213",
+     "file": "gmxlbprsy92tkh-v5.html",
+     "request": "Gary: needs upgrades, bigger boats; weak setup can't pick up big fish",
+     "notes": "New Stronger Rod upgrade: every fish has a power number, and fish stronger than your rod break free (red \ud83d\udcaa tag shows which). Boats grow much bigger each level with new parts: rowboat oars, outboard motor, two-deck cabin, crane with net, radar, then sails on the Golden Galleon and a glowing Legend ship.",
+     "rating": null,
+     "built": "2026-12-13T05:10:23Z"
     }
    ]
   }
@@ -116,7 +125,7 @@
    "sid": "r1797134491247925",
    "kind": "change",
    "game": "gmxl0fiiiuify6",
-   "request": "✨ Shinier",
+   "request": "\u2728 Shinier",
    "result": "merged into v2"
   },
   {
@@ -158,6 +167,11 @@
   {
    "at": "2026-12-13T04:58:33Z",
    "hub": "Sweet Spot Bakery v4 + Deep Sea Cast v4 live (Gary approved)"
+  },
+  {
+   "at": "2026-12-13T05:10:23Z",
+   "built": "gmxlbprsy92tkh v5",
+   "note": "rod power + bigger boats (Gary)"
   }
  ],
  "hub": {
