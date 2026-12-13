@@ -1,26 +1,56 @@
 {
  "nickname": "kenna",
- "stars": 5,
+ "stars": 15,
  "slots": 3,
  "games": [
   {
    "id": "gmxl0fiiiuify6",
-   "title": "Dare Duel",
-   "about": "truth or dare",
+   "title": "Sweet Spot Bakery",
+   "about": "running a bakery and serving customers",
    "hero": "caped bat hero girl",
    "action": "teleport",
    "extra": "you win by tricking them",
    "created": "2026-12-12T23:10:00Z",
-   "updated": "2026-12-12T23:10:00Z",
+   "updated": "2026-12-13T04:16:58Z",
    "versions": [
     {
      "n": 1,
      "rid": "rmxl0fiiihw6yh",
      "file": "gmxl0fiiiuify6-v1.html",
      "request": "truth or dare, batman but she's a woman, teleport, win by tricking them",
-     "notes": "Dare Duel v1, kenna! You're a caped bat hero girl (our own character). Spin the bottle: pick Truth (or fib to trick everyone!) or Dare (teleport to grab stars). When the bottle picks a friend, hide in a smoke cloud and trick them. First to 15 ⭐ wins. Next idea: ask for new dares or a new friend!",
+     "notes": "Dare Duel v1, kenna! You're a caped bat hero girl (our own character). Spin the bottle: pick Truth (or fib to trick everyone!) or Dare (teleport to grab stars). When the bottle picks a friend, hide in a smoke cloud and trick them. First to 15 \u2b50 wins. Next idea: ask for new dares or a new friend!",
      "rating": null,
      "built": "2026-12-12T23:10:00Z"
+    },
+    {
+     "n": 2,
+     "rid": "rmxlbrvv6lfqjb",
+     "file": "gmxl0fiiiuify6-v2.html",
+     "request": "Change everything: a bakery game. Make food in the kitchen and serve customers before they get angry; money unlocks more food, employees and supplies. (+ \u2728 Shinier)",
+     "notes": "Sweet Spot Bakery, kenna! Tap an oven to bake, tap the food, then tap the customer before their bar runs out. Each day you earn coins for new food (cupcakes, donuts, pies, cake), helpers (Baker Bo, Server Sky) and supplies. Shinier art with depth too.",
+     "rating": "",
+     "built": "2026-12-13T04:16:58Z"
+    }
+   ]
+  },
+  {
+   "id": "gmxlbprsy92tkh",
+   "title": "Deep Sea Cast",
+   "about": "fishing",
+   "hero": "fisherman with a white beard and a beanie",
+   "action": "fish",
+   "extra": "gain as much money as you can",
+   "created": "2026-12-13T04:16:58Z",
+   "updated": "2026-12-13T04:16:58Z",
+   "versions": [
+    {
+     "n": 1,
+     "rid": "rmxlbprsymi6dr",
+     "file": "gmxlbprsy92tkh-v1.html",
+     "request": "Fishing: tap to cast, move the hook to get fish, money buys a better hook or boat so you go deeper for more expensive fish",
+     "notes": "Deep Sea Cast v1, kenna! Tap to cast, drag to steer the hook into fish (watch out for jellyfish). Sell your catch, then upgrade your line, hook and boat to reach deeper zones with pricier fish, all the way to the Midnight Trench.",
+     "rating": "",
+     "built": "2026-12-13T04:16:58Z"
     }
    ]
   }
@@ -34,6 +64,30 @@
    "game": "gmxl0fiiiuify6",
    "request": "truth or dare",
    "device": "iPhone",
+   "result": "built v1"
+  },
+  {
+   "at": "2026-12-13T04:16:58Z",
+   "sid": "r1797134491247925",
+   "kind": "change",
+   "game": "gmxl0fiiiuify6",
+   "request": "\u2728 Shinier",
+   "result": "merged into v2"
+  },
+  {
+   "at": "2026-12-13T04:16:58Z",
+   "sid": "r1797134994424097",
+   "kind": "change",
+   "game": "gmxl0fiiiuify6",
+   "request": "bakery rebuild",
+   "result": "built v2"
+  },
+  {
+   "at": "2026-12-13T04:16:58Z",
+   "sid": "r1797134895787332",
+   "kind": "new",
+   "game": "gmxlbprsy92tkh",
+   "request": "fishing",
    "result": "built v1"
   }
  ],
