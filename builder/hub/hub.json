@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-12T23:15:00Z",
+ "updated": "2026-12-13T04:58:33Z",
  "games": [
   {
    "hid": "b420d1zp6mnm",
@@ -113,12 +113,12 @@
    "hid": "66349biuify6",
    "folder": "66349b6e9c566fd4",
    "game": "gmxl0fiiiuify6",
-   "v": 1,
-   "title": "Dare Duel",
+   "v": 4,
+   "title": "Sweet Spot Bakery",
    "by": "kenna",
    "collab": [],
    "file": "g/66349b6e9c566fd4-gmxl0fiiiuify6.html",
-   "approved": "2026-12-12T23:15:00Z",
+   "approved": "2026-12-13T04:58:33Z",
    "approved_by": "Gary",
    "pick": false,
    "plays": 0,
@@ -234,6 +234,24 @@
    "likes": 0,
    "dislikes": 0,
    "score": 0
+  },
+  {
+   "hid": "66349by92tkh",
+   "folder": "66349b6e9c566fd4",
+   "game": "gmxlbprsy92tkh",
+   "by": "kenna",
+   "collab": [],
+   "file": "g/66349b6e9c566fd4-gmxlbprsy92tkh.html",
+   "pick": false,
+   "plays": 0,
+   "secs": 0,
+   "likes": 0,
+   "dislikes": 0,
+   "score": 0,
+   "v": 4,
+   "title": "Deep Sea Cast",
+   "approved": "2026-12-13T04:58:33Z",
+   "approved_by": "Gary"
   }
  ]
 }

@@ -1,6 +1,6 @@
 {
  "nickname": "kenna",
- "stars": 40,
+ "stars": 90,
  "slots": 3,
  "games": [
   {
@@ -18,7 +18,7 @@
      "rid": "rmxl0fiiihw6yh",
      "file": "gmxl0fiiiuify6-v1.html",
      "request": "truth or dare, batman but she's a woman, teleport, win by tricking them",
-     "notes": "Dare Duel v1, kenna! You're a caped bat hero girl (our own character). Spin the bottle: pick Truth (or fib to trick everyone!) or Dare (teleport to grab stars). When the bottle picks a friend, hide in a smoke cloud and trick them. First to 15 \u2b50 wins. Next idea: ask for new dares or a new friend!",
+     "notes": "Dare Duel v1, kenna! You're a caped bat hero girl (our own character). Spin the bottle: pick Truth (or fib to trick everyone!) or Dare (teleport to grab stars). When the bottle picks a friend, hide in a smoke cloud and trick them. First to 15 ⭐ wins. Next idea: ask for new dares or a new friend!",
      "rating": null,
      "built": "2026-12-12T23:10:00Z"
     },
@@ -26,7 +26,7 @@
      "n": 2,
      "rid": "rmxlbrvv6lfqjb",
      "file": "gmxl0fiiiuify6-v2.html",
-     "request": "Change everything: a bakery game. Make food in the kitchen and serve customers before they get angry; money unlocks more food, employees and supplies. (+ \u2728 Shinier)",
+     "request": "Change everything: a bakery game. Make food in the kitchen and serve customers before they get angry; money unlocks more food, employees and supplies. (+ ✨ Shinier)",
      "notes": "Sweet Spot Bakery, kenna! Tap an oven to bake, tap the food, then tap the customer before their bar runs out. Each day you earn coins for new food (cupcakes, donuts, pies, cake), helpers (Baker Bo, Server Sky) and supplies. Shinier art with depth too.",
      "rating": "",
      "built": "2026-12-13T04:16:58Z"
@@ -116,7 +116,7 @@
    "sid": "r1797134491247925",
    "kind": "change",
    "game": "gmxl0fiiiuify6",
-   "request": "\u2728 Shinier",
+   "request": "✨ Shinier",
    "result": "merged into v2"
   },
   {
@@ -154,14 +154,27 @@
    "at": "2026-12-13T04:54:23Z",
    "built": "gmxl0fiiiuify6 v4, gmxlbprsy92tkh v4",
    "note": "sharp full-res"
+  },
+  {
+   "at": "2026-12-13T04:58:33Z",
+   "hub": "Sweet Spot Bakery v4 + Deep Sea Cast v4 live (Gary approved)"
   }
  ],
  "hub": {
   "gmxl0fiiiuify6": {
    "status": "live",
-   "v": 1,
+   "v": 4,
    "rank": 7,
    "pick": false
+  },
+  "gmxlbprsy92tkh": {
+   "status": "live",
+   "v": 4,
+   "rank": 14,
+   "pick": false
   }
+ },
+ "awards": {
+  "hub": 1
  }
 }
