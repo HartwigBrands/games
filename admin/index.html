@@ -81,7 +81,7 @@ label{display:block;color:var(--dim);font-size:12px;margin:10px 0 4px}
 <h2>Export for investors and case studies</h2><div class="box"><p class="dim" style="margin:0 0 8px">Numbers only: no nicknames, no ids. Pick the period above, then copy or save.</p>
 <textarea id="stOut" readonly></textarea><div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button class="go" id="stCopy">Copy summary</button><button class="act" id="stSave">Save as .md file</button></div></div>
 </section>
-<section id="games"><h2>Live versions</h2><div class="games" id="gameList"></div>
+<section id="games"><a class="you" href="/admin/assets/" style="margin-top:12px">🎨 Free Asset Finder: free CC0 / commercial-OK art, sound, fonts, transitions, with licenses checked</a><h2>Live versions</h2><div class="games" id="gameList"></div>
 <h2>Pushes to the live site</h2><div class="feed" id="pushList"></div></section>
 <section id="setup">
 <h2>Team code (turns on Stats, Players and approvals)</h2><div class="box">
@@ -357,4 +357,4 @@ document.addEventListener('click',function(ev){var a=ev.target.closest&&ev.targe
   .catch(function(){lastFire=0;toast('Couldn\'t reach the collector. Opening the chat instead.');window.open(a.href,'_blank','noopener')})});
 show(ls('hba-tab')||'live');
 pollSite().then(checkCode);tick();
-</script><script src="/collect.js"></script><script src="stats.js?v=13"></script><script src="/updates.js?v=2" data-version="1.17.0"></script></body></html>
+</script><script src="/collect.js"></script><script src="stats.js?v=13"></script><script src="/updates.js?v=2" data-version="1.18.0"></script></body></html>
