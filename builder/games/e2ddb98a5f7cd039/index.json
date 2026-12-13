@@ -1,6 +1,6 @@
 {
  "nickname": "Emery",
- "stars": 15,
+ "stars": 20,
  "slots": 3,
  "games": [
   {
@@ -11,7 +11,7 @@
    "action": "Jump, Solve puzzles, Fly",
    "extra": "You win by guessing the most niche answer",
    "created": "2026-12-12T01:05:00Z",
-   "updated": "2026-12-13T18:40:00Z",
+   "updated": "2026-12-13T19:20:00Z",
    "versions": [
     {
      "n": 1,
@@ -39,6 +39,15 @@
      "notes": "Art pass on Dino Deep Cuts: everything now draws sharp at your phone's full screen resolution (no more blurry pixels), plus soft light from the top, cooler shadows and a gentle vignette for depth. Same game, same saves.",
      "rating": null,
      "built": "2026-12-13T18:40:00Z"
+    },
+    {
+     "n": 4,
+     "rid": "gary-art-20261213b-d3kw",
+     "file": "gmxjoyqir2d3kw-v4.html",
+     "request": "Gary: make the graphics better (new art packs)",
+     "notes": "New scenery in every world: fluffy clouds, a glowing sun, trees, bushes and little houses in Sunny Meadow, palm trees at the beach, a spooky dead tree at Lava Peak and frozen pines in the Ice Cave.",
+     "rating": null,
+     "built": "2026-12-13T19:20:00Z"
     }
    ]
   }
@@ -79,6 +88,13 @@
    "game": "gmxjoyqir2d3kw",
    "request": "Gary: make the graphics better",
    "result": "built v3 (art pass)"
+  },
+  {
+   "at": "2026-12-13T19:20:00Z",
+   "kind": "art",
+   "game": "gmxjoyqir2d3kw",
+   "request": "Gary: make the graphics better (new art packs)",
+   "result": "built v4 (art pass)"
   }
  ],
  "hub": {

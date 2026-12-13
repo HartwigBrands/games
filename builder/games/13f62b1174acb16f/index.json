@@ -1,6 +1,6 @@
 {
  "nickname": "Adriana",
- "stars": 10,
+ "stars": 15,
  "slots": 3,
  "games": [
   {
@@ -11,7 +11,7 @@
    "action": "Fight zombies",
    "extra": "No do your thing",
    "created": "2026-12-12T00:35:00Z",
-   "updated": "2026-12-13T18:40:00Z",
+   "updated": "2026-12-13T19:20:00Z",
    "versions": [
     {
      "n": 1,
@@ -30,6 +30,15 @@
      "notes": "Art pass on Zombie Dash: everything now draws sharp at your phone's full screen resolution (no more blurry pixels), plus soft light from the top, cooler shadows and a gentle vignette for depth. Same game, same saves.",
      "rating": null,
      "built": "2026-12-13T18:40:00Z"
+    },
+    {
+     "n": 3,
+     "rid": "gary-art-20261213b-gfpi",
+     "file": "gmxjoe4j1qgfpi-v3.html",
+     "request": "Gary: make the graphics better (new art packs)",
+     "notes": "Zombie Dash got a big art upgrade: the zombies are now cute monster zombies that wobble when they walk and flash white when hit, the Big Boss wears a crown, and the town square has cobblestones, trees, bushes, glowing lamps and a sparkling fountain.",
+     "rating": null,
+     "built": "2026-12-13T19:20:00Z"
     }
    ]
   }
@@ -56,6 +65,13 @@
    "game": "gmxjoe4j1qgfpi",
    "request": "Gary: make the graphics better",
    "result": "built v2 (art pass)"
+  },
+  {
+   "at": "2026-12-13T19:20:00Z",
+   "kind": "art",
+   "game": "gmxjoe4j1qgfpi",
+   "request": "Gary: make the graphics better (new art packs)",
+   "result": "built v3 (art pass)"
   }
  ],
  "hub": {
