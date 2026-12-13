@@ -16,7 +16,7 @@
      "rid": "rmxl06cesal3rp",
      "file": "gmxl06cerrr4w9-v1.html",
      "request": "escape a shark",
-     "notes": "Shark Surf v1! Drag to surf, dodge rocks and buoys, hit wave ramps for big air, grab shells, and tap \u26a1 CARVE to leave the shark behind. Find a dolphin buddy for help. Next idea: ask for new boards or a boss wave!",
+     "notes": "Shark Surf v1! Drag to surf, dodge rocks and buoys, hit wave ramps for big air, grab shells, and tap ⚡ CARVE to leave the shark behind. Find a dolphin buddy for help. Next idea: ask for new boards or a boss wave!",
      "rating": null,
      "built": "2026-12-12T22:55:00Z"
     },
@@ -177,7 +177,7 @@
  "hub": {
   "gmxl06cerrr4w9": {
    "status": "live",
-   "v": 3,
+   "v": 4,
    "rank": 4,
    "pick": false
   },
