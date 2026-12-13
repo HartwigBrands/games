@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>HB Free Asset Finder</title><meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#07070b"><link rel="icon" href="/admin/icon-192.png">
+<style>
+:root{--bg:#07070b;--panel:#11111a;--line:#24243a;--txt:#e8e8f2;--dim:#8a8aa8;--acc:#7dff9b;--acc2:#ffd166;--bad:#ff6b81;--blue:#6bc5ff;--mono:ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.45 system-ui,sans-serif}
+header{position:sticky;top:0;background:#07070bf0;backdrop-filter:blur(6px);border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top)) 14px 10px;z-index:2}
+.w{max-width:1000px;margin:0 auto}h1{font:700 20px var(--mono);color:var(--acc);margin:0 0 8px}h1 a{color:var(--dim);font-size:13px;margin-left:8px}
+input{width:100%;background:#0b0b12;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:10px;font:15px system-ui,sans-serif}
+.chips{display:flex;gap:6px;overflow-x:auto;margin-top:8px;padding-bottom:2px}
+.chips button{flex:none;background:var(--panel);border:1px solid var(--line);color:var(--dim);border-radius:16px;padding:5px 12px;font:600 13px system-ui,sans-serif;cursor:pointer}
+.chips button.on{color:var(--bg);background:var(--acc);border-color:var(--acc)}
+main{padding:12px 14px 60px}.dim{color:var(--dim);font-size:13px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:8px}
+.card h3{margin:0 0 2px;font-size:16px}.card h3 a{color:var(--txt);text-decoration:none}.card h3 a:hover{text-decoration:underline}
+.st{font:700 11px var(--mono);border-radius:6px;padding:2px 7px;margin-right:6px;vertical-align:2px}
+.cleared{background:#16351f;color:var(--acc)}.credit{background:#173040;color:var(--blue)}.check{background:#3a2e10;color:var(--acc2)}.no{background:#3a1520;color:var(--bad)}
+.tag{display:inline-block;font:11px var(--mono);background:#1d1d30;border-radius:6px;padding:1px 6px;margin:4px 4px 0 0;color:var(--dim)}
+.top{color:var(--acc2)}.lic{font-size:13px;margin-top:4px}.lic a{color:var(--blue)}
+.key{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:6px;margin:6px 0 12px}
+</style></head><body>
+<header><div class="w"><h1>🎨 Free Asset Finder<a href="/admin/">← HB Admin</a></h1>
+<input id="q" type="search" placeholder="Search: smoke, music, gems, font, tide-pop…" autocomplete="off">
+<div class="chips" id="st"></div><div class="chips" id="kind"></div></div></header>
+<main class="w">
+<div class="key dim"><span><span class="st cleared">cleared</span>free + commercial, no credit</span><span><span class="st credit">credit</span>OK, credit the maker</span><span><span class="st check">check</span>not cleared yet</span><span><span class="st no">no</span>never use</span></div>
+<p class="dim" id="sum"></p><div id="list"></div>
+<p class="dim">Listed here ≠ used. When something ships, log it in SharePoint Art/CREDITS.md. Re-check licenses any time: GitHub → Actions → <b>Asset scan</b> → Run workflow.</p>
+</main>
+<script>
+var D=[],S='all',K='all',$=function(i){return document.getElementById(i)};
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function chips(el,vals,cur,fn){el.innerHTML=vals.map(function(v){return'<button data-v="'+esc(v[0])+'"'+(v[0]===cur?' class="on"':'')+'>'+esc(v[1])+'</button>'}).join('');el.onclick=function(e){var b=e.target.closest('button');if(b){fn(b.dataset.v);draw()}}}
+function draw(){
+  chips($('st'),[['all','All'],['top','⭐ Top picks'],['cleared','Cleared'],['credit','Credit'],['check','Check'],['no','No'],['new','Not on file']],S,function(v){S=v});
+  var ks={};D.forEach(function(i){i.kind.forEach(function(k){ks[k]=1})});
+  chips($('kind'),[['all','Any type']].concat(Object.keys(ks).sort().map(function(k){return[k,k]})),K,function(v){K=v});
+  var q=$('q').value.toLowerCase().trim();
+  var L=D.filter(function(i){
+    if(S==='top'&&!i.top)return false;if(S==='new'&&i.onFile)return false;if(['cleared','credit','check','no'].indexOf(S)>=0&&i.status!==S)return false;
+    if(K!=='all'&&i.kind.indexOf(K)<0)return false;
+    return!q||JSON.stringify(i).toLowerCase().indexOf(q)>=0});
+  $('sum').textContent=L.length+' of '+D.length+' sources';
+  $('list').innerHTML=L.map(function(i){return'<div class="card"><h3><span class="st '+i.status+'">'+i.status+'</span>'+(i.top?'<span class="top">⭐ </span>':'')+'<a href="'+esc(i.url)+'" target="_blank" rel="noopener">'+esc(i.name)+'</a></h3>'+
+    '<div class="dim">'+esc(i.maker)+(i.onFile?' · already in SharePoint Art':'')+' · checked '+esc(i.checked)+'</div>'+
+    '<div style="margin-top:6px">'+esc(i.fits)+'</div>'+
+    '<div class="lic"><b>License:</b> '+esc(i.license)+(i.licenseUrl?' · <a href="'+esc(i.licenseUrl)+'" target="_blank" rel="noopener">where we read it</a>':'')+'</div>'+
+    '<div>'+i.kind.map(function(k){return'<span class="tag">'+esc(k)+'</span>'}).join('')+(i.games||[]).map(function(g){return'<span class="tag">🎮 '+esc(g)+'</span>'}).join('')+'</div></div>'}).join('')||'<p class="dim">Nothing matches.</p>'}
+$('q').oninput=draw;
+fetch('catalog.json?v='+Date.now()).then(function(r){return r.json()}).then(function(j){D=j.items;draw()});
+</script></body></html>

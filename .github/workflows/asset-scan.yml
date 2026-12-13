@@ -1,0 +1,19 @@
+# HB Free Asset Finder re-scan. ON DEMAND ONLY (no schedule): Actions > Asset scan > Run workflow.
+# Re-checks every license page in admin/assets/catalog.json and lists new free CC0 candidates (never auto-cleared).
+# The report shows on the run's Summary page and as a downloadable artifact. Free on this public repo.
+name: Asset scan
+on:
+  workflow_dispatch: {}
+permissions: {contents: read}
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 20}
+      - name: Re-check licenses and find candidates
+        run: OUT=asset-scan.md node admin/assets/scan.mjs
+      - uses: actions/upload-artifact@v4
+        with: {name: asset-scan-report, path: asset-scan.md, retention-days: 30}
