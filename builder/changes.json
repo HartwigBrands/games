@@ -1,6 +1,14 @@
 {
- "version": "1.28.0",
+ "version": "1.28.1",
  "log": [
+  {
+   "v": "1.28.1",
+   "title": "Likes show up right away",
+   "date": "2026-12-13",
+   "items": [
+    "Gary saw likes stuck at 0: the 🏆 Top Games list now reads 👍 likes, plays and play time live, so a thumbs-up shows within about 10 minutes."
+   ]
+  },
   {
    "v": "1.28.0",
    "title": "Player games on the HB Arcade wall",
