@@ -9,7 +9,7 @@
    "action": "Solve puzzles, Build, Collect stuff",
    "extra": "Fennec fox and I would like interactions with other foxes or woodland animals",
    "created": "2026-12-11T21:45:00Z",
-   "updated": "2026-12-13T02:11:55Z",
+   "updated": "2026-12-13T04:01:36Z",
    "versions": [
     {
      "n": 1,
@@ -82,6 +82,15 @@
      "notes": "v8: painted leafy trees with real light and shade, bark and moss, shaded mossy rocks, rippling water, drifting sun dapples and light rays, soft shadows.",
      "rating": "",
      "built": "2026-12-13T02:11:55Z"
+    },
+    {
+     "n": 9,
+     "rid": "rmxlargi82fm6n",
+     "file": "gmxjggq6q48mj1-v9.html",
+     "request": "Make the animals and wisps more realistic, give them more dialogue, and make it a bit scarier",
+     "notes": "v9: furry soft-shaded fox and friends, smoky shadow wraiths with glowing red eyes, 5 questions for every friend (new spooky ones), heartbeat when a wraith is near, eyes watching from the trees, whispers, darker nights.",
+     "rating": "",
+     "built": "2026-12-13T04:01:36Z"
     }
    ]
   },
@@ -93,7 +102,7 @@
    "action": "They are trying to escape someone who is a yandere",
    "extra": "The bad guy is a girl with light pink and white hair and light pink eyes with small cow horns and cow ears that are like a strawberry cow and you have to collect three keys to ove",
    "created": "2026-12-12T01:48:00Z",
-   "updated": "2026-12-13T02:11:55Z",
+   "updated": "2026-12-13T04:01:36Z",
    "versions": [
     {
      "n": 1,
@@ -148,6 +157,15 @@
      "notes": "v6: Ivy now has short brown hair; Rosie says 'Good boy~!' when you grab a key; her swipes stay cartoon swooshes (no knives), 3 and you're out.",
      "rating": "",
      "built": "2026-12-13T02:11:55Z"
+    },
+    {
+     "n": 7,
+     "rid": "rmxlayh9jxh5uz",
+     "file": "gmxjqv6jnnuxpf-v7.html",
+     "request": "Make the characters more realistic, show the speaker at the bottom with a reaction when they talk, talk to Rosie before you die, Rosie kills Ivy in the 3rd room, Rosie hates Ivy",
+     "notes": "v7: soft 3D shading on everyone; talking shows the speaker's portrait at the bottom with a reaction; Rosie hates Ivy; in room 3 Rosie takes Ivy away (she vanishes in petals, kid-safe); before the last swipe you talk to Rosie (begging might earn one more chance).",
+     "rating": "",
+     "built": "2026-12-13T04:01:36Z"
     }
    ]
   }
@@ -301,9 +319,13 @@
   {
    "at": "2026-12-13T02:11:55Z",
    "what": "Built Strawberry Escape v6 (Ivy short brown hair, Rosie says good boy on keys; knife kept as cartoon swipes) and Glimmerwood v8 (more realistic forest)"
+  },
+  {
+   "at": "2026-12-13T04:01:36Z",
+   "what": "Built Strawberry Escape v7 and Glimmerwood v9 (Gary pressed Go)"
   }
  ],
- "stars": 60,
+ "stars": 70,
  "hub": {
   "gmxjggq6q48mj1": {
    "status": "live",
