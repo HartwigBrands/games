@@ -1,6 +1,6 @@
 {
  "nickname": "kenna",
- "stars": 25,
+ "stars": 30,
  "slots": 3,
  "games": [
   {
@@ -50,7 +50,7 @@
    "action": "fish",
    "extra": "gain as much money as you can",
    "created": "2026-12-13T04:16:58Z",
-   "updated": "2026-12-13T04:41:41Z",
+   "updated": "2026-12-13T04:47:33Z",
    "versions": [
     {
      "n": 1,
@@ -69,6 +69,15 @@
      "notes": "Big art pass: shaded 3D-look fish with fins, scales and shiny eyes; painted boat and fisherman (fluffy beard, knit beanie); sky with sun, clouds, gulls and islands; coral reefs, swaying kelp, glowing deep rocks, marine snow and glowing specks in the deep; better jellyfish and squid.",
      "rating": null,
      "built": "2026-12-13T04:41:41Z"
+    },
+    {
+     "n": 3,
+     "rid": "gary-art-20261213c",
+     "file": "gmxlbprsy92tkh-v3.html",
+     "request": "Gary: use the Kenney 2D fish pack",
+     "notes": "Real fish art from the Kenney Fish Pack (free CC0) with our shading: sardine, clownfish, bluegill, tuna, pufferfish and snapper, plus colorful seaweed, rocks, background reef shapes and bubbles. Deep-sea creatures keep the painted glowing look.",
+     "rating": null,
+     "built": "2026-12-13T04:47:33Z"
     }
    ]
   }
@@ -117,6 +126,11 @@
    "at": "2026-12-13T04:41:41Z",
    "built": "gmxlbprsy92tkh v2",
    "note": "art pass (Gary)"
+  },
+  {
+   "at": "2026-12-13T04:47:33Z",
+   "built": "gmxlbprsy92tkh v3",
+   "note": "Kenney Fish Pack art (Gary)"
   }
  ],
  "hub": {
