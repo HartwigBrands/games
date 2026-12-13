@@ -1,6 +1,15 @@
 {
- "version": "1.27.0",
+ "version": "1.28.0",
  "log": [
+  {
+   "v": "1.28.0",
+   "title": "Player games on the HB Arcade wall",
+   "date": "2026-12-13",
+   "items": [
+    "Gary's idea: your best score in any player-made game on the hub now goes up on the new 🕹 HB Arcade high-score wall, by nickname only.",
+    "Beat your best and it updates. Send friends a ⚔ Challenge link from the wall."
+   ]
+  },
   {
    "v": "1.27.0",
    "title": "HB Level and rankings",

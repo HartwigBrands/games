@@ -42,6 +42,17 @@ var $=function(i){return document.getElementById(i)};
 function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 var CSP='<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; img-src data: blob:; media-src data: blob:; font-src data:">';
 function wrap(h){return /<head[^>]*>/i.test(h)?h.replace(/<head[^>]*>/i,function(m){return m+CSP}):CSP+h}
+/* HB Arcade (2026-12-13): a tiny reader added after the game reads its best score (top-level `best`, else window.__S.score)
+   every 2 s and tells this page. Only a new personal best is sent to the sheet, once per play, with the nickname only. */
+var ARC_JS='<script>(function(){var m=0;setInterval(function(){var v=0;try{v=+best||0}catch(e){}try{var s=window.__S&&+window.__S.score;if(s>v)v=s}catch(e){}v=Math.floor(v);if(v>m&&v<1e7){m=v;parent.postMessage({hbArc:v},"*")}},2000)})()<\/script>';
+function wrapA(h){h=wrap(h);return /<\/body>/i.test(h)?h.replace(/<\/body>(?![\s\S]*<\/body>)/i,ARC_JS+'</body>'):h+ARC_JS}
+var ARC=0;window.addEventListener('message',function(e){if(e.source!==$('fr').contentWindow||!e.data||!(+e.data.hbArc>0))return;ARC=Math.max(ARC,Math.floor(+e.data.hbArc))});
+function arcMine(){try{return JSON.parse(localStorage.getItem('hb-arcade-me')||'{}')}catch(e){return{}}}
+function arcNick(){try{var m=JSON.parse(localStorage.getItem('hb-me')||'null'),g=JSON.parse(localStorage.getItem('gb-me')||'null');return String((m&&m.nick)||(g&&g.nickname)||'').replace(/[<>"'&]/g,'').slice(0,14)}catch(e){return''}}
+function arcHide(){try{return JSON.parse(localStorage.getItem('hb-level')||'{}').hide?'1':''}catch(e){return''}}
+function arcSave(hid){var v=ARC;ARC=0;if(!(v>0)||!hid)return;var me=arcMine(),k='hub:'+hid;if(me[k]&&me[k].v>=v)return;me[k]={v:v,at:Date.now()};
+  try{localStorage.setItem('hb-arcade-me',JSON.stringify(me))}catch(e){}
+  if(window.HBcollect&&HBcollect.usesSheet&&HBcollect.usesSheet('hub'))HBcollect.send('hub',{q2_rid:'h'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),q3_hid:hid,q4_kind:'best',q5_secs:v,q6_voter:voter(),q7_nick:arcNick(),q8_hide:arcHide()})}
 function icon(cv,seed){var x=cv.getContext('2d'),h=0;for(var i=0;i<seed.length;i++)h=(h*31+seed.charCodeAt(i))|0;var cols=['#7dff9b','#ffd166','#ff6b81','#6bc5ff','#c38bff'];x.fillStyle='#16162a';x.fillRect(0,0,8,8);x.fillStyle=cols[Math.abs(h)%5];
   for(var y=0;y<8;y++)for(var k=0;k<4;k++){h=(h*1103515245+12345)|0;if((h>>>16)&1){x.fillRect(k,y,1,1);x.fillRect(7-k,y,1,1)}}}
 // ---- player stats: play time, plays, likes. Sent only to our free sheet collector, never to Jotform. ----
@@ -50,7 +61,7 @@ function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(
 function voter(){var v=store('voter');if(!v){v='v'+Math.random().toString(36).slice(2,12);store('voter',v)}return v}
 function stat(kind,hid,secs){if(!(window.HBcollect&&HBcollect.usesSheet&&HBcollect.usesSheet('hub')))return;
   HBcollect.send('hub',{q2_rid:'h'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),q3_hid:hid,q4_kind:kind,q5_secs:secs||'',q6_voter:voter()})}
-function endPlay(){if(!CUR)return;var s=Math.round((Date.now()-T0)/1000);if(s>=10)stat('play',CUR.hid,Math.min(s,3600));CUR=null}
+function endPlay(){if(!CUR)return;arcSave(CUR.hid);var s=Math.round((Date.now()-T0)/1000);if(s>=10)stat('play',CUR.hid,Math.min(s,3600));CUR=null}
 document.addEventListener('visibilitychange',function(){if(document.hidden&&CUR){var g=CUR;endPlay();CUR=g;T0=Date.now()}});
 function votes(){return store('votes')||{}}
 function showVote(){var v=votes()[CUR&&CUR.hid];$('up').classList.toggle('on',v===1);$('down').classList.toggle('on',v===-1)}
@@ -58,7 +69,7 @@ function vote(n){if(!CUR)return;var all=votes();if(all[CUR.hid]===n)return;all[C
 $('up').onclick=function(){vote(1)};$('down').onclick=function(){vote(-1)};
 function hbFs(on){try{var d=document,el=d.documentElement,r=el.requestFullscreen||el.webkitRequestFullscreen;if(on&&r&&matchMedia('(pointer:coarse)').matches&&!matchMedia('(display-mode: fullscreen)').matches&&!d.fullscreenElement){var q=r.call(el,{navigationUI:'hide'});if(q&&q.catch)q.catch(function(){})}/* stay full screen on Back: entering again would bring back Android's exit message */}catch(e){}}
 function play(g){hbFs(true);CUR=g;T0=Date.now();showVote();$('pt').textContent=g.title+' · started by '+g.by;$('fr').srcdoc='<body style="background:#000"></body>';$('play').classList.add('on');
-  fetch(g.file+'?_='+encodeURIComponent(g.approved||''),{cache:'no-store'}).then(function(r){return r.text()}).then(function(h){$('fr').srcdoc=wrap(h)})}
+  fetch(g.file+'?_='+encodeURIComponent(g.approved||''),{cache:'no-store'}).then(function(r){return r.text()}).then(function(h){ARC=0;$('fr').srcdoc=wrapA(h)})}
 $('back').onclick=function(){hbFs(false);endPlay();$('play').classList.remove('on');$('fr').srcdoc=''};
 fetch('hub.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){
   var gs=(d.games||[]).slice().sort(function(a,b){return(b.score||0)-(a.score||0)}),medal=['🥇','🥈','🥉'];

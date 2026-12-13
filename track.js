@@ -70,6 +70,17 @@
     }
   }catch(e){}return o}
 
+  /* HB Arcade high-score wall (/arcade/, Gary 2026-12-13): one best-score number per game, kept on this phone
+     (hb-arcade-me) and sent as q23 with each play row. q24 = 1 when the player hid their nickname from HB boards. */
+  var ARC={'scrap-rocket':function(S){return S.best},'night-market':function(S){return S.earned},'deep-root':function(S){return Math.floor((S.best||0)/25)},
+    'critter-couture':function(S){return S.fame},'snack-raid':function(S){return S.best},'pup-haven':function(S){return S.homes},'island-siege':function(S){return S.wins},
+    'hollow-keepers':function(S){return S.total},'critter-cup':function(S){return S.total},'tide-pop':function(S){return S.best},'go-viral':function(S){return S.total},
+    'turtle-town':function(S){return S.total},'lighthouse':function(S){return S.earned}};
+  function arcScore(){try{if(!ARC[game]||!window.__S)return '';var v=Math.floor(+ARC[game](window.__S())||0);if(!(v>0)||!isFinite(v))return '';
+    var me=JSON.parse(localStorage.getItem('hb-arcade-me')||'{}');if(!me[game]||v>me[game].v){me[game]={v:v,at:Date.now()};localStorage.setItem('hb-arcade-me',JSON.stringify(me))}return v}catch(e){return ''}}
+  function hidden(){try{return(JSON.parse(localStorage.getItem('hb-level')||'{}').hide)?'1':''}catch(e){return ''}}
+  setInterval(arcScore,20000);
+
   function send(){
     if(lastVis){active+=Date.now()-lastVis;lastVis=0}
     if(active<10000)return; // skip quick bounces
@@ -79,6 +90,7 @@
     q(14,from);q(15,app);q(16,C.ad||0);q(17,window.HB&&HB.boost?Math.round((HB.boost()-1)*100):'');q(18,first);q(19,nick());
     /* HB Level (2026-12-12): player level, total XP and day streak from /level.js, for HB Admin and the anonymous rank spread */
     try{if(window.HBL){var li=HBL.info();q(20,li.lv);q(21,li.xp);q(22,li.streak)}}catch(e){}
+    q(23,arcScore());q(24,hidden());
     if(window.HBcollect)HBcollect.send('play',v);else{var f=new FormData();f.append('formID',FORM);f.append('simple_spc',FORM+'-'+FORM);Object.keys(v).forEach(function(k){f.append(k,v[k])});try{navigator.sendBeacon('https://submit.jotform.com/submit/'+FORM,f)}catch(e){}}
     active=0;start=Date.now();C={};from='same game';
   }

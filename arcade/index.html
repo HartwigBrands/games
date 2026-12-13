@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>HB Arcade: High Scores</title><meta name="robots" content="noindex">
+<meta name="theme-color" content="#07021a">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/icon-180.png"><link rel="icon" href="/icon-192.png">
+<!-- HB Arcade high-score wall (Gary 2026-12-13): every HB game and player-made game, top scores by nickname only.
+     Data: collector POST action=arcade (Code.gs arcade_). Until that is live, each cabinet shows this phone's own best
+     (localStorage hb-arcade-me, written by /track.js and /builder/hub/). One best score per game, label in LBL below. -->
+<style>
+:root{--pk:#ff3df2;--cy:#2ef9ff;--yl:#ffe93d;--gn:#5dff8a;--bg:#07021a}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(120% 60% at 50% 0,#2a0b5c 0,#07021a 60%) fixed,var(--bg);color:#e9e6ff;font:15px/1.4 ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;min-height:100vh}
+body:after{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,#0000 0 2px,#0003 2px 3px);z-index:50}
+main{max-width:560px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 12px 40px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.top a{color:var(--cy);text-decoration:none;font-weight:700;font-size:14px}
+.marq{position:relative;text-align:center;border:3px solid var(--pk);border-radius:16px;padding:16px 8px 12px;margin:6px 0 12px;background:linear-gradient(#1a0540,#0b0326);
+  box-shadow:0 0 18px var(--pk),inset 0 0 22px #ff3df255}
+.marq h1{margin:0;font:900 40px/1 system-ui,sans-serif;letter-spacing:6px;color:#fff;text-shadow:0 0 6px var(--pk),0 0 16px var(--pk),0 0 30px var(--pk);animation:flick 5s infinite}
+.marq h1 b{color:var(--yl);text-shadow:0 0 6px #ffb800,0 0 18px #ffb800}
+.marq .hs{display:block;margin-top:6px;font-weight:800;letter-spacing:5px;color:var(--cy);text-shadow:0 0 8px var(--cy);animation:blink 1.2s steps(2) infinite}
+.bulbs{position:absolute;left:10px;right:10px;height:6px;display:flex;justify-content:space-between}.bulbs.t{top:5px}.bulbs.b{bottom:5px}
+.bulbs i{width:6px;height:6px;border-radius:50%;background:var(--yl);box-shadow:0 0 6px var(--yl);animation:bulb 1s infinite}.bulbs i:nth-child(2n){animation-delay:.5s}
+@keyframes flick{0%,92%,100%{opacity:1}93%{opacity:.4}94%{opacity:1}96%{opacity:.6}}
+@keyframes blink{50%{opacity:.25}}
+@keyframes bulb{50%{opacity:.25}}
+.tick{overflow:hidden;white-space:nowrap;border-top:1px solid #ffffff22;border-bottom:1px solid #ffffff22;padding:6px 0;margin-bottom:12px;color:var(--yl);font-weight:700;font-size:13px;letter-spacing:1px}
+.tick span{display:inline-block;padding-left:100%;animation:tick 40s linear infinite}
+@keyframes tick{to{transform:translateX(-100%)}}
+.note{color:#b9b2e8;font-size:13px;margin:0 2px 12px;text-align:center}
+.chal{border:2px dashed var(--yl);border-radius:14px;padding:12px;margin-bottom:14px;text-align:center;background:#2a2200aa;box-shadow:0 0 14px #ffe93d55}
+.chal b{color:var(--yl);font-size:18px;display:block;letter-spacing:1px}
+.tabs{display:flex;gap:8px;margin:0 0 12px}
+.tabs button{flex:1;border:2px solid #ffffff33;background:#120633;color:#cfc8ff;border-radius:12px;padding:9px 6px;font:800 13px ui-monospace,monospace;letter-spacing:1px}
+.tabs button.on{border-color:var(--cy);color:#fff;box-shadow:0 0 10px var(--cy);background:#0b2a40}
+.cab{border:2px solid #3b2a7a;border-radius:16px;margin-bottom:14px;background:#0d0628;overflow:hidden;box-shadow:0 0 0 1px #000,0 6px 18px #0008}
+.cab.lit{border-color:var(--cy);box-shadow:0 0 14px #2ef9ff66}
+.cab .hd{display:flex;align-items:center;gap:10px;padding:10px 10px 8px;background:linear-gradient(90deg,#1d0b4f,#0d0628)}
+.cab .hd img,.cab .hd .gi{width:44px;height:44px;border-radius:11px;flex:none;image-rendering:pixelated}
+.cab .hd .t{flex:1;min-width:0}
+.cab .hd .t b{display:block;font:900 16px system-ui,sans-serif;color:#fff;letter-spacing:.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cab .hd .t span{font-size:11px;color:var(--pk);font-weight:800;letter-spacing:2px}
+.pm{display:inline-block;font:800 10px system-ui;letter-spacing:1px;background:#3a6a8a;color:#e8f6ff;border-radius:6px;padding:1px 6px;margin-left:4px;vertical-align:2px}
+.scr{padding:6px 12px 4px;font-weight:700}
+.row{display:flex;align-items:baseline;gap:8px;padding:4px 0;border-bottom:1px dotted #ffffff1a}
+.row:last-child{border-bottom:0}
+.row .p{width:38px;flex:none;color:#9b93d8}.row .n{flex:1;letter-spacing:2px;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.row .v{color:var(--gn);text-shadow:0 0 6px #5dff8a88}
+.row.r1 .n,.row.r1 .p{color:var(--yl);text-shadow:0 0 8px #ffe93d99}.row.r1 .n{font-size:17px}.row.r2 .n{color:#e6ecff}.row.r3 .n{color:#ffb98a}
+.row.me{background:#2ef9ff18;border-radius:8px;padding-left:4px;padding-right:4px}
+.nw{font:900 10px system-ui;color:#000;background:var(--pk);border-radius:5px;padding:1px 5px;margin-left:6px;letter-spacing:1px;animation:nw .6s steps(2) infinite;box-shadow:0 0 8px var(--pk)}
+@keyframes nw{50%{background:var(--yl);box-shadow:0 0 8px var(--yl)}}
+.empty{color:#8f88c8;font-size:13px;padding:6px 0 8px}
+.you{margin:2px 12px 6px;font-size:12px;color:var(--cy)}
+.more{display:block;width:100%;background:none;border:0;color:#9b93d8;font:700 12px ui-monospace,monospace;padding:4px 0 2px;letter-spacing:1px}
+.bt{display:flex;gap:8px;padding:8px 10px 10px}
+.bt a,.bt button{flex:1;text-align:center;text-decoration:none;border-radius:12px;padding:10px 6px;font:900 14px system-ui,sans-serif;letter-spacing:1px;border:0}
+.bt .pl{background:var(--gn);color:#06200f;box-shadow:0 3px 0 #1f8f45,0 0 12px #5dff8a66}
+.bt .ch{background:#2a1366;color:var(--yl);border:2px solid var(--yl)}
+.bt a:active,.bt button:active{transform:translateY(2px)}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#000d;color:#fff;border:1px solid var(--cy);border-radius:14px;padding:10px 16px;font-weight:700;z-index:60;display:none}
+.foot{text-align:center;font-size:12px;color:#8f88c8;margin-top:18px}.foot a{color:var(--cy)}
+</style><script src="/builder/gicon.js?v=25"></script></head>
+<body><main>
+<div class="top"><a href="/">‹ HB Games</a><a href="/feedback/?game=arcade">Feedback</a></div>
+<div class="marq"><div class="bulbs t"></div><h1>HB <b>ARCADE</b></h1><span class="hs">★ HIGH SCORES ★</span><div class="bulbs b"></div></div>
+<div class="tick"><span id="tick">INSERT COIN ★ PLAY ANY HB GAME TO GET YOUR NAME ON THE WALL ★</span></div>
+<div id="chal"></div>
+<p class="note" id="note">Loading the high scores…</p>
+<div class="tabs"><button class="on" data-t="hb">🎮 HB GAMES</button><button data-t="pm">🌟 PLAYER-MADE</button></div>
+<div id="wall"></div>
+<p class="foot">Nicknames only. Your name comes from HB Pass (tap 🎮 in any game to sign in). Want to stay off the wall? Untick "Show my nickname" in HB Level and you show as ???.<br><a href="/privacy/">Privacy</a></p>
+</main><div class="toast" id="toast"></div>
+<script>
+'use strict';
+var COL='https://script.google.com/macros/s/AKfycbxsiTSM1IgCLcqzo4pVlKYNQQCeCy4KhI3GWFUHaASggJOnXzRgQmq61OKS0-H4ctNq/exec';
+/* One best-score number per game and how it's labeled (matches ARC in /track.js). */
+var LBL={'scrap-rocket':['KM','farthest flight'],'night-market':['COINS','coins earned'],'deep-root':['M DEEP','deepest root'],'critter-couture':['FAME','fame'],
+  'snack-raid':['SNACKS','best night'],'pup-haven':['PUPS','pups homed'],'island-siege':['WINS','team wins'],'hollow-keepers':['GLOW','glow'],
+  'critter-cup':['COINS','coins won'],'tide-pop':['LEVEL','highest level'],'go-viral':['FANS','fans'],'turtle-town':['COINS','coins earned'],'lighthouse':['COINS','coins earned']};
+var $=function(i){return document.getElementById(i)};
+function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function fmt(x){x=Math.floor(+x||0);if(x<100000)return x.toLocaleString('en-US');var u=['K','M','B','T','Qa','Qi','Sx','Sp'],i=-1;while(x>=1000&&i<u.length-1){x/=1000;i++}return(x>=100?x.toFixed(0):x.toFixed(1))+u[i]}
+function sc(v,u){return u==='LEVEL'?'LEVEL '+fmt(v):fmt(v)+' '+u}
+function ls(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}}
+var MINE=ls('hb-arcade-me')||{},ME=(function(){var m=ls('hb-me'),g=ls('gb-me');return String((m&&m.nick)||(g&&g.nickname)||'').slice(0,14)})();
+var bulbs=function(el){for(var i=0;i<16;i++)el.appendChild(document.createElement('i'))};[].forEach.call(document.querySelectorAll('.bulbs'),bulbs);
+var Q=new URLSearchParams(location.search),CH=Q.get('c')?{g:Q.get('c'),v:Math.floor(+Q.get('s')||0),n:String(Q.get('n')||'').replace(/[<>"'&]/g,'').slice(0,14)}:null;
+var TAB=CH&&CH.g.indexOf('hub:')===0?'pm':'hb',HB=[],PM=[],DATA=null;
+
+function toast(t){var e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(function(){e.style.display='none'},2600)}
+function board(key,max){if(!DATA||!DATA.ok)return null;return key.indexOf('hub:')===0?(DATA.hub||{})[key.slice(4)]||[]:(DATA.hb||{})[key]||[]}
+function cab(g){/* g: {key,name,icon|gicon,play,unit,pm} */
+  var list=board(g.key),mine=MINE[g.key],me=ME.toLowerCase(),h='',myPlace=0;
+  if(list)list.forEach(function(r,i){if(me&&String(r.n).toLowerCase()===me)myPlace=i+1});
+  var rows=function(a,b){return list.slice(a,b).map(function(r,i){i+=a;var p=i===0?'🥇':i===1?'🥈':i===2?'🥉':(i+1)+(i<3?'':'TH');
+    return '<div class="row r'+(i+1)+(myPlace===i+1?' me':'')+'"><span class="p">'+p+'</span><span class="n">'+esc(r.n)+(r.nw?'<span class="nw">NEW RECORD</span>':'')+'</span><span class="v">'+sc(r.v,g.unit)+'</span></div>'}).join('')};
+  if(list&&list.length)h=rows(0,3)+(list.length>3?'<div class="rest" hidden>'+rows(3,10)+'</div><button class="more" data-more>▼ SEE TOP '+Math.min(10,list.length)+'</button>':'');
+  else if(list)h='<div class="empty">No score yet. Be the first name on this machine!</div>';
+  else h='<div class="empty">'+(mine?'':'Play to set a score.')+'</div>';
+  var you='';
+  if(mine){var v=mine.v;
+    if(list&&list.length&&!myPlace){var beat=list.filter(function(r){return r.v>v}).length,next=list[Math.min(beat,list.length)-1];
+      you=(beat<list.length||list.length<10)?'YOUR BEST '+sc(v,g.unit)+' · that would be #'+(beat+1)+(next?' · '+fmt(next.v-v+1)+' more to pass '+esc(String(next.n).toUpperCase()):''):'YOUR BEST '+sc(v,g.unit)+' · '+fmt(list[list.length-1].v-v+1)+' more to make the top '+list.length+'!';}
+    else if(!list)you='YOUR BEST ON THIS PHONE: '+sc(v,g.unit);
+    else if(myPlace)you=myPlace===1?'👑 YOU HOLD THE RECORD!':'YOU ARE #'+myPlace+(list[myPlace-2]?' · '+fmt(list[myPlace-2].v-v+1)+' more to pass '+esc(String(list[myPlace-2].n).toUpperCase()):'');}
+  var top=list&&list[0],cv=g.pm?'<span class="gi" data-gi></span>':'<img src="'+g.icon+'" alt="">';
+  var d=document.createElement('div');d.className='cab'+(CH&&CH.g===g.key?' lit':'');d.id='c-'+g.key.replace(':','-');
+  d.innerHTML='<div class="hd">'+cv+'<div class="t"><b>'+esc(g.name)+(g.pm?'<span class="pm">PLAYER-MADE</span>':'')+'</b><span>'+esc(g.what.toUpperCase())+'</span></div></div>'+
+    '<div class="scr">'+h+'</div>'+(you?'<div class="you">'+you+'</div>':'')+
+    '<div class="bt"><a class="pl" href="'+g.play+'">▶ PLAY</a><button class="ch" data-ch>⚔ CHALLENGE</button></div>';
+  if(g.pm&&window.GICON)d.querySelector('[data-gi]').outerHTML=GICON.svg(GICON.get(g.gi),44).replace('<svg','<svg class="gi"');
+  var m=d.querySelector('[data-more]');if(m)m.onclick=function(){var r=d.querySelector('.rest');r.hidden=!r.hidden;m.textContent=r.hidden?'▼ SEE TOP '+Math.min(10,list.length):'▲ TOP 3'};
+  d.querySelector('[data-ch]').onclick=function(){var v=mine?mine.v:(top?top.v:0);
+    var url=location.origin+'/arcade/?c='+encodeURIComponent(g.key)+'&s='+v+(ME?'&n='+encodeURIComponent(ME):'');
+    var txt=v?(ME||'A friend')+' challenges you: beat '+sc(v,g.unit)+' in '+g.name+'!':'Play '+g.name+' and get on the HB Arcade wall!';
+    if(navigator.share)navigator.share({title:'HB Arcade',text:txt,url:url}).catch(function(){});
+    else if(navigator.clipboard)navigator.clipboard.writeText(txt+' '+url).then(function(){toast('Challenge link copied. Send it to a friend!')},function(){toast(url)});
+    else toast(url)};
+  return d}
+function draw(){var w=$('wall');w.innerHTML='';
+  [].forEach.call(document.querySelectorAll('.tabs button'),function(b){b.classList.toggle('on',b.getAttribute('data-t')===TAB)});
+  var gs=(TAB==='pm'?PM:HB).slice();
+  gs.sort(function(a,b){var A=(board(a.key)||[]).length*10+(MINE[a.key]?1:0),B=(board(b.key)||[]).length*10+(MINE[b.key]?1:0);return B-A||a.i-b.i});
+  if(!gs.length)w.innerHTML='<p class="note">'+(TAB==='pm'?'No player-made games yet. Make one in Game Spark Builder!':'Loading…')+'</p>';
+  gs.forEach(function(g){w.appendChild(cab(g))});
+  if(CH){var el=$('c-'+CH.g.replace(':','-'));if(el&&!draw.once){draw.once=1;setTimeout(function(){el.scrollIntoView({behavior:'smooth',block:'center'})},300)}}}
+function ticker(){if(!DATA||!DATA.ok)return;var bits=[];HB.concat(PM).forEach(function(g){var r=(board(g.key)||[])[0];if(r)bits.push(g.name.toUpperCase()+' CHAMP '+String(r.n).toUpperCase()+' '+sc(r.v,g.unit))});
+  if(bits.length)$('tick').textContent=bits.join('  ★  ')+'  ★  CAN YOU BEAT THEM?  ★'}
+function challenge(){if(!CH)return;var g=HB.concat(PM).filter(function(x){return x.key===CH.g})[0];if(!g)return;
+  $('chal').innerHTML='<div class="chal"><b>⚔ '+esc((CH.n||'A FRIEND').toUpperCase())+' CHALLENGES YOU!</b>'+(CH.v?'Beat '+sc(CH.v,g.unit)+' in '+esc(g.name):'Get on the wall in '+esc(g.name))+
+    '<div class="bt" style="padding:10px 0 0"><a class="pl" href="'+g.play+'">▶ ACCEPT</a></div></div>'}
+document.querySelector('.tabs').onclick=function(e){var b=e.target.closest('button');if(!b)return;TAB=b.getAttribute('data-t');draw()};
+
+var gamesP=fetch('/games.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){
+  HB=(d.games||[]).filter(function(g){return LBL[g.id]}).map(function(g,i){return{key:g.id,i:i,name:g.name,icon:'/'+g.id+'/icon-180.png',play:'/'+g.id+'/',unit:LBL[g.id][0],what:LBL[g.id][1]}})}).catch(function(){});
+var pmP=fetch('/builder/hub/hub.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){
+  PM=(d.games||[]).map(function(g,i){return{key:'hub:'+g.hid,i:i,name:g.title,pm:1,gi:{id:g.game||g.hid,title:g.title,icon:g.icon},play:'/builder/hub/#'+encodeURIComponent(g.hid),unit:'PTS',what:'best score · by '+g.by}})}).catch(function(){});
+var dataP=fetch(COL,{method:'POST',body:new URLSearchParams({action:'arcade'})}).then(function(r){return r.json()}).then(function(d){if(d&&d.ok&&d.hb)DATA=d}).catch(function(){});
+Promise.all([gamesP,pmP]).then(function(){challenge();draw();
+  return Promise.race([dataP,new Promise(function(r){setTimeout(r,8000)})])}).then(function(){
+  $('note').innerHTML=DATA?(DATA.players||0)+' players on the wall · one best score each · updates every 10 min':'🕹 The big wall lights up soon. Your best scores on this phone are saved and will show up here.';
+  ticker();draw()});
+</script><script src="/updates.js?v=2" data-version="1.0.0"></script>
+</body></html>
