@@ -24,7 +24,8 @@
 html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 .wrap{max-width:540px;margin:0 auto;padding:calc(6px + env(safe-area-inset-top)) 8px 84px}
 .top{display:flex;align-items:center;gap:8px;padding:2px 50px 6px 2px}
-.top h1{font-size:19px;margin:0;white-space:nowrap}
+.top h1{font-size:19px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rmx{flex:none;border:1px solid var(--acc);background:#3a2a10;color:#ffd9a0;border-radius:16px;padding:5px 9px;font:800 12px system-ui}
 .top .ch{color:var(--soft);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .top .st{margin-left:auto;color:var(--gold);font-weight:800;white-space:nowrap}
 .hud{display:flex;align-items:center;gap:10px;background:var(--panel);border-radius:14px;padding:7px 10px}
@@ -95,7 +96,7 @@ canvas#cv{display:block;width:100%;aspect-ratio:360/250;max-height:38dvh;backgro
 </head>
 <body>
 <div class="wrap">
-  <div class="top"><h1>📣 Go Viral!</h1><span class="ch" id="chN"></span><span class="st" id="starN">⭐ 0</span></div>
+  <div class="top"><h1 id="gTitle">📣 Go Viral!</h1><button id="rmx" class="rmx">✏️ Remix</button><span class="ch" id="chN"></span><span class="st" id="starN">⭐ 0</span></div>
   <div class="hud"><div><div class="fans" id="fans">0</div><div class="sub">👀 fans</div></div>
     <div class="money"><b id="coins">0</b> 🪙<div class="sub" id="rate">0/s</div></div>
     <div class="tr" id="trend"></div></div>
@@ -113,9 +114,13 @@ canvas#cv{display:block;width:100%;aspect-ratio:360/250;max-height:38dvh;backgro
 </div>
 <div class="modal" id="modal"><div class="box" id="mbox"></div></div>
 
+<script src="remix.js?v=1"></script>
 <script>
-const KEY='goviral-save-v1',TR_MS=60000;
+// Remix Studio (1.1.0): a player's own remix plays with its own save; the original keeps goviral-save-v1.
+const RX=window.GVR?GVR.active():null;
+const KEY=RX?'goviral-save-r-'+RX.id:'goviral-save-v1',TR_MS=RX?RX.speed.trend*1000:60000,APP=RX?RX.app:'Buzzly',GNAME=RX?RX.name:'Go Viral!';
 const $=id=>document.getElementById(id);
+const GVR_E=s=>window.GVR?GVR.esc(s):String(s);
 function n(x){x=+x||0;if(x<1000)return String(Math.floor(x));const u=['K','M','B','T','Qa','Qi'];let i=-1;while(x>=1000&&i<u.length-1){x/=1000;i++}return x.toFixed(x<10?2:1)+u[i]}
 const rnd=(a,b)=>a+Math.random()*(b-a),pickR=a=>a[Math.floor(Math.random()*a.length)];
 
@@ -152,6 +157,7 @@ const CREW=[
  {id:'cam',i:'🎥',n:'Camera Pal Bo',d:'Posts your cards for you',c:1500,g:2.5},
  {id:'mgr',i:'💼',n:'Manager Rae',d:'Brand deals pay +50%, come faster',c:1000,g:2.2}];
 const CHEERS=['😍','🔥','So cool!','Again!','😂','Teach me!','👏','WOW','❤️','Best one!','🤩','Yes!'];
+if(window.GVR){GVR.snap({TOP,STY,PRO,COMBOS,FR,BRANDS,SETS,CHEERS});if(RX)GVR.apply(RX,{TOP,STY,PRO,COMBOS,FR,BRANDS,SETS,CHEERS})}
 const ADJ=['Zoomy','Cozy','Cosmic','Sunny','Bouncy','Pixel','Happy','Wiggly','Turbo','Super','Mega','Giggle'];
 const NOUN=['Duck','Studio','Pals','Corner','Crew','Show','Club','Lab','World','Squad','Zone','Hub'];
 const THEMES=['#ffb030','#3fe0ff','#7df0a0','#ff7aa8','#c59bff','#ff7a4a'];
@@ -163,14 +169,14 @@ const QUESTS=[
  {t:'Take a brand deal 🤝',ok:()=>S.deals>=1,h:'deal'},
  {t:'Reach 300 fans',ok:()=>S.fans>=300,p:()=>[S.fans,300],h:'post'},
  {t:'Hire Editor Ziggy ✂️ in Crew',ok:()=>S.crew.edit>=1,h:'crew:edit'},
- {t:'Collab with Chef Noodle 🐼 (Crew)',ok:()=>S.collabs>=1,h:'tab:crew'},
+ {t:'Collab with '+FR[0][1]+' '+FR[0][2]+' (Crew)',ok:()=>S.collabs>=1,h:'tab:crew'},
  {t:'Find a secret combo 🔍 (clues in Combos)',ok:()=>Object.keys(S.found).length>=1,h:'tab:combos'},
  {t:'Hire Camera Pal Bo 🎥',ok:()=>S.crew.cam>=1,h:'crew:cam'},
  {t:'Move to a new studio 🏠',ok:()=>S.up.set>=1,h:'up:set'},
  {t:'Reach 10K fans',ok:()=>S.fans>=1e4,p:()=>[S.fans,1e4],h:'post'},
  {t:'Rebrand 🌟 for Stars',ok:()=>S.rebrands>=1,h:'tab:rebrand'}];
 function questAt(i){if(i<QUESTS.length)return QUESTS[i];const k=i-QUESTS.length+1,g=1e4*Math.pow(5,k);
-  return{t:g>=1e6&&!S.gala?'Reach 1M fans for the Buzzly Gala 🎉':'Reach '+n(g)+' fans',ok:()=>S.fans>=g,p:()=>[S.fans,g],h:'post'}}
+  return{t:g>=1e6&&!S.gala?'Reach 1M fans for the '+APP+' Gala 🎉':'Reach '+n(g)+' fans',ok:()=>S.fans>=g,p:()=>[S.fans,g],h:'post'}}
 
 // ---------- state ----------
 function newName(){return pickR(ADJ)+' '+pickR(NOUN)}
@@ -188,11 +194,11 @@ const openList=L=>L.filter(open);
 
 // ---------- economy ----------
 const enMax=()=>5+S.up.mug;
-const EN_MS=15000;
+const EN_MS=RX?RX.speed.energy*1000:15000;
 const setMult=()=>Math.pow(2,S.up.set);
 const rush=()=>Date.now()<S.rushEnd?2:1;
 const gMult=()=>(1+0.25*S.stars)*(1+0.15*Object.keys(S.found).length)*setMult()*(window.HB?HB.boost():1)*(window.ADB?ADB.mult():1)*rush();
-const postBase=()=>(5+3*S.up.ring)*Math.pow(1.3,S.up.phone)*(1+0.25*S.crew.edit);
+const postBase=()=>(RX?RX.speed.power:1)*(5+3*S.up.ring)*Math.pow(1.3,S.up.phone)*(1+0.25*S.crew.edit);
 const cps=()=>(S.fans*0.02+(S.crew.cam?0.5:0))*(1+0.2*S.up.mic)*gMult();
 const costOf=(o,lv)=>Math.ceil(o.c*Math.pow(o.g,lv));
 function trend(){return{t:openList(TOP)[S.ti%openList(TOP).length][0],s:openList(STY)[S.ts%openList(STY).length][0]}}
@@ -213,7 +219,7 @@ function makePost(sel,auto){const tr=trend(),tags=[];let m=1;
   if(!auto&&S.recent.includes(key)&&!isNew){m*=0.5;tags.push('😴 Fans saw this one (try new cards)')}
   let featured=false;
   if(!auto){const lucky=tags.length===0||tags.every(t=>t.startsWith('😴'));if(lucky)S.dry++;else S.dry=0;
-    if(S.dry>=5||Math.random()<0.06){featured=true;S.dry=0;m*=3;tags.push('🌟 Buzzly Featured you! x3')}}
+    if(S.dry>=5||Math.random()<0.06){featured=true;S.dry=0;m*=3;tags.push('🌟 '+APP+' Featured you! x3')}}
   const f=Math.max(1,Math.round(postBase()*m*gMult()*rnd(0.85,1.2)*(auto?0.5:1)));
   const deal=!auto&&S.deal&&S.deal.ok&&S.deal.t===sel.t?S.deal:null;
   const co=Math.round(f*1+5*setMult())+(deal?deal.pay:0);
@@ -234,13 +240,14 @@ function doPost(){if(S.en<1){toast('😴 Your creator is resting. The crew keeps
   else if(r.tags.length)toast(r.tags[r.tags.length-1],2400);
   else{const near=nearCombo(S.sel);toast(near?'🤔 So close to a secret combo...':'+'+n(r.f)+' fans! '+pickR(CHEERS))}
   if(!r.isNew&&r.hitT!==r.hitS)setTimeout(()=>toast('So close! Match the 🔥 '+(r.hitT?'style':'topic')+' too for x3'),2500);
+  if(S.posts===6&&!RX)setTimeout(()=>{toast('✏️ Make it yours: tap Remix to change anything!',3200);$('rmx').classList.add('pulse')},3000);
   checkUnlocks();renderAll();save()}
 function nearCombo(sel){return COMBOS.some(c=>!S.found[c[0]]&&[c[2]===sel.t,c[3]===sel.s,c[4]===sel.p].filter(Boolean).length===2&&open(card(TOP,c[2]))&&open(card(STY,c[3]))&&open(card(PRO,c[4])))}
 let seenUnl=null;
 function checkUnlocks(){const now=[...TOP,...STY,...PRO,...FR.map(f=>[f[0],f[2],f[1],f[4]])].filter(c=>S.best>=c[3]).map(c=>c[0]);
   if(seenUnl){const add=now.filter(x=>!seenUnl.includes(x));if(add.length){const c=[...TOP,...STY,...PRO].find(x=>x[0]===add[0]);const f=FR.find(x=>x[0]===add[0]);
     setTimeout(()=>toast('🔓 New '+(f?'friend: '+f[2]+' '+f[1]:'card: '+c[1]+' '+c[2])+'!',2600),1200);window.HBFX&&HBFX.sfx('up')}}seenUnl=now;
-  if(S.fans>=1e6&&!S.gala){S.gala=1;setTimeout(()=>{showModal('<h2>🎉 The Buzzly Gala!</h2><p style="font-size:44px;margin:4px 0">🏆✨🎤</p><p>1 MILLION fans! You walked the gold carpet with all your creator friends.</p><p class="gain">Keep growing, or Rebrand for lots of Stars.</p><button class="big" id="mOk">Best day ever!</button>');window.HBFX&&HBFX.confetti()},600)}}
+  if(S.fans>=1e6&&!S.gala){S.gala=1;setTimeout(()=>{showModal('<h2>🎉 The '+GVR_E(APP)+' Gala!</h2><p style="font-size:44px;margin:4px 0">🏆✨🎤</p><p>1 MILLION fans! You walked the gold carpet with all your creator friends.</p><p class="gain">Keep growing, or Rebrand for lots of Stars.</p><button class="big" id="mOk">Best day ever!</button>');window.HBFX&&HBFX.confetti()},600)}}
 
 // ---------- UI: cards ----------
 function renderPick(){const tr=trend();let h='';
@@ -325,7 +332,7 @@ function goal(){const q=questAt(S.q);if(q.ok()){S.q++;const r=Math.max(20,Math.r
 const cv=$('cv'),cx=cv.getContext('2d');const W=360,H=250;
 function fit(){const d=Math.min(2,devicePixelRatio||1);cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0)}
 let floaters=[];
-function hero(){const h=window.HB&&HB.hero&&HB.hero();return h||{a:'🦊',h:'🧢',c:'#ff9a3d'}}
+function hero(){if(RX&&RX.hero)return RX.hero;const h=window.HB&&HB.hero&&HB.hero();return h||{a:'🦊',h:'🧢',c:'#ff9a3d'}}
 function rr(x,y,w,h,r){cx.beginPath();cx.roundRect?cx.roundRect(x,y,w,h,r):cx.rect(x,y,w,h)}
 function emo(e,x,y,s){cx.font=s+'px system-ui,"Apple Color Emoji","Segoe UI Emoji",sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(e,x,y)}
 function draw(now){const t=now/1000,st=SETS[S.up.set],acc=THEMES[S.theme%THEMES.length];
@@ -340,7 +347,7 @@ function draw(now){const t=now/1000,st=SETS[S.up.set],acc=THEMES[S.theme%THEMES.
     cx.fillStyle='#fff';const o=(t*60)%40;for(let i=-1;i<4;i++)cx.fillRect(16+i*40+o,78,18,3);emo('🌲',40+((t*30)%110),60,18)}
   if(lv===3){for(let i=0;i<14;i++){const x=(i*29)%W,h2=40+((i*37)%60);cx.fillStyle='#2b3270';cx.fillRect(x,190-h2,24,h2);cx.fillStyle='#ffd14a88';cx.fillRect(x+6,196-h2,4,4)}
     for(let i=0;i<20;i++){cx.fillStyle='#fff'+(Math.sin(t*2+i)>0?'c':'5');cx.fillRect((i*53)%W,(i*23)%90,2,2)}}
-  if(lv===4){cx.save();cx.shadowColor=acc;cx.shadowBlur=14+6*Math.sin(t*3);cx.fillStyle=acc;cx.font='900 24px system-ui';cx.textAlign='center';cx.fillText('BUZZLY',110,48);cx.restore();emo('🏆',40,150,26);emo('🪩',190,26,22)}
+  if(lv===4){cx.save();cx.shadowColor=acc;cx.shadowBlur=14+6*Math.sin(t*3);cx.fillStyle=acc;cx.font='900 24px system-ui';cx.textAlign='center';cx.fillText(APP.toUpperCase(),110,48);cx.restore();emo('🏆',40,150,26);emo('🪩',190,26,22)}
   // ring light
   if(S.up.ring){cx.save();cx.strokeStyle='#fff';cx.shadowColor='#fff';cx.shadowBlur=18;cx.lineWidth=5;cx.beginPath();cx.arc(130,108,36,0,7);cx.stroke();cx.restore();cx.fillStyle='#ccc';cx.fillRect(128,144,4,50)}
   // creator
@@ -355,7 +362,7 @@ function draw(now){const t=now/1000,st=SETS[S.up.set],acc=THEMES[S.theme%THEMES.
   if(S.colEnd>Date.now()){const f=card(FR,S.colBy);if(f)emo(f[2],196,170+Math.sin(t*5)*3,34)}
   // the phone with the post
   const px=232,py=22,pw=112,ph=204;cx.fillStyle='#111';rr(px,py,pw,ph,16);cx.fill();cx.fillStyle='#1d1b46';rr(px+6,py+14,pw-12,ph-26,10);cx.fill();
-  cx.fillStyle=acc;cx.font='800 11px system-ui';cx.textAlign='center';cx.fillText('Buzzly',px+pw/2,py+9);
+  cx.fillStyle=acc;cx.font='800 11px system-ui';cx.textAlign='center';cx.fillText(APP,px+pw/2,py+9);
   const sel=anim?anim.r.sel:S.sel;
   emo(card(TOP,sel.t)[1],px+pw/2,py+64,42);emo(card(PRO,sel.p)[1],px+pw/2+26,py+92,24);
   cx.fillStyle='#fff';cx.font='700 12px system-ui';cx.fillText(card(STY,sel.s)[1]+' '+card(STY,sel.s)[2],px+pw/2,py+124);
@@ -398,17 +405,19 @@ function refreshBtns(){document.querySelectorAll('[data-up],[data-crew]').forEac
   b.disabled=(o.max&&obj[id]>=o.max)||S.coins<costOf(o,obj[id])});
 }
 $('post').onclick=doPost;
+$('rmx').onclick=()=>{if(window.GVR)GVR.open();else toast('Remix Studio is loading...')};
+if(RX){$('gTitle').textContent='🎨 '+RX.name;document.title=RX.name+' (Go Viral remix)';$('rmx').textContent='✏️ Edit'}
 
 // ---------- start ----------
 (function(){const away=Math.min(7200000,Date.now()-(S.last||Date.now()));const v=S.fans*0.02*(1+0.2*S.up.mic)*(1+0.25*S.stars)*setMult()*0.5*away/1000;
   if(away>60000&&v>1){S.coins+=v;setTimeout(()=>showModal('<h2>📣 Your fans kept watching!</h2><p>Your old posts earned <b style="color:var(--gold)">+🪙'+n(v)+'</b> while you were away.</p><button class="big" id="mOk">Back to the studio</button>'),300)}})();
-if(S.posts===0&&S.fans<1){setTimeout(()=>{showModal('<h2>📣 Go Viral!</h2><p style="font-size:44px;margin:4px 0">📱✨</p><p>You just joined <b>Buzzly</b> with 0 fans.<br>Make posts. Ride the 🔥 trend. <b>Get famous!</b></p><p style="color:var(--soft);font-size:13px">Your channel: <b>'+S.name+'</b></p><button class="big" id="mOk">Let\'s go!</button>')},200)}
+if(S.posts===0&&S.fans<1){setTimeout(()=>{showModal('<h2>📣 '+GVR_E(GNAME)+'</h2><p style="font-size:44px;margin:4px 0">📱✨</p><p>You just joined <b>'+GVR_E(APP)+'</b> with 0 fans.<br>Make posts. Ride the 🔥 trend. <b>Get famous!</b></p><p style="color:var(--soft);font-size:13px">Your channel: <b>'+S.name+'</b></p><button class="big" id="mOk">Let\'s go!</button>')},200)}
 checkUnlocks();
 setInterval(save,10000);document.addEventListener('visibilitychange',()=>{if(document.hidden){save();hidAt=Date.now()}else if(hidAt&&Date.now()-hidAt>300000)sessStart=Date.now()});
-fit();renderAll();requestAnimationFrame(loop);setTimeout(pulseHint,400);
+fit();renderAll();requestAnimationFrame(loop);setTimeout(pulseHint,400);if(window.GVR)setTimeout(GVR.offer,600);
 </script>
 <a href="/feedback/?game=go-viral" style="position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:40;font:600 13px system-ui,sans-serif;color:#fff;background:#211e55;border:1px solid #3fe0ff;border-radius:20px;padding:10px 14px;text-decoration:none;box-shadow:0 2px 8px #0006">Send feedback</a>
-<script src="../updates.js?v=2" data-version="1.0.0" data-save="goviral-save-v1"></script><script src="../track.js"></script><script src="/collect.js"></script><script src="/install.js" data-name="Go Viral!"></script><script src="/fullscreen.js" data-orient="portrait"></script><script src="/hb.js" data-pos="tr"></script><script src="/adboost.js" data-key="go-viral" data-mount="#adbSlot" data-icon="🚀"></script>
+<script src="../updates.js?v=2" data-version="1.1.0" data-save="goviral-save-v1"></script><script src="../track.js"></script><script src="/collect.js"></script><script src="/install.js" data-name="Go Viral!"></script><script src="/fullscreen.js" data-orient="portrait"></script><script src="/hb.js" data-pos="tr"></script><script src="/adboost.js" data-key="go-viral" data-mount="#adbSlot" data-icon="🚀"></script>
 <script src="/fx.js" data-counter="#coins" data-mount=".top" data-tap=".stage"></script>
 </body>
 </html>
