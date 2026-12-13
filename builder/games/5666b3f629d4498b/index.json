@@ -9,14 +9,14 @@
    "action": "surf",
    "extra": "escape the shark",
    "created": "2026-12-12T22:55:00Z",
-   "updated": "2026-12-12T23:30:00Z",
+   "updated": "2026-12-13T18:40:00Z",
    "versions": [
     {
      "n": 1,
      "rid": "rmxl06cesal3rp",
      "file": "gmxl06cerrr4w9-v1.html",
      "request": "escape a shark",
-     "notes": "Shark Surf v1! Drag to surf, dodge rocks and buoys, hit wave ramps for big air, grab shells, and tap ⚡ CARVE to leave the shark behind. Find a dolphin buddy for help. Next idea: ask for new boards or a boss wave!",
+     "notes": "Shark Surf v1! Drag to surf, dodge rocks and buoys, hit wave ramps for big air, grab shells, and tap \u26a1 CARVE to leave the shark behind. Find a dolphin buddy for help. Next idea: ask for new boards or a boss wave!",
      "rating": null,
      "built": "2026-12-12T22:55:00Z"
     },
@@ -28,6 +28,15 @@
      "notes": "Shark Surf v2: steering is way snappier (your surfer turns almost right away), small drags move you more, and shells are much easier to grab. Rated it 3? Tell us what would make it a 5!",
      "rating": "3",
      "built": "2026-12-12T23:30:00Z"
+    },
+    {
+     "n": 3,
+     "rid": "gary-art-20261213-r4w9",
+     "file": "gmxl06cerrr4w9-v3.html",
+     "request": "Gary: make the graphics better",
+     "notes": "Art pass on Shark Surf: everything now draws sharp at your phone's full screen resolution (no more blurry pixels), plus soft light from the top, cooler shadows and a gentle vignette for depth. Same game, same saves.",
+     "rating": null,
+     "built": "2026-12-13T18:40:00Z"
     }
    ]
   },
@@ -60,7 +69,7 @@
    "action": "play football",
    "extra": "throw the football and get touchdowns, trades, free agency, coach signings",
    "created": "2026-12-12T23:25:00Z",
-   "updated": "2026-12-12T23:25:00Z",
+   "updated": "2026-12-13T18:40:00Z",
    "versions": [
     {
      "n": 1,
@@ -70,12 +79,21 @@
      "notes": "Pocket Gridiron v1! It's our own football game (we can't copy other games, so this one is all yours): tap HIKE, pull back and let go to throw to your receivers, score touchdowns and kick field goals. Between games, sign free agents, make trades and hire coaches with your coins. Win 6 of 8 games to be champs! Next idea: ask for running plays or team colors.",
      "rating": null,
      "built": "2026-12-12T23:25:00Z"
+    },
+    {
+     "n": 2,
+     "rid": "gary-art-20261213-v7rd",
+     "file": "gmxl0hohh3v7rd-v2.html",
+     "request": "Gary: make the graphics better",
+     "notes": "Art pass on Pocket Gridiron: everything now draws sharp at your phone's full screen resolution (no more blurry pixels), plus soft light from the top, cooler shadows and a gentle vignette for depth. Same game, same saves.",
+     "rating": null,
+     "built": "2026-12-13T18:40:00Z"
     }
    ]
   }
  ],
  "failed": [],
- "stars": 20,
+ "stars": 30,
  "log": [
   {
    "at": "2026-12-12T22:55:00Z",
@@ -123,6 +141,20 @@
    "game": "gmxl0brzifqp5k",
    "play_min": 5.8,
    "result": "checkin"
+  },
+  {
+   "at": "2026-12-13T18:40:00Z",
+   "kind": "art",
+   "game": "gmxl06cerrr4w9",
+   "request": "Gary: make the graphics better",
+   "result": "built v3 (art pass)"
+  },
+  {
+   "at": "2026-12-13T18:40:00Z",
+   "kind": "art",
+   "game": "gmxl0hohh3v7rd",
+   "request": "Gary: make the graphics better",
+   "result": "built v2 (art pass)"
   }
  ],
  "slots": 3,

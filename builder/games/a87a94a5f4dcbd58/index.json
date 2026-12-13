@@ -1,6 +1,6 @@
 {
  "nickname": "Brooklyn",
- "stars": 5,
+ "stars": 10,
  "slots": 3,
  "games": [
   {
@@ -11,16 +11,25 @@
    "action": "Fly",
    "extra": "it happens at a district high school. he wins by beating everyone up",
    "created": "2026-12-12T01:05:00Z",
-   "updated": "2026-12-12T01:05:00Z",
+   "updated": "2026-12-13T18:40:00Z",
    "versions": [
     {
      "n": 1,
      "rid": "rmxjp30sj17xj5",
      "file": "gmxjp30sgcxvr0-v1.html",
      "request": "",
-     "notes": "Arena Showdown is ready, Brooklyn! Carson (#15, tall, brunette, football star) is in a last-one-standing showdown on the District High field. Drag to move, and Carson throws footballs all by himself. Tap FLY to jet over everyone. Stay inside the ring as it shrinks. Grab 🎹 Piano Power to knock out everyone nearby, 🏈 for triple throws and ❤ for hearts. Win 3 rounds to be champion. I kept the school name general so nobody's real school is in the game. Next you could ask for new arenas, a rival boss or Carson's piano song as a power move.",
+     "notes": "Arena Showdown is ready, Brooklyn! Carson (#15, tall, brunette, football star) is in a last-one-standing showdown on the District High field. Drag to move, and Carson throws footballs all by himself. Tap FLY to jet over everyone. Stay inside the ring as it shrinks. Grab \ud83c\udfb9 Piano Power to knock out everyone nearby, \ud83c\udfc8 for triple throws and \u2764 for hearts. Win 3 rounds to be champion. I kept the school name general so nobody's real school is in the game. Next you could ask for new arenas, a rival boss or Carson's piano song as a power move.",
      "rating": null,
      "built": "2026-12-12T01:05:00Z"
+    },
+    {
+     "n": 2,
+     "rid": "gary-art-20261213-xvr0",
+     "file": "gmxjp30sgcxvr0-v2.html",
+     "request": "Gary: make the graphics better",
+     "notes": "Art pass on Arena Showdown: everything now draws sharp at your phone's full screen resolution (no more blurry pixels), plus soft light from the top, cooler shadows and a gentle vignette for depth. Same game, same saves.",
+     "rating": null,
+     "built": "2026-12-13T18:40:00Z"
     }
    ]
   }
@@ -40,6 +49,13 @@
    "sessions": 1,
    "device": "iPhone",
    "result": "built v1"
+  },
+  {
+   "at": "2026-12-13T18:40:00Z",
+   "kind": "art",
+   "game": "gmxjp30sgcxvr0",
+   "request": "Gary: make the graphics better",
+   "result": "built v2 (art pass)"
   }
  ],
  "hub": {

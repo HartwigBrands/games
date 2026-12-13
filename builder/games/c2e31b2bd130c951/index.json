@@ -1,6 +1,6 @@
 {
  "nickname": "Phoebe",
- "stars": 5,
+ "stars": 10,
  "slots": 3,
  "games": [
   {
@@ -11,16 +11,25 @@
    "action": "Jump, Shoot, Collect stuff, Race, Dodge, Fly",
    "extra": "",
    "created": "2026-12-12T01:05:00Z",
-   "updated": "2026-12-12T01:05:00Z",
+   "updated": "2026-12-13T18:40:00Z",
    "versions": [
     {
      "n": 1,
      "rid": "rmxjpidehb9oov",
      "file": "gmxjpidefkxxgd-v1.html",
      "request": "",
-     "notes": "Pup Kick is ready, Phoebe! Your dog plays soccer against a team of monkeys. Drag to run, and the ball sticks to your paws. Tap KICK to shoot at the goal, and tap JUMP to hop over banana peels and slide tackles. Grab 🦴 bones to run super fast and 🚀 rocket boots to fly. Win 3 matches: Jungle Park, Beach Cup and the Volcano Final. Next you could ask for a teammate, new tricks or a monkey king boss.",
+     "notes": "Pup Kick is ready, Phoebe! Your dog plays soccer against a team of monkeys. Drag to run, and the ball sticks to your paws. Tap KICK to shoot at the goal, and tap JUMP to hop over banana peels and slide tackles. Grab \ud83e\uddb4 bones to run super fast and \ud83d\ude80 rocket boots to fly. Win 3 matches: Jungle Park, Beach Cup and the Volcano Final. Next you could ask for a teammate, new tricks or a monkey king boss.",
      "rating": null,
      "built": "2026-12-12T01:05:00Z"
+    },
+    {
+     "n": 2,
+     "rid": "gary-art-20261213-xxgd",
+     "file": "gmxjpidefkxxgd-v2.html",
+     "request": "Gary: make the graphics better",
+     "notes": "Art pass on Pup Kick: Monkey Cup: everything now draws sharp at your phone's full screen resolution (no more blurry pixels), plus soft light from the top, cooler shadows and a gentle vignette for depth. Same game, same saves.",
+     "rating": null,
+     "built": "2026-12-13T18:40:00Z"
     }
    ]
   }
@@ -40,6 +49,13 @@
    "sessions": 1,
    "device": "iPhone",
    "result": "built v1"
+  },
+  {
+   "at": "2026-12-13T18:40:00Z",
+   "kind": "art",
+   "game": "gmxjpidefkxxgd",
+   "request": "Gary: make the graphics better",
+   "result": "built v2 (art pass)"
   }
  ],
  "hub": {

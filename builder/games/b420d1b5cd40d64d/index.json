@@ -9,7 +9,7 @@
    "action": "sasquatch is a total stud and shows off great fashions to the world.",
    "extra": "sasquatch is also a spy ninja.",
    "created": "2026-12-11T17:17:03Z",
-   "updated": "2026-12-11T22:50:00Z",
+   "updated": "2026-12-13T18:40:00Z",
    "versions": [
     {
      "n": 1,
@@ -37,6 +37,15 @@
      "notes": "Squatch Runway v3 is live, bing bong Masters! 8 timed shows (45 seconds each, now with Malibu, Milan and a Moonbase). Hit POSE and Sasquatch surfs a big wave in whatever he's wearing, doing one of 15 random pose sets. After every pose he gets a fresh new look from a 100-piece closet (caps, crowns, jackets, chains, sneakers, boards in 10 colors). Earn 1 to 3 stars per show, and each show ends with a photo-shoot recap of every look and pose. Next you could ask for a closet screen to pick outfits or a rival diva.",
      "rating": null,
      "built": "2026-12-11T22:50:00Z"
+    },
+    {
+     "n": 4,
+     "rid": "gary-art-20261213-6mnm",
+     "file": "gmxj8xztzp6mnm-v4.html",
+     "request": "Gary: make the graphics better",
+     "notes": "Art pass on Squatch Runway: everything now draws sharp at your phone's full screen resolution (no more blurry pixels), plus soft light from the top, cooler shadows and a gentle vignette for depth. Same game, same saves.",
+     "rating": null,
+     "built": "2026-12-13T18:40:00Z"
     }
    ],
    "invites": [
@@ -58,7 +67,7 @@
    "action": "Run around to find food.",
    "extra": "",
    "created": "2026-12-11T22:50:00Z",
-   "updated": "2026-12-12T00:50:00Z",
+   "updated": "2026-12-13T18:40:00Z",
    "versions": [
     {
      "n": 1,
@@ -82,7 +91,7 @@
      "n": 3,
      "rid": "rmxjlq72bh3r1y",
      "file": "gmxjj1d2zgvcj8-v3.html",
-     "request": "Increase the graphics to 64 bit create hiding spots that only last for a short time, enough for the danger to pass. Add searcher senses. If the searcher hear something they turn towards it. Make the hearing distance reasonable but don’t show the safe area so it’s a challenge and risk",
+     "request": "Increase the graphics to 64 bit create hiding spots that only last for a short time, enough for the danger to pass. Add searcher senses. If the searcher hear something they turn towards it. Make the hearing distance reasonable but don\u2019t show the safe area so it\u2019s a challenge and risk",
      "notes": "Snack Dash v3, bing bong Masters! The art is now double resolution with a furrier Sasquatch and detailed rangers. Hiding spots only last about 4 seconds (watch the bar over your head), then you get squeezed out and that spot needs a rest. Rangers can now HEAR you. Walking makes noise, eating is loud, and a small drag lets you sneak quietly. When they hear something, they turn and walk over with a '?'. The hearing range is never shown, so it's a gamble. Next you could ask for a distraction like throwing a pinecone.",
      "rating": 4,
      "built": "2026-12-11T23:45:00Z"
@@ -92,9 +101,18 @@
      "rid": "rmxjosuwzxlwrl",
      "file": "gmxjj1d2zgvcj8-v4.html",
      "request": "Let's add a bear friend. Add a food that makes the Sasquatch attack the seeker. Add a human costume that the Sasquatch can dress up in for a certain time. add bonus food that does something special. Adjust the seeker reaction to the sound to only direction change not increasing approach speed.",
-     "notes": "Snack Dash v4 is ready, bing bong Masters! Bear Buddy now follows Sasquatch, and when a ranger chases you he ROARS and pulls the ranger away (then rests 12 seconds). Grab a 🌶️ Hot Pepper to charge rangers and knock them out cold. A 🧢 Camper Costume makes rangers think you're just a human camper. 🍯 Golden Honey fills your tummy and doubles your points. Rangers who hear you now just turn toward the sound, with no speed-up. Next you could ask for a bear-friend upgrade or a boss ranger.",
+     "notes": "Snack Dash v4 is ready, bing bong Masters! Bear Buddy now follows Sasquatch, and when a ranger chases you he ROARS and pulls the ranger away (then rests 12 seconds). Grab a \ud83c\udf36\ufe0f Hot Pepper to charge rangers and knock them out cold. A \ud83e\udde2 Camper Costume makes rangers think you're just a human camper. \ud83c\udf6f Golden Honey fills your tummy and doubles your points. Rangers who hear you now just turn toward the sound, with no speed-up. Next you could ask for a bear-friend upgrade or a boss ranger.",
      "rating": null,
      "built": "2026-12-12T00:50:00Z"
+    },
+    {
+     "n": 5,
+     "rid": "gary-art-20261213-vcj8",
+     "file": "gmxjj1d2zgvcj8-v5.html",
+     "request": "Gary: make the graphics better",
+     "notes": "Art pass on Squatch Snack Dash: everything now draws sharp at your phone's full screen resolution (no more blurry pixels), plus soft light from the top, cooler shadows and a gentle vignette for depth. Same game, same saves.",
+     "rating": null,
+     "built": "2026-12-13T18:40:00Z"
     }
    ]
   }
@@ -205,16 +223,30 @@
    "kind": "change",
    "game": "gmxjj1d2zgvcj8",
    "base": "1",
-   "request": "Increase the graphics to 64 bit create hiding spots that only last for a short time, enough for the danger to pass. Add searcher senses. If the searcher hear something they turn towards it. Make the hearing distance reasonable but don’t show the safe area so it’s a challenge and risk",
+   "request": "Increase the graphics to 64 bit create hiding spots that only last for a short time, enough for the danger to pass. Add searcher senses. If the searcher hear something they turn towards it. Make the hearing distance reasonable but don\u2019t show the safe area so it\u2019s a challenge and risk",
    "rating": "4",
    "play_min": 5.6,
    "app_min": 5.9,
    "sessions": 0,
    "device": "iPhone",
    "result": "built v3 (from v2)"
+  },
+  {
+   "at": "2026-12-13T18:40:00Z",
+   "kind": "art",
+   "game": "gmxj8xztzp6mnm",
+   "request": "Gary: make the graphics better",
+   "result": "built v4 (art pass)"
+  },
+  {
+   "at": "2026-12-13T18:40:00Z",
+   "kind": "art",
+   "game": "gmxjj1d2zgvcj8",
+   "request": "Gary: make the graphics better",
+   "result": "built v5 (art pass)"
   }
  ],
- "stars": 105,
+ "stars": 115,
  "hub": {
   "gmxj8xztzp6mnm": {
    "status": "live",
