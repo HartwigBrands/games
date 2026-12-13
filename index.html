@@ -49,11 +49,11 @@ Promise.race([rankP,new Promise(function(r){setTimeout(r,2500)})]).then(function
   function icon(cv,seed){var x=cv.getContext('2d'),h=0;for(var i=0;i<seed.length;i++)h=(h*31+seed.charCodeAt(i))|0;var cols=['#7dff9b','#ffd166','#ff6b81','#6bc5ff','#c38bff'];x.fillStyle='#16162a';x.fillRect(0,0,8,8);x.fillStyle=cols[Math.abs(h)%5];
     for(var y=0;y<8;y++)for(var k=0;k<4;k++){h=(h*1103515245+12345)|0;if((h>>>16)&1){x.fillRect(k,y,1,1);x.fillRect(7-k,y,1,1)}}}
   fetch('/builder/hub/hub.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){
-    var R=(window.HBRANKS&&HBRANKS.hub)||{},sc=function(g){var r=R[g.hid]||{};return[r.m||0,r.p||0,(r.l||0)-(r.x||0),g.score||0]};
+    var R=(window.HBRANKS&&HBRANKS.hub)||{},st=function(g){var r=R[g.hid];return r?r:{m:(g.secs||0)/60,p:g.plays||0,l:g.likes||0,x:g.dislikes||0}},sc=function(g){var r=st(g);return[Math.round(r.m||0),r.p||0,(r.l||0)-(r.x||0),g.score||0]};
     var gs=(d.games||[]).slice().sort(function(a,b){var A=sc(a),B=sc(b);for(var i=0;i<4;i++)if(B[i]!==A[i])return B[i]-A[i];return 0});
     if(!gs.length){L.innerHTML='<p style="font-size:14px">None yet. Make one in Game Spark Builder and tap 🌟 Share!</p>';return}
     gs.forEach(function(g){var a=document.createElement('a');a.className='g pm';a.href='/builder/hub/#'+encodeURIComponent(g.hid);
-      a.innerHTML='<canvas class="px" width="8" height="8"></canvas><div><span class="tag">PLAYER-MADE</span><b>'+esc(g.title)+'</b><span>Started by '+esc(g.by)+(g.collab&&g.collab.length?' · with '+esc(g.collab.join(', ')):'')+'</span>'+rkTxt((R[g.hid]||{}).m,(R[g.hid]||{}).p,gs.indexOf(g))+'</div>';
+      a.innerHTML='<canvas class="px" width="8" height="8"></canvas><div><span class="tag">PLAYER-MADE</span><b>'+esc(g.title)+'</b><span>Started by '+esc(g.by)+(g.collab&&g.collab.length?' · with '+esc(g.collab.join(', ')):'')+'</span>'+rkTxt(st(g).m,st(g).p,gs.indexOf(g))+((st(g).l||0)?' <span style="font-size:12px">👍 '+st(g).l+'</span>':'')+'</div>';
       if(window.GICON){var cv0=a.querySelector('canvas'),sp0=document.createElement('span');sp0.className='gis';sp0.style.cssText='flex:none;display:block;width:48px;height:48px';sp0.innerHTML=GICON.svg(GICON.get({id:g.game||g.hid,title:g.title,icon:g.icon}),48);cv0.parentNode.replaceChild(sp0,cv0)}else icon(a.querySelector('canvas'),g.game||g.hid);L.appendChild(a)})}).catch(function(){L.innerHTML=''})})();
 });
 </script><script src="/alerts.js"></script><script>HBalerts.mount(document.getElementById('newsAlert'),{topics:['news'],label:'🔔 Tell me about new games',sub:'New games and updates, right on your phone'})</script><script src="/install.js" data-name="HB Games"></script><script src="/hb.js"></script></body></html>
