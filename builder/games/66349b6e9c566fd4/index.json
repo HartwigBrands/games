@@ -1,6 +1,6 @@
 {
  "nickname": "kenna",
- "stars": 20,
+ "stars": 25,
  "slots": 3,
  "games": [
   {
@@ -50,7 +50,7 @@
    "action": "fish",
    "extra": "gain as much money as you can",
    "created": "2026-12-13T04:16:58Z",
-   "updated": "2026-12-13T04:16:58Z",
+   "updated": "2026-12-13T04:41:41Z",
    "versions": [
     {
      "n": 1,
@@ -60,6 +60,15 @@
      "notes": "Deep Sea Cast v1, kenna! Tap to cast, drag to steer the hook into fish (watch out for jellyfish). Sell your catch, then upgrade your line, hook and boat to reach deeper zones with pricier fish, all the way to the Midnight Trench.",
      "rating": "",
      "built": "2026-12-13T04:16:58Z"
+    },
+    {
+     "n": 2,
+     "rid": "gary-art-20261213b",
+     "file": "gmxlbprsy92tkh-v2.html",
+     "request": "Gary: make the fishing sea graphics a lot better",
+     "notes": "Big art pass: shaded 3D-look fish with fins, scales and shiny eyes; painted boat and fisherman (fluffy beard, knit beanie); sky with sun, clouds, gulls and islands; coral reefs, swaying kelp, glowing deep rocks, marine snow and glowing specks in the deep; better jellyfish and squid.",
+     "rating": null,
+     "built": "2026-12-13T04:41:41Z"
     }
    ]
   }
@@ -103,6 +112,11 @@
    "at": "2026-12-13T04:27:47Z",
    "built": "gmxl0fiiiuify6 v3",
    "note": "art upgrade (Gary)"
+  },
+  {
+   "at": "2026-12-13T04:41:41Z",
+   "built": "gmxlbprsy92tkh v2",
+   "note": "art pass (Gary)"
   }
  ],
  "hub": {
