@@ -45,13 +45,15 @@ fetch(RANK_URL,{method:'POST',body:new URLSearchParams({action:'arcade'})}).then
   var ks=Object.keys(d.hb).filter(function(k){return d.hb[k].length});if(!ks.length)return;var k=ks[Math.floor(Date.now()/864e5)%ks.length],r=d.hb[k][0];
   var nm={'scrap-rocket':'Scrap Rocket','night-market':'Night Market','deep-root':'Deep Root','critter-couture':'Critter Couture','snack-raid':'Snack Raid','pup-haven':'Pup Haven','island-siege':'Island Siege','hollow-keepers':'Hollow Keepers','critter-cup':'Critter Cup','tide-pop':'Tide Pop','go-viral':'Go Viral!','turtle-town':'Turtle Town','lighthouse':'Lighthouse'}[k]||k;
   document.getElementById('arcTop').textContent='👑 '+nm+' champ: '+String(r.n).toUpperCase()+'. '+(d.players||0)+' players on the wall.'}).catch(function(){});
-var rankP=fetch(RANK_URL,{method:'POST',body:new URLSearchParams({action:'ranks'})}).then(function(r){return r.json()}).then(function(d){if(d&&d.ok){window.HBRANKS=d;hbRank()}}).catch(function(){});
+/* live ranks: one retry on a slow or failed call; if they land after the first draw, draw again (2026-12-13, Gary: likes looked stuck on phones) */
+function rankGet(){return fetch(RANK_URL,{method:'POST',body:new URLSearchParams({action:'ranks'})}).then(function(r){return r.json()}).then(function(d){if(!d||!d.ok)throw 0;return d})}
+var rankP=rankGet().catch(function(){return new Promise(function(r){setTimeout(r,2000)}).then(rankGet)}).then(function(d){window.HBRANKS=d;hbRank();if(window.pmDraw)pmDraw()}).catch(function(){});
 Promise.race([rankP,new Promise(function(r){setTimeout(r,2500)})]).then(function(){
-(function(){var L=document.getElementById('pmList');
+(window.pmDraw=function(){var L=document.getElementById('pmList');
   function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
   function icon(cv,seed){var x=cv.getContext('2d'),h=0;for(var i=0;i<seed.length;i++)h=(h*31+seed.charCodeAt(i))|0;var cols=['#7dff9b','#ffd166','#ff6b81','#6bc5ff','#c38bff'];x.fillStyle='#16162a';x.fillRect(0,0,8,8);x.fillStyle=cols[Math.abs(h)%5];
     for(var y=0;y<8;y++)for(var k=0;k<4;k++){h=(h*1103515245+12345)|0;if((h>>>16)&1){x.fillRect(k,y,1,1);x.fillRect(7-k,y,1,1)}}}
-  fetch('/builder/hub/hub.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){
+  (window.pmHub||(window.pmHub=fetch('/builder/hub/hub.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}))).then(function(d){L.innerHTML='';
     var R=(window.HBRANKS&&HBRANKS.hub)||{},st=function(g){var r=R[g.hid];return r?r:{m:(g.secs||0)/60,p:g.plays||0,l:g.likes||0,x:g.dislikes||0}},sc=function(g){var r=st(g);return[Math.round(r.m||0),r.p||0,(r.l||0)-(r.x||0),g.score||0]};
     var gs=(d.games||[]).slice().sort(function(a,b){var A=sc(a),B=sc(b);for(var i=0;i<4;i++)if(B[i]!==A[i])return B[i]-A[i];return 0});
     if(!gs.length){L.innerHTML='<p style="font-size:14px">None yet. Make one in Game Spark Builder and tap 🌟 Share!</p>';return}

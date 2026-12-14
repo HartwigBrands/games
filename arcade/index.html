@@ -138,10 +138,11 @@ var gamesP=fetch('/games.json',{cache:'no-store'}).then(function(r){return r.jso
   HB=(d.games||[]).filter(function(g){return LBL[g.id]}).map(function(g,i){return{key:g.id,i:i,name:g.name,icon:'/'+g.id+'/icon-180.png',play:'/'+g.id+'/',unit:LBL[g.id][0],what:LBL[g.id][1]}})}).catch(function(){});
 var pmP=fetch('/builder/hub/hub.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){
   PM=(d.games||[]).map(function(g,i){return{key:'hub:'+g.hid,i:i,name:g.title,pm:1,gi:{id:g.game||g.hid,title:g.title,icon:g.icon},play:'/builder/hub/#'+encodeURIComponent(g.hid),unit:'PTS',what:'best score · by '+g.by}})}).catch(function(){});
-var dataP=fetch(COL,{method:'POST',body:new URLSearchParams({action:'arcade'})}).then(function(r){return r.json()}).then(function(d){if(d&&d.ok&&d.hb)DATA=d}).catch(function(){});
+/* 1.0.2: one retry on a slow or failed call, and draw again if the scores land after the first wait */
+function arcGet(){return fetch(COL,{method:'POST',body:new URLSearchParams({action:'arcade'})}).then(function(r){return r.json()}).then(function(d){if(!(d&&d.ok&&d.hb))throw 0;DATA=d})}
+var LATE=0,dataP=arcGet().catch(function(){return new Promise(function(r){setTimeout(r,2000)}).then(arcGet)}).then(function(){if(LATE)wall()}).catch(function(){});
+function wall(){$('note').innerHTML=DATA?(DATA.players||0)+' players on the wall · one best score each · updates every 10 min':'🕹 Couldn\'t reach the big wall right now. Open it again in a minute. Your best scores on this phone are saved.';ticker();draw()}
 Promise.all([gamesP,pmP]).then(function(){challenge();draw();
-  return Promise.race([dataP,new Promise(function(r){setTimeout(r,8000)})])}).then(function(){
-  $('note').innerHTML=DATA?(DATA.players||0)+' players on the wall · one best score each · updates every 10 min':'🕹 The big wall lights up soon. Your best scores on this phone are saved and will show up here.';
-  ticker();draw()});
-</script><script src="/updates.js?v=2" data-version="1.0.1"></script>
+  return Promise.race([dataP,new Promise(function(r){setTimeout(r,8000)})])}).then(function(){LATE=!DATA;wall()});
+</script><script src="/updates.js?v=2" data-version="1.0.2"></script>
 </body></html>

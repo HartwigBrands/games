@@ -151,13 +151,15 @@
   var wrap,sheet,tab='me',BOARD=null,boardAt=0;
   var COL=function(){return (window.HBcollect&&HBcollect.url)||'https://script.google.com/macros/s/AKfycbxsiTSM1IgCLcqzo4pVlKYNQQCeCy4KhI3GWFUHaASggJOnXzRgQmq61OKS0-H4ctNq/exec'};
   function me(){var m=ls('hb-me');return m&&m.nick?m:null}
-  function loadBoard(){if(Date.now()-boardAt<120000&&BOARD)return;boardAt=Date.now();var i=info();
-    fetch(COL(),{method:'POST',body:new URLSearchParams({action:'board',x:String(i.xp),s:String(i.streak)})}).then(function(r){return r.json()})
-      .then(function(j){BOARD=j&&j.ok?j:{err:1};fill()}).catch(function(){BOARD={err:1};fill()})}
+  /* one retry on a slow or failed call; a failed load is tried again the next time the board opens (2026-12-13) */
+  function loadBoard(){if(BOARD&&!BOARD.err&&Date.now()-boardAt<120000)return;if(loadBoard.busy)return;loadBoard.busy=1;boardAt=Date.now();if(BOARD&&BOARD.err)BOARD=null;var i=info();
+    function get(){return fetch(COL(),{method:'POST',body:new URLSearchParams({action:'board',x:String(i.xp),s:String(i.streak)})}).then(function(r){return r.json()}).then(function(j){if(!j||!j.ok)throw 0;return j})}
+    get().catch(function(){return new Promise(function(r){setTimeout(r,2000)}).then(get)})
+      .then(function(j){BOARD=j}).catch(function(){BOARD={err:1}}).then(function(){loadBoard.busy=0;fill()})}
   function rowHTML(n,e,name,sub,right,mine){return '<div class="hbl-li'+(mine?' me':'')+'"><span class="n">'+n+'</span><span class="e">'+e+'</span><div class="w">'+name+'<small>'+sub+'</small></div><span class="r">'+right+'</span></div>'}
   function boardHTML(kind){var i=info(),m=me(),nick=m?String(m.nick).slice(0,14).toLowerCase():'';
     if(!BOARD)return '<div class="hbl-dim">Loading the top players…</div>';
-    if(BOARD.err)return '<div class="hbl-dim">The leaderboard opens soon. Keep playing: your level is saved and will show up here.</div>';
+    if(BOARD.err)return '<div class="hbl-dim">Couldn\'t reach the leaderboard right now. Close this and open it again in a minute. Your level is saved.</div>';
     var list=(kind==='streak'?BOARD.streak:BOARD.top)||[],h='',mine=false,above=null;
     list.forEach(function(p,k){var isMe=nick&&String(p.n).toLowerCase()===nick;if(isMe)mine=true;if(!mine&&!isMe)above=p;var r=rankOf(p.lv);
       h+=rowHTML(k+1,esc(p.h||r[2]),esc(p.n),esc(r[2]+' '+r[1]),kind==='streak'?'🔥 '+p.s:'Lv '+p.lv,isMe)});

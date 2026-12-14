@@ -1,6 +1,14 @@
 {
- "version": "1.29.0",
+ "version": "1.29.1",
  "log": [
+  {
+   "v": "1.29.1",
+   "title": "Likes and plays fill in on slow phones",
+   "date": "2026-12-14",
+   "items": [
+    "Gary said likes and the leaderboard didn't seem to work. On a slow phone connection the live 👍 and play numbers could miss the first few seconds, and the page then showed older counts. Now it tries again and fills in the live numbers as soon as they land, on the player games page and on the main HB Games page."
+   ]
+  },
   {
    "v": "1.29.0",
    "title": "Studio intro for Game Spark and every player game",

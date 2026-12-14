@@ -73,17 +73,21 @@ function play(g){hbFs(true);CUR=g;T0=Date.now();showVote();$('pt').textContent=g
 $('back').onclick=function(){hbFs(false);endPlay();$('play').classList.remove('on');$('fr').srcdoc=''};
 /* Live stats (2026-12-13): play time, plays and 👍/👎 come straight from the collector (action=ranks, 10 min cache),
    so a like shows within minutes instead of waiting for the builder run to rewrite hub.json. */
-var RANKS=fetch(HBcollect.url,{method:'POST',body:new URLSearchParams({action:'ranks'})}).then(function(r){return r.json()}).then(function(j){return j&&j.ok?j.hub||{}:{}}).catch(function(){return{}});
-Promise.all([fetch('hub.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}),Promise.race([RANKS,new Promise(function(r){setTimeout(function(){r({})},4000)})])]).then(function(a){var d=a[0],R=a[1];
+/* 1.29.1: one retry on a slow or failed call, and if live numbers land after the first draw, draw again with them */
+function rankGet(){return fetch(HBcollect.url,{method:'POST',body:new URLSearchParams({action:'ranks'})}).then(function(r){return r.json()}).then(function(j){if(!j||!j.ok)throw 0;return j.hub||{}})}
+var RANKS=rankGet().catch(function(){return new Promise(function(r){setTimeout(r,2000)}).then(rankGet)}).catch(function(){return null}),HUBD=fetch('hub.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}),DRAWN=0;
+Promise.all([HUBD,Promise.race([RANKS,new Promise(function(r){setTimeout(function(){r(null)},4000)})])]).then(function(a){draw(a[0],a[1]);
+  if(!a[1])Promise.all([HUBD,RANKS]).then(function(b){if(b[1])draw(b[0],b[1])})}).catch(function(){$('lb').innerHTML='<div class="empty" style="border:0">Couldn\'t load the hub. Check your internet.</div>'});
+function draw(d0,R){R=R||{};var d=JSON.parse(JSON.stringify(d0));
   (d.games||[]).forEach(function(g){var r=R[g.hid];if(!r)return;g.secs=Math.max(g.secs||0,Math.round(r.m*60));g.plays=Math.max(g.plays||0,r.p);g.likes=Math.max(g.likes||0,r.l);g.dislikes=Math.max(g.dislikes||0,r.x);
     g.score=Math.max(g.score||0,Math.round((g.secs/60)*10+g.plays*5+(g.likes-g.dislikes)*20))});
   var gs=(d.games||[]).slice().sort(function(a,b){return(b.secs||0)-(a.secs||0)||(b.plays||0)-(a.plays||0)||((b.likes||0)-(b.dislikes||0))-((a.likes||0)-(a.dislikes||0))}),medal=['🥇','🥈','🥉'];
   $('lb').innerHTML=gs.length?gs.slice(0,10).map(function(g,i){return'<div><span class="r">'+(medal[i]||i+1)+'</span><b>'+esc(g.title)+'<span>Started by '+esc(g.by)+(g.pick?' · 🏅 Staff Pick':'')+'</span></b><span class="s">⏱ '+Math.round((g.secs||0)/60)+'m · 👍 '+(g.likes||0)+'</span></div>'}).join(''):'<div class="empty" style="border:0">No games yet. Be the first! Build one in Game Spark Builder and tap 🌟 Share.</div>';
-  var all=$('all');if(!gs.length)all.innerHTML='<div class="empty">Nothing on the hub yet.</div>';
+  var all=$('all');all.innerHTML='';if(!gs.length)all.innerHTML='<div class="empty">Nothing on the hub yet.</div>';
   gs.slice().sort(function(a,b){return(b.approved||'')>(a.approved||'')?1:-1}).forEach(function(g){var e=document.createElement('div');e.className='g';
     e.innerHTML='<canvas width="8" height="8"></canvas><div><b></b><span></span></div><button class="btn">▶ Play</button>';if(window.GICON){var cv0=e.querySelector('canvas'),sp0=document.createElement('span');sp0.className='gis';sp0.style.cssText='flex:none;display:block;width:44px;height:44px';sp0.innerHTML=GICON.svg(GICON.get({id:g.game||g.hid,title:g.title,icon:g.icon}),44);cv0.parentNode.replaceChild(sp0,cv0)}else icon(e.querySelector('canvas'),g.game||g.hid);
     e.querySelector('b').innerHTML='<span class="pmtag">PLAYER-MADE</span>'+esc(g.title)+(g.pick?'<span class="tag">🏅 Staff Pick</span>':'');e.querySelector('div>span').textContent='Started by '+g.by+(g.collab&&g.collab.length?' · with '+g.collab.join(', '):'');var st=document.createElement('div');st.className='st';st.textContent='⏱ '+Math.round((g.secs||0)/60)+' min played · ▶ '+(g.plays||0)+' plays · 👍 '+(g.likes||0)+' 👎 '+(g.dislikes||0);e.querySelector('div').appendChild(st);
     e.querySelector('button').onclick=function(){play(g)};all.appendChild(e)});
-  var h=decodeURIComponent(location.hash.slice(1));if(h){var hg=gs.filter(function(g){return g.hid===h})[0];if(hg)play(hg)}
-}).catch(function(){$('lb').innerHTML='<div class="empty" style="border:0">Couldn\'t load the hub. Check your internet.</div>'});
+  if(DRAWN++)return;var h=decodeURIComponent(location.hash.slice(1));if(h){var hg=gs.filter(function(g){return g.hid===h})[0];if(hg)play(hg)}
+}
 </script></body></html>
