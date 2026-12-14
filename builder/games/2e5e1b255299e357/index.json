@@ -137,6 +137,20 @@
    "game": "gmxj89x4693a8q",
    "request": "Gary: make the graphics better",
    "result": "built v5 (art pass)"
+  },
+  {
+   "at": "2026-12-14T00:05:00Z",
+   "sid": "r1797185331722436",
+   "kind": "checkin",
+   "game": "",
+   "base": null,
+   "request": "",
+   "rating": "",
+   "play_min": 37.7,
+   "app_min": 0,
+   "sessions": 5,
+   "device": "Android",
+   "result": "checkin"
   }
  ],
  "stars": 10,
@@ -144,7 +158,7 @@
   "gmxj89x4693a8q": {
    "status": "live",
    "v": 5,
-   "rank": 10,
+   "rank": 8,
    "pick": false
   }
  }
