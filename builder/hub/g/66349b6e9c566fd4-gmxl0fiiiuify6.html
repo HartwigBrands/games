@@ -5,6 +5,7 @@
 canvas{display:block;margin:0 auto}</style></head>
 <body><canvas id="c" width="360" height="640"></canvas>
 <script>
+// v5 (kenna): the day clock now runs in REAL time - 1 game second = 1 real second on any phone (delta-time), so the day no longer drags on slower devices. Juicier serve sparkles too.
 // v3: big art upgrade from Gary (bakery scene, glass case, ovens, painted customers). v2 also has the depth art pass Gary asked for (soft shadows, round shading, vignette).
 // Sweet Spot Bakery (v2 of kenna's game, which was Dare Duel v1): kenna asked to change everything into a bakery. Bake food in the kitchen, serve customers before they get angry; money unlocks new food, helpers and supplies. Built with the Shinier art pass she also asked for.
 // HB Game Builder shell (assets/shell.html): sandbox-safe storage, crisp 2x canvas that fits any phone
@@ -53,7 +54,7 @@ function addCust(){const free=SEATS.filter(sx=>!cust.some(c=>c.seat===sx));if(!f
   const pat=(16+S.decor*3)*60/DIFF.spd*(n>1?1.5:1);cust.push({seat,x:seat<90?-16:W+16,y:FY,order,pat,max:pat,pal:PALS[(Math.random()*PALS.length)|0],mood:0,leave:0,hat:Math.random()<.4})}
 function speed(){return 1+S.oven*.15}
 function tapStation(s){if(s.ready){if(hand.length<1+S.tray){hand.push(s.f.k);s.ready=0;s.on=0;s.p=0;tone(700,.06,'triangle');if(S.baker)s.auto=40}else{tone(200,.08,'square',.03);pop('Hands full!',s.x+18,s.y-4,'#fff')}}else if(!s.on){s.on=1;s.p=0;tone(440,.06,'triangle')}}
-function serve(c,k){const i=c.order.indexOf(k);if(i<0)return false;c.order.splice(i,1);burst(c.x,c.y-10,8,['#ffd23a','#fff','#ff9ad8']);if(!c.order.length){const tip=Math.round(FOOD.find(f=>f.k===k).v*(c.pat/c.max)*(.5+S.sign*.15)),pay=(c.paid||0)+FOOD.find(f=>f.k===k).v+tip;earned+=pay;S.coins+=pay;served++;c.leave=1;c.mood=1;pop('+'+pay+(tip>2?' 💖':''),c.x,c.y-30);chime()}else{c.paid=(c.paid||0)+FOOD.find(f=>f.k===k).v;tone(880,.08,'triangle')}return true}
+function serve(c,k){const i=c.order.indexOf(k);if(i<0)return false;c.order.splice(i,1);burst(c.x,c.y-10,14,['#ffd23a','#fff','#ff9ad8']);if(!c.order.length){const tip=Math.round(FOOD.find(f=>f.k===k).v*(c.pat/c.max)*(.5+S.sign*.15)),pay=(c.paid||0)+FOOD.find(f=>f.k===k).v+tip;earned+=pay;S.coins+=pay;served++;c.leave=1;c.mood=1;pop('+'+pay+(tip>2?' 💖':''),c.x,c.y-30);chime()}else{c.paid=(c.paid||0)+FOOD.find(f=>f.k===k).v;tone(880,.08,'triangle')}return true}
 function endDay(){state='end';t=0;const stars=Math.max(1,3-Math.floor(angry/2));S.stars+=stars;S.lastStars=stars;S.day++;S.best=Math.max(S.best,earned);save()}
 // input
 function toG(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H}}
@@ -67,11 +68,11 @@ cv.addEventListener('pointerdown',e=>{e.preventDefault();const p=toG(e);
   for(const c of cust)if(!c.leave&&Math.abs(p.x-c.x)<22&&p.y>c.y-48&&p.y<c.y+14){let did=0;for(let i=0;i<hand.length;i++)if(serve(c,hand[i])){hand.splice(i,1);did=1;break}if(!did){tone(220,.08,'square',.03);pop(hand.length?'Not that!':'Bake it first!',c.x,c.y-34,'#fff')}return}
   if(p.y>180&&p.y<200&&hand.length){hand.pop();pop('Tossed',W/2,190,'#fff')}},{passive:false});
 function update(){t++;parts.forEach(p=>{p.vy+=.06;p.x+=p.vx;p.y+=p.vy;p.l--});parts=parts.filter(p=>p.l>0);pops.forEach(p=>{p.y-=.45;p.l--});pops=pops.filter(p=>p.l>0);if(state!=='play')return;
-  dayT++;if(dayT>=DAY&&!cust.some(c=>!c.leave)){endDay();return}
-  if(dayT<DAY&&--nextC<=0){addCust();nextC=Math.max(90,(300-S.sign*25-S.day*6)*(.7+Math.random()*.6)/DIFF.spd)}
-  st.forEach(s=>{if(s.on&&!s.ready){s.p+=speed()/(s.f.t*60);if(s.p>=1){s.ready=1;tone(1046,.08,'triangle');burst(s.x+18,s.y+12,6,['#fff','#ffe0a0'])}}if(s.auto&&--s.auto<=0){s.auto=0;if(!s.on)s.on=1}});
+  dayT+=FR;if(dayT>=DAY&&!cust.some(c=>!c.leave)){endDay();return}
+  if(dayT<DAY&&(nextC-=FR)<=0){addCust();nextC=Math.max(90,(300-S.sign*25-S.day*6)*(.7+Math.random()*.6)/DIFF.spd)}
+  st.forEach(s=>{if(s.on&&!s.ready){s.p+=speed()*FR/(s.f.t*60);if(s.p>=1){s.ready=1;tone(1046,.08,'triangle');burst(s.x+18,s.y+12,6,['#fff','#ffe0a0'])}}if(s.auto&&(s.auto-=FR)<=0){s.auto=0;if(!s.on)s.on=1}});
   if(S.server&&t%150===0){for(const s of st)if(s.ready){const c=cust.find(c=>!c.leave&&c.order.includes(s.f.k));if(c){serve(c,s.f.k);s.ready=0;s.on=0;s.p=0;if(S.baker)s.auto=40;break}}}
-  cust.forEach(c=>{if(c.leave){c.x+=(c.seat<90?-1.3:1.3);return}if(Math.abs(c.x-c.seat)>1){c.x+=Math.sign(c.seat-c.x)*1.4;c.walk=1}else{c.x=c.seat;c.walk=0;c.pat--;if(c.pat<=0){c.leave=1;c.mood=-1;angry++;pop('😠 left!',c.x,c.y-30,'#ff6a6a');tone(180,.25,'sawtooth',.03)}}});cust=cust.filter(c=>c.x>-30&&c.x<W+30)}
+  cust.forEach(c=>{if(c.leave){c.x+=(c.seat<90?-1.3:1.3);return}if(Math.abs(c.x-c.seat)>1){c.x+=Math.sign(c.seat-c.x)*1.4;c.walk=1}else{c.x=c.seat;c.walk=0;c.pat-=FR;if(c.pat<=0){c.leave=1;c.mood=-1;angry++;pop('😠 left!',c.x,c.y-30,'#ff6a6a');tone(180,.25,'sawtooth',.03)}}});cust=cust.filter(c=>c.x>-30&&c.x<W+30)}
 // v3 art upgrade (Gary 2026-12-13 "make Sweet Spot much better"): real bakery scene, glass pastry case, chalkboard menu,
 // pendant lamps, steel ovens with glowing windows, tiled kitchen, customers painted offscreen with soft light and rim light.
 const SC=document.createElement('canvas');SC.width=320;SC.height=384;const scx=SC.getContext('2d');
@@ -160,5 +161,5 @@ function drawShop(){bg();R(0,0,W,H,'rgba(40,14,6,.8)');shopBtns=[];otxt('BAKERY 
   rr(W/2-44,286,88,24,8,'#5ad87a');otxt('▶ Open Day '+S.day,W/2,302,'#fff',8);shopBtns.push({x:W/2-44,y:286,w:88,h:24,f:startDay});
   parts.forEach(p=>R(p.x,p.y,1.6,1.6,p.c))}
 window.__S={get state(){return state},get coins(){return S.coins},get cust(){return cust},get hand(){return hand},get st(){return st},S,startDay};
-(function loop(){try{update();x.setTransform(RES,0,0,RES,0,0);x.imageSmoothingQuality='high';draw()}catch(e){console.error(e)}requestAnimationFrame(loop)})();
+let FR=1;(function loop(){const _n=(window.performance&&performance.now?performance.now():Date.now());FR=Math.min(3,(_n-(loop.l||_n))/16.6667);loop.l=_n;try{update();x.setTransform(RES,0,0,RES,0,0);x.imageSmoothingQuality='high';draw()}catch(e){console.error(e)}requestAnimationFrame(loop)})();
 </script></body></html>
