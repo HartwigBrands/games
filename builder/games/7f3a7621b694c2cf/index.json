@@ -1,0 +1,33 @@
+{
+ "nickname": "Terminator",
+ "games": [
+  {
+   "id": "gmxmffc5jh4zpn",
+   "title": "Hex Man",
+   "about": "A blocky 12-bit parkour guy runs and jumps across the gaps, like a platform hero but his own; brown hair, a vest and dark blue pants.",
+   "hero": "Hex Man: a 12-bit guy in a yellow hardhat, a green vest and dark blue pants (no mustache).",
+   "action": "Jump, run, zap bolts and bonk monsters.",
+   "extra": "The boss is the King of Ashes, a giant skeleton with a flame crown.",
+   "created": "2026-12-13T23:56:00Z",
+   "updated": "2026-12-13T23:56:00Z",
+   "versions": [
+    {
+     "n": 1,
+     "rid": "rmxmffc5s2bi23",
+     "file": "gmxmffc5jh4zpn-v1.html",
+     "request": "",
+     "notes": "Here's Hex Man, Terminator! Run and jump the gaps, grab coins and gems, and bonk the fire-skeletons by landing on them or zapping a ⚡ bolt. Beat the King of Ashes to win. Want a double jump or a new power next? Just ask!",
+     "rating": null,
+     "built": "2026-12-13T23:56:00Z"
+    }
+   ]
+  }
+ ],
+ "failed": [],
+ "log": [
+  {"at": "2026-12-13T23:56:00Z", "sid": "r1797201593538772", "kind": "new", "game": "gmxmffc5jh4zpn", "base": null, "request": "", "rating": "", "play_min": 0, "app_min": 0, "sessions": 1, "device": "iPad", "result": "built v1"}
+ ],
+ "stars": 5,
+ "slots": 3,
+ "awards": {"hub": 0, "collab": 0, "picks": 0, "top3": 0}
+}

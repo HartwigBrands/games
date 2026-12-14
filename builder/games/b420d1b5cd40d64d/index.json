@@ -135,7 +135,12 @@
    ]
   }
  ],
- "failed": [],
+ "failed": [
+  {
+   "rid": "rmxm6ds4voi4ag",
+   "reason": "That one asks to poke at the game's computer, not make a game. Try a fun idea instead -- like a sneaky rat racing through a maze for cheese!"
+  }
+ ],
  "log": [
   {
    "at": "2026-12-11T17:17:03Z",
@@ -276,6 +281,20 @@
    "game": "gmxjj1d2zgvcj8",
    "request": "Gary: make the graphics better (new art packs)",
    "result": "built v6 (art pass)"
+  },
+  {
+   "at": "2026-12-14T00:05:00Z",
+   "sid": "r1797186404502204",
+   "kind": "new",
+   "game": "gmxm6ds4tvs1fa",
+   "base": null,
+   "request": "",
+   "rating": "",
+   "play_min": 0,
+   "app_min": 0,
+   "sessions": 1,
+   "device": "iPhone",
+   "result": "failed: not a game (asked for server access)"
   }
  ],
  "stars": 125,
@@ -283,13 +302,13 @@
   "gmxj8xztzp6mnm": {
    "status": "live",
    "v": 5,
-   "rank": 2,
+   "rank": 1,
    "pick": false
   },
   "gmxjj1d2zgvcj8": {
    "status": "live",
    "v": 6,
-   "rank": 3,
+   "rank": 4,
    "pick": false
   }
  },

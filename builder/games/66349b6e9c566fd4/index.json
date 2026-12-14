@@ -1,6 +1,6 @@
 {
  "nickname": "kenna",
- "stars": 100,
+ "stars": 110,
  "slots": 3,
  "games": [
   {
@@ -11,7 +11,7 @@
    "action": "teleport",
    "extra": "you win by tricking them",
    "created": "2026-12-12T23:10:00Z",
-   "updated": "2026-12-13T04:54:23Z",
+   "updated": "2026-12-13T23:56:00Z",
    "versions": [
     {
      "n": 1,
@@ -48,6 +48,15 @@
      "notes": "Sharp now: the game draws at your phone's full screen resolution instead of being stretched, and the shaded people are drawn at higher detail.",
      "rating": null,
      "built": "2026-12-13T04:54:23Z"
+    },
+    {
+     "n": 5,
+     "rid": "rmxmh3gh8ej7ue",
+     "file": "gmxl0fiiiuify6-v5.html",
+     "request": "Make one game second equal one real second.",
+     "notes": "Fixed it, kenna! The bakery day clock now ticks in real time - one second in the game is one real second, even on slower phones, so it won't drag anymore. Serving customers gives a bigger sparkle too. Want longer or shorter days next? Tell me!",
+     "rating": null,
+     "built": "2026-12-13T23:56:00Z"
     }
    ]
   },
@@ -59,7 +68,7 @@
    "action": "fish",
    "extra": "gain as much money as you can",
    "created": "2026-12-13T04:16:58Z",
-   "updated": "2026-12-13T18:09:13Z",
+   "updated": "2026-12-13T23:56:00Z",
    "versions": [
     {
      "n": 1,
@@ -114,6 +123,15 @@
      "notes": "The hook now zooms straight down to your deepest level, then you steer and catch fish on the way back up (the timer only runs on the way up). Fish are sharper and more detailed: scales, shine and a belly glow.",
      "rating": null,
      "built": "2026-12-13T18:09:13Z"
+    },
+    {
+     "n": 7,
+     "rid": "rmxmgt8vc79b7s",
+     "file": "gmxlbprsy92tkh-v7.html",
+     "request": "More fish deeper down (dolphin, swordfish, shark, blue whale), a rare Golden Fish for extra coins; removed the Better Boat/more-time upgrade and made water time a steady default.",
+     "notes": "Dive deeper, kenna! Dolphins, swordfish, sharks and even a blue whale now swim in the deep, plus a rare Golden Fish that pays a bonus. Your time in the water is a steady default now - no more boat upgrade. Want the Golden Fish to sparkle even brighter? Just ask!",
+     "rating": null,
+     "built": "2026-12-13T23:56:00Z"
     }
    ]
   }
@@ -185,19 +203,47 @@
   {
    "at": "2026-12-13T18:09:13Z",
    "built": "gmxlbprsy92tkh v6"
+  },
+  {
+   "at": "2026-12-13T23:56:00Z",
+   "sid": "r1797203922297734",
+   "kind": "change",
+   "game": "gmxlbprsy92tkh",
+   "base": 6,
+   "request": "more/bigger fish + golden fish, remove boat/time upgrade",
+   "rating": "",
+   "play_min": 0,
+   "app_min": 0,
+   "sessions": 0,
+   "device": "iPhone",
+   "result": "built v7"
+  },
+  {
+   "at": "2026-12-13T23:56:00Z",
+   "sid": "r1797204398387778",
+   "kind": "change",
+   "game": "gmxl0fiiiuify6",
+   "base": 4,
+   "request": "1 game second = 1 real second",
+   "rating": "",
+   "play_min": 0,
+   "app_min": 0,
+   "sessions": 0,
+   "device": "iPhone",
+   "result": "built v5"
   }
  ],
  "hub": {
   "gmxl0fiiiuify6": {
    "status": "live",
    "v": 4,
-   "rank": 9,
+   "rank": 2,
    "pick": false
   },
   "gmxlbprsy92tkh": {
    "status": "live",
    "v": 6,
-   "rank": 1,
+   "rank": 5,
    "pick": false
   }
  },
