@@ -295,6 +295,20 @@
    "sessions": 1,
    "device": "iPhone",
    "result": "failed: not a game (asked for server access)"
+  },
+  {
+   "at": "2026-12-14T00:42:00Z",
+   "sid": "r1797207616878940",
+   "kind": "checkin",
+   "game": "",
+   "base": null,
+   "request": "",
+   "rating": "",
+   "play_min": 5.2,
+   "app_min": 0,
+   "sessions": 4,
+   "device": "iPhone",
+   "result": "checkin"
   }
  ],
  "stars": 125,
