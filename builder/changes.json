@@ -1,6 +1,15 @@
 {
- "version": "1.34.0",
+ "version": "1.34.1",
  "log": [
+  {
+   "v": "1.34.1",
+   "title": "New app icon shows on your phone",
+   "date": "2026-12-15",
+   "quiet": true,
+   "items": [
+    "Gary still saw the old icon on his phone. The app's offline helper was handing phones a saved copy of the old app info, so the new icon never got picked up. It now always fetches fresh app info, and the icon files have new names so no old copy can stick."
+   ]
+  },
   {
    "v": "1.34.0",
    "title": "Write as much as you want in a request",
