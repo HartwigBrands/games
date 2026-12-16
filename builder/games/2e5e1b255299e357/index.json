@@ -9,7 +9,7 @@
    "action": "I just click a button to spin the slot and bet a certain amount of my balance",
    "extra": "Just begin with a balance to get started to play the slot game and have a few slots for me to pick from. And in the slots I like getting bonues thst look cool and fun",
    "created": "2026-12-11T16:59:34Z",
-   "updated": "2026-12-16T01:50:00Z",
+   "updated": "2026-12-16T03:25:00Z",
    "versions": [
     {
      "n": 1,
@@ -77,6 +77,18 @@
      "notes": "Gem Fortune is reborn, GMONEY! It's now a 5x3 tumbling-reels slot over 20 lines — every winning gem shatters, new gems drop in, and each cascade keeps paying on the same spin. Land our gold-framed Duke and Lady Luck for the big pays, catch the 💎 wild, and hit 3+ bonus stars for retriggerable free spins. Lucky 7s, Lucky Lane and your daily streak are all exactly as you left them. Want a jackpot wheel or a third machine next?",
      "rating": null,
      "built": "2026-12-16T01:50:00Z"
+    },
+    {
+     "n": 8,
+     "rid": "rluckyspin8expand",
+     "rids": [
+      "r1797302242980054"
+     ],
+     "file": "gmxj89x4693a8q-v8.html",
+     "request": "Gem Fortune: make it a Da Vinci-style tumbling slot with EXPANDING reels (5x3 up to 5x6, resets when a tumble pays nothing; free spins lock at max with multipliers), Renaissance look, coin chests, level-up rewards and tumble challenges. Lucky Lane: rebuild as a full board-game-style property SLOT where reels are the main game and 3 bonus symbols launch the roll-around-the-board bonus. All our own art/names.",
+     "notes": "Big one, GMONEY! Gem Fortune now EXPANDS: every winning cascade grows the grid a row, 5x3 all the way to 5x6, and it stays grown until a tumble pays nothing. Free spins lock it at the full 5x6 with a climbing x1-x8 win multiplier. Lucky Lane is now a real property slot machine on the casino floor — spin the reels, and 3+ 🎲 launch the roll-around-the-board bonus for free rolls. Plus a player LEVEL that pays out as you climb, a free coin chest every 10 min, and a daily 'tumbles in one spin' challenge. Lucky 7s, the casino floor and your daily streak are untouched. All original art and names.",
+     "rating": null,
+     "built": "2026-12-16T03:25:00Z"
     }
    ],
    "memory": {
@@ -176,6 +188,30 @@
       "v": 7,
       "status": "kept",
       "look": "tumbl|cascade|free spin"
+     },
+     {
+      "id": "gem-expand",
+      "f": "Gem Fortune EXPANDING reels: each winning cascade grows the grid a row (5x3->5x6), holds until a tumble pays nothing then resets; free spins lock at 5x6 with a rising x1-x8 multiplier",
+      "by": "GMONEY",
+      "v": 8,
+      "status": "kept",
+      "look": "GMAXR"
+     },
+     {
+      "id": "gem-meta",
+      "f": "Player Level+XP with level-up coin rewards, a timed free-coin chest (every 10 min), and a daily 'tumbles in one spin' challenge; shared across the casino floor",
+      "by": "GMONEY",
+      "v": 8,
+      "status": "kept",
+      "look": "gainXP"
+     },
+     {
+      "id": "lucky-lane-slot",
+      "f": "Lucky Lane is a board-game-style property reel slot (own tokens/properties): reels are the main game and 3+ bonus dice launch the roll-around-the-board bonus for free rolls",
+      "by": "GMONEY",
+      "v": 8,
+      "status": "kept",
+      "look": "openBoardBonus"
      }
     ],
     "pitch": "Idea: Online casino trying to be rich by winning slot jackpots! | Hero: Its not a hero is a slot game I play to try and win fake money to grow my account balance | Action: I just click a button to spin the slot and bet a certain amount of my balance | Extra: Just begin with a balance to get started to play the slot game and have a few slots for me to pick from. And in the slots I like getting bonues thst look cool and fun",
@@ -508,7 +544,7 @@
    "auto": true
   }
  ],
- "stars": 25,
+ "stars": 45,
  "hub": {
   "gmxj89x4693a8q": {
    "status": "live",
