@@ -2,11 +2,11 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
 <title>Game Spark Builder</title>
-<script src="/intro.js" data-title="Game Spark Builder" data-sub="Type an idea, get a game" data-color="#ffc94a" data-icon="/builder/spark-192.png" data-tips="Type any game idea and I build it for you|Ask for changes and your game gets a new version|Share your best game to the Player Games hub"></script><meta name="robots" content="noindex">
+<script src="/intro.js" data-title="Game Spark Builder" data-sub="Type an idea, get a game" data-color="#ffc94a" data-icon="/builder/spark-192.png?v=2" data-tips="Type any game idea and I build it for you|Ask for changes and your game gets a new version|Share your best game to the Player Games hub"></script><meta name="robots" content="noindex">
 <meta name="theme-color" content="#0c0807">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Spark Builder"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="spark-180.png"><link rel="icon" href="spark-48.png" sizes="48x48"><link rel="icon" href="spark-192.png" sizes="192x192">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="spark-180.png?v=2"><link rel="icon" href="spark-48.png?v=2" sizes="48x48"><link rel="icon" href="spark-192.png?v=2" sizes="192x192">
 <style>
 :root{--bg:#0c0807;--panel:#1b1210;--line:#3d2820;--txt:#f6e8da;--dim:#b89a86;--acc:#7dff9b;--acc2:#ffd166;--bad:#ff6b81;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 *{box-sizing:border-box}
@@ -84,6 +84,17 @@ textarea:focus,input:focus{border-color:var(--acc)}
 .demo{background:#2a2410;border:1px solid #6b5a1c;color:#ffd166;border-radius:10px;padding:9px 12px;font-size:13px;margin-bottom:14px}
 .foot{color:var(--dim);font-size:13px;text-align:center;margin-top:20px}
 .foot button{background:none;border:0;color:var(--dim);text-decoration:underline;font-size:13px}
+.hero{display:flex;gap:12px;align-items:center;background:linear-gradient(135deg,#3b1d8f,#8a1f9e 60%,#c2365a);border-radius:18px;padding:14px 16px;margin-bottom:12px;box-shadow:0 6px 18px #0007}
+.hero .hsp{width:56px;height:56px;flex:none}.hero b{display:block;font-size:19px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hero span{color:#f3dcff;font-size:14px}
+.qgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:20px}
+.qa{display:flex;flex-direction:column;align-items:center;gap:4px;border:1px solid var(--line);border-radius:16px;padding:12px 4px 10px;background:var(--panel);color:var(--txt);transition:transform .1s}.qa:active{transform:scale(.95)}.qa:disabled{opacity:.45}
+.qa i{font-style:normal;font-size:28px;line-height:1;width:46px;height:46px;display:flex;align-items:center;justify-content:center;border-radius:14px}.qa b{font-size:13px;font-weight:700}
+.qa1 i{background:linear-gradient(135deg,#2bd47a,#13894c)}.qa2 i{background:linear-gradient(135deg,#ffb347,#e2671e)}.qa3 i{background:linear-gradient(135deg,#ffd84a,#c99400)}.qa4 i{background:linear-gradient(135deg,#6fb6ff,#3a63e0)}.qa5 i{background:linear-gradient(135deg,#ff7aa8,#c2365a)}.qa6 i{background:linear-gradient(135deg,#c79bff,#7b45e6)}
+.th a.slots{text-decoration:none}
+.tops{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:12px}
+.trow{display:flex;align-items:center;gap:10px;padding:11px 12px;border-bottom:1px solid var(--line);color:var(--txt);text-decoration:none}.trow:last-child{border-bottom:0}.trow:active{background:#2a1a14}
+.trow .rk{width:30px;text-align:center;font-size:22px;flex:none}.trow .tt{flex:1;min-width:0}.trow .tt b{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.trow .tt span{color:var(--dim);font-size:12px}
+.trow .pb{background:var(--acc);color:#04120a;font-weight:800;border-radius:10px;padding:7px 12px;font-size:14px;flex:none}
 /* build */
 #build{align-items:center;justify-content:center;padding-left:20px;padding-right:20px;text-align:center}
 #bgrid{width:192px;height:192px;image-rendering:pixelated;border:2px solid var(--line);border-radius:8px;background:#120b09}
@@ -209,12 +220,22 @@ textarea:focus,input:focus{border-color:var(--acc)}
   <div class="prof"><button id="pavBtn" class="pavb" aria-label="Change my picture"><canvas id="pav" width="8" height="8"></canvas><i id="pavE"></i><img id="pavP" alt=""><em>✏️</em></button><div style="flex:1;min-width:0"><b id="hi">Hi!</b><span id="starsLine"></span></div><button class="help" id="helpHome" aria-label="Show me how">?</button><button class="btn ghost sm" id="outBtn">Switch</button></div>
   <div class="body">
     <div class="tab on" id="tab-games">
+      <div class="hero"><div class="hsp" id="hsp"></div><div style="flex:1;min-width:0"><b id="heroHi">Welcome back ✨</b><span id="heroSub">What do you want to do?</span></div></div>
+      <div class="qgrid">
+        <button class="qa qa1" id="qNew"><i>✨</i><b>New game</b></button>
+        <button class="qa qa2" id="qSurp"><i>🎲</i><b>Surprise me</b></button>
+        <button class="qa qa3" id="qTop"><i>🏆</i><b>Top Games</b></button>
+        <button class="qa qa4" id="qPlay"><i>🕹️</i><b>Play more</b></button>
+        <button class="qa qa5" id="joinBtn2"><i>🤝</i><b>Join a friend</b></button>
+        <button class="qa qa6" id="qMe"><i>🏅</i><b>My badges</b></button>
+      </div>
       <div class="th"><h2>My Games</h2><span id="slots" class="slots"></span></div>
       <div id="alertSlot"></div>
       <div id="pendList"></div>
       <div id="glist"></div>
       <div id="emptyNew"></div>
-      <button class="btn ghost" id="joinBtn2" style="width:100%;margin-top:12px;font-size:18px">🤝 Got a code from a friend? Join!</button>
+      <div class="th" id="topHead" style="margin-top:8px"><h2>🏆 Top Games</h2><a class="slots" href="/builder/hub/" target="_blank" rel="noopener">See all ▸</a></div>
+      <div class="tops" id="topList"><p class="sub">Loading…</p></div>
     </div>
     <div class="tab" id="tab-new">
       <h2>Build a new game</h2>
@@ -462,6 +483,7 @@ function sparkSVG(sz,cls){var id='sg'+Math.random().toString(36).slice(2,7),r=''
   return '<svg class="spk '+cls+'" width="'+sz+'" height="'+sz+'" viewBox="0 0 200 200" aria-hidden="true"><defs><radialGradient id="'+id+'"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#fff4c0"/><stop offset=".7" stop-color="#ffc83a"/><stop offset="1" stop-color="#ff8a1a"/></radialGradient><radialGradient id="'+id+'g"><stop offset="0" stop-color="#ffd25a" stop-opacity=".8"/><stop offset=".45" stop-color="#ff8a2a" stop-opacity=".25"/><stop offset="1" stop-color="#ff6a1a" stop-opacity="0"/></radialGradient></defs>'+
   '<circle class="glo" cx="100" cy="100" r="60" fill="url(#'+id+'g)"/><g class="core"><g class="rays">'+r+'</g><circle cx="100" cy="100" r="15" fill="url(#'+id+')"/></g></svg>'}
 function welcome(){
+  if(S.me&&!welcome.shown){welcome.shown=1;return loadHome()}welcome.shown=1;
   show('welcome');var back=!!S.me;$('wspark').innerHTML=sparkSVG(150,'spkGrow');
   type($('hello'),back?'Hi '+S.me.nickname+', welcome back to Game Spark Builder ✨':'Hi, welcome to Game Spark Builder ✨',55).then(function(){
     var c=$('hello').querySelector('.cur');if(c)c.remove();
@@ -553,7 +575,7 @@ var pgDone=0;function loadPlayers(){if(pgDone)return;pgDone=1;fetch('/builder/hu
 document.querySelectorAll('.tabs button').forEach(function(b){b.onclick=function(){tab(b.getAttribute('data-t'))}});
 function slotsUsed(){var d=S.data||{games:[]},ids={};d.games.forEach(function(g){ids[g.id]=1});pending().forEach(function(p){if(p.kind==='new')ids[p.game||p.rid]=1});return Object.keys(ids).length}
 function alertsOn(el,label){if(window.HBalerts&&S.me)HBalerts.mount($(el),{topics:['f:'+S.me.folder,'news:builder'],label:label,cls:'btn ghost',hideOn:true})}
-function loadHome(){show('home');alertsOn('alertSlot','🔔 Ding me when games are ready');$('hi').textContent=S.me.nickname;pixelIcon($('pav'),S.me.folder);showAv();renderHome();load().then(renderHome).catch(function(){})}
+function loadHome(){show('home');homeHero();loadTop();alertsOn('alertSlot','🔔 Ding me when games are ready');$('hi').textContent=S.me.nickname;pixelIcon($('pav'),S.me.folder);showAv();renderHome();load().then(renderHome).catch(function(){})}
 function renderHome(){
   var d=S.data||{games:[]},gl=$('glist'),pl=$('pendList');gl.innerHTML='';pl.innerHTML='';$('emptyNew').innerHTML='';
   pending().forEach(function(p){var e=document.createElement('div');e.className='pend';e.textContent='⏳ In the build shop: '+(p.label||'your request');
@@ -770,6 +792,18 @@ function openShare(g,mode){var n=lastN(g),hs=hubStatus(g),code=store.get('collab
 function openJoin(){sheet('🤝 Join a friend\'s game','<div class="stp on"><i>1</i><span>Ask your friend for their code.</span></div><div class="stp on"><i>2</i><span>Type it here, like FOX-1234:</span></div><div class="row" style="margin:8px 0 10px"><input id="jCode" maxlength="12" autocomplete="off" autocapitalize="characters" placeholder="FOX-1234" style="font-size:22px;text-align:center"></div><button class="btn" id="jGo" style="width:100%;font-size:20px;padding:16px">Join ▸</button><div class="stp"><i>3</i><span>Their game shows up in My Games in a few minutes.</span></div>');
   $('jGo').onclick=function(){var c=$('jCode').value.trim().toUpperCase().replace(/\s+/g,'');if(!/^[A-Z]{2,6}-?\d{4}$/.test(c)){toast('Codes look like FOX-1234');return $('jCode').focus()}if(c.indexOf('-')<0)c=c.replace(/(\d{4})$/,'-$1');
     if(todayCount()>=DAILY)return toast('No requests left today.');send('join',{extra:c,request:'Join with a code'});bump();$('shareSheet').classList.remove('on');toast('🤝 Sent! Their game shows up soon.')}}
+/* v1.30 (Gary 2026-12-14): one home screen. Returning players land here, with quick actions and Top Games up top */
+function homeHero(){var h=new Date().getHours(),g=h<12?'Good morning':h<18?'Hey':'Good evening';$('heroHi').textContent=g+', '+S.me.nickname+' ✨';$('heroSub').textContent='Your games are waiting. What\'s next?';if(!$('hsp').innerHTML)$('hsp').innerHTML='<img src="/builder/spark-192.png?v=2" alt="" style="width:56px;height:56px;border-radius:14px;box-shadow:0 3px 10px #0006">'}
+var topDone=0;function loadTop(){if(topDone)return;topDone=1;fetch('/builder/hub/hub.json?'+Date.now()).then(function(r){return r.json()}).then(function(h){
+  var gs=(h.games||[]).filter(function(g){return g.file}).sort(function(a,b){return(b.score||0)-(a.score||0)}).slice(0,5),md=['🥇','🥈','🥉'];
+  if(!gs.length){$('topList').innerHTML='<p class="sub" style="padding:10px 12px;margin:0">No hub games yet. Share yours! 🌟</p>';return}
+  $('topList').innerHTML=gs.map(function(g,i){return '<a class="trow" target="_blank" rel="noopener" href="/builder/hub/#'+encodeURIComponent(g.hid)+'"><span class="rk">'+(md[i]||(i+1))+'</span><span class="tt"><b>'+esc(g.title)+'</b><span>by '+esc(g.by)+' · ⏱ '+Math.round((g.secs||0)/60)+'m · 👍 '+(g.likes||0)+'</span></span><span class="pb">▶ Play</span></a>'}).join('')
+}).catch(function(){topDone=0;$('topList').innerHTML='<p class="sub" style="padding:10px 12px;margin:0">Can\'t load right now.</p>'})}
+function homeTab(t){var b=document.querySelector('.tabs button[data-t="'+t+'"]');if(b)b.click()}
+$('qNew').onclick=function(){if(slotsUsed()>=maxG())return toast('All slots full. Make a game better! 🛠');newGameChat(false)};
+$('qSurp').onclick=function(){openSurprise()};
+$('qTop').onclick=function(){$('topHead').scrollIntoView({behavior:'smooth',block:'start'})};
+$('qPlay').onclick=function(){homeTab('play')};$('qMe').onclick=function(){homeTab('me')};
 $('joinBtn2').onclick=openJoin;
 $('joinBtn').onclick=openJoin;
 
@@ -781,7 +815,8 @@ if(S.me)load().catch(function(){});
 <script>if(window.addMic){document.getElementById("fbRow").appendChild(addMic(document.getElementById("fb"),{label:true}));document.getElementById("sugRow").appendChild(addMic(document.getElementById("sug"),{label:true}));document.getElementById("notesRow").appendChild(addMic(document.getElementById("notes")))}
 // ---------- tutorials (v10): big pictures, few words, 🔊 reads it out loud ----------
 var TUT={
-  home:[{p:'🎮',t:'These are your games. Tap ▶ to play!',el:'#glist'},
+  home:[{p:'⚡',t:'Quick buttons: new game, surprise, top games and more.',el:'.qgrid'},
+        {p:'🎮',t:'These are your games. Tap ▶ to play!',el:'#glist'},
         {p:'➕',t:'Want a new game? Tap Build New.',el:'.tabs [data-t=new]'},
         {p:'🤝',t:'Tap Build with a friend to make it together.',el:'.gcard .fr'},
         {p:'🔑',t:'Friend gave you a code? Tap Join!',el:'#joinBtn2'},
@@ -831,7 +866,7 @@ $('helpPlay').onclick=function(){tut('play')};
 </script>
 <script src="/collect.js"></script>
 <script src="/alerts.js"></script>
-<script src="/updates.js?v=2" data-version="1.29.1"></script>
+<script src="/updates.js?v=2" data-version="1.30.0"></script>
 <script src="/hb.js" data-button="off"></script><script>HB.tiles(document.getElementById('hbTiles'))</script>
 <script src="/install.js" data-name="Game Spark Builder"></script>
 </body></html>
