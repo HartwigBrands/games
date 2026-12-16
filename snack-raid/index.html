@@ -70,6 +70,7 @@ canvas#cv{display:block;width:100%;height:clamp(320px,58dvh,600px);touch-action:
 .keep{color:var(--green)}.gain{color:var(--gold)}.reset{color:#f0a3a3}
 </style>
 <link rel="stylesheet" href="/ui-kit.css">
+<style>/* QA 2026-12-16: bigger tap targets for kids (48px goal) */.tabs button{min-height:44px}#diffB button{min-height:40px}</style>
 </head>
 <body>
 <div class="wrap">
@@ -344,7 +345,7 @@ setInterval(save,10000);document.addEventListener('visibilitychange',()=>{if(doc
 fit();hud();requestAnimationFrame(loop);
 </script>
 <a href="/feedback/?game=snack-raid" style="position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:40;font:600 13px system-ui,sans-serif;color:#fff;background:#1f3a4d;border:1px solid #ffb347;border-radius:20px;padding:10px 14px;text-decoration:none;box-shadow:0 2px 8px #0006">Send feedback</a>
-<script src="../updates.js?v=2" data-version="1.11.0" data-save="sraid-save-v1"></script><script src="../track.js"></script><script src="/install.js" data-name="Snack Raid"></script><script src="/fullscreen.js" data-orient="portrait"></script><script src="/hb.js"></script><script src="/adboost.js" data-key="snack-raid" data-mount=".stage"></script>
+<script src="../updates.js?v=2" data-version="1.11.1" data-save="sraid-save-v1"></script><script src="../track.js"></script><script src="/install.js" data-name="Snack Raid"></script><script src="/fullscreen.js" data-orient="portrait"></script><script src="/hb.js"></script><script src="/adboost.js" data-key="snack-raid" data-mount=".stage"></script>
 <script src="/fx.js" data-counter="#sn" data-mount=".top" data-tap=".stage"></script>
 </body>
 </html>

@@ -91,6 +91,7 @@ h3{margin:0 0 6px;font-size:16px}
 .hbfs-btn{bottom:auto!important;top:calc(env(safe-area-inset-top) + 108px)!important;left:auto!important;right:8px!important;width:34px!important;height:34px!important;font-size:16px!important}
 </style>
 <link rel="stylesheet" href="/ui-kit.css">
+<style>/* QA 2026-12-16: bigger tap targets for kids (48px goal) */#idea{min-height:40px}</style>
 </head>
 <body>
 <div id="hud">
@@ -695,7 +696,7 @@ setTimeout(()=>{resize();offline();if(!S.call&&S.resTotal===0)newCall();render(t
 addEventListener('visibilitychange',()=>{if(document.hidden)save()});addEventListener('pagehide',save);
 requestAnimationFrame(loop);
 </script>
-<script src="../updates.js?v=2" data-version="1.9.0" data-save="pup-haven-save-v1"></script><script src="../track.js"></script><script src="/install.js" data-name="Pup Haven"></script><script src="/fullscreen.js" data-orient="portrait"></script><script src="/hb.js" data-button="off"></script>
+<script src="../updates.js?v=2" data-version="1.9.1" data-save="pup-haven-save-v1"></script><script src="../track.js"></script><script src="/install.js" data-name="Pup Haven"></script><script src="/fullscreen.js" data-orient="portrait"></script><script src="/hb.js" data-button="off"></script>
 <script src="/fx.js" data-counter="#hv" data-mount="#hud .row"></script>
 </body>
 </html>
