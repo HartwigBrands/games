@@ -1,12 +1,14 @@
 /* HB Games service worker: loads games offline, but always tries the network first
    so new versions (and the update banner) come through right away. */
-const C='hb-games-v17', A='hb-alerts';
+const C='hb-games-v18', A='hb-alerts';
 const CORE=['/','/updates.js','/track.js','/install.js','/qrcode.js','/fullscreen.js','/alerts.js','/adboost.js','/fx.js','/ui-kit.css','/intro.js','/scrap-rocket/','/night-market/','/lighthouse/','/deep-root/','/critter-couture/','/snack-raid/','/hollow-keepers/','/critter-cup/','/pup-haven/','/turtle-town/','/tide-pop/','/go-viral/','/builder/'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(CORE)).catch(()=>{}))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C&&k!==A).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const r=e.request,u=new URL(r.url);
   if(r.method!=='GET'||u.origin!==location.origin||u.pathname.endsWith('changes.json'))return;
-  if(/\.(png|svg|webmanifest)$/.test(u.pathname)){
+  /* manifests always come from the network, so phones see new app icons (Gary 2026-12-16) */
+  if(u.pathname.endsWith('.webmanifest')){e.respondWith(fetch(r,{cache:'no-store'}).catch(()=>caches.match(r)));return}
+  if(/\.(png|svg)$/.test(u.pathname)){
     /* icons: show the saved copy fast, but always refresh it so new icons show up */
     const net=fetch(r).then(res=>{if(res.ok){const cp=res.clone();caches.open(C).then(c=>c.put(r,cp))}return res});
     e.respondWith(caches.match(r).then(m=>m||net));e.waitUntil(net.catch(()=>{}));return}
