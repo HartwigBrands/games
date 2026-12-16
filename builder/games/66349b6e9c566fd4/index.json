@@ -11,7 +11,7 @@
    "action": "teleport",
    "extra": "you win by tricking them",
    "created": "2026-12-12T23:10:00Z",
-   "updated": "2026-12-16T00:55:00Z",
+   "updated": "2026-12-16T15:32:23Z",
    "versions": [
     {
      "n": 1,
@@ -71,6 +71,15 @@
      "notes": "kenna, your bakery remembers everything now! Coins, unlocked food, staff, upgrades and the day you're on all come back when you return - it even saves the moment you leave. Next: want a weekend rush with double tips?",
      "rating": null,
      "built": "2026-12-16T00:55:00Z"
+    },
+    {
+     "n": 7,
+     "rid": "gary-qa-20261216-ify6",
+     "file": "gmxl0fiiiuify6-v7.html",
+     "request": "Gary: fix and upgrade everything the QA checker found",
+     "notes": "Your saved progress is now extra safe: even if a save gets scrambled, the game still opens. Same game, same fun!",
+     "rating": null,
+     "built": "2026-12-16T15:32:23Z"
     }
    ],
    "memory": {
@@ -130,6 +139,13 @@
       "v": 6,
       "status": "kept",
       "look": "setItem"
+     },
+     {
+      "id": "safe-save",
+      "f": "A scrambled save can't crash the game",
+      "by": "Gary",
+      "v": 7,
+      "status": "kept"
      }
     ],
     "pitch": "Idea: running a bakery and serving customers | Hero: caped bat hero girl | Action: teleport | Extra: you win by tricking them",
@@ -175,6 +191,13 @@
       "by": "kenna",
       "at": "2026-12-16T00:55:00Z",
       "text": "Make it so that your progress in the game is saved."
+     },
+     {
+      "v": 7,
+      "rid": "gary-qa-20261216-ify6",
+      "by": "Gary",
+      "at": "2026-12-16T15:32:23Z",
+      "text": "fix and upgrade everything the QA checker found"
      }
     ]
    }
@@ -187,7 +210,7 @@
    "action": "fish",
    "extra": "gain as much money as you can",
    "created": "2026-12-13T04:16:58Z",
-   "updated": "2026-12-16T00:55:00Z",
+   "updated": "2026-12-16T15:32:24Z",
    "versions": [
     {
      "n": 1,
@@ -267,6 +290,15 @@
      "notes": "Your fishing progress is saved now, kenna - coins, every upgrade, your boat and the fish you've found all stay. Fish away and come back anytime! Next idea: a treasure map that points to a rare fish?",
      "rating": null,
      "built": "2026-12-16T00:55:00Z"
+    },
+    {
+     "n": 9,
+     "rid": "gary-qa-20261216-2tkh",
+     "file": "gmxlbprsy92tkh-v9.html",
+     "request": "Gary: fix and upgrade everything the QA checker found",
+     "notes": "Your saved progress is now extra safe: even if a save gets scrambled, the game still opens. Same game, same fun!",
+     "rating": null,
+     "built": "2026-12-16T15:32:24Z"
     }
    ],
    "memory": {
@@ -342,6 +374,13 @@
       "v": 8,
       "status": "kept",
       "look": "setItem"
+     },
+     {
+      "id": "safe-save",
+      "f": "A scrambled save can't crash the game",
+      "by": "Gary",
+      "v": 9,
+      "status": "kept"
      }
     ],
     "pitch": "Idea: fishing | Hero: fisherman with a white beard and a beanie | Action: fish | Extra: gain as much money as you can",
@@ -401,6 +440,13 @@
       "by": "kenna",
       "at": "2026-12-16T00:55:00Z",
       "text": "Make it so that your progress in the game is saved."
+     },
+     {
+      "v": 9,
+      "rid": "gary-qa-20261216-2tkh",
+      "by": "Gary",
+      "at": "2026-12-16T15:32:24Z",
+      "text": "fix and upgrade everything the QA checker found"
      }
     ]
    }
@@ -534,13 +580,13 @@
  "hub": {
   "gmxl0fiiiuify6": {
    "status": "live",
-   "v": 5,
+   "v": 7,
    "rank": 1,
    "pick": false
   },
   "gmxlbprsy92tkh": {
    "status": "live",
-   "v": 7,
+   "v": 9,
    "rank": 3,
    "pick": false
   }

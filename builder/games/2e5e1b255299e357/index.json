@@ -296,6 +296,27 @@
       "by": "GMONEY",
       "at": "2026-12-16T00:58:00Z",
       "text": "Casino floor: pick from 2 slot games + bonus board, polish, daily streak bonus"
+     },
+     {
+      "v": 7,
+      "rid": "rgemfortune7tumble",
+      "by": "GMONEY",
+      "at": "2026-12-16T01:50:00Z",
+      "text": "Gem Fortune should spin and play like a tumbling-reels casino slot (our own art and names), not the plain reel slot it was"
+     },
+     {
+      "v": 8,
+      "rid": "rluckyspin8expand",
+      "by": "GMONEY",
+      "at": "2026-12-16T03:25:00Z",
+      "text": "Gem Fortune: make it a Da Vinci-style tumbling slot with EXPANDING reels (5x3 up to 5x6, resets when a tumble pays nothing; free spins lock at max with multipliers), Renaissance look, coin chests, level-up rewards and tumble challenges. Lucky Lane: rebuild as a full board-game-style property SLOT where reels are the main game and 3 bonus symbols launch the roll-around-the-board bonus. All our own art/names."
+     },
+     {
+      "v": 9,
+      "rid": "rluckyland9",
+      "by": "GMONEY",
+      "at": "2026-12-16T05:20:00Z",
+      "text": "Slow the Gem Fortune drop so you can watch the gems roll in; when you get a bonus show a START to tap before it begins; make BET a -/+ stepper instead of fixed buttons."
      }
     ]
    }
@@ -355,6 +376,20 @@
       "by": "GMONEY",
       "at": "2026-12-16T00:58:00Z",
       "text": "Idea: Off-road vehicles that race | Hero: Off road vehicles | Action: Race, Build, Jump, Collect stuff | Extra: pick-up-and-play heats; couch/online multiplayer later"
+     },
+     {
+      "v": 2,
+      "rid": "rdirtdash2topdown",
+      "by": "GMONEY",
+      "at": "2026-12-16T03:32:00Z",
+      "text": "Full pitch: top-down single-screen arcade off-road racer (spiritual successor to Super Off Road). Fixed-camera arena tracks with elevation, jumps, mud, water, hairpins; drift steering + nitro pickups; AI racers fill the grid; prize money after each race spent on upgrades (Top Speed, Acceleration, Tires, Shocks, Nitro); original buggies/trophy trucks/rally cars; desert/quarry/snow environments with weather & track wear changing grip; local same-phone multiplayer now, online + track editor later."
+     },
+     {
+      "v": 3,
+      "rid": "rdirtdash3shiny",
+      "by": "GMONEY",
+      "at": "2026-12-16T05:35:00Z",
+      "text": "✨ Shinier: same game, better graphics, effects and animation."
      }
     ],
     "features": [
@@ -678,7 +713,7 @@
  "hub": {
   "gmxj89x4693a8q": {
    "status": "live",
-   "v": 8,
+   "v": 9,
    "rank": 8,
    "pick": false
   }

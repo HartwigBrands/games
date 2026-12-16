@@ -6,6 +6,7 @@ canvas{display:block;margin:0 auto}</style></head>
 <body><canvas id="c" width="360" height="640"></canvas>
 <script>
 // Deep Sea Cast v2 for kenna (v2 = big art pass, Gary: make it a lot better; v3 = Kenney Fish Pack CC0 fish, seaweed, rocks, bubbles; v4 = sharp full-resolution drawing on every phone; v5 = Stronger Rod upgrade, heavy fish break free, bigger boats with new parts per level; v6 = hook drops fast to the bottom, fishing happens on the way up, more detailed fish): an old fisherman (white beard, beanie) casts his hook from a boat. Steer the hook to catch fish on the way down and up; sell them; upgrade line (deeper), hook (more fish) and boat (more time). Deeper fish are worth more. v7 = more sea life the deeper you go (dolphin, swordfish, shark, blue whale) + a rare Golden Fish worth big coins; the Better Boat upgrade is gone and your time in the water is now a steady default; extra god-ray shimmer. Depth art pass: shaded fish/boat, bubbles, caustics, vignette.
+// v8 (kenna): your progress is SAVED now - coins, all your upgrades (rod/line/hook), boat, best haul and the fish you've discovered come back every time. It saves after each trip, after shopping, and the moment you leave the app.
 // HB Game Builder shell (assets/shell.html): sandbox-safe storage, crisp 2x canvas that fits any phone
 // and rotation, sounds, particles, title -> play -> over states, drag-anywhere stick + action button.
 const LS=(()=>{try{const s=window.localStorage;s.getItem("x");return s}catch(e){const m={};return{getItem:k=>k in m?m[k]:null,setItem:(k,v)=>{m[k]=String(v)}}}})();
@@ -46,12 +47,14 @@ const FISH=[{n:'Sardine',c:'#c8d8e8',b:'#8aa0b8',v:2,d0:5,d1:80,s:.6,len:7},{n:'
  {n:'Golden Koi',c:'#ffd040',b:'#fff4c0',v:800,d0:450,d1:700,s:.75,len:12,glow:'#ffe680',rare:1},{n:'Dolphin',c:'#9ab4c8',b:'#eaf4fb',v:120,d0:40,d1:220,s:1.0,len:20},{n:'Swordfish',c:'#3a6a8a',b:'#d8e6f0',v:190,d0:120,d1:340,s:1.1,len:23},{n:'Shark',c:'#6a7a8a',b:'#e2e8ee',v:300,d0:210,d1:520,s:.85,len:27},{n:'Golden Fish',c:'#ffd23a',b:'#fff6c8',v:650,d0:60,d1:560,s:.8,len:12,glow:'#ffe680',rare:1,gold:1},{n:'Blue Whale',c:'#4a6a9a',b:'#cfe0f0',v:1600,d0:420,d1:800,s:.3,len:42,glow:'#bcd6f0',rare:1},{n:'Crystal Whale',c:'#9ae8ff',b:'#e8ffff',v:2000,d0:520,d1:800,s:.35,len:34,glow:'#c8f8ff',rare:1}];
 const UP={rod:{n:'Stronger Rod',d:'Reel in heavier fish',base:25,mul:1.85,max:8},line:{n:'Longer Line',d:'Hook goes deeper',base:20,mul:1.75,max:14},hook:{n:'Bigger Hook',d:'Carry more fish',base:30,mul:1.8,max:12}};
 const BOATS=['Rowboat','Dinghy','Fishing Skiff','Trawler','Sea Cruiser','Deep Sea Vessel','Research Ship','Ocean Titan','Leviathan Hunter','Golden Galleon','Legend of the Sea'];
-let S=JSON.parse(LS.getItem('dsc-save')||'null')||{coins:0,line:0,hook:0,boat:0,best:0,seen:{},total:0};
+let S=/*F:safe-save*/(()=>{try{return JSON.parse(LS.getItem('dsc-save')||'null')}catch(e){return null}})()||{coins:0,line:0,hook:0,boat:0,best:0,seen:{},total:0};
 S.rod=S.rod||0;
 // fish power: big fish snap a weak rod (Gary v5)
 const FPOW={Sardine:1,Clownfish:1,Bluegill:2,Tuna:3,Pufferfish:3,'Red Snapper':4,Lanternfish:4,Squid:5,Ribbonfish:5,Anglerfish:6,'Ghost Shark':7,'Vampire Squid':7,'Golden Koi':8,'Crystal Whale':10,Dolphin:6,Swordfish:7,Shark:8,'Golden Fish':5,'Blue Whale':10};FISH.forEach(f=>f.p=FPOW[f.n]||1);
 const rodPow=()=>2+S.rod;
-function save(){LS.setItem('dsc-save',JSON.stringify(S))}
+function save(){try{LS.setItem('dsc-save',JSON.stringify(S))}catch(e){}}
+// v8: save progress when the app is backgrounded/closed or loses focus, so nothing is lost between trips.
+addEventListener('pagehide',save);addEventListener('blur',save);document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 const maxDepth=()=>40+S.line*40*(1+S.line*.06),cap=()=>2+S.hook*2,airMax=()=>Math.round(20*60/DIFF.spd);
 function cost(k){return Math.floor(UP[k].base*Math.pow(UP[k].mul,S[k]))}
 let shake=0,state='title',t=0,cam=0,hook=null,fish=[],caught=[],air=0,haul=0,shop=0,stick=null,toast='',toastT=0;

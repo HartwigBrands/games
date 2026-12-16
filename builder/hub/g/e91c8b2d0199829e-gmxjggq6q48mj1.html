@@ -5,6 +5,7 @@
 canvas{display:block;margin:0 auto}</style></head>
 <body><canvas id="c" width="360" height="640"></canvas>
 <script>
+// Glimmerwood v11 (Nyx: the foxes are FENNEC foxes, more realistic): giant cream ears with dark tips, sandy fur, big dark eyes, little black nose, black-tipped bushy tail; soft ear-flick idle + a few more fireflies.
 // Glimmerwood v10 (Nyx: more realistic fox, bunny, hedgehog and player; better quality characters): real-animal shapes painted at 8x, sharp full-res screen.
 // Glimmerwood v9 (Nyx: more realistic animals + wisps, more dialogue, a bit scarier): furry soft-shaded fox and friends, smoky shadow wraiths with glowing red eyes, 5 things to ask every friend (new spooky ones), heartbeat when a wraith is near, eyes watching from the trees, whispers in the dark, darker nights.
 // Glimmerwood v8 (Nyx: make it more realistic): painted leafy trees with real light and shade, bark, mossy shaded rocks, rippling water with sky reflection, sun dapples drifting over the grass, soft contact shadows, light rays.
@@ -59,7 +60,7 @@ const LEVELS=[{name:'GLIMMERWOOD',map:MAP0,sticks:2,dark:0,speed:46,wisps:[{y:9,
  {name:'SHADOW HOLLOW',map:MAP1,sticks:2,dark:.12,speed:40,wisps:[{y:9,x0:2,x1:5},{y:4,x0:4,x1:7}]}];
 let leaves=[];for(let i=0;i<12;i++)leaves.push({x:Math.random()*180,y:30+Math.random()*260,p:Math.random()*7,c:['#e8a23a','#ffb0d0','#c8b040','#ff9ac8'][i%4]});
 let emo=null,fl=0;function emote(k){emo={k:k,l:60}}
-let lv=0,wisps=[],rockHome=null,flies=[];for(let i=0;i<10;i++)flies.push({x:10+Math.random()*160,y:40+Math.random()*240,p:Math.random()*7});
+let lv=0,wisps=[],rockHome=null,flies=[];for(let i=0;i<15;i++)flies.push({x:10+Math.random()*160,y:40+Math.random()*240,p:Math.random()*7});
 const TS=20,OY=30,COLS=9,ROWS=13;
 const TALK={
  O:['Hoo! I\'m Ollie the owl.','See that rock? Push it onto','the glowing plate to open the gate.'],
@@ -179,28 +180,30 @@ function almond(cx,cy,rx,ry,rot,iris,bl){if(bl){x.strokeStyle='#1a0e08';x.lineWi
   x.save();x.translate(cx,cy);x.rotate(rot);x.beginPath();x.moveTo(-rx,0);x.quadraticCurveTo(0,-ry*1.6,rx,0);x.quadraticCurveTo(0,ry*1.6,-rx,0);x.fillStyle='#1a0e08';x.fill();
   x.beginPath();x.moveTo(-rx*.8,0);x.quadraticCurveTo(0,-ry*1.25,rx*.8,0);x.quadraticCurveTo(0,ry*1.25,-rx*.8,0);const g=x.createRadialGradient(-rx*.2,-ry*.3,.1,0,0,rx);g.addColorStop(0,'#fff1a8');g.addColorStop(1,iris);x.fillStyle=g;x.fill();
   x.fillStyle='#0a0604';x.beginPath();x.ellipse(rx*.1,0,rx*.28,ry*.9,0,0,7);x.fill();x.fillStyle='rgba(255,255,255,.9)';x.beginPath();x.arc(-rx*.25,-ry*.35,rx*.18,0,7);x.fill();x.restore()}
-function drawFoxRaw(px,py,dir,s){s=s||1;const f=dir?-1:1,bl=(t%170)<6,br=Math.sin(t/14)*.3,tw=Math.sin(t/9)*.18,step=Math.sin(t/7)*.6;x.save();x.translate(px+10,py+10);x.scale(f*s,s);
+function drawFoxRaw(px,py,dir,s){s=s||1;const f=dir?-1:1,bl=(t%170)<6,br=Math.sin(t/14)*.3,tw=Math.sin(t/9)*.18,step=Math.sin(t/7)*.6,ef=Math.sin(t/23)*.14+((t%300)<12?Math.sin(t*1.5)*.22:0);x.save();x.translate(px+10,py+10);x.scale(f*s,s);
   x.fillStyle='rgba(0,0,0,.32)';x.beginPath();x.ellipse(0,8.4,8.5,1.8,0,0,7);x.fill();x.translate(0,br);
-  // bushy tail with white tip
-  x.save();x.translate(-6,1.5);x.rotate(-.35+tw);pth([0,-1.6, -3,-4.5,-9,-4.2,-12,-1.5, -13.6,0,-12.6,2.4,-10,2.6, -6,3,-2,2.4,0,1.6],lg(0,-4,0,3,['#e06a22','#b8481a']),'#5a2208',.3);
-  pth([-10.2,-2.6, -12.4,-3,-14.2,-.6,-13.2,1.4, -12.4,2.6,-10.6,2.4,-9.8,1.2],'#fbf4ea');x.strokeStyle='rgba(90,34,8,.35)';x.lineWidth=.25;for(let k=0;k<5;k++){x.beginPath();x.moveTo(-2-k*1.8,-2.6+k*.2);x.lineTo(-3.4-k*1.8,-1.2);x.stroke()}x.restore();
-  // legs: back pair darker behind, black socks
-  [[-4.2,-step],[3.6,step]].forEach((l,i)=>{const lx=l[0]+(i?.6:-.6);x.strokeStyle='#7a2e10';x.lineWidth=1.5;x.lineCap='round';x.beginPath();x.moveTo(lx,3);x.lineTo(lx-l[1]*.5,6.5);x.stroke();x.strokeStyle='#1e120c';x.lineWidth=1.3;x.beginPath();x.moveTo(lx-l[1]*.4,5.6);x.lineTo(lx-l[1]*.6,8);x.stroke()});
-  // body
-  pth([-7,1, -7.2,-3.4,-2,-4.2,3,-3.6, 6.6,-3.2,7.6,1,6,3.6, 3,5,-4,5,-6.4,3.6],lg(0,-4.2,0,5,['#d2581c','#e8782e','#f2cfa0']),'#5a2208',.3);
-  pth([-4,3.6, -1,5.4,3,5.2,5.4,3.4, 3,4.4,-1,4.6,-4,3.6],'#f8eee0');
-  [[-3.4,step],[4.4,-step]].forEach(l=>{x.strokeStyle='#c4521a';x.lineWidth=1.7;x.lineCap='round';x.beginPath();x.moveTo(l[0],3.4);x.lineTo(l[0]-l[1]*.5,6.6);x.stroke();x.strokeStyle='#120a06';x.lineWidth=1.5;x.beginPath();x.moveTo(l[0]-l[1]*.4,5.8);x.lineTo(l[0]-l[1]*.6,8.2);x.stroke();el(l[0]-l[1]*.6+.4,8.3,1,.5,'#120a06')});
+  // bushy sandy tail with BLACK tip (fennec)
+  x.save();x.translate(-6,1.5);x.rotate(-.35+tw);pth([0,-1.6, -3,-4.5,-9,-4.2,-12,-1.5, -13.6,0,-12.6,2.4,-10,2.6, -6,3,-2,2.4,0,1.6],lg(0,-4,0,3,['#e2c896','#c9a96e']),'#6a4a24',.3);
+  pth([-10.2,-2.8, -12.6,-3.2,-14.6,-.6,-13.4,1.6, -12.6,2.8,-10.6,2.6,-9.8,1.2],'#201108');x.strokeStyle='rgba(90,60,24,.35)';x.lineWidth=.25;for(let k=0;k<5;k++){x.beginPath();x.moveTo(-2-k*1.8,-2.6+k*.2);x.lineTo(-3.4-k*1.8,-1.2);x.stroke()}x.restore();
+  // back legs (soft brown paws)
+  [[-4.2,-step],[3.6,step]].forEach((l,i)=>{const lx=l[0]+(i?.6:-.6);x.strokeStyle='#c7a670';x.lineWidth=1.5;x.lineCap='round';x.beginPath();x.moveTo(lx,3);x.lineTo(lx-l[1]*.5,6.5);x.stroke();x.strokeStyle='#8a6638';x.lineWidth=1.3;x.beginPath();x.moveTo(lx-l[1]*.4,5.6);x.lineTo(lx-l[1]*.6,8);x.stroke()});
+  // body (sandy cream)
+  pth([-7,1, -7.2,-3.4,-2,-4.2,3,-3.6, 6.6,-3.2,7.6,1,6,3.6, 3,5,-4,5,-6.4,3.6],lg(0,-4.2,0,5,['#d9b985','#eadaae','#f8eed9']),'#6a4a24',.3);
+  pth([-4,3.6, -1,5.4,3,5.2,5.4,3.4, 3,4.4,-1,4.6,-4,3.6],'#fbf4e7');
+  [[-3.4,step],[4.4,-step]].forEach(l=>{x.strokeStyle='#d2b17a';x.lineWidth=1.7;x.lineCap='round';x.beginPath();x.moveTo(l[0],3.4);x.lineTo(l[0]-l[1]*.5,6.6);x.stroke();x.strokeStyle='#7a5832';x.lineWidth=1.5;x.beginPath();x.moveTo(l[0]-l[1]*.4,5.8);x.lineTo(l[0]-l[1]*.6,8.2);x.stroke();el(l[0]-l[1]*.6+.4,8.3,1,.5,'#6a4a28')});
   // chest ruff
-  pth([4.4,-2.6, 6.8,-2.6,8,0,7,2.6, 6,3.4,4.4,2.6,4,.4],'#fbf3e6');
-  // ears (black tips, cream inside)
-  x.save();x.translate(6.2,-7.2);x.rotate(-.18+((t%260)<10?Math.sin(t)*.2:0));pth([-1.8,0, -1.6,-2.4,-.8,-4.6,-.2,-5.8, .8,-4.4,1.6,-2.2,1.8,0],'#d85e1e','#5a2208',.25);pth([-.9,-.4, -.8,-2,-.4,-3.6,-.1,-4.4, .4,-3.4,.8,-1.8,.9,-.4],'#f4dcc0');pth([-.9,-3.8, -.6,-4.6,-.3,-5.4,-.2,-5.8, .3,-5.1,.6,-4.4,.8,-3.8],'#1e120c');x.restore();
-  x.save();x.translate(9,-6.8);x.rotate(.12);pth([-1.6,0, -1.4,-2.2,-.7,-4.2,-.1,-5.3, .8,-4,1.4,-2,1.6,0],'#c4521a','#5a2208',.25);pth([-1.4,-3.4, -.8,-4.4,-.4,-5,-.1,-5.3, .4,-4.6,.8,-4,1.2,-3.4],'#1e120c');x.restore();
-  // head with long snout
-  pth([4.2,-5.2, 4.6,-8.4,9.6,-8.8,11,-6.2, 12.2,-5.4,14,-4.4,14.6,-3.6, 14.2,-2.8,12,-2.4,10,-2.2, 7.4,-1.6,4.4,-2,4.2,-5.2],lg(0,-8.8,0,-1.6,['#d2581c','#ea7a30','#e8823a']),'#5a2208',.3);
-  pth([8.4,-3.4, 10.4,-3.6,12.6,-3.4,14.2,-3.2, 13.4,-2.4,11,-1.8,9,-1.8, 7.2,-1.6,6,-2.2,8.4,-3.4],'#fbf3e6');
-  el(14.3,-3.7,.85,.65,'#120a06');el(14.1,-3.95,.3,.18,'rgba(255,255,255,.6)');x.strokeStyle='#3a1a0a';x.lineWidth=.25;x.beginPath();x.moveTo(13.8,-3);x.quadraticCurveTo(12.6,-2.3,11.6,-2.5);x.stroke();
-  x.strokeStyle='rgba(30,14,6,.45)';x.lineWidth=.2;[-.3,.3].forEach(a=>{x.beginPath();x.moveTo(12.6,-3.2);x.lineTo(15.4,-3.4+a*3);x.stroke()});
-  almond(9.4,-5.8,1.15,.62,-.32,'#d89a1a',bl);x.strokeStyle='rgba(30,14,6,.5)';x.lineWidth=.3;x.beginPath();x.moveTo(10.3,-5.4);x.lineTo(11.4,-4.6);x.stroke();
+  pth([4.4,-2.6, 6.8,-2.6,8,0,7,2.6, 6,3.4,4.4,2.6,4,.4],'#fcf6ea');
+  // GIANT fennec ears (cream inside, soft dark tips), with gentle flick
+  x.save();x.translate(5.6,-6.4);x.rotate(-.26+ef);pth([-3,0, -3.2,-4.4,-1.8,-9.2,-.4,-11.2, 1.2,-8.8,2.2,-4.4,2.6,0, 1.2,1,-1.6,1,-3,0],lg(0,-11,0,0,['#dcc091','#ead7ae']),'#6a4a24',.25);pth([-1.9,-.6, -2,-4,-1,-7.8,-.3,-9.6, 1,-7.4,1.7,-4,1.9,-.6, .6,0,-1,0,-1.9,-.6],'#f6ead2');pth([-.8,-8, -.5,-9.4,-.3,-10.6,-.3,-11.2, .4,-10.3,.7,-9.2,.9,-8],'#3a2414');x.restore();
+  x.save();x.translate(8.8,-6.2);x.rotate(.1-ef*.7);pth([-2.6,0, -2.8,-4,-1.6,-8.4,-.3,-10.2, 1.1,-8,2,-4,2.4,0, 1,.8,-1.4,.8,-2.6,0],lg(0,-10,0,0,['#cdb07e','#dcc496']),'#6a4a24',.25);pth([-1.7,-.4, -1.8,-3.6,-.9,-7,-.3,-8.6, .9,-6.6,1.5,-3.6,1.7,-.4, .5,0,-.9,0,-1.7,-.4],'#efe0c4');pth([-.7,-7, -.4,-8.4,-.2,-9.6,-.2,-10.2, .4,-9.4,.6,-8.2,.8,-7],'#3a2414');x.restore();
+  // head with short snout (fennec: small, pointed)
+  pth([4.2,-5.2, 4.6,-8.4,9.6,-8.8,11,-6.2, 12.2,-5.4,13.6,-4.6,14.2,-3.9, 13.8,-3.1,12,-2.6,10,-2.3, 7.4,-1.7,4.4,-2,4.2,-5.2],lg(0,-8.8,0,-1.6,['#d9b985','#ead9ad','#f0e2c2']),'#6a4a24',.3);
+  pth([8.4,-3.4, 10.4,-3.6,12.4,-3.4,13.9,-3.1, 13.2,-2.4,11,-1.9,9,-1.8, 7.2,-1.6,6,-2.2,8.4,-3.4],'#fcf5e9');
+  // little black nose
+  el(14.0,-3.7,.78,.6,'#1a0e08');el(13.8,-3.95,.28,.17,'rgba(255,255,255,.6)');x.strokeStyle='#5a3a1a';x.lineWidth=.25;x.beginPath();x.moveTo(13.5,-3);x.quadraticCurveTo(12.4,-2.3,11.5,-2.5);x.stroke();
+  x.strokeStyle='rgba(60,40,18,.45)';x.lineWidth=.2;[-.3,.3].forEach(a=>{x.beginPath();x.moveTo(12.6,-3.2);x.lineTo(15.4,-3.4+a*3);x.stroke()});
+  // big dark eye
+  almond(9.2,-5.7,1.35,.78,-.3,'#8a5a1e',bl);x.strokeStyle='rgba(60,40,18,.5)';x.lineWidth=.3;x.beginPath();x.moveTo(10.3,-5.3);x.lineTo(11.5,-4.5);x.stroke();
   x.restore()}
 function hareRaw(cx,cy,bl){const hop=Math.max(0,Math.sin(t/16))*1.6,wig=Math.sin(t/9)*.15;x.save();x.translate(cx,cy-hop);
   x.fillStyle='rgba(0,0,0,.28)';x.beginPath();x.ellipse(0,4+hop,7,1.5,0,0,7);x.fill();

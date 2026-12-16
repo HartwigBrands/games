@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <title>HB Lucky Land</title>
+<!-- v9 (GMONEY): (1) Gem Fortune drop/tumble is slower so you can watch gems roll in.
+     (2) a bonus (free spins or the board bonus) now shows a START card you tap to begin, instead of auto-running.
+     (3) the BET picker is a −/+ stepper (both slots), not a row of fixed buttons. -->
 <style>html,body{margin:0;height:100%;background:#12062a;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
 canvas{display:block;margin:0 auto}</style></head>
 <body><canvas id="c"></canvas>
@@ -87,7 +90,7 @@ let holdT=0,holding=false;
 cv.addEventListener('pointerdown',e=>{e.preventDefault();const p=toG(e);holding=false;
   for(let i=btns.length-1;i>=0;i--){const b=btns[i];if(p.x>=b.x&&p.x<=b.x+b.w&&p.y>=b.y&&p.y<=b.y+b.h){if(b.hold){holding=true;holdT=0}b.f();return}}},{passive:false});
 addEventListener('pointerup',()=>{holding=false});
-addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();if(MODE==='board'){if(panel&&panel.type==='card'&&panel.done)closePanel();else if(!panel)roll()}else if(MODE==='slotA')slotSpin();else if(MODE==='slotB')gemSpin()}});
+addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();if(bonusPrompt){startBonus();return}if(MODE==='board'){if(panel&&panel.type==='card'&&panel.done)closePanel();else if(!panel)roll()}else if(MODE==='slotA')slotSpin();else if(MODE==='slotB')gemSpin()}});
 function btn(bx,by,w,h,f,hold){btns.push({x:bx,y:by,w,h,f,hold})}
 
 // ---------- rolling ----------
@@ -307,6 +310,20 @@ const RES=1;
 function postFX(){x.save();x.setTransform(DPR,0,0,DPR,0,0);x.globalCompositeOperation='soft-light';const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'rgba(255,236,200,.45)');g.addColorStop(.55,'rgba(128,128,128,0)');g.addColorStop(1,'rgba(10,20,60,.45)');x.fillStyle=g;x.fillRect(0,0,W,H);x.globalCompositeOperation='source-over';const v=x.createRadialGradient(W/2,H*.45,H*.28,W/2,H*.5,H*.78);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,20,.32)');x.fillStyle=v;x.fillRect(0,0,W,H);x.restore()}
 // ================= HB CASINO FLOOR =================
 let bet=SAVE.bet||50;const BETS=[10,50,100,250];
+let bonusPrompt=null;  // v9: a bonus waits for the player to tap START
+function betStep(d){let bi=BETS.reduce((best,v,i)=>Math.abs(v-bet)<Math.abs(BETS[best]-bet)?i:best,0);bi=Math.max(0,Math.min(BETS.length-1,bi+d));bet=BETS[bi];persist();tone(700,.05)}
+// v9: a START card for a freshly-triggered bonus; the player taps it (or SPACE) to begin the bonus.
+function startBonus(){const b=bonusPrompt;if(!b)return;bonusPrompt=null;tone(760,.08);
+  if(b.kind==='board')openBoardBonus(b.n,b.ret);
+  else if(b.kind==='gem'){if(GS)gemSpin()}
+  else if(b.kind==='slotA'){if(SL)slotSpin()}}
+function drawBonusPrompt(){if(!bonusPrompt)return;const b=bonusPrompt;x.fillStyle='rgba(8,4,20,.78)';x.fillRect(0,0,W,H);
+  btn(0,0,W,H,()=>{});  // swallow taps outside the button while the card is up
+  const pw=280,ph=190,px=(W-pw)/2,py=210;x.save();x.shadowColor=b.glow||'#ffd23a';x.shadowBlur=24;rr(px,py,pw,ph,20);x.fillStyle=grad(py,py+ph,'#3a1a6a','#1a0a3a');x.fill();x.restore();
+  x.strokeStyle=b.glow||'#ffd23a';x.lineWidth=3;rr(px,py,pw,ph,20);x.stroke();
+  E(b.icon||'🎁',W/2,py+50,52);T(b.title,W/2,py+96,b.glow||'#ffd23a',22);T(b.sub,W/2,py+120,'#fff',12,'center','700');
+  const bw=180,bx=(W-bw)/2,byb=py+ph-54,pulse=Math.sin(t/8)*1.5;pill(bx,byb,bw,44,'#7aff6a','#1a9a3a','#7aff6a');shineSweep(bx,byb,bw,44,22,120,0);
+  T('START ▸',W/2,byb+23+pulse,'#0a3a1a',20);btn(bx,byb,bw,44,startBonus)}
 // two original slot machines sharing one reel engine
 const MACHINES={
  slotA:{name:'Lucky 7s',sub:'Classic reels',c0:'#c0202a',c1:'#5a0a10',glow:'#ff5a5a',
@@ -328,7 +345,7 @@ function openSlot(id){MODE=id;const M=MACHINES[id];const pool=[];M.syms.forEach(
 function weighted(pool,M){let i=pool[Math.random()*pool.length|0];
   // DIFF.odds>1 (easy) nudges toward lower-index (commoner) matches handled in spin(); here just pick
   return i;}
-function slotSpin(){const P=SL;if(!P||P.spinning)return;const free=P.free>0;
+function slotSpin(){const P=SL;if(!P||P.spinning||bonusPrompt)return;const free=P.free>0;
   if(!free){if(coins<bet){say('Need more coins','Try a smaller bet or the daily bonus','#ff8a8a');return}addCoins(-bet);gainXP(Math.max(1,Math.round(bet/10)))}else P.free--;
   P.spinning=true;P.last='';tone(300,.05,'square',.03);
   // decide target symbols, weighted; DIFF nudges match chance
@@ -341,8 +358,8 @@ function slotSpin(){const P=SL;if(!P||P.spinning)return;const free=P.free>0;
 }
 function slotResolve(){const P=SL,M=P.M,s=P.stop,E3=i=>M.syms[i];let w=0,txt='So close!';
   const scat=M.scatter>=0?s.filter(i=>i===M.scatter).length:0;
-  if(M.board&&scat>=3){P.last=scat+' 🎲 — BOARDWALK BONUS!';chime(5);burst(180,300,50,['#c08aff','#fff']);gainXP(6);persist();setTimeout(()=>{if(SL===P)openBoardBonus(4+scat*2,P.id)},800);return}
-  if(!M.board&&scat>=2){const fs=scat===3?8:3;P.free+=fs;txt=scat+' 🪩 — '+fs+' FREE SPINS!';chime(5);burst(180,300,50,['#4ad8f0','#fff'])}
+  if(M.board&&scat>=3){P.last=scat+' 🎲 — BOARDWALK BONUS!';chime(5);burst(180,300,50,['#c08aff','#fff']);gainXP(6);persist();bonusPrompt={kind:'board',n:4+scat*2,ret:P.id,icon:'🎲',title:'BOARD BONUS!',sub:'Tap START to roll the board',glow:'#c08aff'};return}
+  if(!M.board&&scat>=2){const wasFree=P.free>0,fs=scat===3?8:3;P.free+=fs;txt=scat+' 🪩 — '+fs+' FREE SPINS!';chime(5);burst(180,300,50,['#4ad8f0','#fff']);if(!wasFree)bonusPrompt={kind:'slotA',icon:'🪩',title:fs+' FREE SPINS!',sub:'Tap START to begin',glow:'#4ad8f0'}}
   else if(s[0]===s[1]&&s[1]===s[2]){w=Math.round(E3(s[0]).p3*(bet/10));txt='THREE '+E3(s[0]).e+'!';chime(5);burst(180,300,60,GOLD);shake=10}
   else if(s[0]===s[1]&&E3(s[0]).p2){w=Math.round(E3(s[0]).p2*(bet/10));txt='PAIR '+E3(s[0]).e;chime(2)}
   if(w>0){addCoins(w,180,300);P.win+=w;P.last=txt+'  +'+fmt(w)}else P.last=txt;
@@ -350,7 +367,7 @@ function slotResolve(){const P=SL,M=P.M,s=P.stop,E3=i=>M.syms[i];let w=0,txt='So
 }
 function updateSlot(){const P=SL;if(!P)return;P.t++;let was=P.spin.some(v=>v>0);
   for(let r=0;r<3;r++)if(P.spin[r]>0){P.spin[r]--;P.posf[r]+=.6;if(P.spin[r]===0){P.posf[r]=P.stop[r];tone(320+r*110,.06,'square',.03)}}
-  if(was&&!P.spin.some(v=>v>0)){P.spinning=false;slotResolve();if(P.free>0&&coins>=0)setTimeout(()=>{if(SL===P&&P.free>0&&!P.spinning)slotSpin()},700)}
+  if(was&&!P.spin.some(v=>v>0)){P.spinning=false;slotResolve();if(P.free>0&&coins>=0&&!bonusPrompt)setTimeout(()=>{if(SL===P&&P.free>0&&!P.spinning&&!bonusPrompt)slotSpin()},700)}
   parts.forEach(p=>{p.vy+=.2;p.x+=p.vx;p.y+=p.vy;p.l--});parts=parts.filter(p=>p.l>0);
   coinFly.forEach(c=>{if(c.d>0){c.d--;return}c.vx+=(34-c.x)*.015;c.vy+=(26-c.y)*.015;c.vx*=.9;c.vy*=.9;c.x+=c.vx;c.y+=c.vy});
   coinFly=coinFly.filter(c=>{if(Math.hypot(c.x-34,c.y-26)<10){tone(1500,.02,'square',.015);return false}return true});
@@ -378,9 +395,11 @@ function drawSlot(){const P=SL,M=P.M;btns=[];
   T(P.last||'Line up 3 to win big!',180,342,P.win&&P.last.indexOf('+')>=0?'#ffd23a':'#fff',14);
   if(P.free>0)T('🪩 FREE SPINS: '+P.free,180,364,'#4ad8f0',13);
   else if(M.board)T('🎲🎲🎲 launches the Boardwalk Bonanza board bonus',180,364,'#c08aff',11);
-  // bet selector
-  T('BET',70,392,'#fff',11,'center','700');
-  BETS.forEach((b,i)=>{const bx=30+i*58,on=b===bet;pill(bx,400,50,30,on?'#ffd23a':'#3a2a4a',on?'#c08a00':'#1a0a2a');T(fmt(b),bx+25,415,on?'#4a2a00':'#fff',13);btn(bx,400,50,30,()=>{bet=b;persist();tone(700,.05)})});
+  // bet stepper (v9: − / + instead of fixed buttons)
+  {const lo=bet<=BETS[0],hi=bet>=BETS[BETS.length-1];T('BET',180,390,'#fff',10,'center','700');
+   pill(86,400,44,32,lo?'#3a2a4a':'#5a3a9a',lo?'#1a0a2a':'#2a1a5a');T('−',108,416,lo?'#8a7aa0':'#fff',24);btn(86,400,44,32,()=>betStep(-1));
+   pill(134,400,92,32,'#ffd23a','#c08a00');T(fmt(bet)+' HB',180,416,'#4a2a00',15);
+   pill(230,400,44,32,hi?'#3a2a4a':'#5a3a9a',hi?'#1a0a2a':'#2a1a5a');T('+',252,416,hi?'#8a7aa0':'#fff',24);btn(230,400,44,32,()=>betStep(1))}
   // spin button
   const can=!P.spinning&&(P.free>0||coins>=bet);const sl=P.free>0;
   pill(70,446,220,74,can?(sl?'#4ad8f0':'#7aff6a'):'#6a6a7a',can?(sl?'#1a8aaa':'#1a9a3a'):'#3a3a4a',can?M.glow:null);
@@ -394,7 +413,7 @@ function drawSlot(){const P=SL,M=P.M;btns=[];
   parts.forEach(p=>{x.fillStyle=p.c;x.globalAlpha=Math.min(1,p.l/30);x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill()});x.globalAlpha=1;
   coinFly.forEach(c=>{if(c.d>0)return;x.beginPath();x.arc(c.x,c.y,5,0,7);x.fillStyle=grad(c.y-5,c.y+5,'#fff2a0','#ffb02a');x.fill()});
   T('HB Coins · fake coins, just for fun',180,560,'rgba(255,255,255,.6)',9,'center','700');
-  drawToast()}
+  drawBonusPrompt();drawToast()}
 function drawDiff(dx,dy){const faces=[['easy','😌'],['normal','🙂'],['hard','😤']];
   faces.forEach((f,i)=>{const by=dy+i*24,on=DIFF.k===f[0];pill(dx,by,46,20,on?'#ffd23a':'#2a1a3a',on?'#c08a00':'#0a0416');E(f[1],dx+13,by+10,13);T(f[0][0].toUpperCase()+f[0].slice(1,4),dx+32,by+10,on?'#4a2a00':'#fff',8,'center','700');btn(dx,by,46,20,()=>{DIFF.set(f[0]);tone(600,.05)})})}
 // ---------- floor ----------
@@ -465,7 +484,7 @@ function gemSeed(free){const P=GS; // seed left-aligned runs so cascades land of
     for(let c=0;c<run;c++){const r=Math.random()*P.rows|0;P.grid[c][r]=sym}}
   if(Math.random()<.07*DIFF.odds){const spots=[];for(let c=0;c<5;c++)spots.push([c,Math.random()*P.rows|0]);
     spots.sort(()=>Math.random()-.5).slice(0,3).forEach(([c,r])=>P.grid[c][r]=8)}}
-function gemSpin(){const P=GS;if(!P||P.spinning)return;const free=P.free>0;
+function gemSpin(){const P=GS;if(!P||P.spinning||bonusPrompt)return;const free=P.free>0;
   if(!free){if(coins<bet){say('Need more coins','Try a smaller bet or the daily bonus','#ff8a8a');return}addCoins(-bet);gainXP(Math.max(1,Math.round(bet/10)))}else P.free--;
   P.spinning=true;P.win=0;P.chain=0;P.wcells={};P.mstep=0;P.fmult=1;
   P.rows=free?GMAXR:3;                       // free spins: grid LOCKED at the full 5x6 all bonus long
@@ -503,12 +522,13 @@ function gemFinish(){const P=GS;P.spinning=false;
   if(P.initScat>=3){const fs=P.initScat>=5?25:P.initScat===4?12:6,retrig=P.free>0;P.free+=fs;P.fsTotal+=fs;P.fsFlash=60;
     say(retrig?'RETRIGGER!':'FREE SPINS!',(retrig?'+':'')+fs+' free spins · grid locked 5×'+GMAXR,'#4ad8f0');
     chime(5);burst(180,300,70,['#4ad8f0','#fff'].concat(GOLD));
-    const sc=Math.round(bet*(P.initScat>=5?20:P.initScat===4?5:1));addCoins(sc,180,300);P.win+=sc}
+    const sc=Math.round(bet*(P.initScat>=5?20:P.initScat===4?5:1));addCoins(sc,180,300);P.win+=sc;
+    if(!retrig)bonusPrompt={kind:'gem',icon:'🪩',title:fs+' FREE SPINS!',sub:'Tap START · grid locks 5×'+GMAXR,glow:'#4ad8f0'}}
   if(P.win>0){P.last='SPIN WIN  +'+fmt(P.win)+(P.chain>0?'  ('+(P.chain+1)+' drops, 5×'+P.rows+')':'');gainXP(Math.max(1,Math.round(P.win/40)))}
   else P.last=P.free>0?'FREE SPIN ready':'No win — the grid resets to 5×3';
-  persist();if(P.free>0)setTimeout(()=>{if(GS===P&&P.free>0&&!P.spinning)gemSpin()},800)}
+  persist();if(P.free>0&&!bonusPrompt)setTimeout(()=>{if(GS===P&&P.free>0&&!P.spinning&&!bonusPrompt)gemSpin()},800)}
 function updateGem(){const P=GS;if(!P)return;
-  if(P.phase==='drop'){let moving=false;for(let i=0;i<30;i++)if(P.dy[i]<0){P.dy[i]=Math.min(0,P.dy[i]+Math.max(7,-P.dy[i]*.22));if(P.dy[i]<0)moving=true}
+  if(P.phase==='drop'){let moving=false;for(let i=0;i<30;i++)if(P.dy[i]<0){P.dy[i]=Math.min(0,P.dy[i]+Math.max(2.6,-P.dy[i]*.12));if(P.dy[i]<0)moving=true}  /* v9: gentler fall so you can watch gems roll in */
     if(!moving){P.phase='';gemLanded()}}
   else if(P.phase==='show'){if(--P.timer<=0)gemTumble()}
   parts.forEach(p=>{p.vy+=.2;p.x+=p.vx;p.y+=p.vy;p.l--});parts=parts.filter(p=>p.l>0);
@@ -559,8 +579,10 @@ function drawGem(){const P=GS,M=GCFG,rows=P.rows;btns=[];
   // level bar + daily challenge
   const lb=xpNeed(level),lf=Math.max(0,Math.min(1,xp/lb));rr(20,430,150,16,8);x.fillStyle='rgba(0,0,0,.4)';x.fill();rr(20,430,Math.max(16,150*lf),16,8);x.fillStyle=grad(430,446,'#ffe08a','#e0a21a');x.fill();T('LVL '+level,95,438,'#2a1a00',10);
   pill(178,430,164,16,chDone?'#2a5a3a':'#2a1a3a',chDone?'#1a3a2a':'#0a0416');T(chDone?'✓ Daily challenge done':'🎯 '+CH_NEED+' tumbles: '+Math.min(chBest,CH_NEED)+'/'+CH_NEED,260,438,chDone?'#7aff9a':'#fff',9);
-  T('BET',70,458,'#fff',10,'center','700');
-  BETS.forEach((b,i)=>{const bx=30+i*58,on=b===bet;pill(bx,464,50,26,on?'#ffd23a':'#3a2a4a',on?'#c08a00':'#1a0a2a');T(fmt(b),bx+25,477,on?'#4a2a00':'#fff',12);btn(bx,464,50,26,()=>{bet=b;persist();tone(700,.05)})});
+  {const lo=bet<=BETS[0],hi=bet>=BETS[BETS.length-1];T('BET',180,456,'#fff',9,'center','700');
+   pill(86,464,44,28,lo?'#3a2a4a':'#5a3a9a',lo?'#1a0a2a':'#2a1a5a');T('−',108,478,lo?'#8a7aa0':'#fff',22);btn(86,464,44,28,()=>betStep(-1));
+   pill(134,464,92,28,'#ffd23a','#c08a00');T(fmt(bet)+' HB',180,478,'#4a2a00',14);
+   pill(230,464,44,28,hi?'#3a2a4a':'#5a3a9a',hi?'#1a0a2a':'#2a1a5a');T('+',252,478,hi?'#8a7aa0':'#fff',22);btn(230,464,44,28,()=>betStep(1))}
   const can=!P.spinning&&(P.free>0||coins>=bet),sl=P.free>0;
   pill(70,498,220,62,can?(sl?'#4ad8f0':'#7aff6a'):'#6a6a7a',can?(sl?'#1a8aaa':'#1a9a3a'):'#3a3a4a',can?M.glow:null);
   if(can)shineSweep(70,498,220,62,31,150,0);
@@ -572,7 +594,7 @@ function drawGem(){const P=GS,M=GCFG,rows=P.rows;btns=[];
   coinFly.forEach(c=>{if(c.d>0)return;x.beginPath();x.arc(c.x,c.y,5,0,7);x.fillStyle=grad(c.y-5,c.y+5,'#fff2a0','#ffb02a');x.fill()});
   T('HB Coins · fake coins, just for fun',180,632,'rgba(255,255,255,.55)',8,'center','700');
   if(levelPop>0){x.save();x.fillStyle='rgba(255,210,58,'+(levelPop/700)+')';x.fillRect(0,0,W,H);x.restore()}
-  drawToast()}
+  drawBonusPrompt();drawToast()}
 // ---------- dispatcher ----------
 function update(){if(MODE==='board')updateBoard();else if(MODE==='slotA')updateSlot();else if(MODE==='slotB')updateGem();if(t%120===0)persist()}
 function draw(){if(MODE==='board')drawBoard();else if(MODE==='floor')drawFloor();else if(MODE==='slotB')drawGem();else drawSlot()}

@@ -9,7 +9,7 @@
    "action": "sasquatch is a total stud and shows off great fashions to the world.",
    "extra": "sasquatch is also a spy ninja.",
    "created": "2026-12-11T17:17:03Z",
-   "updated": "2026-12-13T19:20:00Z",
+   "updated": "2026-12-16T15:27:35Z",
    "versions": [
     {
      "n": 1,
@@ -59,6 +59,15 @@
      "notes": "The show looks bigger: a real sun and glowing moon, drifting clouds, Seattle pine trees, shaded skyscrapers with blinking antenna lights, and a smooth new crowd with glowing phones.",
      "rating": null,
      "built": "2026-12-13T19:20:00Z"
+    },
+    {
+     "n": 6,
+     "rid": "gary-qa-20261216-6mnm",
+     "file": "gmxj8xztzp6mnm-v6.html",
+     "request": "Gary: fix and upgrade everything the QA checker found (progress should save)",
+     "notes": "Your best score now stays saved, even after you close the game. Beat it again tomorrow!",
+     "rating": null,
+     "built": "2026-12-16T15:27:35Z"
     }
    ],
    "invites": [
@@ -128,6 +137,13 @@
       "v": 5,
       "status": "kept",
       "look": "crowd"
+     },
+     {
+      "id": "save-best",
+      "f": "Best score stays saved after closing",
+      "by": "Gary",
+      "v": 6,
+      "status": "kept"
      }
     ],
     "pitch": "Idea: sasquatch diva fashion show | Hero: sasquatch, he is a surfer from Seattle. | Action: sasquatch is a total stud and shows off great fashions to the world. | Extra: sasquatch is also a spy ninja.",
@@ -166,6 +182,13 @@
       "by": "Gary",
       "at": "2026-12-13T19:20:00Z",
       "text": "make the graphics better (new art packs)"
+     },
+     {
+      "v": 6,
+      "rid": "gary-qa-20261216-6mnm",
+      "by": "Gary",
+      "at": "2026-12-16T15:27:35Z",
+      "text": "fix and upgrade everything the QA checker found (progress should save)"
      }
     ]
    },
@@ -184,7 +207,7 @@
    "action": "Run around to find food.",
    "extra": "",
    "created": "2026-12-11T22:50:00Z",
-   "updated": "2026-12-13T19:20:00Z",
+   "updated": "2026-12-16T15:27:35Z",
    "versions": [
     {
      "n": 1,
@@ -244,6 +267,15 @@
      "notes": "The forest got real pine trees that sway in the wind and berry bushes with soft shadows.",
      "rating": null,
      "built": "2026-12-13T19:20:00Z"
+    },
+    {
+     "n": 7,
+     "rid": "gary-qa-20261216-vcj8",
+     "file": "gmxjj1d2zgvcj8-v7.html",
+     "request": "Gary: fix and upgrade everything the QA checker found (progress should save)",
+     "notes": "Your best score now stays saved, even after you close the game. Beat it again tomorrow!",
+     "rating": null,
+     "built": "2026-12-16T15:27:35Z"
     }
    ],
    "memory": {
@@ -319,6 +351,13 @@
       "v": 4,
       "status": "kept",
       "look": "honey"
+     },
+     {
+      "id": "save-best",
+      "f": "Best score stays saved after closing",
+      "by": "Gary",
+      "v": 7,
+      "status": "kept"
      }
     ],
     "pitch": "Idea: Sasquatch must find food or starve. Avoid the guard. | Hero: Sasquatch | Action: Run around to find food.",
@@ -364,6 +403,13 @@
       "by": "Gary",
       "at": "2026-12-13T19:20:00Z",
       "text": "make the graphics better (new art packs)"
+     },
+     {
+      "v": 7,
+      "rid": "gary-qa-20261216-vcj8",
+      "by": "Gary",
+      "at": "2026-12-16T15:27:35Z",
+      "text": "fix and upgrade everything the QA checker found (progress should save)"
      }
     ]
    },
@@ -623,13 +669,13 @@
  "hub": {
   "gmxj8xztzp6mnm": {
    "status": "live",
-   "v": 5,
+   "v": 6,
    "rank": 2,
    "pick": false
   },
   "gmxjj1d2zgvcj8": {
    "status": "live",
-   "v": 6,
+   "v": 7,
    "rank": 5,
    "pick": false
   }

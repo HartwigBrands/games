@@ -5,6 +5,7 @@
 canvas{display:block;margin:0 auto}</style></head>
 <body><canvas id="c" width="360" height="640"></canvas>
 <script>
+// v6 (kenna): your progress is SAVED now - coins, day, unlocked food/staff/supplies and difficulty all come back when you return. The game autosaves while you play, after every order, and the moment you leave the app, then loads it on open.
 // v5 (kenna): the day clock now runs in REAL time - 1 game second = 1 real second on any phone (delta-time), so the day no longer drags on slower devices. Juicier serve sparkles too.
 // v3: big art upgrade from Gary (bakery scene, glass case, ovens, painted customers). v2 also has the depth art pass Gary asked for (soft shadows, round shading, vignette).
 // Sweet Spot Bakery (v2 of kenna's game, which was Dare Duel v1): kenna asked to change everything into a bakery. Bake food in the kitchen, serve customers before they get angry; money unlocks new food, helpers and supplies. Built with the Shinier art pass she also asked for.
@@ -43,8 +44,10 @@ const FOOD=[{k:'bread',e:'🍞',n:'Bread',t:3.2,v:5,cost:0},{k:'coffee',e:'☕',
   {k:'croissant',e:'🥐',n:'Croissant',t:5,v:16,cost:320},{k:'pie',e:'🥧',n:'Berry Pie',t:6,v:22,cost:520},{k:'cookie',e:'🍪',n:'Cookies',t:3.5,v:14,cost:760},{k:'cake',e:'🎂',n:'Party Cake',t:8,v:40,cost:1100}];
 const SUP=[{k:'oven',n:'Faster Ovens',d:'Cook 15% faster',base:60,mul:1.8,max:6},{k:'tray',n:'Bigger Tray',d:'Carry one more',base:80,mul:2.4,max:3},{k:'decor',n:'Cozy Decor',d:'Customers wait longer',base:70,mul:1.9,max:6},{k:'sign',n:'Shop Sign',d:'More customers, bigger tips',base:120,mul:2,max:5}];
 const STAFF=[{k:'baker',n:'Baker Bo',d:'Restarts ovens for you',e:'👨‍🍳',cost:250},{k:'server',n:'Server Sky',d:'Serves ready food',e:'🧑‍🍳',cost:600}];
-let S=JSON.parse(LS.getItem('ssb-save')||'null')||{coins:0,day:1,foods:1,oven:0,tray:0,decor:0,sign:0,baker:0,server:0,stars:0,best:0};
-if(!(S.coins>=0))S.coins=0;function save(){LS.setItem('ssb-save',JSON.stringify(S))}
+let S=/*F:safe-save*/(()=>{try{return JSON.parse(LS.getItem('ssb-save')||'null')}catch(e){return null}})()||{coins:0,day:1,foods:1,oven:0,tray:0,decor:0,sign:0,baker:0,server:0,stars:0,best:0};
+if(!(S.coins>=0))S.coins=0;function save(){try{LS.setItem('ssb-save',JSON.stringify(S))}catch(e){}}
+// v6: keep progress safe - save when the app is hidden/closed and if the window loses focus, not only on day-end/shop.
+addEventListener('pagehide',save);addEventListener('blur',save);document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 let state='title',t=0,dayT=0,DAY=90*60,earned=0,served=0,angry=0,cust=[],hand=[],st=[],nextC=60,tab=0,shopMsg='';
 const SEATS=[30,90,150],FY=118; // customers stand at y FY behind counter
 function stationsInit(){st=FOOD.slice(0,S.foods).map((f,i)=>({f,p:0,on:0,ready:0,x:12+(i%4)*42,y:206+((i/4)|0)*44}))}
@@ -54,7 +57,7 @@ function addCust(){const free=SEATS.filter(sx=>!cust.some(c=>c.seat===sx));if(!f
   const pat=(16+S.decor*3)*60/DIFF.spd*(n>1?1.5:1);cust.push({seat,x:seat<90?-16:W+16,y:FY,order,pat,max:pat,pal:PALS[(Math.random()*PALS.length)|0],mood:0,leave:0,hat:Math.random()<.4})}
 function speed(){return 1+S.oven*.15}
 function tapStation(s){if(s.ready){if(hand.length<1+S.tray){hand.push(s.f.k);s.ready=0;s.on=0;s.p=0;tone(700,.06,'triangle');if(S.baker)s.auto=40}else{tone(200,.08,'square',.03);pop('Hands full!',s.x+18,s.y-4,'#fff')}}else if(!s.on){s.on=1;s.p=0;tone(440,.06,'triangle')}}
-function serve(c,k){const i=c.order.indexOf(k);if(i<0)return false;c.order.splice(i,1);burst(c.x,c.y-10,14,['#ffd23a','#fff','#ff9ad8']);if(!c.order.length){const tip=Math.round(FOOD.find(f=>f.k===k).v*(c.pat/c.max)*(.5+S.sign*.15)),pay=(c.paid||0)+FOOD.find(f=>f.k===k).v+tip;earned+=pay;S.coins+=pay;served++;c.leave=1;c.mood=1;pop('+'+pay+(tip>2?' 💖':''),c.x,c.y-30);chime()}else{c.paid=(c.paid||0)+FOOD.find(f=>f.k===k).v;tone(880,.08,'triangle')}return true}
+function serve(c,k){const i=c.order.indexOf(k);if(i<0)return false;c.order.splice(i,1);burst(c.x,c.y-10,14,['#ffd23a','#fff','#ff9ad8']);if(!c.order.length){const tip=Math.round(FOOD.find(f=>f.k===k).v*(c.pat/c.max)*(.5+S.sign*.15)),pay=(c.paid||0)+FOOD.find(f=>f.k===k).v+tip;earned+=pay;S.coins+=pay;served++;c.leave=1;c.mood=1;pop('+'+pay+(tip>2?' 💖':''),c.x,c.y-30);chime();save()}else{c.paid=(c.paid||0)+FOOD.find(f=>f.k===k).v;tone(880,.08,'triangle')}return true}
 function endDay(){state='end';t=0;const stars=Math.max(1,3-Math.floor(angry/2));S.stars+=stars;S.lastStars=stars;S.day++;S.best=Math.max(S.best,earned);save()}
 // input
 function toG(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H}}
@@ -68,7 +71,7 @@ cv.addEventListener('pointerdown',e=>{e.preventDefault();const p=toG(e);
   for(const c of cust)if(!c.leave&&Math.abs(p.x-c.x)<22&&p.y>c.y-48&&p.y<c.y+14){let did=0;for(let i=0;i<hand.length;i++)if(serve(c,hand[i])){hand.splice(i,1);did=1;break}if(!did){tone(220,.08,'square',.03);pop(hand.length?'Not that!':'Bake it first!',c.x,c.y-34,'#fff')}return}
   if(p.y>180&&p.y<200&&hand.length){hand.pop();pop('Tossed',W/2,190,'#fff')}},{passive:false});
 function update(){t++;parts.forEach(p=>{p.vy+=.06;p.x+=p.vx;p.y+=p.vy;p.l--});parts=parts.filter(p=>p.l>0);pops.forEach(p=>{p.y-=.45;p.l--});pops=pops.filter(p=>p.l>0);if(state!=='play')return;
-  dayT+=FR;if(dayT>=DAY&&!cust.some(c=>!c.leave)){endDay();return}
+  dayT+=FR;if(t%180===0)save();if(dayT>=DAY&&!cust.some(c=>!c.leave)){endDay();return}
   if(dayT<DAY&&(nextC-=FR)<=0){addCust();nextC=Math.max(90,(300-S.sign*25-S.day*6)*(.7+Math.random()*.6)/DIFF.spd)}
   st.forEach(s=>{if(s.on&&!s.ready){s.p+=speed()*FR/(s.f.t*60);if(s.p>=1){s.ready=1;tone(1046,.08,'triangle');burst(s.x+18,s.y+12,6,['#fff','#ffe0a0'])}}if(s.auto&&(s.auto-=FR)<=0){s.auto=0;if(!s.on)s.on=1}});
   if(S.server&&t%150===0){for(const s of st)if(s.ready){const c=cust.find(c=>!c.leave&&c.order.includes(s.f.k));if(c){serve(c,s.f.k);s.ready=0;s.on=0;s.p=0;if(S.baker)s.auto=40;break}}}

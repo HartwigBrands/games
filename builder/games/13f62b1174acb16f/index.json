@@ -11,7 +11,7 @@
    "action": "Fight zombies",
    "extra": "No do your thing",
    "created": "2026-12-12T00:35:00Z",
-   "updated": "2026-12-13T19:20:00Z",
+   "updated": "2026-12-16T15:27:35Z",
    "versions": [
     {
      "n": 1,
@@ -41,6 +41,15 @@
      "notes": "Zombie Dash got a big art upgrade: the zombies are now cute monster zombies that wobble when they walk and flash white when hit, the Big Boss wears a crown, and the town square has cobblestones, trees, bushes, glowing lamps and a sparkling fountain.",
      "rating": null,
      "built": "2026-12-13T19:20:00Z"
+    },
+    {
+     "n": 4,
+     "rid": "gary-qa-20261216-gfpi",
+     "file": "gmxjoe4j1qgfpi-v4.html",
+     "request": "Gary: fix and upgrade everything the QA checker found (progress should save)",
+     "notes": "Your best score now stays saved, even after you close the game. Beat it again tomorrow!",
+     "rating": null,
+     "built": "2026-12-16T15:27:35Z"
     }
    ],
    "memory": {
@@ -92,6 +101,13 @@
       "v": 3,
       "status": "kept",
       "look": "fountain"
+     },
+     {
+      "id": "save-best",
+      "f": "Best score stays saved after closing",
+      "by": "Gary",
+      "v": 4,
+      "status": "kept"
      }
     ],
     "pitch": "Idea: Zombies | Hero: Me blonde cute blue eyes hot | Action: Fight zombies | Extra: No do your thing",
@@ -116,6 +132,13 @@
       "by": "Gary",
       "at": "2026-12-13T19:20:00Z",
       "text": "make the graphics better (new art packs)"
+     },
+     {
+      "v": 4,
+      "rid": "gary-qa-20261216-gfpi",
+      "by": "Gary",
+      "at": "2026-12-16T15:27:35Z",
+      "text": "fix and upgrade everything the QA checker found (progress should save)"
      }
     ]
    }
@@ -155,7 +178,7 @@
  "hub": {
   "gmxjoe4j1qgfpi": {
    "status": "live",
-   "v": 3,
+   "v": 4,
    "rank": 7,
    "pick": false
   }
