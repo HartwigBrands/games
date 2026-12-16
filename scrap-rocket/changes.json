@@ -1,6 +1,15 @@
 {
- "version": "1.25.0",
+ "version": "1.26.0",
  "log": [
+  {
+   "v": "1.26.0",
+   "title": "Real space skies",
+   "date": "2026-12-15",
+   "items": [
+    "Fly high enough and glowing nebula clouds fade in behind the stars. Each launch shows a different one: blue, purple or green.",
+    "Gary's pick from the new free space backgrounds pack (Screaming Brain Studios, free to use)."
+   ]
+  },
   {
    "v": "1.25.0",
    "title": "HB Level and rankings",

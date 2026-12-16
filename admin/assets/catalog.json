@@ -51,7 +51,8 @@
     "all"
    ],
    "top": true,
-   "checked": "2026-12-15"
+   "checked": "2026-12-15",
+   "onFile": true
   },
   {
    "id": "sbs-space",
@@ -71,7 +72,8 @@
     "builder"
    ],
    "top": true,
-   "checked": "2026-12-15"
+   "checked": "2026-12-15",
+   "onFile": true
   },
   {
    "id": "ggbot-fonts",
@@ -91,7 +93,8 @@
     "builder",
     "all"
    ],
-   "checked": "2026-12-15"
+   "checked": "2026-12-15",
+   "onFile": true
   },
   {
    "id": "streamcraft-sfx",
