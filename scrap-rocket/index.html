@@ -402,6 +402,9 @@ function drawSite(gy){const c=W/2,id=site().id,blink=Math.floor(performance.now(
   gantry(c+40,gy-14,130,'#d35400');gantry(c-56,gy-14,60,'#7f8c8d');[[c+47,gy-146],[c-49,gy-76],[W*.88,gy-82]].forEach(([x,y])=>{if(blink)C(x,y,3,'#ff3b30')});
   cx.strokeStyle='#ffffffaa';cx.lineWidth=1;cx.beginPath();cx.moveTo(c+54,gy-100);cx.lineTo(c+14,gy-100);cx.stroke()}}
 const stars=Array.from({length:90},()=>({x:Math.random(),y:Math.random(),r:Math.random()*1.4+.3}));
+// nebula skies (Screaming Brain Studios, CC0, space/SBS-LICENSE.txt): a new one each launch, fades in once you reach space
+const NEB=[0,1,2,3].map(i=>{const im=new Image();im.src='space/neb'+i+'.jpg';return im});let nebI=0;
+function drawNeb(a,sp){const im=NEB[nebI%NEB.length];if(!im.complete||!im.naturalWidth)return;const k=Math.max(W,H)/512*1.05,sz=512*k,oy=(sp*.5)%sz;cx.save();cx.globalCompositeOperation='screen';cx.globalAlpha=Math.min(.9,(a-.2)*1.4);for(let y=-sz+oy;y<H;y+=sz)cx.drawImage(im,(W-sz)/2,y,sz,sz);cx.restore()}
 let flight=null;
 function drawRocket(x,y,s,flame,rot){const{e,f,n}=S.slots;cx.save();cx.translate(x,y);cx.rotate(rot||0);cx.scale(s,s);
  if(flame){cx.fillStyle='#ffb347';cx.beginPath();cx.moveTo(-9,30);cx.quadraticCurveTo(0,30+flame*60,9,30);cx.fill();cx.fillStyle='#fff3c4';cx.beginPath();cx.moveTo(-5,30);cx.quadraticCurveTo(0,30+flame*30,5,30);cx.fill()}
@@ -456,7 +459,7 @@ function frame(ts){
   const a=alt,L=(p,q)=>Math.round(p+(q-p)*a),sky=cx.createLinearGradient(0,0,0,H);
   sky.addColorStop(0,`rgb(${L(74,2)},${L(155,3)},${L(224,12)})`);sky.addColorStop(1,`rgb(${L(196,10)},${L(230,14)},${L(255,40)})`);
   cx.fillStyle=sky;cx.fillRect(0,0,W,H);
-  const sp=flight?(ts/6)%H:0;if(a>.15){cx.fillStyle='#fff';stars.forEach(s=>{cx.globalAlpha=Math.min(1,(a-.15)*1.6)*(.4+s.r*.4);cx.beginPath();cx.arc(s.x*W,(s.y*H+sp*s.r)%H,s.r,0,7);cx.fill()});cx.globalAlpha=1}
+  const sp=flight?(ts/6)%H:0;if(flight&&!flight.nebSet){flight.nebSet=1;nebI=Math.floor(Math.random()*NEB.length)}if(a>.2)drawNeb(a,flight?ts/6:0);if(a>.15){cx.fillStyle='#fff';stars.forEach(s=>{cx.globalAlpha=Math.min(1,(a-.15)*1.6)*(.4+s.r*.4);cx.beginPath();cx.arc(s.x*W,(s.y*H+sp*s.r)%H,s.r,0,7);cx.fill()});cx.globalAlpha=1}
   // sun
   cx.globalAlpha=1-a*.5;const sg=cx.createRadialGradient(W*.16,46,4,W*.16,46,40);sg.addColorStop(0,'#fffbe0');sg.addColorStop(.35,'#ffe680');sg.addColorStop(1,'#ffe68000');cx.fillStyle=sg;cx.beginPath();cx.arc(W*.16,46,40,0,7);cx.fill();cx.globalAlpha=1;
   // Mars appears once you reach space
@@ -628,6 +631,6 @@ $('skipB').onclick=()=>{S.tut=STEPS.length;save();coach()};
 renderGrid();renderPanel();coach();
 }
 </script>
-<script src="../updates.js?v=2" data-version="1.25.0" data-save="scrapRocket.v1"></script><script src="../track.js"></script><script src="/fullscreen.js" data-orient="portrait"></script><script src="/hb.js"></script><script src="/adboost.js" data-key="scrap-rocket" data-mount="#scene"></script><script src="/install.js" data-name="Scrap Rocket"></script><script src="/fx.js" data-counter="#hScrap" data-mount="h1"></script>
+<script src="../updates.js?v=2" data-version="1.26.0" data-save="scrapRocket.v1"></script><script src="../track.js"></script><script src="/fullscreen.js" data-orient="portrait"></script><script src="/hb.js"></script><script src="/adboost.js" data-key="scrap-rocket" data-mount="#scene"></script><script src="/install.js" data-name="Scrap Rocket"></script><script src="/fx.js" data-counter="#hScrap" data-mount="h1"></script>
 </body>
 </html>

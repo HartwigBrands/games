@@ -1,6 +1,16 @@
 {
- "version": 7,
+ "version": "1.8.0",
  "log": [
+  {
+   "v": "1.8.0",
+   "title": "Big new hit and boom effects",
+   "date": "2026-12-15",
+   "items": [
+    "Hits now flash with real animated sparks, walls burst into rock chips or wood splinters, and booms make a big fiery explosion.",
+    "Breaking a core sets off a knockout blast and fireworks. Chests pop open, and gems and coins sparkle when you grab them.",
+    "Gary's pick from the new free effects pack (PVFX Foundry, free to use)."
+   ]
+  },
   {
    "v": "1.7.0",
    "title": "Phone-style version numbers",

@@ -265,6 +265,26 @@ function stepParts(dt) {
   plist.forEach((p, k) => { const s = p.size * (1 - p.t / p.life); _m.compose(_p.set(p.x, p.y, p.z), _q.setFromEuler(new THREE.Euler(p.t * 6, p.t * 4, 0)), _s.setScalar(s)); parts.setMatrixAt(k, _m); parts.setColorAt(k, p.col); });
   parts.count = plist.length; parts.instanceMatrix.needsUpdate = true; if (parts.instanceColor) parts.instanceColor.needsUpdate = true;
 }
+// pixel effects (PVFX Foundry, CC0, fx/PVFX-LICENSE.txt): [frame w, h, cols, frames, ms per frame]
+const FXD = {hit:[64,64,8,8,80],rock:[64,56,8,18,60],wood:[50,40,8,14,60],break:[64,64,8,11,65],boom:[128,128,8,18,70],ko:[112,96,8,11,65],fw:[64,80,8,23,65],poof:[48,48,8,13,70],spawn:[64,64,8,15,65],chest:[72,80,8,18,70],coin:[32,32,8,10,60],gem:[40,48,8,15,60]};
+const FXT = {}, fxl = [];
+function fxTex(k) {
+  if (!FXT[k]) { const img = new Image(), t = new THREE.CanvasTexture(img); img.onload = () => { t.needsUpdate = true; fxl.forEach((f) => { if (f.k === k) f.sp.material.map.needsUpdate = true; }); }; img.src = 'fx/' + k + '.png'; t.colorSpace = THREE.SRGBColorSpace; t.magFilter = t.minFilter = 1003; /* NearestFilter, not in our three build */ t.generateMipmaps = false; FXT[k] = t; }
+  return FXT[k];
+}
+Object.keys(FXD).forEach(fxTex);
+function vfx(k, x, y, z, size = 1) {
+  const d = FXD[k]; if (!d || fxl.length > 40) return;
+  const rows = Math.ceil(d[3] / d[2]), map = fxTex(k).clone(); map.repeat.set(1 / d[2], 1 / rows);
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map, transparent: true, depthWrite: false }));
+  sp.scale.set(size * d[0] / 64, size * d[1] / 64, 1); sp.position.set(x, y, z); sp.renderOrder = 4; scene.add(sp);
+  const f = { sp, d, rows, t: 0, k }; fxl.push(f); fxFrame(f, 0);
+}
+function fxFrame(f, i) { const d = f.d; f.sp.material.map.offset.set((i % d[2]) / d[2], 1 - (Math.floor(i / d[2]) + 1) / f.rows); }
+function stepFx(dt) {
+  for (let k = fxl.length - 1; k >= 0; k--) { const f = fxl[k]; f.t += dt; const i = Math.floor(f.t * 1000 / f.d[4]);
+    if (i >= f.d[3]) { scene.remove(f.sp); f.sp.material.map.dispose(); f.sp.material.dispose(); fxl.splice(k, 1); } else fxFrame(f, i); }
+}
 const boomMeshes = [];
 const boomGeo = new THREE.SphereGeometry(0.2, 12, 8), boomMat = new THREE.MeshStandardMaterial({ color: 0x8a3cff, emissive: 0x5a1ab0, roughness: 0.4 });
 // guide arrow for the coach
@@ -352,16 +372,16 @@ function applyEv(list) {
 function fx(kind, x, z, c) {
   const near = !V || Math.hypot(x - camT.x, z - camT.z) < 14;
   const tc = c >= 0 && c < 4 ? TEAMS[c].col : 0xffffff;
-  if (kind === 'hit') { burst(x, 0.9, z, 0xff3344, 8, 3, 0.1, 0.5); if (near) sfx('hit'); }
+  if (kind === 'hit') { burst(x, 0.9, z, 0xff3344, 6, 3, 0.1, 0.5); vfx('hit', x, 0.9, z, 1.1); if (near) sfx('hit'); }
   else if (kind === 'place') { burst(x, 0.1, z, 0xd9a066, 4, 1.5, 0.08, 0.4, 1); if (near) sfx('place'); }
-  else if (kind === 'chip') { burst(x, 0.6, z, c === 2 ? 0xaaaaaa : 0xd9a066, 5, 2, 0.1, 0.5); if (near) sfx('hit'); }
-  else if (kind === 'break') { burst(x, 0.4, z, tc, 14, 4, 0.16, 0.9); if (near) sfx('break'); }
-  else if (kind === 'hitk') { burst(x, 1, z, tc, 8, 3, 0.1, 0.6); if (near) sfx('hit'); }
-  else if (kind === 'core') { burst(x, 1, z, tc, 50, 8, 0.2, 1.4, 6); sfx('core'); shakeCam(0.5); }
-  else if (kind === 'boom') { burst(x, 0.4, z, 0xff8a2a, 30, 7, 0.18, 0.9, 5); burst(x, 0.4, z, 0x8a3cff, 16, 5, 0.14, 0.8); sfx('boom'); if (near) shakeCam(0.35); }
-  else if (kind === 'poof' || kind === 'spawn') { burst(x, 0.8, z, kind === 'spawn' ? tc : 0xffffff, 16, 3, 0.14, 0.7); }
-  else if (kind === 'gets' || kind === 'getp') { if (c === myId) { sfx('get'); burst(x, 0.5, z, kind === 'getp' ? 0x7cf5ff : 0xffa63d, 8, 2, 0.08, 0.5); } }
-  else if (kind === 'chest') { burst(x, 0.6, z, 0xffd34d, 40, 6, 0.15, 1.2, 6); if (c === myId) { ftext(x, 1.5, z, '+3 💎 +10 🔶', '#7cf5ff'); sfx('win'); } }
+  else if (kind === 'chip') { burst(x, 0.6, z, c === 2 ? 0xaaaaaa : 0xd9a066, 4, 2, 0.1, 0.5); vfx(c === 2 ? 'rock' : 'wood', x, 0.7, z, 1); if (near) sfx('hit'); }
+  else if (kind === 'break') { burst(x, 0.4, z, tc, 12, 4, 0.16, 0.9); vfx('break', x, 0.7, z, 1.4); if (near) sfx('break'); }
+  else if (kind === 'hitk') { burst(x, 1, z, tc, 6, 3, 0.1, 0.6); vfx('hit', x, 1, z, 1.2); if (near) sfx('hit'); }
+  else if (kind === 'core') { burst(x, 1, z, tc, 40, 8, 0.2, 1.4, 6); vfx('ko', x, 1.2, z, 2.6); vfx('fw', x, 2.2, z, 2.4); sfx('core'); shakeCam(0.5); }
+  else if (kind === 'boom') { burst(x, 0.4, z, 0xff8a2a, 18, 7, 0.18, 0.9, 5); burst(x, 0.4, z, 0x8a3cff, 10, 5, 0.14, 0.8); vfx('boom', x, 1.1, z, 1.9); sfx('boom'); if (near) shakeCam(0.35); }
+  else if (kind === 'poof' || kind === 'spawn') { burst(x, 0.8, z, kind === 'spawn' ? tc : 0xffffff, 10, 3, 0.14, 0.7); vfx(kind, x, 0.9, z, kind === 'spawn' ? 1.6 : 1.5); }
+  else if (kind === 'gets' || kind === 'getp') { if (c === myId) { sfx('get'); burst(x, 0.5, z, kind === 'getp' ? 0x7cf5ff : 0xffa63d, 6, 2, 0.08, 0.5); vfx(kind === 'getp' ? 'gem' : 'coin', x, 1, z, 1.2); } }
+  else if (kind === 'chest') { burst(x, 0.6, z, 0xffd34d, 28, 6, 0.15, 1.2, 6); vfx('chest', x, 1, z, 1.8); if (c === myId) { ftext(x, 1.5, z, '+3 💎 +10 🔶', '#7cf5ff'); sfx('win'); } }
   else if (kind === 'hitc') { burst(x, 0.5, z, 0xffd34d, 6, 2, 0.1, 0.5); if (near) sfx('hit'); }
   else if (kind === 'fall') { }
   else if (kind === 'shield') { burst(x, 0.9, z, 0x9fe8ff, 5, 2, 0.08, 0.4); }
@@ -572,7 +592,7 @@ function animate(dt, now) {
     const b = V.booms[i]; m.visible = !!b; if (!b) return;
     const f = Math.min(1, b[4] / 60); m.position.set(b[0] / 10 + (b[2] - b[0]) / 10 * f, 1 + Math.sin(f * Math.PI) * 2, b[1] / 10 + (b[3] - b[1]) / 10 * f);
   });
-  stepParts(dt);
+  stepParts(dt); stepFx(dt);
   // build preview + camera
   const p = me();
   ghost.visible = false;
