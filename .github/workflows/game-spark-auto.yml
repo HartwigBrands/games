@@ -1,0 +1,79 @@
+# Game Spark no-AI helper (Gary 2026-12-16: "update game requests without using so much AI, or none").
+# Every 15 minutes: reads new Game Spark rows from the free collector sheet and does all the bookkeeping kinds
+# (Top Games likes/plays, check-ins, icons, invite/join codes, slot unlocks, ideas and hub shares to the pending
+# queue, Gary/Erik hub approvals) with builder/tools/auto-rows.py. Real building (new games, changes, app changes)
+# is left waiting for Claude. Free: public-repo Actions minutes, no AI. Needs the existing HB_PUSH secret
+# and the collector's action=autorows (Apps Script version with autoRows_); without either it does nothing.
+name: Game Spark auto
+on:
+  schedule:
+    - cron: '3,18,33,48 * * * *'
+  workflow_dispatch:
+concurrency: {group: game-spark-auto, cancel-in-progress: false}
+permissions: {contents: write}
+jobs:
+  auto:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 5}
+      - name: Read new rows from the collector
+        id: rows
+        env:
+          HB_PUSH: ${{ secrets.HB_PUSH }}
+        run: |
+          if [ -z "$HB_PUSH" ]; then echo "HB_PUSH secret not set; skipping."; echo "go=0" >> "$GITHUB_OUTPUT"; exit 0; fi
+          python3 - <<'PY'
+          import json, os, re, sys, urllib.request, urllib.parse, datetime
+          key = json.loads(os.environ['HB_PUSH'])['key']
+          url = re.search(r'https://script\.google\.com/macros/s/[\w-]+/exec', open('collect.js').read()).group(0)
+          since = (datetime.datetime.utcnow() - datetime.timedelta(days=2)).strftime('%Y-%m-%dT%H:%M:%SZ')
+          body = urllib.parse.urlencode({'action': 'autorows', 'key': key, 'since': since}).encode()
+          try:
+              d = json.loads(urllib.request.urlopen(urllib.request.Request(url, data=body), timeout=60).read())
+          except Exception as e:
+              print('collector unreachable:', str(e)[:200]); d = {}
+          go = '0'
+          if d.get('ok'):
+              json.dump(d['rows'], open('/tmp/rows.json', 'w')); go = '1'
+              print(len(d['rows']), 'rows since', since)
+          else:
+              print('collector said:', str(d.get('error', d))[:200], '(redeploy the Apps Script with autoRows_ to turn this on)')
+          open(os.environ['GITHUB_OUTPUT'], 'a').write(f'go={go}\n')
+          PY
+      - name: Do the no-AI kinds
+        if: steps.rows.outputs.go == '1'
+        id: auto
+        run: |
+          python3 builder/tools/auto-rows.py /tmp/rows.json | tee /tmp/summary.txt
+          if git diff --quiet -- builder; then echo "changed=0" >> "$GITHUB_OUTPUT"; exit 0; fi
+          git config user.name "hb-games-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add builder
+          { echo "Game Spark auto: requests done without AI"; echo; head -c 3000 /tmp/summary.txt; } > /tmp/msg.txt
+          git commit -q -F /tmp/msg.txt
+          for i in 1 2 3; do
+            if git push -q origin HEAD:main; then echo "before=$(git rev-parse HEAD~1)" >> "$GITHUB_OUTPUT"; echo "changed=1" >> "$GITHUB_OUTPUT"; exit 0; fi
+            # Someone (a Claude build) pushed meanwhile: redo on top of the new main.
+            git fetch -q origin main && git reset -q --hard origin/main
+            python3 builder/tools/auto-rows.py /tmp/rows.json > /tmp/summary.txt
+            if git diff --quiet -- builder; then echo "changed=0" >> "$GITHUB_OUTPUT"; exit 0; fi
+            git add builder && git commit -q -F /tmp/msg.txt
+            sleep $((i * 5))
+          done
+          echo "Push failed 3 times; next run will retry."; echo "changed=0" >> "$GITHUB_OUTPUT"
+      # Pushes made with the Actions token don't start other workflows, so send the phone alerts
+      # (friend joined, game on the hub, ...) from here.
+      - uses: actions/setup-node@v4
+        if: steps.auto.outputs.changed == '1'
+        with: {node-version: 20}
+      - name: Phone alerts for what changed
+        if: steps.auto.outputs.changed == '1'
+        env:
+          HB_PUSH: ${{ secrets.HB_PUSH }}
+          EVENT: push
+          BEFORE: ${{ steps.auto.outputs.before }}
+        run: |
+          npm install --no-save --no-audit --no-fund --prefix /tmp/wp web-push@3.6.7 >/dev/null
+          AFTER=$(git rev-parse HEAD) NODE_PATH=/tmp/wp/node_modules node .github/push-alerts.cjs || echo "alerts failed (not fatal)"

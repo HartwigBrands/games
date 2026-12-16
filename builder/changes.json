@@ -1,13 +1,23 @@
 {
- "version": "1.33.1",
+ "version": "1.33.2",
  "log": [
   {
-   "v": "1.33.1",
+   "v": "1.33.2",
    "title": "Build-shop cards clear when your change ships",
    "date": "2026-12-16",
    "items": [
     "Fixed: if several of your change requests for one game were built together into a single new version, a couple could stay stuck showing \"In the build shop\" even though they were done. Those cards now clear when the version lands.",
     "GMONEY: your Lucky Spin casino-floor requests are all in v6 — the two leftover build-shop cards will clear after this update."
+   ]
+  },
+  {
+   "v": "1.33.1",
+   "title": "Quicker little updates",
+   "date": "2026-12-16",
+   "quiet": true,
+   "items": [
+    "Gary asked for faster request handling. New game icons, friend codes, slot unlocks, check-ins, ideas, hub shares and Top Games likes and plays now go through on their own about every 15 minutes, without waiting for a build run.",
+    "New games and changes to games are still built by hand, same as before."
    ]
   },
   {
