@@ -6,6 +6,10 @@
 # and the collector's action=autorows (Apps Script version with autoRows_); without either it does nothing.
 name: Game Spark auto
 on:
+  # GitHub runs 15-min schedules late or skips them (push-alerts' schedule ran only once a day), so also run on
+  # every push to main: PR merges happen many times a day. The bot's own pushes don't re-trigger it.
+  push:
+    branches: [main]
   schedule:
     - cron: '3,18,33,48 * * * *'
   workflow_dispatch:
