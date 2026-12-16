@@ -31,7 +31,60 @@
      "rating": null,
      "built": "2026-12-13T18:40:00Z"
     }
-   ]
+   ],
+   "memory": {
+    "features": [
+     {
+      "id": "dog-soccer",
+      "f": "Dog vs monkey team soccer; ball sticks to paws; KICK",
+      "by": "Phoebe",
+      "v": 1,
+      "status": "kept",
+      "look": "kick"
+     },
+     {
+      "id": "jump",
+      "f": "JUMP over banana peels and slide tackles",
+      "by": "Phoebe",
+      "v": 1,
+      "status": "kept",
+      "look": "banana"
+     },
+     {
+      "id": "bones-boots",
+      "f": "Bones for speed, rocket boots to fly",
+      "by": "Phoebe",
+      "v": 1,
+      "status": "kept",
+      "look": "rocket"
+     },
+     {
+      "id": "3-matches",
+      "f": "Jungle Park, Beach Cup, Volcano Final",
+      "by": "Phoebe",
+      "v": 1,
+      "status": "kept",
+      "look": "volcano"
+     }
+    ],
+    "pitch": "Idea: monkey soccer game | Hero: The dog | Action: Jump, Shoot, Collect stuff, Race, Dodge, Fly",
+    "ideas": [
+     {
+      "v": 1,
+      "rid": "rmxjpidehb9oov",
+      "by": "Phoebe",
+      "at": "2026-12-12T01:05:00Z",
+      "text": "Idea: monkey soccer game | Hero: The dog | Action: Jump, Shoot, Collect stuff, Race, Dodge, Fly"
+     },
+     {
+      "v": 2,
+      "rid": "gary-art-20261213-xxgd",
+      "by": "Gary",
+      "at": "2026-12-13T18:40:00Z",
+      "text": "make the graphics better"
+     }
+    ]
+   }
   }
  ],
  "failed": [],

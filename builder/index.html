@@ -174,6 +174,7 @@ textarea:focus,input:focus{border-color:var(--acc)}
 .vrow.cur{border-color:var(--acc)}
 .vrow b{font-family:var(--mono);color:var(--acc2)}
 .vrow p{margin:4px 0 0;font-size:13px;color:var(--dim)}
+.mem{background:var(--panel);border:1px dashed var(--acc);border-radius:12px;padding:10px 12px;margin-bottom:10px}.mem b{color:var(--acc2)}.mem ul{margin:6px 0 0;padding-left:18px;font-size:13px;color:var(--dim)}.mem li{margin:2px 0}
 .stp{display:flex;gap:10px;align-items:center;margin:6px 0;font-size:18px;opacity:.55}.stp.on{opacity:1}.stp i{font-style:normal;flex:none;width:30px;height:30px;border-radius:50%;background:var(--acc);color:#04120a;font-weight:800;display:flex;align-items:center;justify-content:center}
 .codebig{font:800 30px var(--mono);color:var(--acc2);text-align:center;letter-spacing:2px;margin:12px 0;user-select:text;-webkit-user-select:text}
 .hubst{font-size:13px;color:var(--acc2);margin-top:6px}.shtag{color:#6bc5ff!important}
@@ -297,6 +298,7 @@ textarea:focus,input:focus{border-color:var(--acc)}
   <h3 id="fbTitle">How fun is it?</h3>
   <div class="faces" id="faces"></div>
   <h3>What should change?</h3>
+  <p class="sub" id="fbMem" style="margin:-4px 0 8px"></p>
   <div class="chips" id="fbChips"></div>
   <div class="row" id="fbRow" style="margin-bottom:10px"><textarea id="fb" maxlength="800" placeholder="Type or 🎤 say it: higher jump, a dragon boss…"></textarea></div>
   <div class="row"><button class="btn ghost" id="fbCancel">Cancel</button><button class="btn" id="fbGo" style="flex:1">Send to the builder ▸</button></div>
@@ -334,6 +336,7 @@ textarea:focus,input:focus{border-color:var(--acc)}
 <div class="sheet" id="verSheet"><div class="in">
   <h3>Your versions</h3>
   <p class="sub" style="margin-bottom:10px">Tap one to play it.</p>
+  <div id="vmem"></div>
   <div id="vlist"></div>
   <button class="btn ghost" id="verClose" style="width:100%">Close</button>
 </div></div>
@@ -350,7 +353,7 @@ textarea:focus,input:focus{border-color:var(--acc)}
    - Each request carries how long the player spent in the app since the last request. */
 var FORM='263445001970048';
 var F={rid:'q2_textbox0',folder:'q19_playerFolder',nick:'q3_textbox1',kind:'q4_textbox2',game:'q5_textbox3',base:'q6_textbox4',about:'q7_textarea5',extra:'q8_textarea6',request:'q9_textarea7',hero:'q10_textbox8',action:'q11_textbox9',rating:'q12_textbox10',play:'q13_textbox11',app:'q14_textbox12',sessions:'q15_textbox13',device:'q16_textbox14',ver:'q17_textbox15'};
-var APP_VER='25', DAILY=10;
+var APP_VER='26', DAILY=10;
 var $=function(id){return document.getElementById(id)};
 var store={get:function(k){try{return JSON.parse(localStorage.getItem('gb-'+k))}catch(e){return null}},set:function(k,v){try{localStorage.setItem('gb-'+k,JSON.stringify(v))}catch(e){}},del:function(k){try{localStorage.removeItem('gb-'+k)}catch(e){}}};
 var ua=navigator.userAgent, DEVICE=/Android/i.test(ua)?'Android':/iPhone|iPod/i.test(ua)?'iPhone':(/iPad/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1))?'iPad':/Mobi/i.test(ua)?'Other phone':'Computer';
@@ -705,8 +708,15 @@ $('betterBtn').onclick=function(){
     b.onclick=function(){rated=i+1;f.querySelectorAll('button').forEach(function(x,j){x.classList.toggle('on',j===i)})};f.appendChild(b)});
   var c=$('fbChips');c.innerHTML='';var q=QUICK.slice();if(S.crashMsg)q.unshift('Fix the bug');
   q.forEach(function(t){var b=document.createElement('button');b.className='chip';b.textContent=t;b.onclick=function(){var ta=$('fb');var add=t==='Fix the bug'?'Fix the bug: '+S.crashMsg:t;ta.value=(ta.value.trim()?ta.value.trim()+'. ':'')+add;b.classList.add('on')};c.appendChild(b)});
+  var vs=S.game.versions||[],top=vs.length?vs[vs.length-1].n:1,mk=memKept(S.game);
+  $('fbMem').textContent='🧠 Builds on v'+top+(mk.length?' and keeps all '+mk.length+' things you made':' and keeps everything you made');
   $('fb').value=getNotes();$('fbSheet').classList.add('on');
 };
+// Game memory (1.32.0, Gary): every idea is kept and each build adds on top of the newest version.
+function memKept(g){var m=g&&g.memory;return m&&m.features?m.features.filter(function(f){return (f.status||'kept')==='kept'}):[]}
+function showMem(){var box=$('vmem');box.innerHTML='';var k=memKept(S.game);if(!k.length)return;
+  var d=document.createElement('div');d.className='mem';var h=document.createElement('b');h.textContent='🧠 Your game remembers '+k.length+' ideas';d.appendChild(h);
+  var ul=document.createElement('ul');k.forEach(function(f){var li=document.createElement('li');li.textContent=f.f+(f.by?' ('+f.by+')':'');ul.appendChild(li)});d.appendChild(ul);box.appendChild(d)}
 function nkey(){return 'notes-'+(S.me&&S.me.folder)+'-'+(S.game&&S.game.id)}
 function getNotes(){return (store.get(nkey())||'').trim()}
 function showNotesCount(){var n=getNotes();$('ncount').textContent=n?'•':'';$('notes').value=n}
@@ -745,7 +755,7 @@ $('fbGo').onclick=function(){
 function shinier(g,v){if(!v)return;var id=queue('change',{game:g.id,base:v.n,request:'✨ Shinier: same game, better graphics, effects and animation',rating:'',about:g._owner?'owner:'+g._owner:''},(g.title||'Your game')+': ✨ Shinier');
   if(!id)return;toast('✨ Sent! Same game, shinier look. Keep playing 🎮');try{renderHome()}catch(e){}setTimeout(shopNote,3800)}
 function showVersions(){
-  var l=$('vlist');l.innerHTML='';
+  var l=$('vlist');l.innerHTML='';try{showMem()}catch(e){}
   (S.game.versions||[]).slice().reverse().forEach(function(v){
     var b=document.createElement('button');b.className='vrow'+(S.ver&&v.n===S.ver.n?' cur':'');
     var h=document.createElement('b');h.textContent='v'+v.n;
@@ -866,7 +876,7 @@ $('helpPlay').onclick=function(){tut('play')};
 </script>
 <script src="/collect.js"></script>
 <script src="/alerts.js"></script>
-<script src="/updates.js?v=2" data-version="1.31.0"></script>
+<script src="/updates.js?v=2" data-version="1.32.0"></script>
 <script src="/hb.js" data-button="off"></script><script>HB.tiles(document.getElementById('hbTiles'))</script>
 <script src="/install.js" data-name="Game Spark Builder"></script>
 </body></html>
