@@ -1,6 +1,16 @@
 {
- "version": "1.29.2",
+ "version": "1.30.0",
  "log": [
+  {
+   "v": "1.30.0",
+   "title": "One home screen and a new app icon",
+   "date": "2026-12-15",
+   "items": [
+    "Gary asked for one screen instead of two. Coming back now drops you right on your games, with big quick buttons up top: New game, Surprise me, Top Games, Play more, Join a friend and My badges.",
+    "🏆 Top Games now sits on the home screen with the top 5 player games and a ▶ Play button on each. See all opens the full list.",
+    "New polished Game Spark icon. Android updates the home screen icon on its own within a day or so; to see it now, remove the app from the home screen and install it again."
+   ]
+  },
   {
    "v": "1.29.2",
    "title": "kenna's newest versions on Player Games, with what's new",

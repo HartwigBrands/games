@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b1d8f"/><stop offset=".55" stop-color="#8a1f9e"/><stop offset="1" stop-color="#ff5a5f"/></linearGradient>
+ <radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".95"/><stop offset=".35" stop-color="#ffb347" stop-opacity=".55"/><stop offset="1" stop-color="#ff7a3d" stop-opacity="0"/></radialGradient>
+ <linearGradient id="star" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffbe6"/><stop offset=".45" stop-color="#ffd84a"/><stop offset="1" stop-color="#ff9d1a"/></linearGradient>
+ <linearGradient id="shine" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient>
+ <filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#2a0640" flood-opacity=".55"/></filter>
+</defs>
+<rect width="512" height="512" fill="url(#bg)"/>
+<rect width="512" height="256" fill="url(#shine)"/>
+<g opacity=".18" fill="#fff"><circle cx="96" cy="118" r="5"/><circle cx="420" cy="96" r="4"/><circle cx="408" cy="410" r="6"/><circle cx="110" cy="400" r="4"/><circle cx="66" cy="262" r="3"/><circle cx="452" cy="250" r="3"/></g>
+<circle cx="256" cy="256" r="190" fill="url(#glow)"/>
+<g filter="url(#sh)">
+ <path d="M256 92 C270 200 312 242 420 256 C312 270 270 312 256 420 C242 312 200 270 92 256 C200 242 242 200 256 92Z" fill="url(#star)"/>
+ <path d="M256 92 C270 200 312 242 420 256 L256 256Z" fill="#fff" opacity=".35"/>
+</g>
+<path d="M372 132 C376 156 384 164 408 168 C384 172 376 180 372 204 C368 180 360 172 336 168 C360 164 368 156 372 132Z" fill="#fff6cf"/>
+<path d="M150 330 C153 347 159 353 176 356 C159 359 153 365 150 382 C147 365 141 359 124 356 C141 353 147 347 150 330Z" fill="#fff6cf" opacity=".9"/>
+
+</svg>
