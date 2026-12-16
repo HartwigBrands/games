@@ -5,7 +5,7 @@
 canvas{display:block;margin:0 auto;image-rendering:pixelated}</style></head>
 <body><canvas id="c" width="180" height="320"></canvas>
 <script>
-// Zombie Dash v3 (Gary: better graphics): Kenney CC0 monster-builder zombies (squash walk, white hit flash, boss crown), cobblestone square, trees/bushes, lit lamps, fountain.
+// Zombie Dash v4 (Gary: better graphics): Kenney CC0 monster-builder zombies (squash walk, white hit flash, boss crown), cobblestone square, trees/bushes, lit lamps, fountain.
 // Zombie Dash v1: Adriana (blonde, blue eyes) fights off zombie waves in the town square.
 // Drag anywhere to move. She throws stars at the nearest zombie by herself. Grab power-ups, beat 5 waves + the Big Boss.
 const W=180,H=320,TOP=26,BOT=300,cv=document.getElementById('c'),x=cv.getContext('2d');
@@ -146,4 +146,5 @@ function draw(){
 // HB art pass (Gary 2026-12-13): warm top light, cool shadows and a soft vignette over every frame for depth.
 function postFX(){x.save();x.setTransform(RES,0,0,RES,0,0);x.globalCompositeOperation='soft-light';const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'rgba(255,236,200,.45)');g.addColorStop(.55,'rgba(128,128,128,0)');g.addColorStop(1,'rgba(10,20,60,.45)');x.fillStyle=g;x.fillRect(0,0,W,H);x.globalCompositeOperation='source-over';const v=x.createRadialGradient(W/2,H*.45,H*.28,W/2,H*.5,H*.78);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,20,.32)');x.fillStyle=v;x.fillRect(0,0,W,H);x.restore()}
 (function loop(){try{update();x.setTransform(RES,0,0,RES,0,0);x.imageSmoothingQuality="high";draw();postFX()}catch(e){console.error(e)}requestAnimationFrame(loop)})();
+/*F:save-best*/;(()=>{let S=null;try{S=window.localStorage;S.getItem('x')}catch(e){S=null}if(!S)return;const K='gb-gmxjoe4j1qgfpi-best';try{const v=+S.getItem(K)||0;if(v>best)best=v}catch(e){}let last=best;const put=()=>{try{if(best>last){last=best;S.setItem(K,String(best))}}catch(e){}};setInterval(put,1000);addEventListener('visibilitychange',put);addEventListener('pagehide',put)})();
 </script></body></html>

@@ -6,7 +6,8 @@ canvas{display:block;margin:0 auto}</style></head>
 <body><canvas id="c" width="360" height="640"></canvas>
 <script>
 const LS=(()=>{try{const s=window.localStorage;s.getItem("x");return s}catch(e){const m={};return{getItem:k=>k in m?m[k]:null,setItem:(k,v)=>{m[k]=String(v)}}}})();
-// Strawberry Escape v7 for Nyx (v7: soft 3D shading on every character; talking shows the speaker's portrait at the bottom with a reaction; Rosie hates Ivy; in room 3 Rosie takes Ivy away (she vanishes in petals, no blood); before your last swipe you get to talk to Rosie)
+// Strawberry Escape v8 for Nyx (v8: way more Rosie/Ivy chatter - wander mutters, search lines, taunts, praise variety; richer art - stronger sprite shading, light leak, more dust/petals, gradient HUD panel)
+// v7: soft 3D shading on every character; talking shows the speaker's portrait at the bottom with a reaction; Rosie hates Ivy; in room 3 Rosie takes Ivy away (she vanishes in petals, no blood); before your last swipe you get to talk to Rosie)
 // v6 for Nyx (v6: Ivy has short brown hair; Rosie calls the puppy hero a good boy when he grabs a key; Rosie's swipes stay cartoon swooshes, 3 and you're out)
 // v5 for Nyx (v5: shinier art - light beams, glow, vignette, sparkle FX; hiding spots are 100% safe; the deer girl is Ivy in a grunge outfit; Rosie's cartoon swoosh swipe, 3 swipes and you're out. Kid-safe: no weapons or blood shown)
 // v4 for Nyx (v4: anime look, Fawn the cool deer girl distracts Rosie, Rosie's right eye is black with a yellow skull pupil, sparkles + speed lines, 😌/😤 difficulty)
@@ -40,8 +41,11 @@ const MAPS=[["############", "#S..H#H..K.#", "#.DD.#.DD..#", "#....#.....#", "#.
 const STAGES=[{n:'School Hallway',fl:'#d8d0c0',fl2:'#c0b8a8',wa:'#5a6a8a',wt:'#7a8aaa',wf:'#3a4a6a',hide:'locker',floor:'tile'},
  {n:'Library',fl:'#a8784a',fl2:'#9a6a40',wa:'#5a3a5a',wt:'#7a4a6a',wf:'#3a2440',hide:'nook',floor:'wood'},
  {n:'Gym',fl:'#d8a860',fl2:'#d0a058',wa:'#6a4a3a',wt:'#8a6a4a',wf:'#4a3020',hide:'bin',floor:'court'}];
-const LINES=['Where are you, puppy~?','Stay with me forever~ ♥','I just want a hug!','You can\'t hide from me~','Found youuu~ ♥'];
-let inv=0,slashes=[],beams=[0,1,2].map(i=>({p:i*70})),fawn=null,petals=[];for(let i=0;i<10;i++)petals.push({x:Math.random()*180,y:Math.random()*320,p:Math.random()*7});
+const LINES=['Where are you, puppy~?','Stay with me forever~ ♥','I just want a hug!','You can\'t hide from me~','Found youuu~ ♥','Come back here, cutie~','Don\'t run from me~ ♥','I see your little tail~','You\'re MINE, puppy~ ♥','Hehe~ caught you looking~'];
+const MUTTER=['Where did my puppy go~?','He has to be here somewhere...','Puppy~? Come out, come out~','I\'ll find you, I always do~','Such a shy little puppy~','La la la~ hunting time~'];
+const SEARCH=['Hmm... which way~?','I heard something over here~','You can\'t hide forever~','Warmer... warmer~?','Peek-a-boo~?'];
+const PRAISE=['Good boy~! ♥','Who\'s a good boy~? ♥','Clever puppy~ but mine~ ♥','Ooh a key~ so smart~ ♥'];
+let inv=0,slashes=[],beams=[0,1,2].map(i=>({p:i*70})),fawn=null,petals=[];for(let i=0;i<16;i++)petals.push({x:Math.random()*180,y:Math.random()*320,p:Math.random()*7});
 let st=0,map,keys,got,hero,berry,lives=3,state='title',t=0,parts=[],stick=null,dashT=0,dashCD=0,say='',sayT=0,best=+LS.getItem('se-best')||0,shake=0,flash=0,seenTut=LS.getItem('se-tut');
 const tile=(cx,cy)=>(cy<0||cy>=18||cx<0||cx>=12)?'#':map[cy][cx];
 const solid=(px,py)=>{const c=tile(Math.floor(px/T),Math.floor((py-OY)/T));return c==='#'||c==='D'||c==='='||(c==='E'&&got<3)};
@@ -79,7 +83,7 @@ function update(){t++;parts.forEach(p=>{p.vy+=p.h?-.01:.08;p.x+=p.vx;p.y+=p.vy;p
   if(dashT>0)dashT--;if(dashCD>0)dashCD--;moveHero();
   const ht=tile(Math.floor(hero.x/T),Math.floor((hero.y-OY)/T));hero.hid=ht==='H'?1:0;
   keys.forEach(k=>{if(!k.got&&Math.hypot(k.x-hero.x,k.y-hero.y)<9){k.got=1;got++;burst(k.x,k.y,16,['#ffd23a','#fff','#ff9ad8']);[880,1100,1320].forEach((f,i)=>setTimeout(()=>tone(f,.08),i*60));
-    if(got<3)talk(['Good boy~! ♥','Who\'s a good boy~? ♥'][got-1],'rosie','happy');
+    if(got<3)talk(PRAISE[(Math.random()*PRAISE.length)|0],'rosie','happy');
     if(got===3){talk('Good boy... wait, NO! Don\'t open that door!','rosie','angry');[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,.12),i*90))}}});
   if(got===3&&ht==='E'){if(st<2){state='clear';t=0;tone(1047,.3)}else{state='win';t=0;best=Math.max(best,3);LS.setItem('se-best',best);[523,659,784,1047,1319,1568].forEach((f,i)=>setTimeout(()=>tone(f,.16),i*110))}return}
   // Fawn (v4): touch her and she lures Rosie away for a few seconds
@@ -98,9 +102,10 @@ function update(){t++;parts.forEach(p=>{p.vy+=p.h?-.01:.08;p.x+=p.vx;p.y+=p.vy;p
   if(B.mode==='distract'){if(t%15===0||!B.path.length)B.path=path(B.x,B.y,fawn.x,fawn.y);const sp=.7;if(Math.hypot(fawn.x-B.x,fawn.y-B.y)>14&&B.path.length){const n=B.path[0],dx=n.x-B.x,dy=n.y-B.y,d=Math.hypot(dx,dy);if(d<=sp){B.x=n.x;B.y=n.y;B.path.shift()}else{B.x+=dx/d*sp;B.y+=dy/d*sp;if(Math.abs(dx)>.3)B.dir=dx>0?1:-1}}else B.dir=fawn.x>B.x?1:-1;
     if(t%30===0)parts.push({x:B.x+(Math.random()-.5)*6,y:B.y-14,vx:0,vy:-.35,l:36,c:'#ffd23a'});return}
   if(B.wait>0){B.wait--;return}
+  if(B.mode==='wander'&&sayT<=0&&!talkQ.length&&t%200===0)talk(MUTTER[(Math.random()*MUTTER.length)|0],'rosie','confused');
   const see=sees();
   if(see){if(B.mode!=='chase'){B.mode='chase';B.seen=1;talk(LINES[(Math.random()*LINES.length)|0],'rosie','love');tone(660,.08,'square',.04);tone(990,.1,'square',.03)}B.lx=hero.x;B.ly=hero.y;B.lost=0}
-  else if(B.mode==='chase'){B.lost++;if(B.lost>70){B.mode='search';B.path=path(B.x,B.y,B.lx,B.ly);if(Math.random()<.5)talk(LINES[0])}}
+  else if(B.mode==='chase'){B.lost++;if(B.lost>70){B.mode='search';B.path=path(B.x,B.y,B.lx,B.ly);if(Math.random()<.6)talk(SEARCH[(Math.random()*SEARCH.length)|0],'rosie','confused')}}
   if(B.mode==='chase'&&hero.hid){B.mode='search';B.path=path(B.x,B.y,B.lx,B.ly);if(t%3===0)talk('Huh? Where did you go~?','rosie','confused')}
   if(B.mode==='chase'&&(t%12===0||!B.path.length))B.path=path(B.x,B.y,hero.x,hero.y);
   if(B.mode==='wander'&&!B.path.length){const fl=[];map.forEach((r,yy)=>[...r].forEach((c,xx)=>{if(c!=='#'&&c!=='E'&&c!=='D'&&c!=='=')fl.push({x:xx,y:yy})}));const g=fl[(Math.random()*fl.length)|0],c=center(g);B.path=path(B.x,B.y,c.x,c.y)}
@@ -115,7 +120,7 @@ function update(){t++;parts.forEach(p=>{p.vy+=p.h?-.01:.08;p.x+=p.vx;p.y+=p.vy;p
 const SC=document.createElement('canvas');SC.width=96;SC.height=128;const scx=SC.getContext('2d');
 function shaded(px,py,fn){const m=x;scx.setTransform(1,0,0,1,0,0);scx.clearRect(0,0,96,128);scx.setTransform(4,0,0,4,48,88);x=scx;try{fn()}finally{x=m}
   scx.setTransform(1,0,0,1,0,0);scx.globalCompositeOperation='source-atop';
-  const g=scx.createLinearGradient(22,14,74,124);g.addColorStop(0,'rgba(255,245,235,.30)');g.addColorStop(.42,'rgba(255,255,255,0)');g.addColorStop(.7,'rgba(60,20,50,.12)');g.addColorStop(1,'rgba(30,6,30,.42)');scx.fillStyle=g;scx.fillRect(0,0,96,128);
+  const g=scx.createLinearGradient(22,14,74,124);g.addColorStop(0,'rgba(255,248,238,.40)');g.addColorStop(.42,'rgba(255,255,255,0)');g.addColorStop(.7,'rgba(60,20,50,.16)');g.addColorStop(1,'rgba(26,4,28,.52)');scx.fillStyle=g;scx.fillRect(0,0,96,128);
   const r=scx.createRadialGradient(38,30,2,38,30,26);r.addColorStop(0,'rgba(255,255,255,.18)');r.addColorStop(1,'rgba(255,255,255,0)');scx.fillStyle=r;scx.fillRect(0,0,96,128);
   scx.globalCompositeOperation='source-over';x.drawImage(SC,px-12,py-22,24,32)}
 const PORT={rosie:m=>drawBerry(0,0,1,m==='angry'||m==='love'?'chase':'wander'),ivy:()=>drawFawn(0,0,1,0,0),pup:()=>drawHero(0,0,1,0,0)};
@@ -221,7 +226,7 @@ function drawMap(){const S=STAGES[st];for(let yy=0;yy<18;yy++)for(let xx=0;xx<12
     if(!hero.hid&&(t>>5)%2)txt('hide',px+7.5,py-1,'#fff',5)}
   if(c==='E'){if(got<3){R(px,py,T,T,'#6a4a3a');R(px+2,py+2,T-4,T-2,'#8a5a3a');R(px+7,py+2,1,T-2,'#5a3a2a');txt('🔒',px+7.5,py+11,'#fff',8)}else{const g=.5+.5*Math.sin(t/6);R(px,py,T,T,'rgba(255,240,120,'+(.4+g*.5)+')');txt('EXIT',px+7.5,py+10,'#6a3a1a',5)}}}
   keys.forEach(k=>{if(k.got)return;const y=k.y+Math.sin(t/10+k.x)*1.5;x.fillStyle='rgba(255,220,80,.25)';x.beginPath();x.arc(k.x,y,6+Math.sin(t/8)*1,0,7);x.fill();R(k.x-1,y-4,3,3,'#ffd23a');R(k.x,y-3,1,1,'#8a6a1a');R(k.x,y-1,1,5,'#ffd23a');R(k.x+1,y+2,2,1,'#ffd23a');R(k.x+1,y+4,1,1,'#ffd23a');if((t+k.x|0)%40<8)txt('✦',k.x+4,y-4,'#fff',5)})}
-let motes=[];for(let i=0;i<18;i++)motes.push({x:Math.random()*180,y:30+Math.random()*280,p:Math.random()*7});
+let motes=[];for(let i=0;i<30;i++)motes.push({x:Math.random()*180,y:30+Math.random()*280,p:Math.random()*7});
 function lighting(){motes.forEach(m=>{m.x+=Math.sin(t/60+m.p)*.08;m.y-=.03;if(m.y<OY)m.y=H-20;x.fillStyle='rgba(255,240,220,'+(.15+.15*Math.sin(t/30+m.p))+')';x.fillRect(m.x,m.y,.8,.8)});fx.setTransform(1,0,0,1,0,0);fx.globalCompositeOperation='source-over';fx.clearRect(0,0,W*2,H*2);fx.fillStyle='rgba(12,6,24,'+(.42+st*.08)+')';fx.fillRect(0,OY*2,W*2,(H-OY)*2);
   fx.globalCompositeOperation='destination-out';const L=(px,py,r,a)=>{const g=fx.createRadialGradient(px*2,py*2,0,px*2,py*2,r*2);g.addColorStop(0,'rgba(0,0,0,'+a+')');g.addColorStop(1,'rgba(0,0,0,0)');fx.fillStyle=g;fx.beginPath();fx.arc(px*2,py*2,r*2,0,7);fx.fill()};
   L(hero.x,hero.y,62,1);L(berry.x,berry.y,26,.7);L(fawn.x,fawn.y,20,.6);keys.forEach(k=>{if(!k.got)L(k.x,k.y,14,.6)});if(got===3){const e=find('E')[0];if(e){const c=center(e);L(c.x,c.y,30,.9)}}
@@ -231,12 +236,13 @@ function lighting(){motes.forEach(m=>{m.x+=Math.sin(t/60+m.p)*.08;m.y-=.03;if(m.
   const G=(px,py,r,c)=>{const g=x.createRadialGradient(px,py,0,px,py,r);g.addColorStop(0,c);g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.beginPath();x.arc(px,py,r,0,7);x.fill()};
   keys.forEach(k=>{if(!k.got)G(k.x,k.y,12+Math.sin(t/8)*2,'rgba(255,210,80,.35)')});if(got===3){const e=find('E')[0];if(e){const c=center(e);G(c.x,c.y,26,'rgba(255,240,140,.4)')}}
   G(hero.x,hero.y-4,16,hero.hid?'rgba(120,200,255,.25)':'rgba(255,200,230,.12)');if(berry.mode==='chase')G(berry.x,berry.y-6,14,'rgba(255,60,140,.3)');if(fawn.lure)G(fawn.x,fawn.y-6,14,'rgba(125,255,216,.3)');x.restore();
+  {const ll=x.createLinearGradient(0,OY,0,OY+70);ll.addColorStop(0,'rgba(255,210,180,.10)');ll.addColorStop(1,'rgba(255,210,180,0)');x.fillStyle=ll;x.fillRect(0,OY,W,70)}
   {const v=x.createRadialGradient(W/2,H/2,H*.28,W/2,H/2,H*.62);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(10,0,10,.55)');x.fillStyle=v;x.fillRect(0,OY,W,H-OY)}
   if(hero.hid&&state==='play'){txt('🛡 safe!',hero.x,hero.y-16+Math.sin(t/8),'#9adcff',6)}
   if(inv>0&&(t>>2)%2)G(hero.x,hero.y,10,'rgba(255,255,255,.3)');
   slashes.forEach(sl=>{sl.l--;const p=1-sl.l/26;x.save();x.translate(sl.x,sl.y);x.rotate(sl.a);x.globalAlpha=Math.min(1,sl.l/10);x.lineCap='round';for(let k=0;k<3;k++){const o=(k-1)*5;x.strokeStyle=k===1?'#fff':'#ff9ad8';x.lineWidth=2.2-p*1.4;x.shadowColor='#ff5aa8';x.shadowBlur=6;x.beginPath();x.moveTo(-22*p-6,o-4);x.quadraticCurveTo(0,o+3,22*p+6,o-4);x.stroke()}x.restore()});slashes=slashes.filter(sl=>sl.l>0);
   if(berry.mode==='chase'){x.fillStyle='rgba(255,90,160,'+(.08+.04*Math.sin(t/5))+')';x.fillRect(0,OY,W,H-OY)}}
-function hud(){R(0,0,W,OY,'#2a1420');txt(STAGES[st].n,4,10,'#ffb8d8',7,'left');for(let k=0;k<3;k++){const kx=6+k*10,ky=14,c=k<got?'#ffd23a':'#5a4050';R(kx,ky,4,4,c);R(kx+1,ky+1,2,2,'#2a1420');R(kx+4,ky+1,4,2,c);R(kx+6,ky+3,1,2,c)}txt('❤'.repeat(Math.max(0,lives))+'💔'.repeat(Math.max(0,3-lives)),W-4,10,'#ff4a6a',7,'right');txt('Stage '+(st+1)+'/3',W-4,20,'#fff',6,'right');if(fawn&&fawn.gone)txt('🦌 gone...',W/2+18,16,'#8a7080',6);else if(fawn)txt(fawn.lure?'🦌 luring!':fawn.cd?'🦌 '+Math.ceil(fawn.cd/60):'🦌 ready',W/2+18,16,fawn.lure||!fawn.cd?'#7dffd8':'#8a7080',6);
+function hud(){{const g=x.createLinearGradient(0,0,0,OY);g.addColorStop(0,'#3a1a2e');g.addColorStop(1,'#1e0e18');x.fillStyle=g;x.fillRect(0,0,W,OY);R(0,OY-1,W,1,'rgba(255,138,200,.4)')}txt(STAGES[st].n,4,10,'#ffb8d8',7,'left');for(let k=0;k<3;k++){const kx=6+k*10,ky=14,c=k<got?'#ffd23a':'#5a4050';R(kx,ky,4,4,c);R(kx+1,ky+1,2,2,'#2a1420');R(kx+4,ky+1,4,2,c);R(kx+6,ky+3,1,2,c)}txt('❤'.repeat(Math.max(0,lives))+'💔'.repeat(Math.max(0,3-lives)),W-4,10,'#ff4a6a',7,'right');txt('Stage '+(st+1)+'/3',W-4,20,'#fff',6,'right');if(fawn&&fawn.gone)txt('🦌 gone...',W/2+18,16,'#8a7080',6);else if(fawn)txt(fawn.lure?'🦌 luring!':fawn.cd?'🦌 '+Math.ceil(fawn.cd/60):'🦌 ready',W/2+18,16,fawn.lure||!fawn.cd?'#7dffd8':'#8a7080',6);
   // dash button
   const ready=dashCD===0;x.fillStyle=ready?'rgba(255,138,200,.85)':'rgba(120,90,110,.6)';x.beginPath();x.arc(156,296,15,0,7);x.fill();txt('⚡',156,293,'#fff',9);txt(ready?'DASH':'…',156,305,'#fff',6);
   if(stick&&stick.on){x.strokeStyle='rgba(255,255,255,.4)';x.lineWidth=1.5;x.beginPath();x.arc(stick.ox,stick.oy,16,0,7);x.stroke();x.fillStyle='rgba(255,255,255,.5)';x.beginPath();x.arc(stick.ox+Math.max(-16,Math.min(16,stick.x-stick.ox)),stick.oy+Math.max(-16,Math.min(16,stick.y-stick.oy)),6,0,7);x.fill()}}
