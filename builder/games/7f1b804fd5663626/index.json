@@ -75,6 +75,86 @@
      }
     ]
    }
+  },
+  {
+   "id": "gmxpf9nolc6qjo",
+   "title": "Volcano Skate Unicorn",
+   "about": "A unicorn who skates on a volcano",
+   "hero": "A cute unicorn 🦄",
+   "action": "skate and do tricks",
+   "extra": "🎲 Surprise pick: you choose the fun details",
+   "created": "2026-12-16T05:50:00Z",
+   "updated": "2026-12-16T05:50:00Z",
+   "versions": [
+    {
+     "n": 1,
+     "rid": "r1797382727119867",
+     "file": "gmxpf9nolc6qjo-v1.html",
+     "request": "A unicorn who skates on a volcano",
+     "notes": "Here you go, Arson! A cute unicorn skates the slopes of a volcano. HOLD anywhere to tuck and dive — you speed up on the downhills and launch off the crests. Keep holding in the air to SPIN tricks, and land straight to score a combo. Grab rainbow stars and dodge the lava geysers! Rainbow mane, rainbow trail, and 😌/😤 to pick how tricky it is. Want ramps, a second unicorn, or new volcanoes? Just ask!",
+     "rating": null,
+     "built": "2026-12-16T05:50:00Z"
+    }
+   ],
+   "memory": {
+    "pitch": "Idea: A unicorn who skates on a volcano | Hero: A cute unicorn 🦄 | Action: skate and do tricks | Extra: 🎲 Surprise pick: you choose the fun details",
+    "ideas": [
+     {
+      "v": 1,
+      "rid": "r1797382727119867",
+      "by": "Arson",
+      "at": "2026-12-16T05:50:00Z",
+      "text": "Idea: A unicorn who skates on a volcano | Hero: A cute unicorn 🦄 | Action: skate and do tricks | Extra: 🎲 Surprise pick: you choose the fun details"
+     }
+    ],
+    "features": [
+     {
+      "id": "skate-slopes",
+      "f": "The unicorn auto-skates rolling volcano slopes; HOLD to tuck/dive, speed up downhill and launch off crests.",
+      "by": "Arson",
+      "v": 1,
+      "look": "ground\\(",
+      "status": "kept",
+      "why": "core idea: a unicorn that skates a volcano"
+     },
+     {
+      "id": "spin-tricks",
+      "f": "Keep holding in the air to spin; land straight for a trick combo.",
+      "by": "Arson",
+      "v": 1,
+      "look": "rotV",
+      "status": "kept",
+      "why": "Arson wanted to do tricks"
+     },
+     {
+      "id": "lava-geysers",
+      "f": "Lava geysers erupt from the slope as hazards.",
+      "by": "Arson",
+      "v": 1,
+      "look": "geysers",
+      "status": "kept",
+      "why": "volcano theme hazard"
+     },
+     {
+      "id": "rainbow-stars",
+      "f": "Collect rainbow stars for bonus points.",
+      "by": "Arson",
+      "v": 1,
+      "look": "gems",
+      "status": "kept",
+      "why": "collectible reward"
+     },
+     {
+      "id": "difficulty",
+      "f": "😌/😤 difficulty buttons change speed, landing tolerance and geysers.",
+      "by": "Arson",
+      "v": 1,
+      "look": "DIFF",
+      "status": "kept",
+      "why": "house rule: every build has difficulty"
+     }
+    ]
+   }
   }
  ],
  "failed": [],
