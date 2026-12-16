@@ -268,7 +268,7 @@
    "action": "They are trying to escape someone who is a yandere",
    "extra": "The bad guy is a girl with light pink and white hair and light pink eyes with small cow horns and cow ears that are like a strawberry cow and you have to collect three keys to ove",
    "created": "2026-12-12T01:48:00Z",
-   "updated": "2026-12-13T04:01:36Z",
+   "updated": "2026-12-16T00:58:00Z",
    "versions": [
     {
      "n": 1,
@@ -332,6 +332,15 @@
      "notes": "v7: soft 3D shading on everyone; talking shows the speaker's portrait at the bottom with a reaction; Rosie hates Ivy; in room 3 Rosie takes Ivy away (she vanishes in petals, kid-safe); before the last swipe you talk to Rosie (begging might earn one more chance).",
      "rating": "",
      "built": "2026-12-13T04:01:36Z"
+    },
+    {
+     "n": 8,
+     "rid": "rmxnrnhyf7301n",
+     "file": "gmxjqv6jnnuxpf-v8.html",
+     "request": "More dialogue + higher quality",
+     "notes": "Nyx, Rosie and Ivy have way more to say now - sneaky mutters while they search, new taunts and praise. Also gave everything a shinier coat: stronger shading, a soft light leak and more drifting petals. Want a brand-new line just for the final showdown?",
+     "rating": null,
+     "built": "2026-12-16T00:58:00Z"
     }
    ],
    "memory": {
@@ -643,20 +652,34 @@
    "sessions": 0,
    "device": "iPhone",
    "result": "built v11"
+  },
+  {
+   "at": "2026-12-16T00:58:00Z",
+   "sid": "r1797282596046779",
+   "kind": "change",
+   "game": "gmxjqv6jnnuxpf",
+   "base": 7,
+   "request": "more dialogue + higher quality",
+   "rating": "",
+   "play_min": 0,
+   "app_min": 0,
+   "sessions": 0,
+   "device": "iPhone",
+   "result": "built v8"
   }
  ],
- "stars": 80,
+ "stars": 85,
  "hub": {
   "gmxjggq6q48mj1": {
    "status": "live",
    "v": 10,
-   "rank": 14,
+   "rank": 12,
    "pick": false
   },
   "gmxjqv6jnnuxpf": {
    "status": "live",
    "v": 7,
-   "rank": 7,
+   "rank": 6,
    "pick": false
   }
  }

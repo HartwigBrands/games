@@ -9,7 +9,7 @@
    "action": "Jump, run, zap bolts and bonk monsters.",
    "extra": "The boss is the King of Ashes, a giant skeleton with a flame crown.",
    "created": "2026-12-13T23:56:00Z",
-   "updated": "2026-12-13T23:56:00Z",
+   "updated": "2026-12-16T00:58:00Z",
    "versions": [
     {
      "n": 1,
@@ -19,6 +19,33 @@
      "notes": "Here's Hex Man, Terminator! Run and jump the gaps, grab coins and gems, and bonk the fire-skeletons by landing on them or zapping a ⚡ bolt. Beat the King of Ashes to win. Want a double jump or a new power next? Just ask!",
      "rating": null,
      "built": "2026-12-13T23:56:00Z"
+    },
+    {
+     "n": 2,
+     "rid": "rmxmn9qv2wrjvz",
+     "file": "gmxmffc5jh4zpn-v2.html",
+     "request": "✨ Shinier: better graphics, effects, animation",
+     "notes": "Big shine pass, Terminator! Hex Man has a rim-lit look, grassy platforms, floating embers, sun rays and sparkly gems — same game, way prettier. Try asking for a new power-up next!",
+     "rating": null,
+     "built": "2026-12-16T00:58:00Z"
+    },
+    {
+     "n": 3,
+     "rid": "rmxmnbxv3e0f97",
+     "file": "gmxmffc5jh4zpn-v3.html",
+     "request": "More levels",
+     "notes": "Now it's 3 levels, Terminator! Clear the King of Ashes and you zoom to the next slope — longer, with more gaps and a tougher boss each time. Want a brand-new enemy for level 2?",
+     "rating": null,
+     "built": "2026-12-16T00:58:00Z"
+    },
+    {
+     "n": 4,
+     "rid": "rmxmne0jdyxci4",
+     "file": "gmxmffc5jh4zpn-v4.html",
+     "request": "Add a walking animation",
+     "notes": "Hex Man now has a real walk cycle — legs and arms swing as he runs! Kept all 3 levels and the shiny art. Maybe a run-dust trail or a double jump next?",
+     "rating": null,
+     "built": "2026-12-16T00:58:00Z"
     }
    ],
    "memory": {
@@ -67,6 +94,27 @@
      }
     ]
    }
+  },
+  {
+   "id": "gmxmna7vehswln",
+   "title": "Ice Fox Racer",
+   "about": "A cute fox sleds down an ice mountain and races to the finish, grabbing gems and outrunning an avalanche.",
+   "hero": "A cute sandy fox on a snowboard, big ears, white-tipped tail.",
+   "action": "Steer down the slope, hit ramps for air, ⚡ spin to boost.",
+   "extra": "🎲 Surprise pick (fox + race + ice mountain).",
+   "created": "2026-12-16T00:58:00Z",
+   "updated": "2026-12-16T00:58:00Z",
+   "versions": [
+    {
+     "n": 1,
+     "rid": "rmxmna7vf7ygoz",
+     "file": "gmxmna7vehswln-v1.html",
+     "request": "",
+     "notes": "Surprise game for you, Terminator! Your fox races down 3 icy slopes — dodge rocks and pines, ramp for big air, and ⚡ spin to keep ahead of the avalanche. Want a rival racer to beat next?",
+     "rating": null,
+     "built": "2026-12-16T00:58:00Z"
+    }
+   ]
   }
  ],
  "failed": [],
@@ -84,14 +132,106 @@
    "sessions": 1,
    "device": "iPad",
    "result": "built v1"
+  },
+  {
+   "at": "2026-12-16T00:58:00Z",
+   "sid": "r1797214429330102",
+   "kind": "checkin",
+   "game": "gmxmffc5jh4zpn",
+   "base": 1,
+   "request": "",
+   "rating": "",
+   "play_min": 23.3,
+   "app_min": 0,
+   "sessions": 0,
+   "device": "iPad",
+   "result": "checkin"
+  },
+  {
+   "at": "2026-12-16T00:58:00Z",
+   "sid": "r1797214769497853",
+   "kind": "change",
+   "game": "gmxmffc5jh4zpn",
+   "base": 1,
+   "request": "Shinier",
+   "rating": "",
+   "play_min": 0,
+   "app_min": 0,
+   "sessions": 0,
+   "device": "iPad",
+   "result": "built v2"
+  },
+  {
+   "at": "2026-12-16T00:58:00Z",
+   "sid": "r1797214871957750",
+   "kind": "change",
+   "game": "gmxmffc5jh4zpn",
+   "base": 1,
+   "request": "More levels",
+   "rating": "",
+   "play_min": 0,
+   "app_min": 0,
+   "sessions": 0,
+   "device": "iPad",
+   "result": "built v3"
+  },
+  {
+   "at": "2026-12-16T00:58:00Z",
+   "sid": "r1797214969012773",
+   "kind": "change",
+   "game": "gmxmffc5jh4zpn",
+   "base": 1,
+   "request": "Walking animation",
+   "rating": "",
+   "play_min": 0,
+   "app_min": 0,
+   "sessions": 0,
+   "device": "iPad",
+   "result": "built v4"
+  },
+  {
+   "at": "2026-12-16T00:58:00Z",
+   "sid": "r1797214791715104",
+   "kind": "new",
+   "game": "gmxmna7vehswln",
+   "base": null,
+   "request": "",
+   "rating": "",
+   "play_min": 0,
+   "app_min": 0,
+   "sessions": 0,
+   "device": "iPad",
+   "result": "built v1"
+  },
+  {
+   "at": "2026-12-16T00:58:00Z",
+   "sid": "r1797213014485735",
+   "kind": "join",
+   "game": "gmxjj1d2zgvcj8",
+   "base": null,
+   "request": "",
+   "rating": "",
+   "play_min": 0,
+   "app_min": 0,
+   "sessions": 0,
+   "device": "iPad",
+   "result": "joined Squatch Snack Dash as editor"
   }
  ],
- "stars": 5,
+ "stars": 35,
  "slots": 3,
  "awards": {
   "hub": 0,
-  "collab": 0,
+  "collab": 1,
   "picks": 0,
   "top3": 0
- }
+ },
+ "shared": [
+  {
+   "folder": "b420d1b5cd40d64d",
+   "game": "gmxjj1d2zgvcj8",
+   "title": "Squatch Snack Dash",
+   "by": "bing bong Masters"
+  }
+ ]
 }

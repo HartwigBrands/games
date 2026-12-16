@@ -119,6 +119,30 @@
    "status": "built",
    "at": "2026-12-12T21:00:00Z",
    "v": 25
+  },
+  {
+   "rid": "amxmqffnfpcxk",
+   "sid": "r1797220074253659",
+   "by": "Erik",
+   "area": "app",
+   "request": "Clear all bing bong masters progress + scores for every game",
+   "at": "2026-12-16T01:00:00Z",
+   "status": "asked",
+   "note": "Valid team code. Gary chose HOLD 2026-12-16 (destructive, affects leaderboard, on-device progress not reachable server-side). Not wiped.",
+   "done": "",
+   "decided_by": "Gary"
+  },
+  {
+   "rid": "amxmqh4dtm7y3",
+   "sid": "r1797220152808157",
+   "by": "Erik",
+   "area": "app",
+   "request": "Clear all scores and progress for player Bing bong",
+   "at": "2026-12-16T01:00:00Z",
+   "status": "asked",
+   "note": "Valid team code. Gary chose HOLD 2026-12-16 (destructive, affects leaderboard, on-device progress not reachable server-side). Not wiped.",
+   "done": "",
+   "decided_by": "Gary"
   }
  ]
 }
