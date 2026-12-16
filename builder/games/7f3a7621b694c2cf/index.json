@@ -20,14 +20,78 @@
      "rating": null,
      "built": "2026-12-13T23:56:00Z"
     }
-   ]
+   ],
+   "memory": {
+    "features": [
+     {
+      "id": "hex-look",
+      "f": "Hex Man: yellow hardhat, green vest, dark blue pants",
+      "by": "Terminator",
+      "v": 1,
+      "status": "kept",
+      "look": "hardhat|hat"
+     },
+     {
+      "id": "run-jump",
+      "f": "Run and jump the gaps, coins and gems",
+      "by": "Terminator",
+      "v": 1,
+      "status": "kept",
+      "look": "gem"
+     },
+     {
+      "id": "bonk-zap",
+      "f": "Bonk fire-skeletons or zap bolts",
+      "by": "Terminator",
+      "v": 1,
+      "status": "kept",
+      "look": "bolt"
+     },
+     {
+      "id": "king-ashes",
+      "f": "King of Ashes boss (giant skeleton, flame crown)",
+      "by": "Terminator",
+      "v": 1,
+      "status": "kept",
+      "look": "King of Ashes"
+     }
+    ],
+    "pitch": "Idea: A blocky 12-bit parkour guy runs and jumps across the gaps, like a platform hero but his own; brown hair, a vest and dark blue pants. | Hero: Hex Man: a 12-bit guy in a yellow hardhat, a green vest and dark blue pants (no mustache). | Action: Jump, run, zap bolts and bonk monsters. | Extra: The boss is the King of Ashes, a giant skeleton with a flame crown.",
+    "ideas": [
+     {
+      "v": 1,
+      "rid": "rmxmffc5s2bi23",
+      "by": "Terminator",
+      "at": "2026-12-13T23:56:00Z",
+      "text": "Idea: A blocky 12-bit parkour guy runs and jumps across the gaps, like a platform hero but his own; brown hair, a vest and dark blue pants. | Hero: Hex Man: a 12-bit guy in a yellow hardhat, a green vest and dark blue pants (no mustache). | Action: Jump, run, zap bolts and bonk monsters. | Extra: The boss is the King of Ashes, a giant skeleton with a flame crown."
+     }
+    ]
+   }
   }
  ],
  "failed": [],
  "log": [
-  {"at": "2026-12-13T23:56:00Z", "sid": "r1797201593538772", "kind": "new", "game": "gmxmffc5jh4zpn", "base": null, "request": "", "rating": "", "play_min": 0, "app_min": 0, "sessions": 1, "device": "iPad", "result": "built v1"}
+  {
+   "at": "2026-12-13T23:56:00Z",
+   "sid": "r1797201593538772",
+   "kind": "new",
+   "game": "gmxmffc5jh4zpn",
+   "base": null,
+   "request": "",
+   "rating": "",
+   "play_min": 0,
+   "app_min": 0,
+   "sessions": 1,
+   "device": "iPad",
+   "result": "built v1"
+  }
  ],
  "stars": 5,
  "slots": 3,
- "awards": {"hub": 0, "collab": 0, "picks": 0, "top3": 0}
+ "awards": {
+  "hub": 0,
+  "collab": 0,
+  "picks": 0,
+  "top3": 0
+ }
 }

@@ -31,7 +31,44 @@
      "rating": null,
      "built": "2026-12-13T18:40:00Z"
     }
-   ]
+   ],
+   "memory": {
+    "features": [
+     {
+      "id": "rotate-tiles",
+      "f": "Tap tiles to turn them and lead light from the jar to every lantern",
+      "by": "Ang",
+      "v": 1,
+      "status": "kept",
+      "look": "lantern"
+     },
+     {
+      "id": "15-levels",
+      "f": "15 levels growing small to big; fewer taps earn more stars",
+      "by": "Ang",
+      "v": 1,
+      "status": "kept",
+      "look": "star"
+     }
+    ],
+    "pitch": "Idea: Don’t have any ideas | Hero: Can you just give me a game to play | Action: Solve puzzles",
+    "ideas": [
+     {
+      "v": 1,
+      "rid": "rmxjp9qy1zoh6v",
+      "by": "Ang",
+      "at": "2026-12-12T01:05:00Z",
+      "text": "Idea: Don’t have any ideas | Hero: Can you just give me a game to play | Action: Solve puzzles"
+     },
+     {
+      "v": 2,
+      "rid": "gary-art-20261213-fpg9",
+      "by": "Gary",
+      "at": "2026-12-13T18:40:00Z",
+      "text": "make the graphics better"
+     }
+    ]
+   }
   }
  ],
  "failed": [],

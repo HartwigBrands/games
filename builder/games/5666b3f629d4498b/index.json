@@ -47,7 +47,82 @@
      "rating": null,
      "built": "2026-12-13T19:20:00Z"
     }
-   ]
+   ],
+   "memory": {
+    "features": [
+     {
+      "id": "shark-chase",
+      "f": "Escape the shark: drag to surf, dodge rocks and buoys",
+      "by": "ben fart man",
+      "v": 1,
+      "status": "kept",
+      "look": "shark"
+     },
+     {
+      "id": "ramps-carve",
+      "f": "Wave ramps for big air and the CARVE boost",
+      "by": "ben fart man",
+      "v": 1,
+      "status": "kept",
+      "look": "carve"
+     },
+     {
+      "id": "dolphin",
+      "f": "Dolphin buddy helps",
+      "by": "ben fart man",
+      "v": 1,
+      "status": "kept",
+      "look": "dolphin"
+     },
+     {
+      "id": "snappy-steer",
+      "f": "Snappy steering and bigger shell hitboxes",
+      "by": "ben fart man",
+      "v": 2,
+      "status": "kept",
+      "look": "shell"
+     },
+     {
+      "id": "fish-under",
+      "f": "Fish swim under the waves",
+      "by": "Gary",
+      "v": 4,
+      "status": "kept",
+      "look": "fish"
+     }
+    ],
+    "pitch": "Idea: escape a shark | Hero: surfer dude | Action: surf | Extra: escape the shark",
+    "ideas": [
+     {
+      "v": 1,
+      "rid": "rmxl06cesal3rp",
+      "by": "ben fart man",
+      "at": "2026-12-12T22:55:00Z",
+      "text": "escape a shark"
+     },
+     {
+      "v": 2,
+      "rid": "rmxl0jmp3bi57k",
+      "by": "ben fart man",
+      "at": "2026-12-12T23:30:00Z",
+      "text": "make the movement of the surfer more responsive, sharpen the movement curve, make the gem hitboxes larger"
+     },
+     {
+      "v": 3,
+      "rid": "gary-art-20261213-r4w9",
+      "by": "Gary",
+      "at": "2026-12-13T18:40:00Z",
+      "text": "make the graphics better"
+     },
+     {
+      "v": 4,
+      "rid": "gary-art-20261213b-r4w9",
+      "by": "Gary",
+      "at": "2026-12-13T19:20:00Z",
+      "text": "make the graphics better (new art packs)"
+     }
+    ]
+   }
   },
   {
    "id": "gmxl0brzifqp5k",
@@ -68,7 +143,29 @@
      "rating": null,
      "built": "2026-12-12T23:10:00Z"
     }
-   ]
+   ],
+   "memory": {
+    "features": [
+     {
+      "id": "shark-chase",
+      "f": "Escape the shark: drag to surf, dodge rocks and buoys",
+      "by": "ben fart man",
+      "v": 1,
+      "status": "kept",
+      "look": "shark"
+     }
+    ],
+    "pitch": "Idea: escape the shark | Hero: surfer dude | Action: surf | Extra: escape the shark",
+    "ideas": [
+     {
+      "v": 1,
+      "rid": "rmxl0brzimjpdn",
+      "by": "ben fart man",
+      "at": "2026-12-12T23:10:00Z",
+      "text": "escape the shark"
+     }
+    ]
+   }
   },
   {
    "id": "gmxl0hohh3v7rd",
@@ -98,7 +195,60 @@
      "rating": null,
      "built": "2026-12-13T18:40:00Z"
     }
-   ]
+   ],
+   "memory": {
+    "features": [
+     {
+      "id": "hike-throw",
+      "f": "Tap HIKE, pull back and let go to throw to receivers",
+      "by": "ben fart man",
+      "v": 1,
+      "status": "kept",
+      "look": "hike"
+     },
+     {
+      "id": "field-goals",
+      "f": "Touchdowns and field goals",
+      "by": "ben fart man",
+      "v": 1,
+      "status": "kept",
+      "look": "field goal|fg"
+     },
+     {
+      "id": "front-office",
+      "f": "Sign free agents, make trades, hire coaches with coins",
+      "by": "ben fart man",
+      "v": 1,
+      "status": "kept",
+      "look": "trade"
+     },
+     {
+      "id": "season",
+      "f": "Win 6 of 8 games to be champs",
+      "by": "ben fart man",
+      "v": 1,
+      "status": "kept",
+      "look": "champ"
+     }
+    ],
+    "pitch": "Idea: football like Retro Bowl | Hero: buncha football players | Action: play football | Extra: throw the football and get touchdowns, trades, free agency, coach signings",
+    "ideas": [
+     {
+      "v": 1,
+      "rid": "rmxl0hohhl613r",
+      "by": "ben fart man",
+      "at": "2026-12-12T23:25:00Z",
+      "text": "build a carbon copy of Retro Bowl, the mobile game. throw the football and get touchdowns, trades, free agency, coach signings, etc."
+     },
+     {
+      "v": 2,
+      "rid": "gary-art-20261213-v7rd",
+      "by": "Gary",
+      "at": "2026-12-13T18:40:00Z",
+      "text": "make the graphics better"
+     }
+    ]
+   }
   }
  ],
  "failed": [],

@@ -58,7 +58,97 @@
      "rating": null,
      "built": "2026-12-13T23:56:00Z"
     }
-   ]
+   ],
+   "memory": {
+    "features": [
+     {
+      "id": "bake-serve",
+      "f": "Tap oven to bake, tap food, serve customers before their bar runs out",
+      "by": "kenna",
+      "v": 2,
+      "status": "kept",
+      "look": "oven"
+     },
+     {
+      "id": "unlocks",
+      "f": "Coins unlock cupcakes, donuts, pies, cake",
+      "by": "kenna",
+      "v": 2,
+      "status": "kept",
+      "look": "donut"
+     },
+     {
+      "id": "helpers",
+      "f": "Helpers Baker Bo and Server Sky, plus supplies",
+      "by": "kenna",
+      "v": 2,
+      "status": "kept",
+      "look": "Baker Bo"
+     },
+     {
+      "id": "cozy-bakery",
+      "f": "Cozy bakery art: window, chalkboard menu, lamps, pastry case, glowing ovens",
+      "by": "Gary",
+      "v": 3,
+      "status": "kept",
+      "look": "chalk"
+     },
+     {
+      "id": "sharp",
+      "f": "Draws sharp at full phone resolution (not fuzzy)",
+      "by": "kenna",
+      "v": 4,
+      "status": "kept",
+      "look": "devicePixelRatio|dpr"
+     },
+     {
+      "id": "real-seconds",
+      "f": "One game second = one real second (delta time)",
+      "by": "kenna",
+      "v": 5,
+      "status": "kept",
+      "look": "dt"
+     }
+    ],
+    "pitch": "Idea: running a bakery and serving customers | Hero: caped bat hero girl | Action: teleport | Extra: you win by tricking them",
+    "ideas": [
+     {
+      "v": 1,
+      "rid": "rmxl0fiiihw6yh",
+      "by": "kenna",
+      "at": "2026-12-12T23:10:00Z",
+      "text": "truth or dare, batman but she's a woman, teleport, win by tricking them"
+     },
+     {
+      "v": 2,
+      "rid": "rmxlbrvv6lfqjb",
+      "by": "kenna",
+      "at": "2026-12-13T04:16:58Z",
+      "text": "Change everything: a bakery game. Make food in the kitchen and serve customers before they get angry; money unlocks more food, employees and supplies. (+ ✨ Shinier)"
+     },
+     {
+      "v": 3,
+      "rid": "gary-art-20261213",
+      "by": "Gary",
+      "at": "2026-12-13T04:27:47Z",
+      "text": "make Sweet Spot much better (graphics)"
+     },
+     {
+      "v": 4,
+      "rid": "rmxlclnz5df8z1",
+      "by": "kenna",
+      "at": "2026-12-13T04:54:23Z",
+      "text": "Everything looks fuzzy, make it less fuzzy and blurry."
+     },
+     {
+      "v": 5,
+      "rid": "rmxmh3gh8ej7ue",
+      "by": "kenna",
+      "at": "2026-12-13T23:56:00Z",
+      "text": "Make one game second equal one real second."
+     }
+    ]
+   }
   },
   {
    "id": "gmxlbprsy92tkh",
@@ -133,7 +223,127 @@
      "rating": null,
      "built": "2026-12-13T23:56:00Z"
     }
-   ]
+   ],
+   "memory": {
+    "features": [
+     {
+      "id": "cast-steer",
+      "f": "Tap to cast, steer the hook into fish, avoid jellyfish",
+      "by": "kenna",
+      "v": 1,
+      "status": "kept",
+      "look": "jelly"
+     },
+     {
+      "id": "upgrades",
+      "f": "Sell catch, upgrade line and hook to go deeper zones",
+      "by": "kenna",
+      "v": 1,
+      "status": "kept",
+      "look": "Midnight Trench|trench"
+     },
+     {
+      "id": "kenney-fish",
+      "f": "Kenney fish art plus painted glowing deep creatures",
+      "by": "Gary",
+      "v": 3,
+      "status": "kept",
+      "look": "clownfish|clown"
+     },
+     {
+      "id": "rod-power",
+      "f": "Stronger Rod: fish stronger than your rod break free (red tag)",
+      "by": "Gary",
+      "v": 5,
+      "status": "kept",
+      "look": "rod"
+     },
+     {
+      "id": "drop-to-bottom",
+      "f": "Hook zooms to your deepest level; you fish on the way up",
+      "by": "kenna",
+      "v": 6,
+      "status": "kept",
+      "look": "deep"
+     },
+     {
+      "id": "deep-giants",
+      "f": "Dolphin, swordfish, shark, blue whale in the deep",
+      "by": "kenna",
+      "v": 7,
+      "status": "kept",
+      "look": "whale"
+     },
+     {
+      "id": "golden-fish",
+      "f": "Rare Golden Fish bonus",
+      "by": "kenna",
+      "v": 7,
+      "status": "kept",
+      "look": "golden"
+     },
+     {
+      "id": "boat-time-upgrade",
+      "f": "Better Boat / more-time upgrade",
+      "by": "kenna",
+      "v": 1,
+      "status": "removed",
+      "why": "kenna v7: steady water time instead"
+     }
+    ],
+    "pitch": "Idea: fishing | Hero: fisherman with a white beard and a beanie | Action: fish | Extra: gain as much money as you can",
+    "ideas": [
+     {
+      "v": 1,
+      "rid": "rmxlbprsymi6dr",
+      "by": "kenna",
+      "at": "2026-12-13T04:16:58Z",
+      "text": "Fishing: tap to cast, move the hook to get fish, money buys a better hook or boat so you go deeper for more expensive fish"
+     },
+     {
+      "v": 2,
+      "rid": "gary-art-20261213b",
+      "by": "Gary",
+      "at": "2026-12-13T04:41:41Z",
+      "text": "make the fishing sea graphics a lot better"
+     },
+     {
+      "v": 3,
+      "rid": "gary-art-20261213c",
+      "by": "Gary",
+      "at": "2026-12-13T04:47:33Z",
+      "text": "use the Kenney 2D fish pack"
+     },
+     {
+      "v": 4,
+      "rid": "rmxlci5qt7x9o4",
+      "by": "kenna",
+      "at": "2026-12-13T04:54:23Z",
+      "text": "Make the graphics better and more detailed."
+     },
+     {
+      "v": 5,
+      "rid": "gary-up-20261213",
+      "by": "Gary",
+      "at": "2026-12-13T05:10:23Z",
+      "text": "needs upgrades, bigger boats; weak setup can't pick up big fish"
+     },
+     {
+      "v": 6,
+      "rid": "rmxlfua20zhe9a",
+      "by": "kenna",
+      "at": "2026-12-13T18:09:13Z",
+      "text": "When a hook is cast, make it go down fast to the bottom so that fishing does not start until the bottom level that a player has reached. When the line is pulled up, that is when they fish. Also, give the fish more detail."
+     },
+     {
+      "v": 7,
+      "rid": "rmxmgt8vc79b7s",
+      "by": "kenna",
+      "at": "2026-12-13T23:56:00Z",
+      "text": "More fish deeper down (dolphin, swordfish, shark, blue whale), a rare Golden Fish for extra coins; removed the Better Boat/more-time upgrade and made water time a steady default."
+     }
+    ]
+   }
   }
  ],
  "failed": [],

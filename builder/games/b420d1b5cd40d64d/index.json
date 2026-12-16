@@ -66,7 +66,105 @@
      "hash": "f3bd509f8254b4cfcc8fa37ff29830d1baf6f72f1ee364594eee9853704d40ca",
      "at": "2026-12-12T00:42:32Z"
     }
-   ]
+   ],
+   "memory": {
+    "features": [
+     {
+      "id": "catch-dodge",
+      "f": "Drag Sasquatch to catch gear, dodge rival spies' lasers",
+      "by": "bing bong Masters",
+      "v": 1,
+      "status": "kept",
+      "look": "laser"
+     },
+     {
+      "id": "shows",
+      "f": "8 timed shows (45 s): Seattle, Space Needle, Paris, Tokyo, Spy HQ, Malibu, Milan, Moonbase",
+      "by": "bing bong Masters",
+      "v": 3,
+      "status": "kept",
+      "look": "Moonbase"
+     },
+     {
+      "id": "high-score",
+      "f": "Best score shown up top",
+      "by": "bing bong Masters",
+      "v": 2,
+      "status": "kept",
+      "look": "best"
+     },
+     {
+      "id": "pose-surf",
+      "f": "POSE: Sasquatch surfs a big wave doing 1 of 15 random pose sets",
+      "by": "bing bong Masters",
+      "v": 3,
+      "status": "kept",
+      "look": "pose"
+     },
+     {
+      "id": "closet-100",
+      "f": "New look after every pose from a 100-piece closet",
+      "by": "bing bong Masters",
+      "v": 3,
+      "status": "kept",
+      "look": "closet|outfit"
+     },
+     {
+      "id": "stars-recap",
+      "f": "1-3 stars per show and a photo-shoot recap at the end",
+      "by": "bing bong Masters",
+      "v": 3,
+      "status": "kept",
+      "look": "recap"
+     },
+     {
+      "id": "show-art",
+      "f": "Sun, moon, clouds, pines, skyscrapers, crowd with glowing phones",
+      "by": "Gary",
+      "v": 5,
+      "status": "kept",
+      "look": "crowd"
+     }
+    ],
+    "pitch": "Idea: sasquatch diva fashion show | Hero: sasquatch, he is a surfer from Seattle. | Action: sasquatch is a total stud and shows off great fashions to the world. | Extra: sasquatch is also a spy ninja.",
+    "ideas": [
+     {
+      "v": 1,
+      "rid": "rmxj8xztz5bfgz",
+      "by": "bing bong Masters",
+      "at": "2026-12-11T17:17:03Z",
+      "text": "Idea: sasquatch diva fashion show | Hero: sasquatch, he is a surfer from Seattle. | Action: sasquatch is a total stud and shows off great fashions to the world. | Extra: sasquatch is also a spy ninja."
+     },
+     {
+      "v": 2,
+      "rid": "rmxj9bi107qbra",
+      "by": "bing bong Masters",
+      "at": "2026-12-11T17:40:00Z",
+      "text": "More levels. Add a high score. Better graphics. for the pose, pause the game and show sasquatch doing a animated pose."
+     },
+     {
+      "v": 3,
+      "rid": "rmxjjid7a76y4p",
+      "by": "bing bong Masters",
+      "at": "2026-12-11T22:50:00Z",
+      "text": "Better graphics, more levels, high score. Add 15 different pose sets and have them randomly be chosen in the pose mode. The pose mode switches to surfing on a wave in his current outfit. Make 100 types of clothes and accessories, with a new style after each pose. Put a timer on the show. At the end of the show do a recap of all the pose looks and the cool poses done like a photo shoot."
+     },
+     {
+      "v": 4,
+      "rid": "gary-art-20261213-6mnm",
+      "by": "Gary",
+      "at": "2026-12-13T18:40:00Z",
+      "text": "make the graphics better"
+     },
+     {
+      "v": 5,
+      "rid": "gary-art-20261213b-6mnm",
+      "by": "Gary",
+      "at": "2026-12-13T19:20:00Z",
+      "text": "make the graphics better (new art packs)"
+     }
+    ]
+   }
   },
   {
    "id": "gmxjj1d2zgvcj8",
@@ -132,7 +230,128 @@
      "rating": null,
      "built": "2026-12-13T19:20:00Z"
     }
-   ]
+   ],
+   "memory": {
+    "features": [
+     {
+      "id": "snacks-hunger",
+      "f": "Grab snacks before the hunger bar runs out; clear 3 nights",
+      "by": "bing bong Masters",
+      "v": 1,
+      "status": "kept",
+      "look": "hunger"
+     },
+     {
+      "id": "rangers-light",
+      "f": "Rangers patrol with flashlights",
+      "by": "bing bong Masters",
+      "v": 1,
+      "status": "kept",
+      "look": "ranger"
+     },
+     {
+      "id": "hiding-spots",
+      "f": "Hiding spots (bushes, logs, grass, cave) that only last ~4 s",
+      "by": "bing bong Masters",
+      "v": 2,
+      "status": "kept",
+      "look": "hide"
+     },
+     {
+      "id": "hearing",
+      "f": "Rangers hear noise and turn toward it (no speed-up); range never shown",
+      "by": "bing bong Masters",
+      "v": 3,
+      "status": "kept",
+      "look": "hear"
+     },
+     {
+      "id": "sneak",
+      "f": "Small drag = quiet sneak",
+      "by": "bing bong Masters",
+      "v": 3,
+      "status": "kept",
+      "look": "sneak"
+     },
+     {
+      "id": "bear-buddy",
+      "f": "Bear Buddy follows and roars rangers away",
+      "by": "bing bong Masters",
+      "v": 4,
+      "status": "kept",
+      "look": "bear"
+     },
+     {
+      "id": "hot-pepper",
+      "f": "Hot Pepper: charge rangers and knock them out",
+      "by": "bing bong Masters",
+      "v": 4,
+      "status": "kept",
+      "look": "pepper"
+     },
+     {
+      "id": "camper-costume",
+      "f": "Camper Costume fools rangers",
+      "by": "bing bong Masters",
+      "v": 4,
+      "status": "kept",
+      "look": "costume|camper"
+     },
+     {
+      "id": "golden-honey",
+      "f": "Golden Honey bonus food doubles points",
+      "by": "bing bong Masters",
+      "v": 4,
+      "status": "kept",
+      "look": "honey"
+     }
+    ],
+    "pitch": "Idea: Sasquatch must find food or starve. Avoid the guard. | Hero: Sasquatch | Action: Run around to find food.",
+    "ideas": [
+     {
+      "v": 1,
+      "rid": "rmxjj1d35la2uq",
+      "by": "bing bong Masters",
+      "at": "2026-12-11T22:50:00Z",
+      "text": "Idea: Sasquatch must find food or starve. Avoid the guard. | Hero: Sasquatch | Action: Run around to find food."
+     },
+     {
+      "v": 2,
+      "rid": "rmxjl69okn69sa",
+      "by": "bing bong Masters",
+      "at": "2026-12-11T23:30:00Z",
+      "text": "Better graphics And have hiding spots"
+     },
+     {
+      "v": 3,
+      "rid": "rmxjlq72bh3r1y",
+      "by": "bing bong Masters",
+      "at": "2026-12-11T23:45:00Z",
+      "text": "Increase the graphics to 64 bit create hiding spots that only last for a short time, enough for the danger to pass. Add searcher senses. If the searcher hear something they turn towards it. Make the hearing distance reasonable but don’t show the safe area so it’s a challenge and risk"
+     },
+     {
+      "v": 4,
+      "rid": "rmxjosuwzxlwrl",
+      "by": "bing bong Masters",
+      "at": "2026-12-12T00:50:00Z",
+      "text": "Let's add a bear friend. Add a food that makes the Sasquatch attack the seeker. Add a human costume that the Sasquatch can dress up in for a certain time. add bonus food that does something special. Adjust the seeker reaction to the sound to only direction change not increasing approach speed."
+     },
+     {
+      "v": 5,
+      "rid": "gary-art-20261213-vcj8",
+      "by": "Gary",
+      "at": "2026-12-13T18:40:00Z",
+      "text": "make the graphics better"
+     },
+     {
+      "v": 6,
+      "rid": "gary-art-20261213b-vcj8",
+      "by": "Gary",
+      "at": "2026-12-13T19:20:00Z",
+      "text": "make the graphics better (new art packs)"
+     }
+    ]
+   }
   }
  ],
  "failed": [

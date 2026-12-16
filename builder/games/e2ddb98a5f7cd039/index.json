@@ -49,7 +49,82 @@
      "rating": null,
      "built": "2026-12-13T19:20:00Z"
     }
-   ]
+   ],
+   "memory": {
+    "features": [
+     {
+      "id": "baby-dino",
+      "f": "Baby dino, green with pink spikes, hops and flaps to fly",
+      "by": "Emery",
+      "v": 1,
+      "status": "kept",
+      "look": "dino"
+     },
+     {
+      "id": "rare-answers",
+      "f": "Rarer answer = more points; DEEP CUT combo; trick bubble costs a heart",
+      "by": "Emery",
+      "v": 1,
+      "status": "kept",
+      "look": "deep cut"
+     },
+     {
+      "id": "5-worlds",
+      "f": "5 worlds: Meadow, Beach, Lava Peak, Ice Cave, Outer Space; unlock to replay",
+      "by": "Emery",
+      "v": 2,
+      "status": "kept",
+      "look": "Outer Space"
+     },
+     {
+      "id": "40-categories",
+      "f": "40 categories",
+      "by": "Emery",
+      "v": 2,
+      "status": "kept",
+      "look": "cat"
+     },
+     {
+      "id": "fast-bonus",
+      "f": "Faster rounds with a timer bar FAST bonus",
+      "by": "Emery",
+      "v": 2,
+      "status": "kept",
+      "look": "fast"
+     }
+    ],
+    "pitch": "Idea: Make it similar to krillion | Hero: Make the hero a baby dinosaur that is small and green with pink accents | Action: Jump, Solve puzzles, Fly | Extra: You win by guessing the most niche answer",
+    "ideas": [
+     {
+      "v": 1,
+      "rid": "rmxjoyqismolgs",
+      "by": "Emery",
+      "at": "2026-12-12T01:05:00Z",
+      "text": "Idea: Make it similar to krillion | Hero: Make the hero a baby dinosaur that is small and green with pink accents | Action: Jump, Solve puzzles, Fly | Extra: You win by guessing the most niche answer"
+     },
+     {
+      "v": 2,
+      "rid": "rmxjqr4x4rv9e4",
+      "by": "Emery",
+      "at": "2026-12-12T01:48:00Z",
+      "text": "More levels. Better graphics. Make it faster"
+     },
+     {
+      "v": 3,
+      "rid": "gary-art-20261213-d3kw",
+      "by": "Gary",
+      "at": "2026-12-13T18:40:00Z",
+      "text": "make the graphics better"
+     },
+     {
+      "v": 4,
+      "rid": "gary-art-20261213b-d3kw",
+      "by": "Gary",
+      "at": "2026-12-13T19:20:00Z",
+      "text": "make the graphics better (new art packs)"
+     }
+    ]
+   }
   }
  ],
  "failed": [],

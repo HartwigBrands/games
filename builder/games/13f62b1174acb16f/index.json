@@ -40,7 +40,83 @@
      "rating": null,
      "built": "2026-12-13T19:20:00Z"
     }
-   ]
+   ],
+   "memory": {
+    "features": [
+     {
+      "id": "hero-look",
+      "f": "Hero: blonde hair, blue eyes, pink jacket",
+      "by": "Adriana",
+      "v": 1,
+      "status": "kept",
+      "look": "blonde|pink"
+     },
+     {
+      "id": "auto-stars",
+      "f": "Drag to run; throws stars at the nearest zombie by herself",
+      "by": "Adriana",
+      "v": 1,
+      "status": "kept",
+      "look": "star"
+     },
+     {
+      "id": "fast-zombies",
+      "f": "Fast zombies with red headbands",
+      "by": "Adriana",
+      "v": 1,
+      "status": "kept",
+      "look": "headband|fast"
+     },
+     {
+      "id": "powerups",
+      "f": "Power-ups: hearts, triple stars, speed boots, bubble shield",
+      "by": "Adriana",
+      "v": 1,
+      "status": "kept",
+      "look": "shield"
+     },
+     {
+      "id": "waves-boss",
+      "f": "5 waves then the crowned Zombie Boss",
+      "by": "Adriana",
+      "v": 1,
+      "status": "kept",
+      "look": "boss"
+     },
+     {
+      "id": "town-art",
+      "f": "Cute wobbling monster zombies, cobblestone square, trees, lamps, fountain",
+      "by": "Gary",
+      "v": 3,
+      "status": "kept",
+      "look": "fountain"
+     }
+    ],
+    "pitch": "Idea: Zombies | Hero: Me blonde cute blue eyes hot | Action: Fight zombies | Extra: No do your thing",
+    "ideas": [
+     {
+      "v": 1,
+      "rid": "rmxjoe4j1cs8hf",
+      "by": "Adriana",
+      "at": "2026-12-12T00:35:00Z",
+      "text": "Idea: Zombies | Hero: Me blonde cute blue eyes hot | Action: Fight zombies | Extra: No do your thing"
+     },
+     {
+      "v": 2,
+      "rid": "gary-art-20261213-gfpi",
+      "by": "Gary",
+      "at": "2026-12-13T18:40:00Z",
+      "text": "make the graphics better"
+     },
+     {
+      "v": 3,
+      "rid": "gary-art-20261213b-gfpi",
+      "by": "Gary",
+      "at": "2026-12-13T19:20:00Z",
+      "text": "make the graphics better (new art packs)"
+     }
+    ]
+   }
   }
  ],
  "failed": [],
