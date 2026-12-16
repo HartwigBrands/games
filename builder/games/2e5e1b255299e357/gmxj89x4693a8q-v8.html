@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<title>Lucky Spin</title>
+<title>HB Lucky Land</title>
 <style>html,body{margin:0;height:100%;background:#12062a;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
 canvas{display:block;margin:0 auto}</style></head>
 <body><canvas id="c"></canvas>
@@ -314,14 +314,14 @@ const MACHINES={
  slotB:{name:'Gem Fortune',sub:'Scatter free spins',c0:'#1a7a8a',c1:'#07202a',glow:'#4ad8f0',
    syms:[{e:'🟣',p3:6,p2:0,w:7},{e:'🟢',p3:9,p2:0,w:6},{e:'🔷',p3:15,p2:0,w:4},{e:'🟡',p3:24,p2:0,w:3},{e:'💠',p3:45,p2:0,w:2},{e:'👑',p3:90,p2:0,w:1},{e:'🪩',p3:0,p2:0,w:2}],scatter:6},
  // Lucky Lane: a property/token reel slot (our own board). 3+ 🎲 launches the roll-around board BONUS.
- slotC:{name:'Lucky Lane',sub:'Property slot · board bonus',c0:'#7a3aa8',c1:'#2a0f4a',glow:'#c08aff',board:true,
+ slotC:{name:'Boardwalk Bonanza',sub:'Property slot · board bonus',c0:'#7a3aa8',c1:'#2a0f4a',glow:'#c08aff',board:true,
    syms:[{e:'🐕',p3:6,p2:2,w:7},{e:'🎩',p3:9,p2:0,w:6},{e:'🚗',p3:14,p2:0,w:4},{e:'🏠',p3:20,p2:0,w:3},{e:'🏨',p3:38,p2:0,w:2},{e:'💰',p3:75,p2:0,w:1},{e:'🎲',p3:0,p2:0,w:2}],scatter:6}
 };
 // board bonus (reached only by landing 🎲🎲🎲 on the Lucky Lane slot)
 /*F:lucky-lane-slot*/
 let bbActive=false,bbRolls=0,bbReturn='slotC',bbWonStart=0,bbEnding=false;
 function openBoardBonus(n,ret){bbActive=true;bbRolls=n;bbReturn=ret;bbWonStart=coins;bbEnding=false;MODE='board';panel=null;auto=false;
-  say('LUCKY LANE BONUS!',n+' free rolls — keep every coin!','#c08aff');chime(5);burst(180,300,60,['#c08aff','#fff'].concat(GOLD))}
+  say('BOARDWALK BONUS!',n+' free rolls — keep every coin!','#c08aff');chime(5);burst(180,300,60,['#c08aff','#fff'].concat(GOLD))}
 let SL=null; // active slot state
 function openSlot(id){MODE=id;const M=MACHINES[id];const pool=[];M.syms.forEach((s,i)=>{for(let k=0;k<Math.max(1,Math.round(s.w))*(s.p3===0?1:1);k++)pool.push(i)});
   SL={id,M,pool,reel:[0,1,2],posf:[0,0,0],spin:[0,0,0],stop:[0,0,0],spinning:false,free:0,last:'',win:0,t:0};}
@@ -341,7 +341,7 @@ function slotSpin(){const P=SL;if(!P||P.spinning)return;const free=P.free>0;
 }
 function slotResolve(){const P=SL,M=P.M,s=P.stop,E3=i=>M.syms[i];let w=0,txt='So close!';
   const scat=M.scatter>=0?s.filter(i=>i===M.scatter).length:0;
-  if(M.board&&scat>=3){P.last=scat+' 🎲 — LUCKY LANE BONUS!';chime(5);burst(180,300,50,['#c08aff','#fff']);gainXP(6);persist();setTimeout(()=>{if(SL===P)openBoardBonus(4+scat*2,P.id)},800);return}
+  if(M.board&&scat>=3){P.last=scat+' 🎲 — BOARDWALK BONUS!';chime(5);burst(180,300,50,['#c08aff','#fff']);gainXP(6);persist();setTimeout(()=>{if(SL===P)openBoardBonus(4+scat*2,P.id)},800);return}
   if(!M.board&&scat>=2){const fs=scat===3?8:3;P.free+=fs;txt=scat+' 🪩 — '+fs+' FREE SPINS!';chime(5);burst(180,300,50,['#4ad8f0','#fff'])}
   else if(s[0]===s[1]&&s[1]===s[2]){w=Math.round(E3(s[0]).p3*(bet/10));txt='THREE '+E3(s[0]).e+'!';chime(5);burst(180,300,60,GOLD);shake=10}
   else if(s[0]===s[1]&&E3(s[0]).p2){w=Math.round(E3(s[0]).p2*(bet/10));txt='PAIR '+E3(s[0]).e;chime(2)}
@@ -377,7 +377,7 @@ function drawSlot(){const P=SL,M=P.M;btns=[];
   x.strokeStyle='rgba(255,210,58,.8)';x.lineWidth=3;x.beginPath();x.moveTo(cx0+10,cy0+ch/2);x.lineTo(cx0+cw-10,cy0+ch/2);x.stroke();
   T(P.last||'Line up 3 to win big!',180,342,P.win&&P.last.indexOf('+')>=0?'#ffd23a':'#fff',14);
   if(P.free>0)T('🪩 FREE SPINS: '+P.free,180,364,'#4ad8f0',13);
-  else if(M.board)T('🎲🎲🎲 launches the Lucky Lane board bonus',180,364,'#c08aff',11);
+  else if(M.board)T('🎲🎲🎲 launches the Boardwalk Bonanza board bonus',180,364,'#c08aff',11);
   // bet selector
   T('BET',70,392,'#fff',11,'center','700');
   BETS.forEach((b,i)=>{const bx=30+i*58,on=b===bet;pill(bx,400,50,30,on?'#ffd23a':'#3a2a4a',on?'#c08a00':'#1a0a2a');T(fmt(b),bx+25,415,on?'#4a2a00':'#fff',13);btn(bx,400,50,30,()=>{bet=b;persist();tone(700,.05)})});
@@ -410,7 +410,7 @@ function drawFloor(){fbtns=[];btns=[];t++;
   pill(110,150,140,34,'#1a0a2a','#000');x.save();x.shadowColor='#ffd23a';x.shadowBlur=8;x.beginPath();x.arc(132,167,12,0,7);x.fillStyle=grad(155,179,'#fff2a0','#ffb02a');x.fill();x.restore();T('$',132,167,'#8a5a00',13);T(fmt(shownCoins),196,167,'#fff',16);
   const cards=[['slotA','🎰','Lucky 7s','Classic reel slot','#c0202a','#5a0a10'],
                ['slotB','💎','Gem Fortune','Tumbling + expanding · free spins','#1a7a8a','#07202a'],
-               ['slotC','🎲','Lucky Lane','Property slot · roll-the-board bonus','#7a3aa8','#2a0f4a']];
+               ['slotC','🎲','Boardwalk Bonanza','Property slot · roll-the-board bonus','#7a3aa8','#2a0f4a']];
   cards.forEach((c,i)=>{const cy=200+i*118,cxw=300,cx=30;x.save();x.shadowColor='rgba(0,0,0,.5)';x.shadowBlur=10;rr(cx,cy,cxw,104,18);x.fillStyle=grad(cy,cy+104,c[4],c[5]);x.fill();x.restore();
     rr(cx+4,cy+4,cxw-8,40,12);x.fillStyle='rgba(255,255,255,.12)';x.fill();shineSweep(cx,cy,cxw,104,18,300,i*80);
     E(c[1],cx+54,cy+52,52);T(c[2],cx+100,cy+40,'#fff',21,'left');T(c[3],cx+100,cy+66,'rgba(255,255,255,.85)',11,'left');

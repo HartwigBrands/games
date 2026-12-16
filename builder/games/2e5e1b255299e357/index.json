@@ -3,7 +3,7 @@
  "games": [
   {
    "id": "gmxj89x4693a8q",
-   "title": "Lucky Spin",
+   "title": "HB Lucky Land",
    "about": "Online casino trying to be rich by winning slot jackpots!",
    "hero": "Its not a hero is a slot game I play to try and win fake money to grow my account balance",
    "action": "I just click a button to spin the slot and bet a certain amount of my balance",
@@ -207,7 +207,7 @@
      },
      {
       "id": "lucky-lane-slot",
-      "f": "Lucky Lane is a board-game-style property reel slot (own tokens/properties): reels are the main game and 3+ bonus dice launch the roll-around-the-board bonus for free rolls",
+      "f": "Boardwalk Bonanza is a board-game-style property reel slot (own tokens/properties): reels are the main game and 3+ bonus dice launch the roll-around-the-board bonus for free rolls",
       "by": "GMONEY",
       "v": 8,
       "status": "kept",
@@ -269,7 +269,7 @@
    "action": "Race, Build, Jump, Collect stuff",
    "extra": "pick-up-and-play heats; couch/online multiplayer later",
    "created": "2026-12-16T00:58:00Z",
-   "updated": "2026-12-16T00:58:00Z",
+   "updated": "2026-12-16T03:32:00Z",
    "versions": [
     {
      "n": 1,
@@ -279,6 +279,18 @@
      "notes": "Start your engines, GMONEY! Hold GAS over the bumpy hills, tap JUMP off ramps for air, grab ★ stars, and beat 3 AI rivals to the flag. Win a heat to race a faster pack. Couch/online multiplayer can come in a later version — want power-ups or truck upgrades next?",
      "rating": null,
      "built": "2026-12-16T00:58:00Z"
+    },
+    {
+     "n": 2,
+     "rid": "rdirtdash2topdown",
+     "rids": [
+      "r1797314271707403"
+     ],
+     "file": "gmxoaievbiv7ao-v2.html",
+     "request": "Full pitch: top-down single-screen arcade off-road racer (spiritual successor to Super Off Road). Fixed-camera arena tracks with elevation, jumps, mud, water, hairpins; drift steering + nitro pickups; AI racers fill the grid; prize money after each race spent on upgrades (Top Speed, Acceleration, Tires, Shocks, Nitro); original buggies/trophy trucks/rally cars; desert/quarry/snow environments with weather & track wear changing grip; local same-phone multiplayer now, online + track editor later.",
+     "notes": "Big rebuild, GMONEY — Dirt Dash Heats is now a real TOP-DOWN arcade racer like you pitched. The whole dirt arena is on one screen: steer ◀ ▶, hold ⛽ for full speed, drift through hairpins, hit jump ramps, grab ⭐ and fire ⚡ nitro, and dodge mud/water that kill your grip. Beat 3 AI rivals over 3 laps, win prize money, and spend it in the Garage on Top Speed, Acceleration, Tires, Shocks and Nitro. Each heat moves to a new place — Desert Canyon, Quarry, Snowy Trail — with its own grip, and the track wears as laps go by. Play solo or 2-player couch on one phone. Online and a track editor can come next. All our own tracks/trucks/names.",
+     "rating": null,
+     "built": "2026-12-16T03:32:00Z"
     }
    ],
    "memory": {
@@ -332,6 +344,62 @@
       "v": 1,
       "status": "kept",
       "look": "heat"
+     },
+     {
+      "id": "topdown-track",
+      "f": "Top-down single-screen fixed-camera arena race on a closed dirt loop (Catmull-Rom centreline), 3 laps, live position",
+      "by": "GMONEY",
+      "v": 2,
+      "status": "kept",
+      "look": "sampleS"
+     },
+     {
+      "id": "drift-steer",
+      "f": "Arcade drift steering: lateral velocity damped by grip so you slide through hairpins; grip from tires upgrade + environment",
+      "by": "GMONEY",
+      "v": 2,
+      "status": "kept",
+      "look": "drift"
+     },
+     {
+      "id": "nitro",
+      "f": "Nitro boost button + nitro pickups/regen for a burst of speed",
+      "by": "GMONEY",
+      "v": 2,
+      "status": "kept",
+      "look": "nitro"
+     },
+     {
+      "id": "upgrade-shop",
+      "f": "Garage shop between races: spend prize money on Top Speed, Acceleration, Tires, Shocks, Nitro (persists)",
+      "by": "GMONEY",
+      "v": 2,
+      "status": "kept",
+      "look": "GARAGE"
+     },
+     {
+      "id": "hazards",
+      "f": "Mud and water hazards cut your grip; Shocks upgrade softens them",
+      "by": "GMONEY",
+      "v": 2,
+      "status": "kept",
+      "look": "hazard"
+     },
+     {
+      "id": "environments",
+      "f": "Heats cycle environments (Desert Canyon, Quarry, Snowy Trail) with different grip; track wears over laps",
+      "by": "GMONEY",
+      "v": 2,
+      "status": "kept",
+      "look": "Snowy"
+     },
+     {
+      "id": "couch-2p",
+      "f": "Optional 2-player same-phone couch mode (P1 and P2 steer, AI fills the grid)",
+      "by": "GMONEY",
+      "v": 2,
+      "status": "kept",
+      "look": "couch"
      }
     ]
    },
@@ -544,7 +612,7 @@
    "auto": true
   }
  ],
- "stars": 45,
+ "stars": 60,
  "hub": {
   "gmxj89x4693a8q": {
    "status": "live",
