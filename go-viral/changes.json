@@ -1,6 +1,15 @@
 {
- "version": "1.2.0",
+ "version": "1.2.1",
  "log": [
+  {
+   "v": "1.2.1",
+   "title": "Easier-to-tap buttons",
+   "date": "2026-12-16",
+   "quiet": true,
+   "items": [
+    "Tabs and small buttons are a little bigger, so they're easier to hit with a thumb. Found by our new HB pre-ship checker; Gary asked us to fix everything it found."
+   ]
+  },
   {
    "v": "1.2.0",
    "title": "New look: real creators, new studios",
