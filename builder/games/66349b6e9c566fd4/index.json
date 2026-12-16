@@ -1,6 +1,6 @@
 {
  "nickname": "kenna",
- "stars": 110,
+ "stars": 120,
  "slots": 3,
  "games": [
   {
@@ -11,7 +11,7 @@
    "action": "teleport",
    "extra": "you win by tricking them",
    "created": "2026-12-12T23:10:00Z",
-   "updated": "2026-12-13T23:56:00Z",
+   "updated": "2026-12-16T00:55:00Z",
    "versions": [
     {
      "n": 1,
@@ -57,6 +57,15 @@
      "notes": "Fixed it, kenna! The bakery day clock now ticks in real time - one second in the game is one real second, even on slower phones, so it won't drag anymore. Serving customers gives a bigger sparkle too. Want longer or shorter days next? Tell me!",
      "rating": null,
      "built": "2026-12-13T23:56:00Z"
+    },
+    {
+     "n": 6,
+     "rid": "r1797270192463233",
+     "file": "gmxl0fiiiuify6-v6.html",
+     "request": "Make it so that your progress in the game is saved.",
+     "notes": "kenna, your bakery remembers everything now! Coins, unlocked food, staff, upgrades and the day you're on all come back when you return - it even saves the moment you leave. Next: want a weekend rush with double tips?",
+     "rating": null,
+     "built": "2026-12-16T00:55:00Z"
     }
    ],
    "memory": {
@@ -158,7 +167,7 @@
    "action": "fish",
    "extra": "gain as much money as you can",
    "created": "2026-12-13T04:16:58Z",
-   "updated": "2026-12-13T23:56:00Z",
+   "updated": "2026-12-16T00:55:00Z",
    "versions": [
     {
      "n": 1,
@@ -222,6 +231,15 @@
      "notes": "Dive deeper, kenna! Dolphins, swordfish, sharks and even a blue whale now swim in the deep, plus a rare Golden Fish that pays a bonus. Your time in the water is a steady default now - no more boat upgrade. Want the Golden Fish to sparkle even brighter? Just ask!",
      "rating": null,
      "built": "2026-12-13T23:56:00Z"
+    },
+    {
+     "n": 8,
+     "rid": "r1797270209969102",
+     "file": "gmxlbprsy92tkh-v8.html",
+     "request": "Make it so that your progress in the game is saved.",
+     "notes": "Your fishing progress is saved now, kenna - coins, every upgrade, your boat and the fish you've found all stay. Fish away and come back anytime! Next idea: a treasure map that points to a rare fish?",
+     "rating": null,
+     "built": "2026-12-16T00:55:00Z"
     }
    ],
    "memory": {
@@ -441,19 +459,47 @@
    "sessions": 0,
    "device": "iPhone",
    "result": "built v5"
+  },
+  {
+   "at": "2026-12-16T00:55:00Z",
+   "sid": "r1797270192463233",
+   "kind": "change",
+   "game": "gmxl0fiiiuify6",
+   "base": 5,
+   "request": "save progress",
+   "rating": "",
+   "play_min": 0,
+   "app_min": 0,
+   "sessions": 0,
+   "device": "iPhone",
+   "result": "built v6"
+  },
+  {
+   "at": "2026-12-16T00:55:00Z",
+   "sid": "r1797270209969102",
+   "kind": "change",
+   "game": "gmxlbprsy92tkh",
+   "base": 7,
+   "request": "save progress",
+   "rating": "",
+   "play_min": 0,
+   "app_min": 0,
+   "sessions": 0,
+   "device": "iPhone",
+   "result": "built v8"
   }
  ],
  "hub": {
   "gmxl0fiiiuify6": {
    "status": "live",
-   "v": 4,
-   "rank": 2,
+   "v": 5,
+   "rank": 1,
    "pick": false
   },
   "gmxlbprsy92tkh": {
    "status": "live",
-   "v": 6,
-   "rank": 5,
+   "v": 7,
+   "rank": 3,
    "pick": false
   }
  },

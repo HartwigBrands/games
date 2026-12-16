@@ -1,0 +1,46 @@
+{
+ "nickname": "Arson",
+ "games": [
+  {
+   "id": "gmxnrzkr7zgwnl",
+   "title": "Brian's Blocks",
+   "about": "Mario mixed with Minecraft",
+   "hero": "Hero Brian",
+   "action": "Shoot, Jump, Fight monsters, Build, Fly, Dodge, Race, Collect stuff, Solve puzzles",
+   "extra": "The villain is the Dark Knight, 40 feet tall, with a sword of darkness, made of pure darkness",
+   "created": "2026-12-16T00:58:00Z",
+   "updated": "2026-12-16T00:58:00Z",
+   "versions": [
+    {
+     "n": 1,
+     "rid": "rmxnrzkrblye43",
+     "file": "gmxnrzkr7zgwnl-v1.html",
+     "request": "",
+     "notes": "Welcome to Game Spark, Arson! Brian's Blocks is your mash-up: run and jump the blocky world, mine dirt and stone, then BUILD blocks to bridge gaps and bonk shadow monsters by jumping on them. Reach the giant Dark Knight at the end and bounce on his head 3 times to win. Want to add flying, racing or puzzles next? Just ask!",
+     "rating": null,
+     "built": "2026-12-16T00:58:00Z"
+    }
+   ]
+  }
+ ],
+ "failed": [],
+ "log": [
+  {
+   "at": "2026-12-16T00:58:00Z",
+   "sid": "r1797283159445303",
+   "kind": "new",
+   "game": "gmxnrzkr7zgwnl",
+   "base": null,
+   "request": "Mario mixed with Minecraft",
+   "rating": "",
+   "play_min": 0,
+   "app_min": 0,
+   "sessions": 1,
+   "device": "",
+   "result": "built v1"
+  }
+ ],
+ "stars": 5,
+ "slots": 3,
+ "awards": {"hub": 0, "collab": 0, "picks": 0, "top3": 0}
+}

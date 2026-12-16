@@ -1,0 +1,25 @@
+{
+ "nickname": "Bing Bong",
+ "games": [
+  {
+   "id": "gmxmnn9t16baj6",
+   "title": "Reef Rescue Diver",
+   "about": "A scuba diver that needs to harvest harmful reef sea creatures",
+   "hero": "A super cool scuba diver",
+   "action": "They harvest with a spike tool and put the harvest into a bag",
+   "extra": "Sharks and eels are possible dangers",
+   "created": "2026-12-16T00:55:00Z",
+   "updated": "2026-12-16T00:55:00Z",
+   "versions": [
+    {"n": 1, "rid": "rmxmnn9t6ikb6m", "file": "gmxmnn9t16baj6-v1.html", "request": "", "notes": "Dive in, Bing Bong! Swim with drag, tap ⚡ to spike the spiky pests into your bag, and dodge the sharks and eels while your air lasts. Want a speargun upgrade or a treasure chest next?", "rating": null, "built": "2026-12-16T00:55:00Z"}
+   ]
+  }
+ ],
+ "failed": [],
+ "log": [
+  {"at": "2026-12-16T00:55:00Z", "sid": "r1797215400941983", "kind": "new", "game": "gmxmnn9t16baj6", "base": null, "request": "", "rating": "", "play_min": 0, "app_min": 0, "sessions": 1, "device": "", "result": "built v1"}
+ ],
+ "stars": 5,
+ "slots": 3,
+ "awards": {"hub": 0, "collab": 0, "picks": 0, "top3": 0}
+}

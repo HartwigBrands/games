@@ -9,7 +9,7 @@
    "action": "I just click a button to spin the slot and bet a certain amount of my balance",
    "extra": "Just begin with a balance to get started to play the slot game and have a few slots for me to pick from. And in the slots I like getting bonues thst look cool and fun",
    "created": "2026-12-11T16:59:34Z",
-   "updated": "2026-12-13T18:40:00Z",
+   "updated": "2026-12-16T00:58:00Z",
    "versions": [
     {
      "n": 1,
@@ -55,6 +55,15 @@
      "notes": "Art pass on Lucky Spin: everything now draws sharp at your phone's full screen resolution (no more blurry pixels), plus soft light from the top, cooler shadows and a gentle vignette for depth. Same game, same saves.",
      "rating": null,
      "built": "2026-12-13T18:40:00Z"
+    },
+    {
+     "n": 6,
+     "rid": "rmxo3577qceprt",
+     "file": "gmxj89x4693a8q-v6.html",
+     "request": "Casino floor: pick from 2 slot games + bonus board, polish, daily streak bonus",
+     "notes": "Welcome to the HB Casino, GMONEY! Walk the floor and pick Lucky 7s, Gem Fortune, or the Lucky Lane board — real spinning reels, win effects, and a daily bonus that grows with your sign-in streak. Your HB Coins now save between visits. Want a jackpot wheel or a third machine next?",
+     "rating": null,
+     "built": "2026-12-16T00:58:00Z"
     }
    ],
    "memory": {
@@ -163,6 +172,27 @@
      }
     ]
    }
+  },
+  {
+   "id": "gmxoaievbiv7ao",
+   "title": "Dirt Dash Heats",
+   "about": "Off-road vehicles that race",
+   "hero": "Off road vehicles",
+   "action": "Race, Build, Jump, Collect stuff",
+   "extra": "pick-up-and-play heats; couch/online multiplayer later",
+   "created": "2026-12-16T00:58:00Z",
+   "updated": "2026-12-16T00:58:00Z",
+   "versions": [
+    {
+     "n": 1,
+     "rid": "rmxoaieve2qyce",
+     "file": "gmxoaievbiv7ao-v1.html",
+     "request": "",
+     "notes": "Start your engines, GMONEY! Hold GAS over the bumpy hills, tap JUMP off ramps for air, grab ★ stars, and beat 3 AI rivals to the flag. Win a heat to race a faster pack. Couch/online multiplayer can come in a later version — want power-ups or truck upgrades next?",
+     "rating": null,
+     "built": "2026-12-16T00:58:00Z"
+    }
+   ]
   }
  ],
  "failed": [],
@@ -257,9 +287,51 @@
    "sessions": 5,
    "device": "Android",
    "result": "checkin"
+  },
+  {
+   "at": "2026-12-16T00:58:00Z",
+   "sid": "r1797301897742781",
+   "kind": "change",
+   "game": "gmxj89x4693a8q",
+   "base": 5,
+   "request": "casino floor + 2 slots + daily bonus",
+   "rating": "",
+   "play_min": 2.1,
+   "app_min": 0,
+   "sessions": 3,
+   "device": "Android",
+   "result": "built v6"
+  },
+  {
+   "at": "2026-12-16T00:58:00Z",
+   "sid": "r1797314271707403",
+   "kind": "new",
+   "game": "gmxoaievbiv7ao",
+   "base": null,
+   "request": "off-road racer",
+   "rating": "",
+   "play_min": 0,
+   "app_min": 0,
+   "sessions": 2,
+   "device": "Android",
+   "result": "built v1 (Dirt Dash Heats)"
+  },
+  {
+   "at": "2026-12-16T00:58:00Z",
+   "sid": "r1797270371014348",
+   "kind": "checkin",
+   "game": "",
+   "base": null,
+   "request": "",
+   "rating": "",
+   "play_min": 0,
+   "app_min": 0,
+   "sessions": 5,
+   "device": "Android",
+   "result": "checkin"
   }
  ],
- "stars": 10,
+ "stars": 20,
  "hub": {
   "gmxj89x4693a8q": {
    "status": "live",

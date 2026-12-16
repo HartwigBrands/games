@@ -13,11 +13,17 @@
    "approved": "2026-12-12T00:55:00Z",
    "approved_by": "Gary",
    "pick": false,
-   "plays": 8,
-   "secs": 3912,
+   "plays": 9,
+   "secs": 3964,
    "likes": 1,
    "dislikes": 0,
-   "score": 164
+   "score": 169,
+   "icon": {
+    "s": 0,
+    "c": 8,
+    "e": "👑",
+    "p": 0
+   }
   },
   {
    "hid": "b420d1zgvcj8",
@@ -35,7 +41,13 @@
    "secs": 1021,
    "likes": 1,
    "dislikes": 0,
-   "score": 53
+   "score": 53,
+   "icon": {
+    "s": 0,
+    "c": 5,
+    "e": "🍕",
+    "p": 0
+   }
   },
   {
    "hid": "13f62b1qgfpi",
@@ -49,11 +61,11 @@
    "approved": "2026-12-12T23:15:00Z",
    "approved_by": "Gary",
    "pick": false,
-   "plays": 2,
-   "secs": 64,
+   "plays": 3,
+   "secs": 75,
    "likes": 1,
    "dislikes": 0,
-   "score": 18
+   "score": 22
   },
   {
    "hid": "2e5e1b693a8q",
@@ -67,11 +79,11 @@
    "approved": "2026-12-12T23:15:00Z",
    "approved_by": "Gary",
    "pick": false,
-   "plays": 3,
-   "secs": 307,
+   "plays": 4,
+   "secs": 354,
    "likes": 0,
    "dislikes": 0,
-   "score": 19
+   "score": 24
   },
   {
    "hid": "5666b3rrr4w9",
@@ -121,11 +133,11 @@
    "approved": "2026-12-13T04:58:33Z",
    "approved_by": "Gary",
    "pick": false,
-   "plays": 9,
-   "secs": 1759,
+   "plays": 13,
+   "secs": 5725,
    "likes": 2,
    "dislikes": 0,
-   "score": 106,
+   "score": 250,
    "new": "✨ v5: The bakery clock now runs in real time, so 1 game second = 1 real second, even on slower phones. Bigger sparkle when you serve a customer!"
   },
   {
@@ -212,11 +224,11 @@
    "approved": "2026-12-12T23:15:00Z",
    "approved_by": "Gary",
    "pick": false,
-   "plays": 0,
-   "secs": 0,
+   "plays": 1,
+   "secs": 42,
    "likes": 0,
    "dislikes": 0,
-   "score": 0
+   "score": 4
   },
   {
    "hid": "e91c8bnnuxpf",
@@ -230,11 +242,11 @@
    "approved": "2026-12-12T23:15:00Z",
    "approved_by": "Gary",
    "pick": false,
-   "plays": 2,
-   "secs": 169,
+   "plays": 3,
+   "secs": 539,
    "likes": 1,
    "dislikes": 0,
-   "score": 22
+   "score": 37
   },
   {
    "hid": "66349by92tkh",
@@ -244,11 +256,11 @@
    "collab": [],
    "file": "g/66349b6e9c566fd4-gmxlbprsy92tkh.html",
    "pick": false,
-   "plays": 5,
-   "secs": 490,
-   "likes": 2,
+   "plays": 9,
+   "secs": 1743,
+   "likes": 3,
    "dislikes": 0,
-   "score": 51,
+   "score": 115,
    "v": 7,
    "title": "Deep Sea Cast",
    "approved": "2026-12-13T05:10:47Z",

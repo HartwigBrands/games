@@ -164,6 +164,12 @@
       "text": "make the graphics better (new art packs)"
      }
     ]
+   },
+   "icon": {
+    "s": 0,
+    "c": 8,
+    "e": "👑",
+    "p": 0
    }
   },
   {
@@ -351,7 +357,25 @@
       "text": "make the graphics better (new art packs)"
      }
     ]
-   }
+   },
+   "icon": {
+    "s": 0,
+    "c": 5,
+    "e": "🍕",
+    "p": 0
+   },
+   "invites": [
+    {
+     "hash": "0484d14d94d6f2ac977b3b2879394df9b9b783ef9f0b2695ccccd60f097c7a5d",
+     "at": "2026-12-16T01:00:00Z"
+    }
+   ],
+   "editors": [
+    {
+     "folder": "7f3a7621b694c2cf",
+     "nick": "Terminator"
+    }
+   ]
   }
  ],
  "failed": [
@@ -528,26 +552,82 @@
    "sessions": 4,
    "device": "iPhone",
    "result": "checkin"
+  },
+  {
+   "at": "2026-12-16T01:00:00Z",
+   "sid": "r1797212820018788",
+   "kind": "icon",
+   "game": "",
+   "base": null,
+   "request": "",
+   "rating": "",
+   "play_min": 0,
+   "app_min": 0,
+   "sessions": 0,
+   "device": "iPhone",
+   "result": "icon set (pizza)"
+  },
+  {
+   "at": "2026-12-16T01:00:00Z",
+   "sid": "r1797212840311195",
+   "kind": "icon",
+   "game": "",
+   "base": null,
+   "request": "",
+   "rating": "",
+   "play_min": 0,
+   "app_min": 0,
+   "sessions": 0,
+   "device": "iPhone",
+   "result": "icon set (pizza, latest)"
+  },
+  {
+   "at": "2026-12-16T01:00:00Z",
+   "sid": "r1797212851555950",
+   "kind": "icon",
+   "game": "",
+   "base": null,
+   "request": "",
+   "rating": "",
+   "play_min": 0,
+   "app_min": 0,
+   "sessions": 0,
+   "device": "iPhone",
+   "result": "Runway icon set (crown)"
+  },
+  {
+   "at": "2026-12-16T01:00:00Z",
+   "sid": "r1797212861054322",
+   "kind": "invite",
+   "game": "",
+   "base": null,
+   "request": "",
+   "rating": "",
+   "play_min": 0,
+   "app_min": 0,
+   "sessions": 0,
+   "device": "iPhone",
+   "result": "invite code made for Squatch Snack Dash; Terminator joined as editor"
   }
  ],
- "stars": 125,
+ "stars": 135,
  "hub": {
   "gmxj8xztzp6mnm": {
    "status": "live",
    "v": 5,
-   "rank": 1,
+   "rank": 2,
    "pick": false
   },
   "gmxjj1d2zgvcj8": {
    "status": "live",
    "v": 6,
-   "rank": 4,
+   "rank": 5,
    "pick": false
   }
  },
  "awards": {
   "hub": 2,
-  "collab": 0,
+  "collab": 1,
   "picks": 0,
   "top3": 0
  }
