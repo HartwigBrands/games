@@ -1,6 +1,15 @@
 {
- "version": "1.33.2",
+ "version": "1.34.0",
  "log": [
+  {
+   "v": "1.34.0",
+   "title": "Write as much as you want in a request",
+   "date": "2026-12-16",
+   "items": [
+    "The 'What should change?' and new-game boxes used to quietly cut off long ideas. You can now paste or type much longer requests (a whole spec, every detail) and it all comes through.",
+    "GMONEY: this is why the Gem Fortune slot idea got lost before — the box chopped your Da Vinci-style paste down to a fragment. Won't happen again."
+   ]
+  },
   {
    "v": "1.33.2",
    "title": "Build-shop cards clear when your change ships",
