@@ -20,7 +20,8 @@
      "request": "truth or dare, batman but she's a woman, teleport, win by tricking them",
      "notes": "Dare Duel v1, kenna! You're a caped bat hero girl (our own character). Spin the bottle: pick Truth (or fib to trick everyone!) or Dare (teleport to grab stars). When the bottle picks a friend, hide in a smoke cloud and trick them. First to 15 ⭐ wins. Next idea: ask for new dares or a new friend!",
      "rating": null,
-     "built": "2026-12-12T23:10:00Z"
+     "built": "2026-12-12T23:10:00Z",
+     "archived": true
     },
     {
      "n": 2,
@@ -29,7 +30,8 @@
      "request": "Change everything: a bakery game. Make food in the kitchen and serve customers before they get angry; money unlocks more food, employees and supplies. (+ ✨ Shinier)",
      "notes": "Sweet Spot Bakery, kenna! Tap an oven to bake, tap the food, then tap the customer before their bar runs out. Each day you earn coins for new food (cupcakes, donuts, pies, cake), helpers (Baker Bo, Server Sky) and supplies. Shinier art with depth too.",
      "rating": "",
-     "built": "2026-12-13T04:16:58Z"
+     "built": "2026-12-13T04:16:58Z",
+     "archived": true
     },
     {
      "n": 3,
@@ -38,7 +40,8 @@
      "request": "Gary: make Sweet Spot much better (graphics)",
      "notes": "Big art upgrade: cozy bakery with window and sunbeam, chalkboard menu, pendant lamps, glass pastry case, steel ovens that glow while baking, shaded customers with hair styles and blinking eyes who walk in from the sides.",
      "rating": null,
-     "built": "2026-12-13T04:27:47Z"
+     "built": "2026-12-13T04:27:47Z",
+     "archived": true
     },
     {
      "n": 4,
@@ -47,7 +50,8 @@
      "request": "Everything looks fuzzy, make it less fuzzy and blurry.",
      "notes": "Sharp now: the game draws at your phone's full screen resolution instead of being stretched, and the shaded people are drawn at higher detail.",
      "rating": null,
-     "built": "2026-12-13T04:54:23Z"
+     "built": "2026-12-13T04:54:23Z",
+     "archived": true
     },
     {
      "n": 5,
@@ -56,7 +60,8 @@
      "request": "Make one game second equal one real second.",
      "notes": "Fixed it, kenna! The bakery day clock now ticks in real time - one second in the game is one real second, even on slower phones, so it won't drag anymore. Serving customers gives a bigger sparkle too. Want longer or shorter days next? Tell me!",
      "rating": null,
-     "built": "2026-12-13T23:56:00Z"
+     "built": "2026-12-13T23:56:00Z",
+     "archived": true
     },
     {
      "n": 6,
@@ -191,7 +196,8 @@
      "request": "Fishing: tap to cast, move the hook to get fish, money buys a better hook or boat so you go deeper for more expensive fish",
      "notes": "Deep Sea Cast v1, kenna! Tap to cast, drag to steer the hook into fish (watch out for jellyfish). Sell your catch, then upgrade your line, hook and boat to reach deeper zones with pricier fish, all the way to the Midnight Trench.",
      "rating": "",
-     "built": "2026-12-13T04:16:58Z"
+     "built": "2026-12-13T04:16:58Z",
+     "archived": true
     },
     {
      "n": 2,
@@ -200,7 +206,8 @@
      "request": "Gary: make the fishing sea graphics a lot better",
      "notes": "Big art pass: shaded 3D-look fish with fins, scales and shiny eyes; painted boat and fisherman (fluffy beard, knit beanie); sky with sun, clouds, gulls and islands; coral reefs, swaying kelp, glowing deep rocks, marine snow and glowing specks in the deep; better jellyfish and squid.",
      "rating": null,
-     "built": "2026-12-13T04:41:41Z"
+     "built": "2026-12-13T04:41:41Z",
+     "archived": true
     },
     {
      "n": 3,
@@ -209,7 +216,8 @@
      "request": "Gary: use the Kenney 2D fish pack",
      "notes": "Real fish art from the Kenney Fish Pack (free CC0) with our shading: sardine, clownfish, bluegill, tuna, pufferfish and snapper, plus colorful seaweed, rocks, background reef shapes and bubbles. Deep-sea creatures keep the painted glowing look.",
      "rating": null,
-     "built": "2026-12-13T04:47:33Z"
+     "built": "2026-12-13T04:47:33Z",
+     "archived": true
     },
     {
      "n": 4,
@@ -218,7 +226,8 @@
      "request": "Make the graphics better and more detailed.",
      "notes": "More detail on top of the new fish art: everything draws sharp at full phone resolution and the painted fish are higher detail.",
      "rating": null,
-     "built": "2026-12-13T04:54:23Z"
+     "built": "2026-12-13T04:54:23Z",
+     "archived": true
     },
     {
      "n": 5,
@@ -227,7 +236,8 @@
      "request": "Gary: needs upgrades, bigger boats; weak setup can't pick up big fish",
      "notes": "New Stronger Rod upgrade: every fish has a power number, and fish stronger than your rod break free (red 💪 tag shows which). Boats grow much bigger each level with new parts: rowboat oars, outboard motor, two-deck cabin, crane with net, radar, then sails on the Golden Galleon and a glowing Legend ship.",
      "rating": null,
-     "built": "2026-12-13T05:10:23Z"
+     "built": "2026-12-13T05:10:23Z",
+     "archived": true
     },
     {
      "n": 6,
@@ -236,7 +246,8 @@
      "request": "When a hook is cast, make it go down fast to the bottom so that fishing does not start until the bottom level that a player has reached. When the line is pulled up, that is when they fish. Also, give the fish more detail.",
      "notes": "The hook now zooms straight down to your deepest level, then you steer and catch fish on the way back up (the timer only runs on the way up). Fish are sharper and more detailed: scales, shine and a belly glow.",
      "rating": null,
-     "built": "2026-12-13T18:09:13Z"
+     "built": "2026-12-13T18:09:13Z",
+     "archived": true
     },
     {
      "n": 7,
@@ -245,7 +256,8 @@
      "request": "More fish deeper down (dolphin, swordfish, shark, blue whale), a rare Golden Fish for extra coins; removed the Better Boat/more-time upgrade and made water time a steady default.",
      "notes": "Dive deeper, kenna! Dolphins, swordfish, sharks and even a blue whale now swim in the deep, plus a rare Golden Fish that pays a bonus. Your time in the water is a steady default now - no more boat upgrade. Want the Golden Fish to sparkle even brighter? Just ask!",
      "rating": null,
-     "built": "2026-12-13T23:56:00Z"
+     "built": "2026-12-13T23:56:00Z",
+     "archived": true
     },
     {
      "n": 8,

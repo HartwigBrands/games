@@ -18,7 +18,8 @@
      "request": "",
      "notes": "Here's Lucky Spin, GMONEY! You start with 1,000 coins and pick from 3 machines: Fruit Frenzy, Space Jackpot and Gold Rush. Land 3 bonus boxes for 5 free spins. Next you could ask for a daily bonus wheel or a jackpot that grows!",
      "rating": null,
-     "built": "2026-12-11T16:59:34Z"
+     "built": "2026-12-11T16:59:34Z",
+     "archived": true
     },
     {
      "n": 2,
@@ -27,7 +28,8 @@
      "request": "there is a Monopoly slot app game that I like to play all the time there's things that you could take in that overall General structure there to use as a kind of a guide on new features and things to add for mine",
      "notes": "Lucky Spin now has its own board game, GMONEY! Land 🎲 dice on the spin line to earn rolls, then roll around Lucky Lane to grab coin bags, chance cards, free spins and a jackpot. Collect landmark pairs for big bonuses that boost every win, and level up to unlock Space Jackpot and Gold Rush. There's a free gift every 2 minutes too. Next you could ask for daily missions or a bigger city.",
      "rating": 1,
-     "built": "2026-12-11T20:40:00Z"
+     "built": "2026-12-11T20:40:00Z",
+     "archived": true
     },
     {
      "n": 3,
@@ -36,7 +38,8 @@
      "request": "Better graphics and this is nothing like the monopoly slot game on iphone or android stores. There are lots of casino like games out there and this one isn't even close",
      "notes": "Lucky Spin v3 is a full rebuild, GMONEY, with sharp, glossy graphics. Roll two 3D dice with a x1 to x10 multiplier (hold ROLL for auto) and hop your piggy around a 24-tile board. Land on streets for coins, crack vaults in Vault Raid, spin 3-reel Lucky Slots, flip Mystery cards and dodge the bandit fee with shields. Build 5 landmarks in each city to move on through 4 cities. You also get Lucky Points milestones, dice that refill over time, and a free gift. It's all our own design, not a copy of any store game. Next you could ask for daily missions or a friends leaderboard.",
      "rating": null,
-     "built": "2026-12-11T23:30:00Z"
+     "built": "2026-12-11T23:30:00Z",
+     "archived": true
     },
     {
      "n": 4,
@@ -45,7 +48,8 @@
      "request": "✨ Shinier: same game, better graphics, effects and animation",
      "notes": "Lucky Spin v4 is shinier, GMONEY! Glowing sunburst, glossy tiles with a shine, clouds and birds over your city, a sparkly token trail and a felt dice table. Same game, same rules. Next idea: ask for a new city or a bonus wheel!",
      "rating": "",
-     "built": "2026-12-12T18:05:00Z"
+     "built": "2026-12-12T18:05:00Z",
+     "archived": true
     },
     {
      "n": 5,
@@ -54,7 +58,8 @@
      "request": "Gary: make the graphics better",
      "notes": "Art pass on Lucky Spin: everything now draws sharp at your phone's full screen resolution (no more blurry pixels), plus soft light from the top, cooler shadows and a gentle vignette for depth. Same game, same saves.",
      "rating": null,
-     "built": "2026-12-13T18:40:00Z"
+     "built": "2026-12-13T18:40:00Z",
+     "archived": true
     },
     {
      "n": 6,
@@ -67,7 +72,8 @@
      "rids": [
       "rmxo3cllgkimd4",
       "rmxo3g2pzg7ipx"
-     ]
+     ],
+     "archived": true
     },
     {
      "n": 7,
@@ -76,7 +82,8 @@
      "request": "Gem Fortune should spin and play like a tumbling-reels casino slot (our own art and names), not the plain reel slot it was",
      "notes": "Gem Fortune is reborn, GMONEY! It's now a 5x3 tumbling-reels slot over 20 lines — every winning gem shatters, new gems drop in, and each cascade keeps paying on the same spin. Land our gold-framed Duke and Lady Luck for the big pays, catch the 💎 wild, and hit 3+ bonus stars for retriggerable free spins. Lucky 7s, Lucky Lane and your daily streak are all exactly as you left them. Want a jackpot wheel or a third machine next?",
      "rating": null,
-     "built": "2026-12-16T01:50:00Z"
+     "built": "2026-12-16T01:50:00Z",
+     "archived": true
     },
     {
      "n": 8,
@@ -278,7 +285,8 @@
      "request": "",
      "notes": "Start your engines, GMONEY! Hold GAS over the bumpy hills, tap JUMP off ramps for air, grab ★ stars, and beat 3 AI rivals to the flag. Win a heat to race a faster pack. Couch/online multiplayer can come in a later version — want power-ups or truck upgrades next?",
      "rating": null,
-     "built": "2026-12-16T00:58:00Z"
+     "built": "2026-12-16T00:58:00Z",
+     "archived": true
     },
     {
      "n": 2,
@@ -616,7 +624,7 @@
  "hub": {
   "gmxj89x4693a8q": {
    "status": "live",
-   "v": 5,
+   "v": 8,
    "rank": 8,
    "pick": false
   }

@@ -18,7 +18,8 @@
      "request": "escape a shark",
      "notes": "Shark Surf v1! Drag to surf, dodge rocks and buoys, hit wave ramps for big air, grab shells, and tap ⚡ CARVE to leave the shark behind. Find a dolphin buddy for help. Next idea: ask for new boards or a boss wave!",
      "rating": null,
-     "built": "2026-12-12T22:55:00Z"
+     "built": "2026-12-12T22:55:00Z",
+     "archived": true
     },
     {
      "n": 2,
@@ -27,7 +28,8 @@
      "request": "make the movement of the surfer more responsive, sharpen the movement curve, make the gem hitboxes larger",
      "notes": "Shark Surf v2: steering is way snappier (your surfer turns almost right away), small drags move you more, and shells are much easier to grab. Rated it 3? Tell us what would make it a 5!",
      "rating": "3",
-     "built": "2026-12-12T23:30:00Z"
+     "built": "2026-12-12T23:30:00Z",
+     "archived": true
     },
     {
      "n": 3,
@@ -36,7 +38,8 @@
      "request": "Gary: make the graphics better",
      "notes": "Art pass on Shark Surf: everything now draws sharp at your phone's full screen resolution (no more blurry pixels), plus soft light from the top, cooler shadows and a gentle vignette for depth. Same game, same saves.",
      "rating": null,
-     "built": "2026-12-13T18:40:00Z"
+     "built": "2026-12-13T18:40:00Z",
+     "archived": true
     },
     {
      "n": 4,
@@ -184,7 +187,8 @@
      "request": "build a carbon copy of Retro Bowl, the mobile game. throw the football and get touchdowns, trades, free agency, coach signings, etc.",
      "notes": "Pocket Gridiron v1! It's our own football game (we can't copy other games, so this one is all yours): tap HIKE, pull back and let go to throw to your receivers, score touchdowns and kick field goals. Between games, sign free agents, make trades and hire coaches with your coins. Win 6 of 8 games to be champs! Next idea: ask for running plays or team colors.",
      "rating": null,
-     "built": "2026-12-12T23:25:00Z"
+     "built": "2026-12-12T23:25:00Z",
+     "archived": true
     },
     {
      "n": 2,

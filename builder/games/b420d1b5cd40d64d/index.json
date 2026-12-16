@@ -18,7 +18,8 @@
      "request": "",
      "notes": "Squatch Runway is open, bing bong Masters! Drag Sasquatch along the runway to catch spy shades, surfboards, ninja masks and crowns. Dodge the rival spies' red lasers, and hit POSE when the lights flash. Fill the Style bar to become Diva of the Year! Next you could ask for an outfit-change spin or a spy mission level.",
      "rating": 5,
-     "built": "2026-12-11T17:17:03Z"
+     "built": "2026-12-11T17:17:03Z",
+     "archived": true
     },
     {
      "n": 2,
@@ -27,7 +28,8 @@
      "request": "More levels. Add a high score. Better graphics. for the pose, pause the game and show sasquatch doing a animated pose.",
      "notes": "Squatch Runway now has 5 shows, bing bong Masters: Seattle Surf, Space Needle Gala, Paris, Tokyo Neon and the Spy HQ Finale! Your score carries through and the best score shows up top. Hit POSE on time and the game pauses for a big animated Sasquatch pose show. Bonus: each show you clear gives back a heart. Next you could ask for an outfit closet or a rival diva boss.",
      "rating": 5,
-     "built": "2026-12-11T17:40:00Z"
+     "built": "2026-12-11T17:40:00Z",
+     "archived": true
     },
     {
      "n": 3,
@@ -36,7 +38,8 @@
      "request": "Better graphics, more levels, high score. Add 15 different pose sets and have them randomly be chosen in the pose mode. The pose mode switches to surfing on a wave in his current outfit. Make 100 types of clothes and accessories, with a new style after each pose. Put a timer on the show. At the end of the show do a recap of all the pose looks and the cool poses done like a photo shoot.",
      "notes": "Squatch Runway v3 is live, bing bong Masters! 8 timed shows (45 seconds each, now with Malibu, Milan and a Moonbase). Hit POSE and Sasquatch surfs a big wave in whatever he's wearing, doing one of 15 random pose sets. After every pose he gets a fresh new look from a 100-piece closet (caps, crowns, jackets, chains, sneakers, boards in 10 colors). Earn 1 to 3 stars per show, and each show ends with a photo-shoot recap of every look and pose. Next you could ask for a closet screen to pick outfits or a rival diva.",
      "rating": null,
-     "built": "2026-12-11T22:50:00Z"
+     "built": "2026-12-11T22:50:00Z",
+     "archived": true
     },
     {
      "n": 4,
@@ -45,7 +48,8 @@
      "request": "Gary: make the graphics better",
      "notes": "Art pass on Squatch Runway: everything now draws sharp at your phone's full screen resolution (no more blurry pixels), plus soft light from the top, cooler shadows and a gentle vignette for depth. Same game, same saves.",
      "rating": null,
-     "built": "2026-12-13T18:40:00Z"
+     "built": "2026-12-13T18:40:00Z",
+     "archived": true
     },
     {
      "n": 5,
@@ -189,7 +193,8 @@
      "request": "",
      "notes": "Squatch Snack Dash is ready, bing bong Masters! Sasquatch is starving: run around the woods to grab 5 snacks before the hunger bar runs out. Rangers patrol with flashlights, so stay out of their light and duck into bushes to hide. Clear 3 nights to win. Next you could ask for more snacks, a sneak button or a ranger boss.",
      "rating": 4,
-     "built": "2026-12-11T22:50:00Z"
+     "built": "2026-12-11T22:50:00Z",
+     "archived": true
     },
     {
      "n": 2,
@@ -198,7 +203,8 @@
      "request": "Better graphics And have hiding spots",
      "notes": "Snack Dash v2 is out, bing bong Masters! The campground is now really dark at night, with a moon, fireflies, a glowing campfire and rangers' flashlight beams cutting through. There are 10 hiding spots now: bushes, hollow logs, tall grass and a cave. When you're hidden, only Sasquatch's eyes peek out, and a chasing ranger loses you and shows a '?'. Hiding spots flash green when you've been spotted. Next you could ask for a sneak button or a bear friend.",
      "rating": null,
-     "built": "2026-12-11T23:30:00Z"
+     "built": "2026-12-11T23:30:00Z",
+     "archived": true
     },
     {
      "n": 3,
@@ -207,7 +213,8 @@
      "request": "Increase the graphics to 64 bit create hiding spots that only last for a short time, enough for the danger to pass. Add searcher senses. If the searcher hear something they turn towards it. Make the hearing distance reasonable but don’t show the safe area so it’s a challenge and risk",
      "notes": "Snack Dash v3, bing bong Masters! The art is now double resolution with a furrier Sasquatch and detailed rangers. Hiding spots only last about 4 seconds (watch the bar over your head), then you get squeezed out and that spot needs a rest. Rangers can now HEAR you. Walking makes noise, eating is loud, and a small drag lets you sneak quietly. When they hear something, they turn and walk over with a '?'. The hearing range is never shown, so it's a gamble. Next you could ask for a distraction like throwing a pinecone.",
      "rating": 4,
-     "built": "2026-12-11T23:45:00Z"
+     "built": "2026-12-11T23:45:00Z",
+     "archived": true
     },
     {
      "n": 4,
@@ -216,7 +223,8 @@
      "request": "Let's add a bear friend. Add a food that makes the Sasquatch attack the seeker. Add a human costume that the Sasquatch can dress up in for a certain time. add bonus food that does something special. Adjust the seeker reaction to the sound to only direction change not increasing approach speed.",
      "notes": "Snack Dash v4 is ready, bing bong Masters! Bear Buddy now follows Sasquatch, and when a ranger chases you he ROARS and pulls the ranger away (then rests 12 seconds). Grab a 🌶️ Hot Pepper to charge rangers and knock them out cold. A 🧢 Camper Costume makes rangers think you're just a human camper. 🍯 Golden Honey fills your tummy and doubles your points. Rangers who hear you now just turn toward the sound, with no speed-up. Next you could ask for a bear-friend upgrade or a boss ranger.",
      "rating": null,
-     "built": "2026-12-12T00:50:00Z"
+     "built": "2026-12-12T00:50:00Z",
+     "archived": true
     },
     {
      "n": 5,
@@ -225,7 +233,8 @@
      "request": "Gary: make the graphics better",
      "notes": "Art pass on Squatch Snack Dash: everything now draws sharp at your phone's full screen resolution (no more blurry pixels), plus soft light from the top, cooler shadows and a gentle vignette for depth. Same game, same saves.",
      "rating": null,
-     "built": "2026-12-13T18:40:00Z"
+     "built": "2026-12-13T18:40:00Z",
+     "archived": true
     },
     {
      "n": 6,

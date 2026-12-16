@@ -1,6 +1,16 @@
 {
- "version": "1.36.0",
+ "version": "1.36.1",
  "log": [
+  {
+   "v": "1.36.1",
+   "title": "Tidier versions + HB Lucky Land on the hub",
+   "date": "2026-12-16",
+   "items": [
+    "Older builds of each game are archived to keep the app light. Every idea from them is still in your newest version, which is the one you play and improve.",
+    "HB Lucky Land on the Player Games hub is now the newest version (v8), with Gem Fortune's expanding reels and coins and streaks that stay saved.",
+    "Thanks Gary for the tidy-up and the hub OK."
+   ]
+  },
   {
    "v": "1.36.0",
    "title": "Your games remember your progress now",
