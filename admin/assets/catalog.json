@@ -1,44 +1,860 @@
 {
-  "updated": "2026-12-13",
-  "rules": "Free only. cleared = CC0 or a clearly commercial-OK license, no credit needed. credit = commercial OK but credit the maker in the game's credits. check = NOT cleared yet (unclear license, needs a sign-in or account, or a catch to read first). no = never use (non-commercial, share-alike/GPL, personal-only, no license). Being in this list does not mean we use it: log it in Art/CREDITS.md only when it ships.",
-  "items": [
-    {"id":"kenney","name":"Kenney (all asset pages)","maker":"Kenney","url":"https://kenney.nl/assets","licenseUrl":"https://kenney.nl/support","expect":"CC0","license":"CC0","status":"cleared","kind":["sprites","characters","backgrounds","ui","vfx","sound","fonts","3d"],"fits":"Biggest free source: 2D, 3D, UI, sound. Every asset page is CC0. Download > Continue without donating. The paid All-in-1 bundle is not needed (each pack is free).","games":["all"],"checked":"2026-12-13"},
-    {"id":"kenney-puzzle-pack-2","name":"Puzzle Pack 2 (795 assets)","maker":"Kenney","url":"https://kenney.nl/assets/puzzle-pack-2","licenseUrl":"https://kenney.nl/assets/puzzle-pack-2","expect":"CC0","license":"CC0","status":"cleared","kind":["sprites","ui","vfx"],"fits":"Gems, bricks, paddles, pipes, coins, little particles. Match and puzzle boards.","games":["tide-pop","builder","arcade"],"top":true,"checked":"2026-12-13"},
-    {"id":"kenney-smoke","name":"Smoke Particles","maker":"Kenney","url":"https://kenney.nl/assets/smoke-particles","licenseUrl":"https://kenney.nl/assets/smoke-particles","expect":"CC0","license":"CC0","status":"cleared","kind":["vfx","animation"],"fits":"Smoke puffs, explosion clouds, dust. Rocket exhaust, cannon hits, landing dust.","games":["scrap-rocket","island-siege","critter-cup","builder"],"top":true,"checked":"2026-12-13"},
-    {"id":"kenney-fonts","name":"Kenney Fonts","maker":"Kenney","url":"https://kenney.nl/assets/kenney-fonts","licenseUrl":"https://kenney.nl/assets/kenney-fonts","expect":"CC0","license":"CC0","status":"cleared","kind":["fonts"],"fits":"Chunky game fonts (Future, Pixel, Rocket, Blocks). Titles and score numbers.","games":["all"],"top":true,"checked":"2026-12-13"},
-    {"id":"kenney-particle-pack","name":"Particle Pack","maker":"Kenney","url":"https://kenney.nl/assets/particle-pack","licenseUrl":"https://kenney.nl/assets/particle-pack","expect":"CC0","license":"CC0","status":"cleared","kind":["vfx"],"fits":"80 sparks, stars, magic, smoke at 512 px. Already used by /fx.js sparkles.","games":["all"],"onFile":true,"checked":"2026-12-13"},
-    {"id":"kenney-toon-1","name":"Toon Characters 1","maker":"Kenney","url":"https://kenney.nl/assets/toon-characters-1","licenseUrl":"https://kenney.nl/assets/toon-characters-1","expect":"CC0","license":"CC0","status":"cleared","kind":["characters","animation"],"fits":"Posed people with walk frames. On file but the 12-13 upload arrived as empty folders: re-upload.","games":["go-viral","night-market","builder"],"onFile":true,"top":true,"checked":"2026-12-13"},
-    {"id":"quaternius","name":"Quaternius (most packs)","maker":"Quaternius","url":"https://quaternius.com","licenseUrl":"https://quaternius.com/packs/fantasypropsmegakit.html","expect":"CC0","license":"CC0 per pack (a few packs are QAL: commercial OK, keep raw files out of the public repo)","status":"cleared","kind":["3d","characters","animation"],"fits":"Low-poly 3D worlds, animals, characters. Render to 2D sprites now, use in Unity/Godot later. Read each pack's License line: CC0 is cleared, QAL = private files only.","games":["turtle-town","hollow-keepers","island-siege","builder"],"checked":"2026-12-13"},
-    {"id":"quaternius-ual","name":"Universal Animation Library 1 and 2 (free Standard part)","maker":"Quaternius","url":"https://quaternius.com/packs/universalanimationlibrary.html","licenseUrl":"https://quaternius.com/packs/universalanimationlibrary.html","expect":"CC0","license":"CC0 (free Standard part only; Pro/Source are paid)","status":"cleared","kind":["animation","3d"],"fits":"120+ humanoid moves (walk, run, jump, attack). Free part is on file.","games":["island-siege","hollow-keepers"],"onFile":true,"checked":"2026-12-13"},
-    {"id":"quaternius-animals","name":"Lowpoly Animated Animals","maker":"Quaternius","url":"https://quaternius.itch.io/lowpoly-animated-animals","licenseUrl":"https://quaternius.itch.io/lowpoly-animated-animals","expect":"CC0","license":"Not read yet (itch.io page blocks robots)","status":"check","kind":["3d","animation","characters"],"fits":"Animated farm and wild animals. Could feed Pup Haven, Critter Cup, Turtle Town renders once the license line is read.","games":["pup-haven","critter-cup","turtle-town"],"checked":"2026-12-13"},
-    {"id":"kaykit","name":"KayKit packs","maker":"Kay Lousberg","url":"https://kaylousberg.itch.io","licenseUrl":"https://kaylousberg.itch.io/kay-kit-mini-game-variety-pack","expect":"CC0","license":"CC0 (free tier; name your own price, $0 is fine)","status":"cleared","kind":["3d","characters","backgrounds"],"fits":"Chunky 3D adventurers, dungeons, platformer bits. Three packs on file.","games":["hollow-keepers","island-siege","turtle-town"],"onFile":true,"checked":"2026-12-13"},
-    {"id":"oga-loops","name":"Pack of loopable game music (Gichco)","maker":"obscure music (Gichco)","url":"https://opengameart.org/content/pack-of-loopable-game-music","licenseUrl":"https://opengameart.org/content/pack-of-loopable-game-music","expect":"CC0","license":"CC0 (credit optional)","status":"cleared","kind":["music"],"fits":"Looping background music, 320 kbps MP3, 33.8 MB zip. We have almost no music yet.","games":["all"],"top":true,"checked":"2026-12-13"},
-    {"id":"opengameart","name":"OpenGameArt (CC0 items only)","maker":"many","url":"https://opengameart.org/art-search-advanced","licenseUrl":"https://opengameart.org/content/faq","expect":"CC0","license":"Mixed per item: CC0, CC-BY, CC-BY-SA, OGA-BY, GPL","status":"check","kind":["sprites","characters","backgrounds","vfx","sound","music","3d"],"fits":"Huge library. In Advanced search tick License: CC0. Only items whose License(s) line says CC0 are cleared. CC-BY/OGA-BY = credit. CC-BY-SA, GPL = no. A collection page is not a license: open each item.","games":["all"],"checked":"2026-12-13"},
-    {"id":"itch-cc0","name":"itch.io free CC0 assets","maker":"many","url":"https://itch.io/game-assets/free/tag-cc0","licenseUrl":"","license":"Per item: tag is set by the maker, read the page text","status":"check","kind":["sprites","characters","backgrounds","ui","vfx","sound","music","fonts"],"fits":"Thousands of packs. The tag alone is not proof: the page text and any License.txt must agree (see codemanu below). Opens in Gary's Chrome only (bot check).","games":["all"],"checked":"2026-12-13"},
-    {"id":"codemanu-vfx","name":"Free VFX Asset Pack","maker":"codemanu","url":"https://codemanu.itch.io/vfx-free-pack","licenseUrl":"https://codemanu.itch.io/vfx-free-pack","expect":"public domain","license":"Unclear: page text says public domain, the itch license field says CC BY 4.0","status":"check","kind":["vfx","animation"],"fits":"Pixel hit sparks and magic. Not cleared until the maker fixes the conflict (then at worst it needs credit).","games":["hollow-keepers","island-siege"],"checked":"2026-12-13"},
-    {"id":"polyhaven","name":"Poly Haven","maker":"Poly Haven","url":"https://polyhaven.com","licenseUrl":"https://polyhaven.com/license","expect":"CC0","license":"CC0","status":"cleared","kind":["backgrounds","3d","textures"],"fits":"Skies (HDRIs), textures, realistic models. Backdrops and 3D later.","games":["turtle-town","lighthouse","scrap-rocket"],"checked":"2026-12-13"},
-    {"id":"ambientcg","name":"ambientCG","maker":"ambientCG","url":"https://ambientcg.com","licenseUrl":"https://docs.ambientcg.com/license","expect":"CC0","license":"CC0","status":"cleared","kind":["textures","backgrounds"],"fits":"Tileable ground, wood, stone, metal textures.","games":["turtle-town","island-siege","deep-root"],"checked":"2026-12-13"},
-    {"id":"game-icons","name":"game-icons.net (4,000+ icons)","maker":"Lorc, Delapouite and others","url":"https://game-icons.net","licenseUrl":"https://game-icons.net/about.html","expect":"CC BY 3.0","license":"CC BY 3.0: commercial OK, credit each author","status":"credit","kind":["icons","ui"],"fits":"Weapons, skills, items, badges as SVG. Add 'Icons by <author>, game-icons.net' to the game's credits.","games":["island-siege","hollow-keepers","arcade","builder"],"top":true,"checked":"2026-12-13"},
-    {"id":"google-fonts","name":"Google Fonts (game picks: Fredoka, Baloo 2, Lilita One, Bungee, Luckiest Guy, Press Start 2P)","maker":"various","url":"https://fonts.google.com","licenseUrl":"https://registry.npmjs.org/@fontsource/fredoka/latest","expect":"OFL","license":"OFL 1.1 (Luckiest Guy: Apache 2.0). Commercial OK, can bundle in apps; don't sell the font alone","status":"cleared","kind":["fonts"],"fits":"Round friendly titles (Fredoka, Baloo 2), bold logo type (Lilita One, Luckiest Guy), retro (Press Start 2P). Self-host the woff2 files.","games":["all"],"top":true,"checked":"2026-12-13"},
-    {"id":"animate-css","name":"Animate.css","maker":"Daniel Eden","url":"https://animate.style","licenseUrl":"https://registry.npmjs.org/animate.css/latest","expect":"MIT","license":"MIT","status":"cleared","kind":["transitions","animation","code"],"fits":"80 ready CSS entrances, exits, bounces, shakes. Screen and popup transitions with one class.","games":["all"],"top":true,"checked":"2026-12-13"},
-    {"id":"magic-css","name":"Magic Animations (magic.css)","maker":"miniMAC","url":"https://www.minimamente.com/project/magic/","licenseUrl":"https://registry.npmjs.org/magic.css/latest","expect":"MIT","license":"MIT","status":"cleared","kind":["transitions","animation","code"],"fits":"Extra CSS moves: puff, vanish, swap, boing. Fun reward and swap transitions.","games":["all"],"checked":"2026-12-13"},
-    {"id":"hover-css","name":"Hover.css","maker":"Ian Lunn","url":"https://ianlunn.github.io/Hover/","licenseUrl":"https://registry.npmjs.org/hover.css/latest","expect":"MIT","license":"Not stated in its npm package","status":"check","kind":["transitions","code"],"fits":"Button hover and tap effects. Read the license file in the repo before use.","games":["all"],"checked":"2026-12-13"},
-    {"id":"tsparticles","name":"tsParticles","maker":"Matteo Bruni","url":"https://particles.js.org","licenseUrl":"https://registry.npmjs.org/tsparticles/latest","expect":"MIT","license":"MIT","status":"cleared","kind":["vfx","code"],"fits":"Fireworks, snow, stars, confetti presets for menus and win screens.","games":["all"],"checked":"2026-12-13"},
-    {"id":"canvas-confetti","name":"canvas-confetti","maker":"catdad","url":"https://www.kirilv.com/canvas-confetti/","licenseUrl":"https://registry.npmjs.org/canvas-confetti/latest","expect":"ISC","license":"ISC","status":"cleared","kind":["vfx","code"],"fits":"Tiny confetti bursts, stars, emoji confetti. Level ups and rewards.","games":["all"],"checked":"2026-12-13"},
-    {"id":"animejs","name":"anime.js","maker":"Julian Garnier","url":"https://animejs.com","licenseUrl":"https://registry.npmjs.org/animejs/latest","expect":"MIT","license":"MIT","status":"cleared","kind":["animation","transitions","code"],"fits":"Tweening for menus, counters, cards and paths.","games":["all"],"checked":"2026-12-13"},
-    {"id":"gsap","name":"GSAP (incl. SplitText, MorphSVG)","maker":"Webflow","url":"https://gsap.com","licenseUrl":"https://gsap.com/community/standard-license/","expect":"no charge","license":"GSAP Standard No Charge license: free incl. commercial; not MIT","status":"check","kind":["animation","transitions","code"],"fits":"Best-in-class tweening and text effects. Catch: the license bans use in visual no-code animation builders, so keep it out of Game Spark. Ask before using.","games":["night-market","go-viral"],"checked":"2026-12-13"},
-    {"id":"lottie-web","name":"lottie-web player","maker":"Airbnb","url":"https://airbnb.io/lottie/","licenseUrl":"https://registry.npmjs.org/lottie-web/latest","expect":"MIT","license":"MIT","status":"cleared","kind":["animation","code"],"fits":"Plays Lottie (After Effects) animations in our pages. Erik can export his own from After Effects.","games":["all"],"checked":"2026-12-13"},
-    {"id":"lottiefiles","name":"LottieFiles free animations","maker":"many","url":"https://lottiefiles.com/free-animations","licenseUrl":"https://help.lottiefiles.com/hc/en-us/articles/900002438343-Can-I-use-a-free-animation-on-Lottiefiles-for-commercial-business-use","expect":"Lottie Simple License","license":"Lottie Simple License: personal and commercial use OK","status":"check","kind":["animation","transitions","ui"],"fits":"Thousands of ready loaders, stars, checkmarks, rewards. Downloading may need a free LottieFiles sign-in: needs Gary's OK first (no new accounts).","games":["all"],"checked":"2026-12-13"},
-    {"id":"howler","name":"howler.js","maker":"GoldFire Studios","url":"https://howlerjs.com","licenseUrl":"https://registry.npmjs.org/howler/latest","expect":"MIT","license":"MIT","status":"cleared","kind":["sound","code"],"fits":"Reliable phone audio (sprites, loops, fades) if /fx.js needs more.","games":["all"],"checked":"2026-12-13"},
-    {"id":"pixi","name":"PixiJS / Phaser","maker":"PixiJS, Phaser Studio","url":"https://pixijs.com","licenseUrl":"https://registry.npmjs.org/pixi.js/latest","expect":"MIT","license":"MIT","status":"cleared","kind":["code"],"fits":"Fast 2D engines (Phaser is MIT too) for bigger games later.","games":["builder"],"checked":"2026-12-13"},
-    {"id":"lucide-tabler","name":"Lucide and Tabler icons","maker":"Lucide, Tabler","url":"https://lucide.dev","licenseUrl":"https://registry.npmjs.org/lucide-static/latest","expect":"ISC","license":"ISC (Lucide), MIT (Tabler)","status":"cleared","kind":["icons","ui"],"fits":"Clean menu icons (settings, share, sound) for HB Admin, hub and menus.","games":["admin","all"],"checked":"2026-12-13"},
-    {"id":"twemoji","name":"Twemoji graphics","maker":"jdecked (ex-Twitter)","url":"https://github.com/jdecked/twemoji","licenseUrl":"https://registry.npmjs.org/@twemoji/svg/latest","expect":"MIT","license":"Code MIT; the emoji art is CC BY 4.0","status":"credit","kind":["icons","sprites"],"fits":"Same emoji look on every phone (our games use emoji a lot). Credit Twemoji in credits.","games":["all"],"checked":"2026-12-13"},
-    {"id":"mixamo","name":"Mixamo","maker":"Adobe","url":"https://www.mixamo.com","licenseUrl":"https://helpx.adobe.com/en/creative-cloud/faq/mixamo-faq.html","expect":"royalty free","license":"Royalty free for commercial games; needs an Adobe ID (no paid plan)","status":"cleared","kind":["animation","3d","characters"],"fits":"Auto-rig + thousands of humanoid moves. Use Gary's or Erik's existing Adobe sign-in. Future Unity/Godot and 3D-to-2D renders.","games":["island-siege","hollow-keepers","go-viral"],"checked":"2026-12-13"},
-    {"id":"sonniss","name":"Sonniss GDC Game Audio Bundle","maker":"Sonniss","url":"https://gdc.sonniss.com","licenseUrl":"https://rekkerd.org/sonniss-releases-gdc-2026-game-audio-bundle/","expect":"royalty","license":"Royalty free, no credit (per release notes); read the license PDF inside before use","status":"check","kind":["sound"],"fits":"7.5 GB+ pro sound effects from 17 studios. Huge: download on the laptop, pick a few.","games":["all"],"checked":"2026-12-13"},
-    {"id":"freesound","name":"Freesound (CC0 filter)","maker":"many","url":"https://freesound.org/search/?f=license:%22Creative+Commons+0%22","licenseUrl":"","license":"Per sound: CC0, CC-BY, CC-BY-NC","status":"check","kind":["sound"],"fits":"Any sound you can think of. Downloading needs a free account: Gary's OK first. Only CC0 sounds cleared; NC = no.","games":["all"],"checked":"2026-12-13"},
-    {"id":"pixabay","name":"Pixabay sound effects and music","maker":"many","url":"https://pixabay.com/sound-effects/","licenseUrl":"https://pixabay.com/service/terms/","expect":"Standalone","license":"Pixabay Content License: commercial OK, no credit; no selling or sharing files on their own","status":"check","kind":["sound","music"],"fits":"Good SFX and music. Not CC0: our public repo serves raw files, so ask before relying on it. Some music gets YouTube Content ID claims.","games":["all"],"checked":"2026-12-13"},
-    {"id":"openmoji","name":"OpenMoji","maker":"HfG Schwäbisch Gmünd","url":"https://openmoji.org","licenseUrl":"https://registry.npmjs.org/openmoji/latest","expect":"CC-BY-SA","license":"CC BY-SA 4.0 (share-alike)","status":"no","kind":["icons"],"fits":"Share-alike would pull our art under the same license. Use Twemoji instead.","games":[],"checked":"2026-12-13"},
-    {"id":"lpc","name":"Liberated Pixel Cup (LPC) sprites","maker":"many","url":"https://lpc.opengameart.org","licenseUrl":"","license":"CC BY-SA 3.0 / GPL 3.0","status":"no","kind":["characters","sprites"],"fits":"Share-alike / GPL. Never use.","games":[],"checked":"2026-12-13"},
-    {"id":"dogmega","name":"Dog Mega Bundle (free)","maker":"toffeecraft","url":"https://toffeecraft.itch.io/dog-mega-bundle","licenseUrl":"","license":"Personal use only","status":"no","kind":["characters"],"fits":"Rejected 2026-12-12.","games":[],"checked":"2026-12-12"}
-  ]
+ "updated": "2026-12-15",
+ "rules": "Free only. cleared = CC0 or a clearly commercial-OK license, no credit needed. credit = commercial OK but credit the maker in the game's credits. check = NOT cleared yet (unclear license, needs a sign-in or account, or a catch to read first). no = never use (non-commercial, share-alike/GPL, personal-only, no license). Being in this list does not mean we use it: log it in Art/CREDITS.md only when it ships.",
+ "items": [
+  {
+   "id": "kenney",
+   "name": "Kenney (all asset pages)",
+   "maker": "Kenney",
+   "url": "https://kenney.nl/assets",
+   "licenseUrl": "https://kenney.nl/support",
+   "expect": "CC0",
+   "license": "CC0",
+   "status": "cleared",
+   "kind": [
+    "sprites",
+    "characters",
+    "backgrounds",
+    "ui",
+    "vfx",
+    "sound",
+    "fonts",
+    "3d"
+   ],
+   "fits": "Biggest free source: 2D, 3D, UI, sound. Every asset page is CC0. Download > Continue without donating. The paid All-in-1 bundle is not needed (each pack is free).",
+   "games": [
+    "all"
+   ],
+   "checked": "2026-12-13"
+  },
+  {
+   "id": "pvfx-foundry",
+   "name": "PVFX Foundry: 453 pixel-art VFX",
+   "maker": "nerijs (Studio Deimos)",
+   "url": "https://nerijs.itch.io/pvfx-foundry",
+   "licenseUrl": "https://nerijs.itch.io/pvfx-foundry",
+   "expect": "CC0",
+   "license": "CC0 1.0 (page: commercial and mobile OK, no credit). Name your own price, $0 is fine. Note: the maker says AI helped write the effect code",
+   "status": "cleared",
+   "kind": [
+    "vfx",
+    "animation",
+    "ui"
+   ],
+   "fits": "453 animated effects with timing data: hits, explosions, magic, heals, traps, UI flashes, emotes, smoke. 50 MB zip with an offline CATALOG.html. Free web customizer at pvfx.deimos.studio (no account).",
+   "games": [
+    "island-siege",
+    "hollow-keepers",
+    "scrap-rocket",
+    "critter-cup",
+    "builder",
+    "all"
+   ],
+   "top": true,
+   "checked": "2026-12-15"
+  },
+  {
+   "id": "sbs-space",
+   "name": "Seamless Space Backgrounds (64)",
+   "maker": "Screaming Brain Studios",
+   "url": "https://screamingbrainstudios.itch.io/seamless-space-backgrounds",
+   "licenseUrl": "https://screamingbrainstudios.itch.io/seamless-space-backgrounds",
+   "expect": "CC0",
+   "license": "CC0 / public domain (page)",
+   "status": "cleared",
+   "kind": [
+    "backgrounds"
+   ],
+   "fits": "Nebulas and starfields, seamless 512 and 1024. Files are .rar (Windows 11 opens them).",
+   "games": [
+    "scrap-rocket",
+    "builder"
+   ],
+   "top": true,
+   "checked": "2026-12-15"
+  },
+  {
+   "id": "ggbot-fonts",
+   "name": "GGBotNet Fonts CC0 (45 fonts)",
+   "maker": "GGBotNet",
+   "url": "https://ggbot.itch.io/ggbotnet-fonts-cc0",
+   "licenseUrl": "https://ggbot.itch.io/ggbotnet-fonts-cc0",
+   "expect": "CC0",
+   "license": "CC0 1.0 (page)",
+   "status": "cleared",
+   "kind": [
+    "fonts"
+   ],
+   "fits": "45 pixel and retro fonts incl. WOFF2 for the web. 21 MB.",
+   "games": [
+    "arcade",
+    "builder",
+    "all"
+   ],
+   "checked": "2026-12-15"
+  },
+  {
+   "id": "streamcraft-sfx",
+   "name": "Free 25 Retro 8-Bit Combat and UI SFX",
+   "maker": "streamcraft.studio",
+   "url": "https://streamcraftstudio.itch.io/free-25-retro-combat-ui-sfx-cc0",
+   "licenseUrl": "",
+   "license": "Says CC0 only in the title; no license text on the page",
+   "status": "check",
+   "kind": [
+    "sound"
+   ],
+   "fits": "Small retro hit and UI sounds. Cleared only if the zip has a CC0 License.txt.",
+   "games": [
+    "arcade",
+    "builder"
+   ],
+   "checked": "2026-12-15"
+  },
+  {
+   "id": "kenney-puzzle-pack-2",
+   "name": "Puzzle Pack 2 (795 assets)",
+   "maker": "Kenney",
+   "url": "https://kenney.nl/assets/puzzle-pack-2",
+   "licenseUrl": "https://kenney.nl/assets/puzzle-pack-2",
+   "expect": "CC0",
+   "license": "CC0",
+   "status": "cleared",
+   "kind": [
+    "sprites",
+    "ui",
+    "vfx"
+   ],
+   "fits": "Gems, bricks, paddles, pipes, coins, little particles. Match and puzzle boards.",
+   "games": [
+    "tide-pop",
+    "builder",
+    "arcade"
+   ],
+   "top": true,
+   "checked": "2026-12-13"
+  },
+  {
+   "id": "kenney-smoke",
+   "name": "Smoke Particles",
+   "maker": "Kenney",
+   "url": "https://kenney.nl/assets/smoke-particles",
+   "licenseUrl": "https://kenney.nl/assets/smoke-particles",
+   "expect": "CC0",
+   "license": "CC0",
+   "status": "cleared",
+   "kind": [
+    "vfx",
+    "animation"
+   ],
+   "fits": "Smoke puffs, explosion clouds, dust. Rocket exhaust, cannon hits, landing dust.",
+   "games": [
+    "scrap-rocket",
+    "island-siege",
+    "critter-cup",
+    "builder"
+   ],
+   "top": true,
+   "checked": "2026-12-13"
+  },
+  {
+   "id": "kenney-fonts",
+   "name": "Kenney Fonts",
+   "maker": "Kenney",
+   "url": "https://kenney.nl/assets/kenney-fonts",
+   "licenseUrl": "https://kenney.nl/assets/kenney-fonts",
+   "expect": "CC0",
+   "license": "CC0",
+   "status": "cleared",
+   "kind": [
+    "fonts"
+   ],
+   "fits": "Chunky game fonts (Future, Pixel, Rocket, Blocks). Titles and score numbers.",
+   "games": [
+    "all"
+   ],
+   "top": true,
+   "checked": "2026-12-13"
+  },
+  {
+   "id": "kenney-particle-pack",
+   "name": "Particle Pack",
+   "maker": "Kenney",
+   "url": "https://kenney.nl/assets/particle-pack",
+   "licenseUrl": "https://kenney.nl/assets/particle-pack",
+   "expect": "CC0",
+   "license": "CC0",
+   "status": "cleared",
+   "kind": [
+    "vfx"
+   ],
+   "fits": "80 sparks, stars, magic, smoke at 512 px. Already used by /fx.js sparkles.",
+   "games": [
+    "all"
+   ],
+   "onFile": true,
+   "checked": "2026-12-13"
+  },
+  {
+   "id": "kenney-toon-1",
+   "name": "Toon Characters 1",
+   "maker": "Kenney",
+   "url": "https://kenney.nl/assets/toon-characters-1",
+   "licenseUrl": "https://kenney.nl/assets/toon-characters-1",
+   "expect": "CC0",
+   "license": "CC0",
+   "status": "cleared",
+   "kind": [
+    "characters",
+    "animation"
+   ],
+   "fits": "Posed people with walk frames. On file but the 12-13 upload arrived as empty folders: re-upload.",
+   "games": [
+    "go-viral",
+    "night-market",
+    "builder"
+   ],
+   "onFile": true,
+   "top": true,
+   "checked": "2026-12-13"
+  },
+  {
+   "id": "quaternius",
+   "name": "Quaternius (most packs)",
+   "maker": "Quaternius",
+   "url": "https://quaternius.com",
+   "licenseUrl": "https://quaternius.com/packs/fantasypropsmegakit.html",
+   "expect": "CC0",
+   "license": "CC0 per pack (a few packs are QAL: commercial OK, keep raw files out of the public repo)",
+   "status": "cleared",
+   "kind": [
+    "3d",
+    "characters",
+    "animation"
+   ],
+   "fits": "Low-poly 3D worlds, animals, characters. Render to 2D sprites now, use in Unity/Godot later. Read each pack's License line: CC0 is cleared, QAL = private files only.",
+   "games": [
+    "turtle-town",
+    "hollow-keepers",
+    "island-siege",
+    "builder"
+   ],
+   "checked": "2026-12-13"
+  },
+  {
+   "id": "quaternius-ual",
+   "name": "Universal Animation Library 1 and 2 (free Standard part)",
+   "maker": "Quaternius",
+   "url": "https://quaternius.com/packs/universalanimationlibrary.html",
+   "licenseUrl": "https://quaternius.com/packs/universalanimationlibrary.html",
+   "expect": "CC0",
+   "license": "CC0 (free Standard part only; Pro/Source are paid)",
+   "status": "cleared",
+   "kind": [
+    "animation",
+    "3d"
+   ],
+   "fits": "120+ humanoid moves (walk, run, jump, attack). Free part is on file.",
+   "games": [
+    "island-siege",
+    "hollow-keepers"
+   ],
+   "onFile": true,
+   "checked": "2026-12-13"
+  },
+  {
+   "id": "quaternius-animals",
+   "name": "Lowpoly Animated Animals",
+   "maker": "Quaternius",
+   "url": "https://quaternius.itch.io/lowpoly-animated-animals",
+   "licenseUrl": "https://quaternius.itch.io/lowpoly-animated-animals",
+   "expect": "CC0",
+   "license": "Not read yet (itch.io page blocks robots)",
+   "status": "check",
+   "kind": [
+    "3d",
+    "animation",
+    "characters"
+   ],
+   "fits": "Animated farm and wild animals. Could feed Pup Haven, Critter Cup, Turtle Town renders once the license line is read.",
+   "games": [
+    "pup-haven",
+    "critter-cup",
+    "turtle-town"
+   ],
+   "checked": "2026-12-13"
+  },
+  {
+   "id": "kaykit",
+   "name": "KayKit packs",
+   "maker": "Kay Lousberg",
+   "url": "https://kaylousberg.itch.io",
+   "licenseUrl": "https://kaylousberg.itch.io/kay-kit-mini-game-variety-pack",
+   "expect": "CC0",
+   "license": "CC0 (free tier; name your own price, $0 is fine)",
+   "status": "cleared",
+   "kind": [
+    "3d",
+    "characters",
+    "backgrounds"
+   ],
+   "fits": "Chunky 3D adventurers, dungeons, platformer bits. Three packs on file.",
+   "games": [
+    "hollow-keepers",
+    "island-siege",
+    "turtle-town"
+   ],
+   "onFile": true,
+   "checked": "2026-12-13"
+  },
+  {
+   "id": "oga-loops",
+   "name": "Pack of loopable game music (Gichco)",
+   "maker": "obscure music (Gichco)",
+   "url": "https://opengameart.org/content/pack-of-loopable-game-music",
+   "licenseUrl": "https://opengameart.org/content/pack-of-loopable-game-music",
+   "expect": "CC0",
+   "license": "CC0 (credit optional)",
+   "status": "cleared",
+   "kind": [
+    "music"
+   ],
+   "fits": "Looping background music, 320 kbps MP3, 33.8 MB zip. We have almost no music yet.",
+   "games": [
+    "all"
+   ],
+   "top": true,
+   "checked": "2026-12-13"
+  },
+  {
+   "id": "opengameart",
+   "name": "OpenGameArt (CC0 items only)",
+   "maker": "many",
+   "url": "https://opengameart.org/art-search-advanced",
+   "licenseUrl": "https://opengameart.org/content/faq",
+   "expect": "CC0",
+   "license": "Mixed per item: CC0, CC-BY, CC-BY-SA, OGA-BY, GPL",
+   "status": "check",
+   "kind": [
+    "sprites",
+    "characters",
+    "backgrounds",
+    "vfx",
+    "sound",
+    "music",
+    "3d"
+   ],
+   "fits": "Huge library. In Advanced search tick License: CC0. Only items whose License(s) line says CC0 are cleared. CC-BY/OGA-BY = credit. CC-BY-SA, GPL = no. A collection page is not a license: open each item.",
+   "games": [
+    "all"
+   ],
+   "checked": "2026-12-13"
+  },
+  {
+   "id": "itch-cc0",
+   "name": "itch.io free CC0 assets",
+   "maker": "many",
+   "url": "https://itch.io/game-assets/free/tag-cc0",
+   "licenseUrl": "",
+   "license": "Per item: tag is set by the maker, read the page text",
+   "status": "check",
+   "kind": [
+    "sprites",
+    "characters",
+    "backgrounds",
+    "ui",
+    "vfx",
+    "sound",
+    "music",
+    "fonts"
+   ],
+   "fits": "Thousands of packs. The tag alone is not proof: the page text and any License.txt must agree (see codemanu below). Opens in Gary's Chrome only (bot check).",
+   "games": [
+    "all"
+   ],
+   "checked": "2026-12-13"
+  },
+  {
+   "id": "codemanu-vfx",
+   "name": "Free VFX Asset Pack",
+   "maker": "codemanu",
+   "url": "https://codemanu.itch.io/vfx-free-pack",
+   "licenseUrl": "https://codemanu.itch.io/vfx-free-pack",
+   "expect": "public domain",
+   "license": "Unclear: page text says public domain, the itch license field says CC BY 4.0",
+   "status": "check",
+   "kind": [
+    "vfx",
+    "animation"
+   ],
+   "fits": "Pixel hit sparks and magic. Not cleared until the maker fixes the conflict (then at worst it needs credit).",
+   "games": [
+    "hollow-keepers",
+    "island-siege"
+   ],
+   "checked": "2026-12-13"
+  },
+  {
+   "id": "polyhaven",
+   "name": "Poly Haven",
+   "maker": "Poly Haven",
+   "url": "https://polyhaven.com",
+   "licenseUrl": "https://polyhaven.com/license",
+   "expect": "CC0",
+   "license": "CC0",
+   "status": "cleared",
+   "kind": [
+    "backgrounds",
+    "3d",
+    "textures"
+   ],
+   "fits": "Skies (HDRIs), textures, realistic models. Backdrops and 3D later.",
+   "games": [
+    "turtle-town",
+    "lighthouse",
+    "scrap-rocket"
+   ],
+   "checked": "2026-12-13"
+  },
+  {
+   "id": "ambientcg",
+   "name": "ambientCG",
+   "maker": "ambientCG",
+   "url": "https://ambientcg.com",
+   "licenseUrl": "https://docs.ambientcg.com/license",
+   "expect": "CC0",
+   "license": "CC0",
+   "status": "cleared",
+   "kind": [
+    "textures",
+    "backgrounds"
+   ],
+   "fits": "Tileable ground, wood, stone, metal textures.",
+   "games": [
+    "turtle-town",
+    "island-siege",
+    "deep-root"
+   ],
+   "checked": "2026-12-13"
+  },
+  {
+   "id": "game-icons",
+   "name": "game-icons.net (4,000+ icons)",
+   "maker": "Lorc, Delapouite and others",
+   "url": "https://game-icons.net",
+   "licenseUrl": "https://game-icons.net/about.html",
+   "expect": "3.0 BY",
+   "license": "CC BY 3.0: commercial OK, credit each author",
+   "status": "credit",
+   "kind": [
+    "icons",
+    "ui"
+   ],
+   "fits": "Weapons, skills, items, badges as SVG. Add 'Icons by <author>, game-icons.net' to the game's credits.",
+   "games": [
+    "island-siege",
+    "hollow-keepers",
+    "arcade",
+    "builder"
+   ],
+   "top": true,
+   "checked": "2026-12-15"
+  },
+  {
+   "id": "google-fonts",
+   "name": "Google Fonts (game picks: Fredoka, Baloo 2, Lilita One, Bungee, Luckiest Guy, Press Start 2P)",
+   "maker": "various",
+   "url": "https://fonts.google.com",
+   "licenseUrl": "https://registry.npmjs.org/@fontsource/fredoka/latest",
+   "expect": "OFL",
+   "license": "OFL 1.1 (Luckiest Guy: Apache 2.0). Commercial OK, can bundle in apps; don't sell the font alone",
+   "status": "cleared",
+   "kind": [
+    "fonts"
+   ],
+   "fits": "Round friendly titles (Fredoka, Baloo 2), bold logo type (Lilita One, Luckiest Guy), retro (Press Start 2P). Self-host the woff2 files.",
+   "games": [
+    "all"
+   ],
+   "top": true,
+   "checked": "2026-12-13"
+  },
+  {
+   "id": "animate-css",
+   "name": "Animate.css",
+   "maker": "Daniel Eden",
+   "url": "https://animate.style",
+   "licenseUrl": "https://registry.npmjs.org/animate.css/latest",
+   "expect": "MIT",
+   "license": "MIT",
+   "status": "cleared",
+   "kind": [
+    "transitions",
+    "animation",
+    "code"
+   ],
+   "fits": "80 ready CSS entrances, exits, bounces, shakes. Screen and popup transitions with one class.",
+   "games": [
+    "all"
+   ],
+   "top": true,
+   "checked": "2026-12-13"
+  },
+  {
+   "id": "magic-css",
+   "name": "Magic Animations (magic.css)",
+   "maker": "miniMAC",
+   "url": "https://www.minimamente.com/project/magic/",
+   "licenseUrl": "https://registry.npmjs.org/magic.css/latest",
+   "expect": "MIT",
+   "license": "MIT",
+   "status": "cleared",
+   "kind": [
+    "transitions",
+    "animation",
+    "code"
+   ],
+   "fits": "Extra CSS moves: puff, vanish, swap, boing. Fun reward and swap transitions.",
+   "games": [
+    "all"
+   ],
+   "checked": "2026-12-13"
+  },
+  {
+   "id": "hover-css",
+   "name": "Hover.css",
+   "maker": "Ian Lunn",
+   "url": "https://ianlunn.github.io/Hover/",
+   "licenseUrl": "https://registry.npmjs.org/hover.css/latest",
+   "expect": "MIT",
+   "license": "Not stated in its npm package",
+   "status": "check",
+   "kind": [
+    "transitions",
+    "code"
+   ],
+   "fits": "Button hover and tap effects. Read the license file in the repo before use.",
+   "games": [
+    "all"
+   ],
+   "checked": "2026-12-13"
+  },
+  {
+   "id": "tsparticles",
+   "name": "tsParticles",
+   "maker": "Matteo Bruni",
+   "url": "https://particles.js.org",
+   "licenseUrl": "https://registry.npmjs.org/tsparticles/latest",
+   "expect": "MIT",
+   "license": "MIT",
+   "status": "cleared",
+   "kind": [
+    "vfx",
+    "code"
+   ],
+   "fits": "Fireworks, snow, stars, confetti presets for menus and win screens.",
+   "games": [
+    "all"
+   ],
+   "checked": "2026-12-13"
+  },
+  {
+   "id": "canvas-confetti",
+   "name": "canvas-confetti",
+   "maker": "catdad",
+   "url": "https://www.kirilv.com/canvas-confetti/",
+   "licenseUrl": "https://registry.npmjs.org/canvas-confetti/latest",
+   "expect": "ISC",
+   "license": "ISC",
+   "status": "cleared",
+   "kind": [
+    "vfx",
+    "code"
+   ],
+   "fits": "Tiny confetti bursts, stars, emoji confetti. Level ups and rewards.",
+   "games": [
+    "all"
+   ],
+   "checked": "2026-12-13"
+  },
+  {
+   "id": "animejs",
+   "name": "anime.js",
+   "maker": "Julian Garnier",
+   "url": "https://animejs.com",
+   "licenseUrl": "https://registry.npmjs.org/animejs/latest",
+   "expect": "MIT",
+   "license": "MIT",
+   "status": "cleared",
+   "kind": [
+    "animation",
+    "transitions",
+    "code"
+   ],
+   "fits": "Tweening for menus, counters, cards and paths.",
+   "games": [
+    "all"
+   ],
+   "checked": "2026-12-13"
+  },
+  {
+   "id": "gsap",
+   "name": "GSAP (incl. SplitText, MorphSVG)",
+   "maker": "Webflow",
+   "url": "https://gsap.com",
+   "licenseUrl": "https://gsap.com/community/standard-license/",
+   "expect": "no charge",
+   "license": "GSAP Standard No Charge license: free incl. commercial; not MIT",
+   "status": "check",
+   "kind": [
+    "animation",
+    "transitions",
+    "code"
+   ],
+   "fits": "Best-in-class tweening and text effects. Catch: the license bans use in visual no-code animation builders, so keep it out of Game Spark. Ask before using.",
+   "games": [
+    "night-market",
+    "go-viral"
+   ],
+   "checked": "2026-12-13"
+  },
+  {
+   "id": "lottie-web",
+   "name": "lottie-web player",
+   "maker": "Airbnb",
+   "url": "https://airbnb.io/lottie/",
+   "licenseUrl": "https://registry.npmjs.org/lottie-web/latest",
+   "expect": "MIT",
+   "license": "MIT",
+   "status": "cleared",
+   "kind": [
+    "animation",
+    "code"
+   ],
+   "fits": "Plays Lottie (After Effects) animations in our pages. Erik can export his own from After Effects.",
+   "games": [
+    "all"
+   ],
+   "checked": "2026-12-13"
+  },
+  {
+   "id": "lottiefiles",
+   "name": "LottieFiles free animations",
+   "maker": "many",
+   "url": "https://lottiefiles.com/free-animations",
+   "licenseUrl": "https://help.lottiefiles.com/commercial-use-guide",
+   "expect": "Lottie Simple License",
+   "license": "Lottie Simple License: personal and commercial use OK",
+   "status": "check",
+   "kind": [
+    "animation",
+    "transitions",
+    "ui"
+   ],
+   "fits": "Thousands of ready loaders, stars, checkmarks, rewards. Downloading may need a free LottieFiles sign-in: needs Gary's OK first (no new accounts).",
+   "games": [
+    "all"
+   ],
+   "checked": "2026-12-15"
+  },
+  {
+   "id": "howler",
+   "name": "howler.js",
+   "maker": "GoldFire Studios",
+   "url": "https://howlerjs.com",
+   "licenseUrl": "https://registry.npmjs.org/howler/latest",
+   "expect": "MIT",
+   "license": "MIT",
+   "status": "cleared",
+   "kind": [
+    "sound",
+    "code"
+   ],
+   "fits": "Reliable phone audio (sprites, loops, fades) if /fx.js needs more.",
+   "games": [
+    "all"
+   ],
+   "checked": "2026-12-13"
+  },
+  {
+   "id": "pixi",
+   "name": "PixiJS / Phaser",
+   "maker": "PixiJS, Phaser Studio",
+   "url": "https://pixijs.com",
+   "licenseUrl": "https://registry.npmjs.org/pixi.js/latest",
+   "expect": "MIT",
+   "license": "MIT",
+   "status": "cleared",
+   "kind": [
+    "code"
+   ],
+   "fits": "Fast 2D engines (Phaser is MIT too) for bigger games later.",
+   "games": [
+    "builder"
+   ],
+   "checked": "2026-12-13"
+  },
+  {
+   "id": "lucide-tabler",
+   "name": "Lucide and Tabler icons",
+   "maker": "Lucide, Tabler",
+   "url": "https://lucide.dev",
+   "licenseUrl": "https://registry.npmjs.org/lucide-static/latest",
+   "expect": "ISC",
+   "license": "ISC (Lucide), MIT (Tabler)",
+   "status": "cleared",
+   "kind": [
+    "icons",
+    "ui"
+   ],
+   "fits": "Clean menu icons (settings, share, sound) for HB Admin, hub and menus.",
+   "games": [
+    "admin",
+    "all"
+   ],
+   "checked": "2026-12-13"
+  },
+  {
+   "id": "twemoji",
+   "name": "Twemoji graphics",
+   "maker": "jdecked (ex-Twitter)",
+   "url": "https://github.com/jdecked/twemoji",
+   "licenseUrl": "https://registry.npmjs.org/@twemoji/svg/latest",
+   "expect": "MIT",
+   "license": "Code MIT; the emoji art is CC BY 4.0",
+   "status": "credit",
+   "kind": [
+    "icons",
+    "sprites"
+   ],
+   "fits": "Same emoji look on every phone (our games use emoji a lot). Credit Twemoji in credits.",
+   "games": [
+    "all"
+   ],
+   "checked": "2026-12-13"
+  },
+  {
+   "id": "mixamo",
+   "name": "Mixamo",
+   "maker": "Adobe",
+   "url": "https://www.mixamo.com",
+   "licenseUrl": "https://helpx.adobe.com/en/creative-cloud/faq/mixamo-faq.html",
+   "expect": "royalty free",
+   "license": "Royalty free for commercial games; needs an Adobe ID (no paid plan)",
+   "status": "cleared",
+   "kind": [
+    "animation",
+    "3d",
+    "characters"
+   ],
+   "fits": "Auto-rig + thousands of humanoid moves. Use Gary's or Erik's existing Adobe sign-in. Future Unity/Godot and 3D-to-2D renders.",
+   "games": [
+    "island-siege",
+    "hollow-keepers",
+    "go-viral"
+   ],
+   "checked": "2026-12-13"
+  },
+  {
+   "id": "sonniss",
+   "name": "Sonniss GDC Game Audio Bundle",
+   "maker": "Sonniss",
+   "url": "https://gdc.sonniss.com",
+   "licenseUrl": "https://rekkerd.org/sonniss-releases-gdc-2026-game-audio-bundle/",
+   "expect": "royalty",
+   "license": "Royalty free, no credit (per release notes); read the license PDF inside before use",
+   "status": "check",
+   "kind": [
+    "sound"
+   ],
+   "fits": "7.5 GB+ pro sound effects from 17 studios. Huge: download on the laptop, pick a few.",
+   "games": [
+    "all"
+   ],
+   "checked": "2026-12-13"
+  },
+  {
+   "id": "freesound",
+   "name": "Freesound (CC0 filter)",
+   "maker": "many",
+   "url": "https://freesound.org/search/?f=license:%22Creative+Commons+0%22",
+   "licenseUrl": "",
+   "license": "Per sound: CC0, CC-BY, CC-BY-NC",
+   "status": "check",
+   "kind": [
+    "sound"
+   ],
+   "fits": "Any sound you can think of. Downloading needs a free account: Gary's OK first. Only CC0 sounds cleared; NC = no.",
+   "games": [
+    "all"
+   ],
+   "checked": "2026-12-13"
+  },
+  {
+   "id": "pixabay",
+   "name": "Pixabay sound effects and music",
+   "maker": "many",
+   "url": "https://pixabay.com/sound-effects/",
+   "licenseUrl": "https://pixabay.com/service/terms/",
+   "expect": "Standalone",
+   "license": "Pixabay Content License: commercial OK, no credit; no selling or sharing files on their own",
+   "status": "check",
+   "kind": [
+    "sound",
+    "music"
+   ],
+   "fits": "Good SFX and music. Not CC0: our public repo serves raw files, so ask before relying on it. Some music gets YouTube Content ID claims.",
+   "games": [
+    "all"
+   ],
+   "checked": "2026-12-13"
+  },
+  {
+   "id": "openmoji",
+   "name": "OpenMoji",
+   "maker": "HfG Schwäbisch Gmünd",
+   "url": "https://openmoji.org",
+   "licenseUrl": "https://registry.npmjs.org/openmoji/latest",
+   "expect": "CC-BY-SA",
+   "license": "CC BY-SA 4.0 (share-alike)",
+   "status": "no",
+   "kind": [
+    "icons"
+   ],
+   "fits": "Share-alike would pull our art under the same license. Use Twemoji instead.",
+   "games": [],
+   "checked": "2026-12-13"
+  },
+  {
+   "id": "lpc",
+   "name": "Liberated Pixel Cup (LPC) sprites",
+   "maker": "many",
+   "url": "https://lpc.opengameart.org",
+   "licenseUrl": "",
+   "license": "CC BY-SA 3.0 / GPL 3.0",
+   "status": "no",
+   "kind": [
+    "characters",
+    "sprites"
+   ],
+   "fits": "Share-alike / GPL. Never use.",
+   "games": [],
+   "checked": "2026-12-13"
+  },
+  {
+   "id": "dogmega",
+   "name": "Dog Mega Bundle (free)",
+   "maker": "toffeecraft",
+   "url": "https://toffeecraft.itch.io/dog-mega-bundle",
+   "licenseUrl": "",
+   "license": "Personal use only",
+   "status": "no",
+   "kind": [
+    "characters"
+   ],
+   "fits": "Rejected 2026-12-12.",
+   "games": [],
+   "checked": "2026-12-12"
+  }
+ ]
 }
