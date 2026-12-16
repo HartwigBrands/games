@@ -63,7 +63,11 @@
      "request": "Casino floor: pick from 2 slot games + bonus board, polish, daily streak bonus",
      "notes": "Welcome to the HB Casino, GMONEY! Walk the floor and pick Lucky 7s, Gem Fortune, or the Lucky Lane board — real spinning reels, win effects, and a daily bonus that grows with your sign-in streak. Your HB Coins now save between visits. Want a jackpot wheel or a third machine next?",
      "rating": null,
-     "built": "2026-12-16T00:58:00Z"
+     "built": "2026-12-16T00:58:00Z",
+     "rids": [
+      "rmxo3cllgkimd4",
+      "rmxo3g2pzg7ipx"
+     ]
     }
    ],
    "memory": {
