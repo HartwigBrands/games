@@ -353,7 +353,7 @@ textarea:focus,input:focus{border-color:var(--acc)}
    - Each request carries how long the player spent in the app since the last request. */
 var FORM='263445001970048';
 var F={rid:'q2_textbox0',folder:'q19_playerFolder',nick:'q3_textbox1',kind:'q4_textbox2',game:'q5_textbox3',base:'q6_textbox4',about:'q7_textarea5',extra:'q8_textarea6',request:'q9_textarea7',hero:'q10_textbox8',action:'q11_textbox9',rating:'q12_textbox10',play:'q13_textbox11',app:'q14_textbox12',sessions:'q15_textbox13',device:'q16_textbox14',ver:'q17_textbox15'};
-var APP_VER='27', DAILY=10;
+var APP_VER='28', DAILY=10;
 var $=function(id){return document.getElementById(id)};
 var store={get:function(k){try{return JSON.parse(localStorage.getItem('gb-'+k))}catch(e){return null}},set:function(k,v){try{localStorage.setItem('gb-'+k,JSON.stringify(v))}catch(e){}},del:function(k){try{localStorage.removeItem('gb-'+k)}catch(e){}}};
 var ua=navigator.userAgent, DEVICE=/Android/i.test(ua)?'Android':/iPhone|iPod/i.test(ua)?'iPhone':(/iPad/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1))?'iPad':/Mobi/i.test(ua)?'Other phone':'Computer';
@@ -377,8 +377,9 @@ function load(){
 function pending(){return store.get('pending-'+S.me.folder)||[]}
 function setPending(p){store.set('pending-'+S.me.folder,p)}
 function settlePending(){
-  var done={},fail={};S.data.games.forEach(function(g){(g.versions||[]).forEach(function(v){if(v.rid)done[v.rid]={g:g,v:v}})});(S.data.failed||[]).forEach(function(f){fail[f.rid]=f});
-  sharedGames().forEach(function(g){(g.versions||[]).forEach(function(v){if(v.rid)done[v.rid]={g:g,v:v}})});
+  var done={},fail={},mark=function(g,v){if(v.rid)done[v.rid]={g:g,v:v};(v.rids||[]).forEach(function(r2){if(r2)done[r2]={g:g,v:v}})};
+  S.data.games.forEach(function(g){(g.versions||[]).forEach(function(v){mark(g,v)})});(S.data.failed||[]).forEach(function(f){fail[f.rid]=f});
+  sharedGames().forEach(function(g){(g.versions||[]).forEach(function(v){mark(g,v)})});
   var left=[],ready=[];pending().forEach(function(p){if(done[p.rid])ready.push(done[p.rid]);else if(fail[p.rid])toast('The builder couldn\'t do one request: '+(fail[p.rid].reason||'try asking a different way'));else left.push(p)});
   setPending(left);
   ready.forEach(function(x){readyBanner(x.g,x.v)});
@@ -880,7 +881,7 @@ $('helpPlay').onclick=function(){tut('play')};
 </script>
 <script src="/collect.js"></script>
 <script src="/alerts.js"></script>
-<script src="/updates.js?v=2" data-version="1.33.0"></script>
+<script src="/updates.js?v=2" data-version="1.33.1"></script>
 <script src="/hb.js" data-button="off"></script><script>HB.tiles(document.getElementById('hbTiles'))</script>
 <script src="/install.js" data-name="Game Spark Builder"></script>
 </body></html>
