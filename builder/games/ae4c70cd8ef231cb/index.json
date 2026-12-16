@@ -11,15 +11,87 @@
    "created": "2026-12-16T00:55:00Z",
    "updated": "2026-12-16T00:55:00Z",
    "versions": [
-    {"n": 1, "rid": "rmxmnn9t6ikb6m", "file": "gmxmnn9t16baj6-v1.html", "request": "", "notes": "Dive in, Bing Bong! Swim with drag, tap ⚡ to spike the spiky pests into your bag, and dodge the sharks and eels while your air lasts. Want a speargun upgrade or a treasure chest next?", "rating": null, "built": "2026-12-16T00:55:00Z"}
-   ]
+    {
+     "n": 1,
+     "rid": "rmxmnn9t6ikb6m",
+     "file": "gmxmnn9t16baj6-v1.html",
+     "request": "",
+     "notes": "Dive in, Bing Bong! Swim with drag, tap ⚡ to spike the spiky pests into your bag, and dodge the sharks and eels while your air lasts. Want a speargun upgrade or a treasure chest next?",
+     "rating": null,
+     "built": "2026-12-16T00:55:00Z"
+    }
+   ],
+   "memory": {
+    "pitch": "Idea: A scuba diver that needs to harvest harmful reef sea creatures | Hero: A super cool scuba diver | Action: They harvest with a spike tool and put the harvest into a bag | Extra: Sharks and eels are possible dangers",
+    "ideas": [
+     {
+      "v": 1,
+      "rid": "rmxmnn9t6ikb6m",
+      "by": "Bing Bong",
+      "at": "2026-12-16T00:55:00Z",
+      "text": "Idea: A scuba diver that needs to harvest harmful reef sea creatures | Hero: A super cool scuba diver | Action: They harvest with a spike tool and put the harvest into a bag | Extra: Sharks and eels are possible dangers"
+     }
+    ],
+    "features": [
+     {
+      "id": "diver",
+      "f": "Super cool scuba diver, drag to swim",
+      "by": "Bing Bong",
+      "v": 1,
+      "status": "kept",
+      "look": "diver"
+     },
+     {
+      "id": "spike-bag",
+      "f": "Spike pests into your bag",
+      "by": "Bing Bong",
+      "v": 1,
+      "status": "kept",
+      "look": "bag"
+     },
+     {
+      "id": "sharks-eels",
+      "f": "Dodge sharks and eels",
+      "by": "Bing Bong",
+      "v": 1,
+      "status": "kept",
+      "look": "eel"
+     },
+     {
+      "id": "air",
+      "f": "Air runs out",
+      "by": "Bing Bong",
+      "v": 1,
+      "status": "kept",
+      "look": "air"
+     }
+    ]
+   }
   }
  ],
  "failed": [],
  "log": [
-  {"at": "2026-12-16T00:55:00Z", "sid": "r1797215400941983", "kind": "new", "game": "gmxmnn9t16baj6", "base": null, "request": "", "rating": "", "play_min": 0, "app_min": 0, "sessions": 1, "device": "", "result": "built v1"}
+  {
+   "at": "2026-12-16T00:55:00Z",
+   "sid": "r1797215400941983",
+   "kind": "new",
+   "game": "gmxmnn9t16baj6",
+   "base": null,
+   "request": "",
+   "rating": "",
+   "play_min": 0,
+   "app_min": 0,
+   "sessions": 1,
+   "device": "",
+   "result": "built v1"
+  }
  ],
  "stars": 5,
  "slots": 3,
- "awards": {"hub": 0, "collab": 0, "picks": 0, "top3": 0}
+ "awards": {
+  "hub": 0,
+  "collab": 0,
+  "picks": 0,
+  "top3": 0
+ }
 }

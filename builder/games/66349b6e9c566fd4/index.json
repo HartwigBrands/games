@@ -117,6 +117,14 @@
       "v": 5,
       "status": "kept",
       "look": "dt"
+     },
+     {
+      "id": "saves-progress",
+      "f": "Saves coins, food, staff, upgrades and day (even when you leave)",
+      "by": "kenna",
+      "v": 6,
+      "status": "kept",
+      "look": "setItem"
      }
     ],
     "pitch": "Idea: running a bakery and serving customers | Hero: caped bat hero girl | Action: teleport | Extra: you win by tricking them",
@@ -155,6 +163,13 @@
       "by": "kenna",
       "at": "2026-12-13T23:56:00Z",
       "text": "Make one game second equal one real second."
+     },
+     {
+      "v": 6,
+      "rid": "r1797270192463233",
+      "by": "kenna",
+      "at": "2026-12-16T00:55:00Z",
+      "text": "Make it so that your progress in the game is saved."
      }
     ]
    }
@@ -307,6 +322,14 @@
       "v": 1,
       "status": "removed",
       "why": "kenna v7: steady water time instead"
+     },
+     {
+      "id": "saves-progress",
+      "f": "Saves coins, upgrades, boat and fish found",
+      "by": "kenna",
+      "v": 8,
+      "status": "kept",
+      "look": "setItem"
      }
     ],
     "pitch": "Idea: fishing | Hero: fisherman with a white beard and a beanie | Action: fish | Extra: gain as much money as you can",
@@ -359,6 +382,13 @@
       "by": "kenna",
       "at": "2026-12-13T23:56:00Z",
       "text": "More fish deeper down (dolphin, swordfish, shark, blue whale), a rare Golden Fish for extra coins; removed the Better Boat/more-time upgrade and made water time a steady default."
+     },
+     {
+      "v": 8,
+      "rid": "r1797270209969102",
+      "by": "kenna",
+      "at": "2026-12-16T00:55:00Z",
+      "text": "Make it so that your progress in the game is saved."
      }
     ]
    }

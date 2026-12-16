@@ -20,7 +20,61 @@
      "rating": null,
      "built": "2026-12-16T00:58:00Z"
     }
-   ]
+   ],
+   "memory": {
+    "pitch": "Idea: Mario mixed with Minecraft | Hero: Hero Brian | Action: Shoot, Jump, Fight monsters, Build, Fly, Dodge, Race, Collect stuff, Solve puzzles | Extra: The villain is the Dark Knight, 40 feet tall, with a sword of darkness, made of pure darkness",
+    "ideas": [
+     {
+      "v": 1,
+      "rid": "rmxnrzkrblye43",
+      "by": "Arson",
+      "at": "2026-12-16T00:58:00Z",
+      "text": "Idea: Mario mixed with Minecraft | Hero: Hero Brian | Action: Shoot, Jump, Fight monsters, Build, Fly, Dodge, Race, Collect stuff, Solve puzzles | Extra: The villain is the Dark Knight, 40 feet tall, with a sword of darkness, made of pure darkness"
+     }
+    ],
+    "features": [
+     {
+      "id": "hero-brian",
+      "f": "Hero Brian runs and jumps a blocky world",
+      "by": "Arson",
+      "v": 1,
+      "status": "kept",
+      "look": "Brian"
+     },
+     {
+      "id": "mine",
+      "f": "Mine dirt and stone",
+      "by": "Arson",
+      "v": 1,
+      "status": "kept",
+      "look": "stone"
+     },
+     {
+      "id": "build-blocks",
+      "f": "BUILD blocks to bridge gaps",
+      "by": "Arson",
+      "v": 1,
+      "status": "kept",
+      "look": "build"
+     },
+     {
+      "id": "bonk-shadows",
+      "f": "Bonk shadow monsters by jumping on them",
+      "by": "Arson",
+      "v": 1,
+      "status": "kept",
+      "look": "shadow"
+     },
+     {
+      "id": "dark-knight",
+      "f": "Giant Dark Knight boss: bounce on his head 3 times",
+      "by": "Arson",
+      "v": 1,
+      "status": "kept",
+      "look": "Dark Knight"
+     }
+    ]
+   }
   }
  ],
  "failed": [],
@@ -42,5 +96,10 @@
  ],
  "stars": 5,
  "slots": 3,
- "awards": {"hub": 0, "collab": 0, "picks": 0, "top3": 0}
+ "awards": {
+  "hub": 0,
+  "collab": 0,
+  "picks": 0,
+  "top3": 0
+ }
 }
