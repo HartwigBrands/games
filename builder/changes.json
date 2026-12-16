@@ -1,6 +1,16 @@
 {
- "version": "1.32.0",
+ "version": "1.33.0",
  "log": [
+  {
+   "v": "1.33.0",
+   "title": "Get a ping when your game is ready",
+   "date": "2026-12-16",
+   "items": [
+    "Gary asked for a ping when the update you've been waiting on is finally done. Right after you send a build request, tap 🔔 Ping my phone when it's ready. When it's built, your phone gets \"🎉 <your game> vN is ready!\" Only you (and friends building it with you) get it.",
+    "While a build is in the shop, the 🔔 button sits big at the top of My Games so you don't miss it.",
+    "iPhone: add Spark Builder to your Home Screen (Share, then Add to Home Screen), open it from there, then tap 🔔."
+   ]
+  },
   {
    "v": "1.32.0",
    "title": "Your game remembers every idea",
