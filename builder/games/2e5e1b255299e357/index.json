@@ -9,7 +9,7 @@
    "action": "I just click a button to spin the slot and bet a certain amount of my balance",
    "extra": "Just begin with a balance to get started to play the slot game and have a few slots for me to pick from. And in the slots I like getting bonues thst look cool and fun",
    "created": "2026-12-11T16:59:34Z",
-   "updated": "2026-12-16T00:58:00Z",
+   "updated": "2026-12-16T01:50:00Z",
    "versions": [
     {
      "n": 1,
@@ -68,6 +68,15 @@
       "rmxo3cllgkimd4",
       "rmxo3g2pzg7ipx"
      ]
+    },
+    {
+     "n": 7,
+     "rid": "rgemfortune7tumble",
+     "file": "gmxj89x4693a8q-v7.html",
+     "request": "Gem Fortune should spin and play like a tumbling-reels casino slot (our own art and names), not the plain reel slot it was",
+     "notes": "Gem Fortune is reborn, GMONEY! It's now a 5x3 tumbling-reels slot over 20 lines — every winning gem shatters, new gems drop in, and each cascade keeps paying on the same spin. Land our gold-framed Duke and Lady Luck for the big pays, catch the 💎 wild, and hit 3+ bonus stars for retriggerable free spins. Lucky 7s, Lucky Lane and your daily streak are all exactly as you left them. Want a jackpot wheel or a third machine next?",
+     "rating": null,
+     "built": "2026-12-16T01:50:00Z"
     }
    ],
    "memory": {
@@ -159,6 +168,14 @@
       "v": 6,
       "status": "kept",
       "look": "setItem"
+     },
+     {
+      "id": "gem-tumble",
+      "f": "Gem Fortune plays like a tumbling-reels slot: 5x3 grid, 20 lines, winning gems shatter and cascade, gold-framed original portrait high-pays, a wild, retriggerable free spins (own art/names)",
+      "by": "GMONEY",
+      "v": 7,
+      "status": "kept",
+      "look": "tumbl|cascade|free spin"
      }
     ],
     "pitch": "Idea: Online casino trying to be rich by winning slot jackpots! | Hero: Its not a hero is a slot game I play to try and win fake money to grow my account balance | Action: I just click a button to spin the slot and bet a certain amount of my balance | Extra: Just begin with a balance to get started to play the slot game and have a few slots for me to pick from. And in the slots I like getting bonues thst look cool and fun",
@@ -418,9 +435,23 @@
    "sessions": 5,
    "device": "Android",
    "result": "checkin"
+  },
+  {
+   "at": "2026-12-16T01:50:00Z",
+   "sid": "r1797314271707403",
+   "kind": "change",
+   "game": "gmxj89x4693a8q",
+   "base": 6,
+   "request": "Rework Gem Fortune to play like a tumbling-reels casino slot (own art/names): cascading 5x3 reels, 20 lines, framed portrait high-pays, wild, retriggerable free spins",
+   "rating": "",
+   "play_min": 0,
+   "app_min": 0,
+   "sessions": 1,
+   "device": "Android",
+   "result": "built v7"
   }
  ],
- "stars": 20,
+ "stars": 25,
  "hub": {
   "gmxj89x4693a8q": {
    "status": "live",
