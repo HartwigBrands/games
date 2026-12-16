@@ -99,7 +99,7 @@ function sfx(name){const a=audio();if(!a)return;const now=a.currentTime;if(lastS
 /* ---------- sound toggle ---------- */
 function toggle(){const b=document.createElement('button');b.type='button';b.id='hbfx-snd';b.dataset.fx='none';
  const pos=D.pos||'tr',v=pos[0]==='t'?'top:calc(env(safe-area-inset-top) + 6px)':'bottom:calc(env(safe-area-inset-bottom) + 6px)',h=pos[1]==='l'?'left:6px':'right:6px';
- b.style.cssText=`position:fixed;${v};${h};z-index:2147482998;width:34px;height:34px;border-radius:50%;border:0;background:#0007;color:#fff;font-size:16px;line-height:34px;padding:0;cursor:pointer;backdrop-filter:blur(4px)`;
+ b.style.cssText=`position:fixed;${v};${h};z-index:2147482998;width:42px;height:42px;border-radius:50%;border:4px solid transparent;background:#0007;background-clip:padding-box;color:#fff;font-size:16px;line-height:34px;padding:0;cursor:pointer;backdrop-filter:blur(4px)`;
  const paint=()=>{b.textContent=soundOn?'🔊':'🔇';b.setAttribute('aria-label',soundOn?'Sound on, tap to mute':'Sound off, tap for sound')};paint();
  b.addEventListener('click',()=>{soundOn=!soundOn;localStorage.setItem(KEY,soundOn?'on':'off');paint();if(soundOn)sfx('pop')});
  const host=D.mount&&document.querySelector(D.mount);if(host){b.style.position='static';b.style.flex='none';b.style.background='#0005';host.appendChild(b)}else document.body.appendChild(b)}
@@ -119,3 +119,5 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 
 window.HBFX={sfx,burst,coins,text,shake,punch,squash,flash,confetti,ring,at,get sound(){return soundOn}};
 })();
+/* QA R1 2026-12-16: no text-select or long-press menu on game screens (text boxes still work); 🔊 has a 42px touch area. */
+(function(){try{const st=document.createElement('style');st.textContent='body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}';(document.head||document.documentElement).appendChild(st)}catch(e){}})();
