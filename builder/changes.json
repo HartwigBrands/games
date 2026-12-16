@@ -1,6 +1,16 @@
 {
- "version": "1.33.0",
+ "version": "1.33.1",
  "log": [
+  {
+   "v": "1.33.1",
+   "title": "Quicker little updates",
+   "date": "2026-12-16",
+   "quiet": true,
+   "items": [
+    "Gary asked for faster request handling. New game icons, friend codes, slot unlocks, check-ins, ideas, hub shares and Top Games likes and plays now go through on their own about every 15 minutes, without waiting for a build run.",
+    "New games and changes to games are still built by hand, same as before."
+   ]
+  },
   {
    "v": "1.33.0",
    "title": "Get a ping when your game is ready",
