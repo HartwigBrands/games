@@ -353,7 +353,7 @@ textarea:focus,input:focus{border-color:var(--acc)}
    - Each request carries how long the player spent in the app since the last request. */
 var FORM='263445001970048';
 var F={rid:'q2_textbox0',folder:'q19_playerFolder',nick:'q3_textbox1',kind:'q4_textbox2',game:'q5_textbox3',base:'q6_textbox4',about:'q7_textarea5',extra:'q8_textarea6',request:'q9_textarea7',hero:'q10_textbox8',action:'q11_textbox9',rating:'q12_textbox10',play:'q13_textbox11',app:'q14_textbox12',sessions:'q15_textbox13',device:'q16_textbox14',ver:'q17_textbox15'};
-var APP_VER='26', DAILY=10;
+var APP_VER='27', DAILY=10;
 var $=function(id){return document.getElementById(id)};
 var store={get:function(k){try{return JSON.parse(localStorage.getItem('gb-'+k))}catch(e){return null}},set:function(k,v){try{localStorage.setItem('gb-'+k,JSON.stringify(v))}catch(e){}},del:function(k){try{localStorage.removeItem('gb-'+k)}catch(e){}}};
 var ua=navigator.userAgent, DEVICE=/Android/i.test(ua)?'Android':/iPhone|iPod/i.test(ua)?'iPhone':(/iPad/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1))?'iPad':/Mobi/i.test(ua)?'Other phone':'Computer';
@@ -556,7 +556,7 @@ function newGameChat(first){
 function queued(what,detail){
   show('build');$('bspark').innerHTML=sparkSVG(120,'spkLoop');$('bphase').textContent='Building! 🛠';
   $('bstat').textContent=what;
-  $('bnotes').textContent='Ready in a few minutes. 🎉 when it\'s done!';alertsOn('alertSlot2','🔔 Ding me when it\'s ready');
+  $('bnotes').textContent='Ready in a few minutes. 🎉 when it\'s done!';alertsOn('alertSlot2','🔔 Ping my phone when it\'s ready',true);
   var pb=$('bplayBtn');if(S.ver){pb.textContent='▶ Play while you wait';pb.onclick=function(){playVersion(S.ver)}}else{pb.textContent='▶ Play other games';pb.onclick=function(){location.href='/'}}
   var f=0;(function anim(){if(!$('build').classList.contains('on'))return;f=(f+.004)%1;drawGrid(f);setTimeout(anim,80)})();
 }
@@ -577,9 +577,13 @@ var pgDone=0;function loadPlayers(){if(pgDone)return;pgDone=1;fetch('/builder/hu
   el.innerHTML=gs.map(function(g,i){return '<a class="gtile" target="_blank" rel="noopener" href="/builder/hub/#'+encodeURIComponent(g.hid)+'"><div class="pgi">'+(g.pick?'⭐':em[(g.title.length+i)%em.length])+'</div><b>'+esc(g.title)+'</b><span>by '+esc(g.by)+'</span></a>'}).join('')}).catch(function(){pgDone=0;document.getElementById('pgTiles').innerHTML='<p class="sub">Can\'t load right now.</p>'})}
 document.querySelectorAll('.tabs button').forEach(function(b){b.onclick=function(){tab(b.getAttribute('data-t'))}});
 function slotsUsed(){var d=S.data||{games:[]},ids={};d.games.forEach(function(g){ids[g.id]=1});pending().forEach(function(p){if(p.kind==='new')ids[p.game||p.rid]=1});return Object.keys(ids).length}
-function alertsOn(el,label){if(window.HBalerts&&S.me)HBalerts.mount($(el),{topics:['f:'+S.me.folder,'news:builder'],label:label,cls:'btn ghost',hideOn:true})}
-function loadHome(){show('home');homeHero();loadTop();alertsOn('alertSlot','🔔 Ding me when games are ready');$('hi').textContent=S.me.nickname;pixelIcon($('pav'),S.me.folder);showAv();renderHome();load().then(renderHome).catch(function(){})}
-function renderHome(){
+// Ping (1.33.0, Gary): when a build you asked for is done, your phone gets "🎉 <game> vN is ready!".
+// Big button right after you send a request (and on home while something is building); quiet ghost button otherwise.
+function alertsOn(el,label,big){if(!window.HBalerts||!S.me)return;
+  HBalerts.mount($(el),{topics:['f:'+S.me.folder,'news:builder'],label:label,cls:big?'btn':'btn ghost',hideOn:!big,
+    sub:big?'We\'ll send "Your game is ready!" to this phone. No other info needed.':'',onText:'🔔 We\'ll ping this phone when it\'s ready ✓'})}
+function loadHome(){show('home');homeHero();loadTop();$('hi').textContent=S.me.nickname;pixelIcon($('pav'),S.me.folder);showAv();renderHome();load().then(renderHome).catch(function(){})}
+function renderHome(){var pb=pending().length;alertsOn('alertSlot',pb?'🔔 Ping my phone when it\'s ready':'🔔 Ding me when games are ready',pb>0);
   var d=S.data||{games:[]},gl=$('glist'),pl=$('pendList');gl.innerHTML='';pl.innerHTML='';$('emptyNew').innerHTML='';
   pending().forEach(function(p){var e=document.createElement('div');e.className='pend';e.textContent='⏳ In the build shop: '+(p.label||'your request');
     if(p.rid){var b=document.createElement('button');b.className='btn ghost sm boostb';b.textContent=p.boosted?'⚡ Front of the line':'📺 Watch to speed it up';b.disabled=!!p.boosted;if(!p.boosted)b.onclick=function(){openAd(p)};e.appendChild(b)}pl.appendChild(e)});
@@ -876,7 +880,7 @@ $('helpPlay').onclick=function(){tut('play')};
 </script>
 <script src="/collect.js"></script>
 <script src="/alerts.js"></script>
-<script src="/updates.js?v=2" data-version="1.32.0"></script>
+<script src="/updates.js?v=2" data-version="1.33.0"></script>
 <script src="/hb.js" data-button="off"></script><script>HB.tiles(document.getElementById('hbTiles'))</script>
 <script src="/install.js" data-name="Game Spark Builder"></script>
 </body></html>

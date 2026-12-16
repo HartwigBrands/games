@@ -1,6 +1,6 @@
 /* HB alerts: real push notifications + red badge counters, free (Web Push + our Google Sheet collector).
    Any page: <script src="/alerts.js"></script>, then
-     HBalerts.mount(el, {topics:['f:<folder>','news:builder'], label:'🔔 Turn on alerts', sub:'Get a ding when your game is ready', cls:'btn'})
+     HBalerts.mount(el, {topics:['f:<folder>','news:builder'], label:'🔔 Turn on alerts', sub:'Get a ding when your game is ready', cls:'btn', onText:'🔔 We\'ll ping you ✓'})
      HBalerts.add(['news:scrap-rocket'])  // adds topics if alerts are already on (no prompt)
    Topics: f:<player folder> (Game Builder: version ready, friend joined, hub), news (everything new),
    news:<game folder> (that game's new versions), news:builder, news:players (new hub games), admin (Gary/Erik).
@@ -68,7 +68,7 @@
   function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
   function draw(m){var s=state(),o=m.o,el=m.el;
     if(s==='no'){el.innerHTML='';el.hidden=true;return}el.hidden=false;
-    if(s==='on'){add(o.topics);el.innerHTML=o.hideOn?'':'<div class="hba"><span class="hba-on">🔔 Alerts on ✓<button type="button">turn off</button></span></div>';
+    if(s==='on'){add(o.topics);el.innerHTML=o.hideOn?'':'<div class="hba"><span class="hba-on">'+esc(o.onText||'🔔 Alerts on ✓')+'<button type="button">turn off</button></span></div>';
       var x=el.querySelector('button');if(x)x.onclick=function(){off()};return}
     if(s==='install'){el.innerHTML='<div class="hba"><small>🔔 Want alerts? Tap Share <b>⬆︎</b> then <b>Add to Home Screen</b>, open it from there, and tap 🔔.</small></div>';return}
     if(s==='blocked'){el.innerHTML='<div class="hba"><small>🔕 Alerts are blocked. Turn them on in your phone\'s settings for this app.</small></div>';return}

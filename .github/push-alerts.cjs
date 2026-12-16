@@ -42,7 +42,7 @@ function builderEvents(before, after) {
         if (fresh.length) {
           const v = fresh[fresh.length - 1];
           const who = ['f:' + folder].concat((g.editors || []).map(e => 'f:' + e.folder));
-          for (const t of who) ev(t, `🎉 ${title} v${v.n} is ready!`, 'Tap to play it.', '/builder/', 'gb-' + g.id, '/builder/icon-192.png');
+          for (const t of who) ev(t, `🎉 ${title} v${v.n} is ready!`, v.n > 1 ? 'The update you asked for is done. Tap to play!' : 'Your new game is built. Tap to play!', '/builder/', 'gb-' + g.id, '/builder/icon-192.png');
         }
         const oe = new Set((old.editors || []).map(e => e.folder));
         if ((g.editors || []).some(e => !oe.has(e.folder))) ev('f:' + folder, `🤝 A friend joined ${title}!`, 'Build it together.', '/builder/', 'gbf-' + g.id, '/builder/icon-192.png');
