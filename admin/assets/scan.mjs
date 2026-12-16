@@ -25,7 +25,7 @@ for (const it of cat.items) {
   const { code, text } = await get(it.licenseUrl);
   let res, note = '';
   if (code === 0) { res = 'unreachable'; note = text.slice(0, 80); }
-  else if (code === 403 || code === 429 || /Just a moment|security verification|robots/i.test(text.slice(0, 3000))) { res = 'blocked'; note = `HTTP ${code}: open in a browser`; }
+  else if (code === 403 || code === 429 || (/Just a moment|security verification|cf-challenge/i.test(text.slice(0, 5000)) && !plain(text).toLowerCase().includes(it.expect.toLowerCase()))) { res = 'blocked'; note = `HTTP ${code}: open in a browser`; }
   else if (code >= 400) { res = 'CHANGED?'; note = `HTTP ${code}: page moved or gone`; }
   else {
     let hay = text;
