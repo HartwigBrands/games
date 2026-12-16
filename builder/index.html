@@ -135,7 +135,14 @@ textarea:focus,input:focus{border-color:var(--acc)}
 .badges{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 14px}.badges span{background:#22160f;border:1px solid var(--line);border-radius:14px;padding:4px 9px;font-size:13px}.badges span.off{opacity:.35}
 .boostb{display:block;width:100%;margin-top:8px;font-size:15px}.boostb:disabled{opacity:.8}
 #adBox{position:fixed;inset:0;z-index:40;background:#000e;display:none;align-items:center;justify-content:center}#adBox.on{display:flex}.adin{width:min(86vw,360px);background:linear-gradient(160deg,#2a1a3a,#5a2a4a);border:2px solid #ffd166;border-radius:18px;padding:22px;text-align:center;color:#fff;position:relative}.adtag{position:absolute;top:8px;left:10px;background:#ffd166;color:#000;font:800 11px system-ui;padding:2px 6px;border-radius:6px}.adart{font-size:64px;animation:adb 1s ease-in-out infinite alternate}@keyframes adb{to{transform:scale(1.12) rotate(4deg)}}.adin b{display:block;font-size:20px;margin:8px 0 4px}.adin span{color:#e8c8d8;font-size:13px}.adbar{height:8px;background:#0006;border-radius:6px;margin:16px 0 8px;overflow:hidden}.adbar i{display:block;height:100%;width:0;background:#7dff9b;transition:width 1s linear}#adLeft{font:800 22px var(--mono);color:#7dff9b;margin-bottom:10px}
-.pend{background:#1a1a10;border:1px dashed #6b5a1c;color:#ffd166;border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:14px}
+.pend{background:#1a1a10;border:1px dashed #6b5a1c;color:#ffd166;border-radius:12px;padding:8px 10px;margin-bottom:8px;font-size:14px}
+.pendrow{display:flex;align-items:center;gap:8px;cursor:pointer}
+.pendrow .pt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+.pendrow .spd{flex:0 0 auto;background:#2a2410;border:1px solid #6b5a1c;color:#ffd166;border-radius:9px;padding:4px 9px;font-size:15px;line-height:1}
+.pendrow .spd.on{opacity:.85}.pendrow .spd:disabled{opacity:.85}
+.pendrow .pchev{flex:0 0 auto;color:#b8a35a;font-size:12px}
+.pdet{display:none;margin-top:7px;padding-top:7px;border-top:1px solid #6b5a1c44;font-size:13px;color:#e8d9a8;white-space:pre-wrap;word-break:break-word}
+.pdet.on{display:block}
 #bcode{margin-top:14px;width:100%;max-width:380px;height:120px;overflow:hidden;font:11px/1.35 var(--mono);color:#3fae5c;text-align:left;white-space:pre;opacity:.75;mask-image:linear-gradient(transparent,#000 40%)}
 #bhint{color:var(--dim);font-size:13px;margin-top:12px}
 #bfail{display:none;margin-top:16px}
@@ -353,7 +360,7 @@ textarea:focus,input:focus{border-color:var(--acc)}
    - Each request carries how long the player spent in the app since the last request. */
 var FORM='263445001970048';
 var F={rid:'q2_textbox0',folder:'q19_playerFolder',nick:'q3_textbox1',kind:'q4_textbox2',game:'q5_textbox3',base:'q6_textbox4',about:'q7_textarea5',extra:'q8_textarea6',request:'q9_textarea7',hero:'q10_textbox8',action:'q11_textbox9',rating:'q12_textbox10',play:'q13_textbox11',app:'q14_textbox12',sessions:'q15_textbox13',device:'q16_textbox14',ver:'q17_textbox15'};
-var APP_VER='30', DAILY=10;
+var APP_VER='31', DAILY=10;
 var $=function(id){return document.getElementById(id)};
 var store={get:function(k){try{return JSON.parse(localStorage.getItem('gb-'+k))}catch(e){return null}},set:function(k,v){try{localStorage.setItem('gb-'+k,JSON.stringify(v))}catch(e){}},del:function(k){try{localStorage.removeItem('gb-'+k)}catch(e){}}};
 var ua=navigator.userAgent, DEVICE=/Android/i.test(ua)?'Android':/iPhone|iPod/i.test(ua)?'iPhone':(/iPad/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1))?'iPad':/Mobi/i.test(ua)?'Other phone':'Computer';
@@ -377,12 +384,25 @@ function load(){
 function pending(){return store.get('pending-'+S.me.folder)||[]}
 function setPending(p){store.set('pending-'+S.me.folder,p)}
 function settlePending(){
-  var done={},fail={},mark=function(g,v){if(v.rid)done[v.rid]={g:g,v:v};(v.rids||[]).forEach(function(r2){if(r2)done[r2]={g:g,v:v}})};
-  S.data.games.forEach(function(g){(g.versions||[]).forEach(function(v){mark(g,v)})});(S.data.failed||[]).forEach(function(f){fail[f.rid]=f});
-  sharedGames().forEach(function(g){(g.versions||[]).forEach(function(v){mark(g,v)})});
-  var left=[],ready=[];pending().forEach(function(p){if(done[p.rid])ready.push(done[p.rid]);else if(fail[p.rid])toast('The builder couldn\'t do one request: '+(fail[p.rid].reason||'try asking a different way'));else left.push(p)});
+  var done={},fail={},byId={},mark=function(g,v){if(v.rid)done[v.rid]={g:g,v:v};(v.rids||[]).forEach(function(r2){if(r2)done[r2]={g:g,v:v}})};
+  var allg=(S.data.games||[]).concat(sharedGames());
+  allg.forEach(function(g){byId[g.id]=g;(g.versions||[]).forEach(function(v){mark(g,v)})});
+  (S.data.failed||[]).forEach(function(f){fail[f.rid]=f});
+  // fallback: a request is done once a newer version of its game shipped after it was sent
+  // (covers folded requests, renames and anything whose rid didn't match a version).
+  function builtSince(p){var g=byId[p.game];if(!g)return null;var vs=g.versions||[];if(!vs.length)return null;var last=vs[vs.length-1];
+    if(p.kind==='new')return{g:g,v:last};
+    var bt=Date.parse(last.built||0)||0;return bt>(p.at||0)+1000?{g:g,v:last}:null}
+  var left=[],ready=[];
+  pending().forEach(function(p){
+    if(done[p.rid])ready.push(done[p.rid]);
+    else if(fail[p.rid])toast('The builder couldn\'t do one request: '+(fail[p.rid].reason||'try asking a different way'));
+    else{var m=builtSince(p);if(m)ready.push(m);else left.push(p)}
+  });
   setPending(left);
-  ready.forEach(function(x){readyBanner(x.g,x.v)});
+  // one banner for the newest ready version (avoid a stack of banners for folded requests)
+  var pick=null;ready.forEach(function(x){if(!pick||(x.v.n||0)>(pick.v.n||0))pick=x});
+  if(pick)readyBanner(pick.g,pick.v);
 }
 var bannerEl=null;
 function readyBanner(g,v){
@@ -586,8 +606,17 @@ function alertsOn(el,label,big){if(!window.HBalerts||!S.me)return;
 function loadHome(){show('home');homeHero();loadTop();$('hi').textContent=S.me.nickname;pixelIcon($('pav'),S.me.folder);showAv();renderHome();load().then(renderHome).catch(function(){})}
 function renderHome(){var pb=pending().length;alertsOn('alertSlot',pb?'🔔 Ping my phone when it\'s ready':'🔔 Ding me when games are ready',pb>0);
   var d=S.data||{games:[]},gl=$('glist'),pl=$('pendList');gl.innerHTML='';pl.innerHTML='';$('emptyNew').innerHTML='';
-  pending().forEach(function(p){var e=document.createElement('div');e.className='pend';e.textContent='⏳ In the build shop: '+(p.label||'your request');
-    if(p.rid){var b=document.createElement('button');b.className='btn ghost sm boostb';b.textContent=p.boosted?'⚡ Front of the line':'📺 Watch to speed it up';b.disabled=!!p.boosted;if(!p.boosted)b.onclick=function(){openAd(p)};e.appendChild(b)}pl.appendChild(e)});
+  var pByIdH={};((d.games||[]).concat(sharedGames())).forEach(function(g){pByIdH[g.id]=g});
+  pending().forEach(function(p){
+    var g=pByIdH[p.game],title=g?(g.title||'Your game'):(p.kind==='new'?'New game':'Your game');
+    var e=document.createElement('div');e.className='pend';
+    var row=document.createElement('div');row.className='pendrow';
+    var tt=document.createElement('span');tt.className='pt';tt.textContent='⏳ '+title+': building…';row.appendChild(tt);
+    if(p.rid){var b=document.createElement('button');b.className='spd'+(p.boosted?' on':'');b.textContent=p.boosted?'⚡':'📺';b.setAttribute('aria-label',p.boosted?'Front of the line':'Watch to speed it up');b.disabled=!!p.boosted;if(!p.boosted)b.onclick=function(ev){ev.stopPropagation();openAd(p)};row.appendChild(b)}
+    var chev=document.createElement('span');chev.className='pchev';chev.textContent='▸';row.appendChild(chev);
+    var det=document.createElement('div');det.className='pdet';det.textContent='You asked: '+(p.label||'your request');
+    row.onclick=function(){var open=det.classList.toggle('on');chev.textContent=open?'▾':'▸'};
+    e.appendChild(row);e.appendChild(det);pl.appendChild(e)});
   var used=slotsUsed(),full=used>=maxG();
   $('slots').textContent=used+' of '+maxG()+' game slots used';
   if(!d.games.length){var p=document.createElement('p');p.className='sub';p.textContent=pending().length?'Your first game is being built. It shows up here when it\'s ready.':'No games yet. Let\'s make your first one!';gl.appendChild(p);
@@ -881,7 +910,7 @@ $('helpPlay').onclick=function(){tut('play')};
 </script>
 <script src="/collect.js"></script>
 <script src="/alerts.js"></script>
-<script src="/updates.js?v=2" data-version="1.34.1"></script>
+<script src="/updates.js?v=2" data-version="1.35.0"></script>
 <script src="/hb.js" data-button="off"></script><script>HB.tiles(document.getElementById('hbTiles'))</script>
 <script src="/install.js" data-name="Game Spark Builder"></script>
 </body></html>
