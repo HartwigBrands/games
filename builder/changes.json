@@ -1,6 +1,17 @@
 {
- "version": "1.35.0",
+ "version": "1.36.0",
  "log": [
+  {
+   "v": "1.36.0",
+   "title": "Your games remember your progress now",
+   "date": "2026-12-16",
+   "items": [
+    "Coins, unlocks, levels, daily streaks and best scores in player games now stay saved on your phone when you close the game, swipe the app away or tap Back. Before, they started over every time.",
+    "Works in Game Spark and on the Player Games hub, and both share the same save for a game.",
+    "On the Player Games hub, your best score is also caught for HB Arcade right as you leave.",
+    "Thanks Gary for spotting games starting over every time."
+   ]
+  },
   {
    "v": "1.35.0",
    "title": "Tidier “building…” cards under My Games",
