@@ -81,6 +81,30 @@
       "v": 1,
       "status": "kept",
       "look": "King of Ashes"
+     },
+     {
+      "id": "shine",
+      "f": "Rim-lit look, grassy platforms, embers, sun rays, sparkly gems",
+      "by": "Terminator",
+      "v": 2,
+      "status": "kept",
+      "look": "ember"
+     },
+     {
+      "id": "3-levels",
+      "f": "3 levels, each longer with more gaps and a tougher boss",
+      "by": "Terminator",
+      "v": 3,
+      "status": "kept",
+      "look": "level"
+     },
+     {
+      "id": "walk-cycle",
+      "f": "Walk cycle: legs and arms swing",
+      "by": "Terminator",
+      "v": 4,
+      "status": "kept",
+      "look": "walk|leg"
      }
     ],
     "pitch": "Idea: A blocky 12-bit parkour guy runs and jumps across the gaps, like a platform hero but his own; brown hair, a vest and dark blue pants. | Hero: Hex Man: a 12-bit guy in a yellow hardhat, a green vest and dark blue pants (no mustache). | Action: Jump, run, zap bolts and bonk monsters. | Extra: The boss is the King of Ashes, a giant skeleton with a flame crown.",
@@ -91,6 +115,27 @@
       "by": "Terminator",
       "at": "2026-12-13T23:56:00Z",
       "text": "Idea: A blocky 12-bit parkour guy runs and jumps across the gaps, like a platform hero but his own; brown hair, a vest and dark blue pants. | Hero: Hex Man: a 12-bit guy in a yellow hardhat, a green vest and dark blue pants (no mustache). | Action: Jump, run, zap bolts and bonk monsters. | Extra: The boss is the King of Ashes, a giant skeleton with a flame crown."
+     },
+     {
+      "v": 2,
+      "rid": "rmxmn9qv2wrjvz",
+      "by": "Terminator",
+      "at": "2026-12-16T00:58:00Z",
+      "text": "✨ Shinier: better graphics, effects, animation"
+     },
+     {
+      "v": 3,
+      "rid": "rmxmnbxv3e0f97",
+      "by": "Terminator",
+      "at": "2026-12-16T00:58:00Z",
+      "text": "More levels"
+     },
+     {
+      "v": 4,
+      "rid": "rmxmne0jdyxci4",
+      "by": "Terminator",
+      "at": "2026-12-16T00:58:00Z",
+      "text": "Add a walking animation"
      }
     ]
    }
@@ -114,7 +159,53 @@
      "rating": null,
      "built": "2026-12-16T00:58:00Z"
     }
-   ]
+   ],
+   "memory": {
+    "pitch": "Idea: A cute fox sleds down an ice mountain and races to the finish, grabbing gems and outrunning an avalanche. | Hero: A cute sandy fox on a snowboard, big ears, white-tipped tail. | Action: Steer down the slope, hit ramps for air, ⚡ spin to boost. | Extra: 🎲 Surprise pick (fox + race + ice mountain).",
+    "ideas": [
+     {
+      "v": 1,
+      "rid": "rmxmna7vf7ygoz",
+      "by": "Terminator",
+      "at": "2026-12-16T00:58:00Z",
+      "text": "Idea: A cute fox sleds down an ice mountain and races to the finish, grabbing gems and outrunning an avalanche. | Hero: A cute sandy fox on a snowboard, big ears, white-tipped tail. | Action: Steer down the slope, hit ramps for air, ⚡ spin to boost. | Extra: 🎲 Surprise pick (fox + race + ice mountain)."
+     }
+    ],
+    "features": [
+     {
+      "id": "fox-board",
+      "f": "Cute sandy fox on a snowboard",
+      "by": "Terminator",
+      "v": 1,
+      "status": "kept",
+      "look": "fox"
+     },
+     {
+      "id": "avalanche",
+      "f": "Outrun the avalanche",
+      "by": "Terminator",
+      "v": 1,
+      "status": "kept",
+      "look": "avalanche"
+     },
+     {
+      "id": "ramps-spin",
+      "f": "Ramps for air and spin to boost",
+      "by": "Terminator",
+      "v": 1,
+      "status": "kept",
+      "look": "spin"
+     },
+     {
+      "id": "3-slopes",
+      "f": "3 icy slopes; dodge rocks and pines; gems",
+      "by": "Terminator",
+      "v": 1,
+      "status": "kept",
+      "look": "pine"
+     }
+    ]
+   }
   }
  ],
  "failed": [],

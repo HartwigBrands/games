@@ -424,6 +424,14 @@
       "v": 4,
       "status": "kept",
       "look": "anime|eye"
+     },
+     {
+      "id": "more-dialogue",
+      "f": "Rosie and Ivy mutter while searching, new taunts and praise",
+      "by": "Nyx",
+      "v": 8,
+      "status": "kept",
+      "look": "mutter|taunt"
      }
     ],
     "pitch": "Idea: Could you do a yandere type game? | Hero: The hero would be a boy with short brown hair and would be a feline type boy | Action: They are trying to escape someone who is a yandere | Extra: The bad guy is a girl with light pink and white hair and light pink eyes with small cow horns and cow ears that are like a strawberry cow and you have to collect three keys to ove",
@@ -476,6 +484,13 @@
       "by": "Nyx",
       "at": "2026-12-13T04:01:36Z",
       "text": "Make the characters more realistic, show the speaker at the bottom with a reaction when they talk, talk to Rosie before you die, Rosie kills Ivy in the 3rd room, Rosie hates Ivy"
+     },
+     {
+      "v": 8,
+      "rid": "rmxnrnhyf7301n",
+      "by": "Nyx",
+      "at": "2026-12-16T00:58:00Z",
+      "text": "More dialogue + higher quality"
      }
     ]
    }

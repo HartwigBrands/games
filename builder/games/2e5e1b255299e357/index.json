@@ -131,6 +131,30 @@
       "v": 4,
       "status": "kept",
       "look": "bird|cloud"
+     },
+     {
+      "id": "casino-floor",
+      "f": "Casino floor: pick Lucky 7s, Gem Fortune or the Lucky Lane board",
+      "by": "GMONEY",
+      "v": 6,
+      "status": "kept",
+      "look": "Gem Fortune"
+     },
+     {
+      "id": "streak-bonus",
+      "f": "Daily bonus that grows with the sign-in streak",
+      "by": "GMONEY",
+      "v": 6,
+      "status": "kept",
+      "look": "streak"
+     },
+     {
+      "id": "saves-coins",
+      "f": "HB Coins save between visits",
+      "by": "GMONEY",
+      "v": 6,
+      "status": "kept",
+      "look": "setItem"
      }
     ],
     "pitch": "Idea: Online casino trying to be rich by winning slot jackpots! | Hero: Its not a hero is a slot game I play to try and win fake money to grow my account balance | Action: I just click a button to spin the slot and bet a certain amount of my balance | Extra: Just begin with a balance to get started to play the slot game and have a few slots for me to pick from. And in the slots I like getting bonues thst look cool and fun",
@@ -169,6 +193,13 @@
       "by": "Gary",
       "at": "2026-12-13T18:40:00Z",
       "text": "make the graphics better"
+     },
+     {
+      "v": 6,
+      "rid": "rmxo3577qceprt",
+      "by": "GMONEY",
+      "at": "2026-12-16T00:58:00Z",
+      "text": "Casino floor: pick from 2 slot games + bonus board, polish, daily streak bonus"
      }
     ]
    }
@@ -192,7 +223,61 @@
      "rating": null,
      "built": "2026-12-16T00:58:00Z"
     }
-   ]
+   ],
+   "memory": {
+    "pitch": "Idea: Off-road vehicles that race | Hero: Off road vehicles | Action: Race, Build, Jump, Collect stuff | Extra: pick-up-and-play heats; couch/online multiplayer later",
+    "ideas": [
+     {
+      "v": 1,
+      "rid": "rmxoaieve2qyce",
+      "by": "GMONEY",
+      "at": "2026-12-16T00:58:00Z",
+      "text": "Idea: Off-road vehicles that race | Hero: Off road vehicles | Action: Race, Build, Jump, Collect stuff | Extra: pick-up-and-play heats; couch/online multiplayer later"
+     }
+    ],
+    "features": [
+     {
+      "id": "gas-hills",
+      "f": "Hold GAS over bumpy hills",
+      "by": "GMONEY",
+      "v": 1,
+      "status": "kept",
+      "look": "gas"
+     },
+     {
+      "id": "jump-ramps",
+      "f": "JUMP off ramps for air",
+      "by": "GMONEY",
+      "v": 1,
+      "status": "kept",
+      "look": "jump"
+     },
+     {
+      "id": "stars",
+      "f": "Grab stars",
+      "by": "GMONEY",
+      "v": 1,
+      "status": "kept",
+      "look": "star"
+     },
+     {
+      "id": "ai-rivals",
+      "f": "Beat 3 AI rivals to the flag; each heat a faster pack",
+      "by": "GMONEY",
+      "v": 1,
+      "status": "kept",
+      "look": "rival"
+     },
+     {
+      "id": "heats",
+      "f": "Heats get faster after each win",
+      "by": "GMONEY",
+      "v": 1,
+      "status": "kept",
+      "look": "heat"
+     }
+    ]
+   }
   }
  ],
  "failed": [],
