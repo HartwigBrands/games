@@ -1,6 +1,15 @@
 {
- "version": "1.14.0",
+ "version": "1.14.1",
  "log": [
+  {
+   "v": "1.14.1",
+   "title": "Smoother first roots",
+   "date": "2026-12-16",
+   "items": [
+    "Fixed a hiccup when your first root found water during the opening help: the game could stumble for a moment, mostly with the phone sideways. Found by our new HB pre-ship checker."
+   ],
+   "quiet": true
+  },
   {
    "v": "1.14.0",
    "title": "HB Level and rankings",
