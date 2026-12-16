@@ -18,7 +18,8 @@
      "request": "",
      "notes": "Welcome to Glimmerwood, Nyx! Your fennec fox explores the dark woods: collect sticks to build a bridge, push the rock to open the gate, and find all 3 glow stones. Talk to Ollie the owl, Pip the hedgehog, Bun the rabbit and Rusty the fox for clues, then bring the light back to the Heart Tree to learn the dark secret. Next you could ask for a second part of the woods or a fox that can dig.",
      "rating": null,
-     "built": "2026-12-11T21:45:00Z"
+     "built": "2026-12-11T21:45:00Z",
+     "archived": true
     },
     {
      "n": 2,
@@ -27,7 +28,8 @@
      "request": "Make it harder",
      "notes": "Glimmerwood just got harder, Nyx! The dark woods now have shadow wisps that drift around and send your fox back if they touch you, plus a second, darker part of the woods called Shadow Hollow with more wisps and 3 sticks to find. Watch the wisps' paths and time your moves. Next you could ask for a fox that can dig or a boss at the Heart Tree.",
      "rating": null,
-     "built": "2026-12-11T22:50:00Z"
+     "built": "2026-12-11T22:50:00Z",
+     "archived": true
     },
     {
      "n": 3,
@@ -36,7 +38,8 @@
      "request": "Better quality",
      "notes": "Glimmerwood v3 looks a lot better, Nyx! The woods are drawn twice as sharp, with rounder swaying trees, grass, flowers and little mushrooms, shiny water, sparkly glow stones, fireflies drifting around, and a softer warm light. Your fennec fox got a new look too, with big ears, a white-tipped tail and blinking eyes, and now glides smoothly from spot to spot. Next you could ask for a new area or a fox that can dig.",
      "rating": null,
-     "built": "2026-12-12T01:59:00Z"
+     "built": "2026-12-12T01:59:00Z",
+     "archived": true
     },
     {
      "n": 4,
@@ -45,7 +48,8 @@
      "request": "Make it a bit easier and the dark secret a bit darker",
      "notes": "Glimmerwood v4: it's easier now. The wisps move slower, Shadow Hollow has fewer of them and needs only 2 sticks, and a wisp only pushes you back a few steps instead of to the start. The dark secret is darker too: claw marks on the Heart Tree, a trail of dead leaves, and the true story of who the Shadows really were. Next you could ask for a third area or a new friend.",
      "rating": null,
-     "built": "2026-12-12T02:19:00Z"
+     "built": "2026-12-12T02:19:00Z",
+     "archived": true
     },
     {
      "n": 5,
@@ -54,7 +58,8 @@
      "request": "Better graphics, more lively characters, make the wisps slower",
      "notes": "Glimmerwood v5: the woods got a glow-up! Your fox and friends blink, wiggle and bounce, the wisps are ghostly and much slower, and leaves fall. Try 😌/😤 to change the challenge.",
      "rating": null,
-     "built": "2026-12-12T03:40:00Z"
+     "built": "2026-12-12T03:40:00Z",
+     "archived": true
     },
     {
      "n": 6,
@@ -63,7 +68,8 @@
      "request": "Better graphics more animed",
      "notes": "Glimmerwood v6: anime time, Nyx! Everyone has big shiny anime eyes and blush, friends pop up in your talk bubbles, and you get hearts, sweat drops and sparkle flashes. Next idea: ask for a new outfit or a pet for your fox!",
      "rating": "",
-     "built": "2026-12-12T15:35:00Z"
+     "built": "2026-12-12T15:35:00Z",
+     "archived": true
     },
     {
      "n": 7,
@@ -72,7 +78,8 @@
      "request": "Make the quality more realistic and make it so you can talk to the animals",
      "notes": "Glimmerwood v7, Nyx! Now you can really chat: bump into a friend and pick what to say (Ollie, Pip, Bun and Rusty all answer and give you friendship hearts). The woods look more real too: grassy ground, tree shadows, shiny water and soft forest light.",
      "rating": "6",
-     "built": "2026-12-12T21:40:00Z"
+     "built": "2026-12-12T21:40:00Z",
+     "archived": true
     },
     {
      "n": 8,
@@ -81,7 +88,8 @@
      "request": "Make it more realistic",
      "notes": "v8: painted leafy trees with real light and shade, bark and moss, shaded mossy rocks, rippling water, drifting sun dapples and light rays, soft shadows.",
      "rating": "",
-     "built": "2026-12-13T02:11:55Z"
+     "built": "2026-12-13T02:11:55Z",
+     "archived": true
     },
     {
      "n": 9,
@@ -90,7 +98,8 @@
      "request": "Make the animals and wisps more realistic, give them more dialogue, and make it a bit scarier",
      "notes": "v9: furry soft-shaded fox and friends, smoky shadow wraiths with glowing red eyes, 5 questions for every friend (new spooky ones), heartbeat when a wraith is near, eyes watching from the trees, whispers, darker nights.",
      "rating": "",
-     "built": "2026-12-13T04:01:36Z"
+     "built": "2026-12-13T04:01:36Z",
+     "archived": true
     },
     {
      "n": 10,
@@ -99,7 +108,8 @@
      "request": "Make the fox,bunny,hedgehog,and the player character more realistic (also: make the characters better quality)",
      "notes": "Your fox, the bunny and Pip the hedgehog are redrawn like real animals: long snouts, almond eyes, black fox socks, a bushy white-tipped tail, long hare ears, real spines. Painted at double detail and the whole screen is sharp now.",
      "rating": null,
-     "built": "2026-12-13T18:11:16Z"
+     "built": "2026-12-13T18:11:16Z",
+     "archived": true
     },
     {
      "n": 11,
@@ -277,7 +287,8 @@
      "request": "",
      "notes": "Strawberry Escape is ready, Nyx! Your cat boy (short brown hair, cat ears and tail) has to find 3 keys and get out the door while Berry, the strawberry-cow girl with pink and white hair, pink eyes, little horns and cow ears, chases him around wanting to keep him forever. Drag to move, hide in bushes, closets and hay, and tap DASH to zip away. There are 3 stages: the Strawberry Garden, the Pink Mansion and the Moo-Moo Barn, and she gets faster each time. Next you could ask for more stages, a map, or a way to trick her.",
      "rating": null,
-     "built": "2026-12-12T01:48:00Z"
+     "built": "2026-12-12T01:48:00Z",
+     "archived": true
     },
     {
      "n": 2,
@@ -286,7 +297,8 @@
      "request": "Better quality please ^^ and maybe in a school building and a but harder",
      "notes": "Strawberry Escape v2 is here, Nyx! Now the whole escape happens after school: the School Hallway with lockers to hide in, the Library with tall bookshelves and reading nooks, and the Gym. It looks much nicer, with desks, shadows, and a spooky dim light around your cat boy. Berry is harder now too. She's faster, sees farther, and if she watches you hide she'll come check that spot, so hide when she can't see you! Next you could ask for a map, a sneaky item, or more floors of the school.",
      "rating": null,
-     "built": "2026-12-12T01:59:00Z"
+     "built": "2026-12-12T01:59:00Z",
+     "archived": true
     },
     {
      "n": 3,
@@ -295,7 +307,8 @@
      "request": "The boy she's chaseing should be a puppy boy. and MUCH MUCH better quality. The strawberry cow should b named Rosie and have a skull on her shirt",
      "notes": "Strawberry Escape v3 is here, Nyx! Your hero is now a puppy boy with floppy dog ears and a wagging tail. The strawberry cow girl is named Rosie, and she wears a dark shirt with a skull on it. Both are redrawn in a smooth, high-quality cartoon style with outlines, blinking eyes and blushing cheeks, and dust floats in the school air. Next you could ask for outfits, a pet, or more school floors.",
      "rating": null,
-     "built": "2026-12-12T02:19:00Z"
+     "built": "2026-12-12T02:19:00Z",
+     "archived": true
     },
     {
      "n": 4,
@@ -304,7 +317,8 @@
      "request": "Make it anime and add another girl as a distraction, they are a deer girl and they are cool looking \nRosie needs to have her right eye be full black and a yellow skull pupil",
      "notes": "Strawberry Escape v4, Nyx! Everyone has big anime eyes now, and Rosie's right eye is all black with a yellow skull pupil. Meet Fawn, a cool deer girl: touch her and she distracts Rosie for a few seconds. Use 😌/😤 to make it easier or harder.",
      "rating": null,
-     "built": "2026-12-12T03:40:00Z"
+     "built": "2026-12-12T03:40:00Z",
+     "archived": true
     },
     {
      "n": 5,
@@ -313,7 +327,8 @@
      "request": "✨ Shinier + Even better graphics and when in hiding she can't get you at all also the deer girls name is ivy and she dresses grunge. Rosie swipes, 3 and you're out",
      "notes": "Strawberry Escape v5, Nyx! Shinier: light beams, glowing keys and a spooky vignette. Hiding spots are now 100% safe (you'll see 🛡 safe!). The deer girl is Ivy now, in red flannel, ripped jeans, boots and dark shades. Rosie does a big cartoon swoosh swipe: 3 swipes and you're out!",
      "rating": "4",
-     "built": "2026-12-12T21:40:00Z"
+     "built": "2026-12-12T21:40:00Z",
+     "archived": true
     },
     {
      "n": 6,
@@ -322,7 +337,8 @@
      "request": "Ivy has short brown hair and Rosie should call the main character a good boy when he gets a key; 3 swipes and you're out",
      "notes": "v6: Ivy now has short brown hair; Rosie says 'Good boy~!' when you grab a key; her swipes stay cartoon swooshes (no knives), 3 and you're out.",
      "rating": "",
-     "built": "2026-12-13T02:11:55Z"
+     "built": "2026-12-13T02:11:55Z",
+     "archived": true
     },
     {
      "n": 7,
@@ -331,7 +347,8 @@
      "request": "Make the characters more realistic, show the speaker at the bottom with a reaction when they talk, talk to Rosie before you die, Rosie kills Ivy in the 3rd room, Rosie hates Ivy",
      "notes": "v7: soft 3D shading on everyone; talking shows the speaker's portrait at the bottom with a reaction; Rosie hates Ivy; in room 3 Rosie takes Ivy away (she vanishes in petals, kid-safe); before the last swipe you talk to Rosie (begging might earn one more chance).",
      "rating": "",
-     "built": "2026-12-13T04:01:36Z"
+     "built": "2026-12-13T04:01:36Z",
+     "archived": true
     },
     {
      "n": 8,

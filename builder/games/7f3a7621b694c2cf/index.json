@@ -18,7 +18,8 @@
      "request": "",
      "notes": "Here's Hex Man, Terminator! Run and jump the gaps, grab coins and gems, and bonk the fire-skeletons by landing on them or zapping a ⚡ bolt. Beat the King of Ashes to win. Want a double jump or a new power next? Just ask!",
      "rating": null,
-     "built": "2026-12-13T23:56:00Z"
+     "built": "2026-12-13T23:56:00Z",
+     "archived": true
     },
     {
      "n": 2,
@@ -27,7 +28,8 @@
      "request": "✨ Shinier: better graphics, effects, animation",
      "notes": "Big shine pass, Terminator! Hex Man has a rim-lit look, grassy platforms, floating embers, sun rays and sparkly gems — same game, way prettier. Try asking for a new power-up next!",
      "rating": null,
-     "built": "2026-12-16T00:58:00Z"
+     "built": "2026-12-16T00:58:00Z",
+     "archived": true
     },
     {
      "n": 3,
@@ -36,7 +38,8 @@
      "request": "More levels",
      "notes": "Now it's 3 levels, Terminator! Clear the King of Ashes and you zoom to the next slope — longer, with more gaps and a tougher boss each time. Want a brand-new enemy for level 2?",
      "rating": null,
-     "built": "2026-12-16T00:58:00Z"
+     "built": "2026-12-16T00:58:00Z",
+     "archived": true
     },
     {
      "n": 4,

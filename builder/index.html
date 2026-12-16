@@ -796,7 +796,9 @@ function showVersions(){
     var p1=document.createElement('p');p1.textContent=v.n===1?'Your idea: '+(S.game.about||''):'You asked: '+(v.request||'');
     var p2=document.createElement('p');p2.textContent=v.notes||'';
     b.appendChild(h);b.appendChild(p1);b.appendChild(p2);
-    b.onclick=function(){$('verSheet').classList.remove('on');playVersion(v)};l.appendChild(b)});
+    /* 1.36.1 (Gary 2026-12-16): older builds are archived to keep things tidy; every idea still lives in the newest version */
+    if(v.archived){b.style.opacity='.55';var p3=document.createElement('p');p3.textContent='📦 Archived. Its ideas live on in the newest version.';b.appendChild(p3);b.onclick=function(){toast('📦 That older version is archived. Everything in it is kept in your newest version.')}}
+    else b.onclick=function(){$('verSheet').classList.remove('on');playVersion(v)};l.appendChild(b)});
   $('verSheet').classList.add('on');
 }
 $('verBtn').onclick=showVersions;
@@ -911,7 +913,7 @@ $('helpPlay').onclick=function(){tut('play')};
 <script src="/collect.js"></script>
 <script src="/gbsave.js"></script>
 <script src="/alerts.js"></script>
-<script src="/updates.js?v=2" data-version="1.36.0"></script>
+<script src="/updates.js?v=2" data-version="1.36.1"></script>
 <script src="/hb.js" data-button="off"></script><script>HB.tiles(document.getElementById('hbTiles'))</script>
 <script src="/install.js" data-name="Game Spark Builder"></script>
 </body></html>
