@@ -1,6 +1,15 @@
 {
- "version": "1.29.1",
+ "version": "1.30.0",
  "log": [
+  {
+   "v": "1.30.0",
+   "title": "Top Games is now the one list, tap to play",
+   "date": "2026-12-16",
+   "items": [
+    "Gary kept tapping the Top Games rankings to play. Top Games and All player games were the same games twice, so they're now one list: every player game, ranked by time played, then plays, then likes, each with its own ▶ Play button (tapping the row plays too).",
+    "Also fixed: the player game icons were being replaced by the 'Started by' text on some cards."
+   ]
+  },
   {
    "v": "1.29.1",
    "title": "Likes and plays fill in on slow phones",
