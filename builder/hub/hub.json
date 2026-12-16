@@ -113,7 +113,7 @@
    "hid": "66349biuify6",
    "folder": "66349b6e9c566fd4",
    "game": "gmxl0fiiiuify6",
-   "v": 4,
+   "v": 5,
    "title": "Sweet Spot Bakery",
    "by": "kenna",
    "collab": [],
@@ -125,7 +125,8 @@
    "secs": 1759,
    "likes": 2,
    "dislikes": 0,
-   "score": 106
+   "score": 106,
+   "new": "✨ v5: The bakery clock now runs in real time, so 1 game second = 1 real second, even on slower phones. Bigger sparkle when you serve a customer!"
   },
   {
    "hid": "9b6a861cfpg9",
@@ -248,10 +249,11 @@
    "likes": 2,
    "dislikes": 0,
    "score": 51,
-   "v": 6,
+   "v": 7,
    "title": "Deep Sea Cast",
    "approved": "2026-12-13T05:10:47Z",
-   "approved_by": "Gary"
+   "approved_by": "Gary",
+   "new": "🐬 v7: Dolphins, swordfish, sharks and a giant blue whale now swim in the deep! Hook a rare Golden Fish for bonus coins. Water time is a steady default now, no boat upgrade needed."
   }
  ]
 }

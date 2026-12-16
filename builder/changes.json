@@ -1,13 +1,32 @@
 {
- "version": "1.30.0",
+ "version": "1.31.0",
  "log": [
   {
-   "v": "1.30.0",
-   "title": "Top Games is now the one list, tap to play",
+   "v": "1.31.0",
+   "title": "Player Games: Top Games is now the one list, tap to play",
    "date": "2026-12-16",
    "items": [
-    "Gary kept tapping the Top Games rankings to play. Top Games and All player games were the same games twice, so they're now one list: every player game, ranked by time played, then plays, then likes, each with its own ▶ Play button (tapping the row plays too).",
-    "Also fixed: the player game icons were being replaced by the 'Started by' text on some cards."
+    "Gary kept tapping the Top Games rankings to play. Top Games and All player games were the same games twice, so they're now one list: every player game, ranked by time played, then plays, then likes, each with its own ▶ Play button (tapping the row plays too). What's-new lines still show under each game.",
+    "Also fixed: some player game icons were being replaced by the 'Started by' text."
+   ]
+  },
+  {
+   "v": "1.30.0",
+   "title": "One home screen and a new app icon",
+   "date": "2026-12-15",
+   "items": [
+    "Gary asked for one screen instead of two. Coming back now drops you right on your games, with big quick buttons up top: New game, Surprise me, Top Games, Play more, Join a friend and My badges.",
+    "🏆 Top Games now sits on the home screen with the top 5 player games and a ▶ Play button on each. See all opens the full list.",
+    "New polished Game Spark icon. Android updates the home screen icon on its own within a day or so; to see it now, remove the app from the home screen and install it again."
+   ]
+  },
+  {
+   "v": "1.29.2",
+   "title": "kenna's newest versions on Player Games, with what's new",
+   "date": "2026-12-14",
+   "quiet": true,
+   "items": [
+    "Player Games now plays Sweet Spot Bakery v5 (real-time clock) and Deep Sea Cast v7 (dolphins, swordfish, sharks, blue whale, rare Golden Fish). Each card shows a short what's-new line. Thanks kenna for the ideas!"
    ]
   },
   {

@@ -5,7 +5,7 @@
 canvas{display:block;margin:0 auto}</style></head>
 <body><canvas id="c" width="360" height="640"></canvas>
 <script>
-// Deep Sea Cast v2 for kenna (v2 = big art pass, Gary: make it a lot better; v3 = Kenney Fish Pack CC0 fish, seaweed, rocks, bubbles; v4 = sharp full-resolution drawing on every phone; v5 = Stronger Rod upgrade, heavy fish break free, bigger boats with new parts per level; v6 = hook drops fast to the bottom, fishing happens on the way up, more detailed fish): an old fisherman (white beard, beanie) casts his hook from a boat. Steer the hook to catch fish on the way down and up; sell them; upgrade line (deeper), hook (more fish) and boat (more time). Deeper fish are worth more. Depth art pass: shaded fish/boat, bubbles, caustics, vignette.
+// Deep Sea Cast v2 for kenna (v2 = big art pass, Gary: make it a lot better; v3 = Kenney Fish Pack CC0 fish, seaweed, rocks, bubbles; v4 = sharp full-resolution drawing on every phone; v5 = Stronger Rod upgrade, heavy fish break free, bigger boats with new parts per level; v6 = hook drops fast to the bottom, fishing happens on the way up, more detailed fish): an old fisherman (white beard, beanie) casts his hook from a boat. Steer the hook to catch fish on the way down and up; sell them; upgrade line (deeper), hook (more fish) and boat (more time). Deeper fish are worth more. v7 = more sea life the deeper you go (dolphin, swordfish, shark, blue whale) + a rare Golden Fish worth big coins; the Better Boat upgrade is gone and your time in the water is now a steady default; extra god-ray shimmer. Depth art pass: shaded fish/boat, bubbles, caustics, vignette.
 // HB Game Builder shell (assets/shell.html): sandbox-safe storage, crisp 2x canvas that fits any phone
 // and rotation, sounds, particles, title -> play -> over states, drag-anywhere stick + action button.
 const LS=(()=>{try{const s=window.localStorage;s.getItem("x");return s}catch(e){const m={};return{getItem:k=>k in m?m[k]:null,setItem:(k,v)=>{m[k]=String(v)}}}})();
@@ -43,16 +43,16 @@ const FISH=[{n:'Sardine',c:'#c8d8e8',b:'#8aa0b8',v:2,d0:5,d1:80,s:.6,len:7},{n:'
  {n:'Tuna',c:'#3a5a8a',b:'#c8d0e0',v:14,d0:60,d1:200,s:.8,len:12},{n:'Pufferfish',c:'#e8d070',b:'#8a7a3a',v:22,d0:80,d1:220,s:.35,len:8,puff:1},{n:'Red Snapper',c:'#e85a5a',b:'#ffc0b0',v:30,d0:110,d1:260,s:.6,len:10},
  {n:'Lanternfish',c:'#3a4a7a',b:'#8affea',v:50,d0:150,d1:340,s:.55,len:8,glow:'#8affea'},{n:'Squid',c:'#e8a0c0',b:'#fff0f8',v:75,d0:180,d1:380,s:.7,len:11,squid:1},{n:'Ribbonfish',c:'#c8c8ff',b:'#ff8ad8',v:110,d0:220,d1:420,s:.65,len:16},
  {n:'Anglerfish',c:'#3a2a3a',b:'#ffe680',v:160,d0:280,d1:520,s:.4,len:11,glow:'#ffe680'},{n:'Ghost Shark',c:'#a8b8c8',b:'#e0e8f0',v:240,d0:320,d1:560,s:.9,len:18},{n:'Vampire Squid',c:'#8a1a3a',b:'#ff4a6a',v:320,d0:380,d1:600,s:.6,len:12,squid:1,glow:'#ff6a8a'},
- {n:'Golden Koi',c:'#ffd040',b:'#fff4c0',v:800,d0:450,d1:700,s:.75,len:12,glow:'#ffe680',rare:1},{n:'Crystal Whale',c:'#9ae8ff',b:'#e8ffff',v:2000,d0:520,d1:800,s:.35,len:34,glow:'#c8f8ff',rare:1}];
-const UP={rod:{n:'Stronger Rod',d:'Reel in heavier fish',base:25,mul:1.85,max:8},line:{n:'Longer Line',d:'Hook goes deeper',base:20,mul:1.75,max:14},hook:{n:'Bigger Hook',d:'Carry more fish',base:30,mul:1.8,max:12},boat:{n:'Better Boat',d:'More time in the water',base:45,mul:1.9,max:10}};
+ {n:'Golden Koi',c:'#ffd040',b:'#fff4c0',v:800,d0:450,d1:700,s:.75,len:12,glow:'#ffe680',rare:1},{n:'Dolphin',c:'#9ab4c8',b:'#eaf4fb',v:120,d0:40,d1:220,s:1.0,len:20},{n:'Swordfish',c:'#3a6a8a',b:'#d8e6f0',v:190,d0:120,d1:340,s:1.1,len:23},{n:'Shark',c:'#6a7a8a',b:'#e2e8ee',v:300,d0:210,d1:520,s:.85,len:27},{n:'Golden Fish',c:'#ffd23a',b:'#fff6c8',v:650,d0:60,d1:560,s:.8,len:12,glow:'#ffe680',rare:1,gold:1},{n:'Blue Whale',c:'#4a6a9a',b:'#cfe0f0',v:1600,d0:420,d1:800,s:.3,len:42,glow:'#bcd6f0',rare:1},{n:'Crystal Whale',c:'#9ae8ff',b:'#e8ffff',v:2000,d0:520,d1:800,s:.35,len:34,glow:'#c8f8ff',rare:1}];
+const UP={rod:{n:'Stronger Rod',d:'Reel in heavier fish',base:25,mul:1.85,max:8},line:{n:'Longer Line',d:'Hook goes deeper',base:20,mul:1.75,max:14},hook:{n:'Bigger Hook',d:'Carry more fish',base:30,mul:1.8,max:12}};
 const BOATS=['Rowboat','Dinghy','Fishing Skiff','Trawler','Sea Cruiser','Deep Sea Vessel','Research Ship','Ocean Titan','Leviathan Hunter','Golden Galleon','Legend of the Sea'];
 let S=JSON.parse(LS.getItem('dsc-save')||'null')||{coins:0,line:0,hook:0,boat:0,best:0,seen:{},total:0};
 S.rod=S.rod||0;
 // fish power: big fish snap a weak rod (Gary v5)
-const FPOW={Sardine:1,Clownfish:1,Bluegill:2,Tuna:3,Pufferfish:3,'Red Snapper':4,Lanternfish:4,Squid:5,Ribbonfish:5,Anglerfish:6,'Ghost Shark':7,'Vampire Squid':7,'Golden Koi':8,'Crystal Whale':10};FISH.forEach(f=>f.p=FPOW[f.n]||1);
+const FPOW={Sardine:1,Clownfish:1,Bluegill:2,Tuna:3,Pufferfish:3,'Red Snapper':4,Lanternfish:4,Squid:5,Ribbonfish:5,Anglerfish:6,'Ghost Shark':7,'Vampire Squid':7,'Golden Koi':8,'Crystal Whale':10,Dolphin:6,Swordfish:7,Shark:8,'Golden Fish':5,'Blue Whale':10};FISH.forEach(f=>f.p=FPOW[f.n]||1);
 const rodPow=()=>2+S.rod;
 function save(){LS.setItem('dsc-save',JSON.stringify(S))}
-const maxDepth=()=>40+S.line*40*(1+S.line*.06),cap=()=>2+S.hook*2,airMax=()=>(14+S.boat*4)*60*DIFF.spd**-1;
+const maxDepth=()=>40+S.line*40*(1+S.line*.06),cap=()=>2+S.hook*2,airMax=()=>Math.round(20*60/DIFF.spd);
 function cost(k){return Math.floor(UP[k].base*Math.pow(UP[k].mul,S[k]))}
 let shake=0,state='title',t=0,cam=0,hook=null,fish=[],caught=[],air=0,haul=0,shop=0,stick=null,toast='',toastT=0;
 const PX=4; // px per meter on screen
@@ -61,11 +61,11 @@ function spawnFish(){fish=[];const md=maxDepth()+30;for(let d=8;d<md;d+=7+Math.r
   fish.push({f,x:20+Math.random()*140,y:d*PX+60,dir:Math.random()<.5?-1:1,ph:Math.random()*7,got:0})}
   for(let d=90;d<md;d+=40+Math.random()*30)fish.push({f:{n:'Jellyfish',jelly:1,c:'#e0a0ff',s:.25,len:8},x:20+Math.random()*140,y:d*PX+60,dir:1,ph:Math.random()*7,got:0})}
 function cast(){state='cast';t=0;hook={x:90,y:60,phase:'down',vy:1.6};caught=[];air=airMax();haul=0;spawnFish();tone(500,.15,'triangle');setTimeout(()=>tone(300,.2,'sine'),100);burst(90,58,10,['#fff','#bfe8ff'])}
-function endCast(){state='land';t=0;haul=caught.reduce((a,c)=>a+c.f.v,0);S.coins+=haul;S.total+=haul;caught.forEach(c=>{if(!S.seen[c.f.n]){S.seen[c.f.n]=1;toast='New fish: '+c.f.n+'!';toastT=120}});save();if(haul)chime()}
+function endCast(){state='land';t=0;haul=caught.reduce((a,c)=>a+c.f.v,0);if(caught.some(c=>c.f.gold)){const bonus=Math.round(haul*.25);haul+=bonus;toast='Golden Fish bonus! +'+bonus;toastT=120}S.coins+=haul;S.total+=haul;caught.forEach(c=>{if(!S.seen[c.f.n]){S.seen[c.f.n]=1;toast='New fish: '+c.f.n+'!';toastT=120}});save();if(haul)chime()}
 function buy(k){if(S[k]>=UP[k].max)return;const c=cost(k);if(S.coins<c){tone(200,.1,'square',.03);return}S.coins-=c;S[k]++;save();chime();burst(90,160,16,['#ffd23a','#fff','#7dffb0'])}
 // ---- input ----
 function toG(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H}}
-const SHOPB=[{k:'rod',y:142},{k:'line',y:174},{k:'hook',y:206},{k:'boat',y:238}];
+const SHOPB=[{k:'rod',y:150},{k:'line',y:186},{k:'hook',y:222}];
 cv.addEventListener('pointerdown',e=>{e.preventDefault();const p=toG(e);
   if(state==='title'){state='boat';t=0;return}
   if(state==='boat'){if(shop){if(p.y>272&&p.y<296){shop=0;return}SHOPB.forEach(b=>{if(p.y>b.y-4&&p.y<b.y+25)buy(b.k)});return}
