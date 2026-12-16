@@ -95,7 +95,8 @@
      "request": "Gem Fortune: make it a Da Vinci-style tumbling slot with EXPANDING reels (5x3 up to 5x6, resets when a tumble pays nothing; free spins lock at max with multipliers), Renaissance look, coin chests, level-up rewards and tumble challenges. Lucky Lane: rebuild as a full board-game-style property SLOT where reels are the main game and 3 bonus symbols launch the roll-around-the-board bonus. All our own art/names.",
      "notes": "Big one, GMONEY! Gem Fortune now EXPANDS: every winning cascade grows the grid a row, 5x3 all the way to 5x6, and it stays grown until a tumble pays nothing. Free spins lock it at the full 5x6 with a climbing x1-x8 win multiplier. Lucky Lane is now a real property slot machine on the casino floor — spin the reels, and 3+ 🎲 launch the roll-around-the-board bonus for free rolls. Plus a player LEVEL that pays out as you climb, a free coin chest every 10 min, and a daily 'tumbles in one spin' challenge. Lucky 7s, the casino floor and your daily streak are untouched. All original art and names.",
      "rating": null,
-     "built": "2026-12-16T03:25:00Z"
+     "built": "2026-12-16T03:25:00Z",
+     "archived": true
     },
     {
      "n": 9,
@@ -329,7 +330,8 @@
      "request": "Full pitch: top-down single-screen arcade off-road racer (spiritual successor to Super Off Road). Fixed-camera arena tracks with elevation, jumps, mud, water, hairpins; drift steering + nitro pickups; AI racers fill the grid; prize money after each race spent on upgrades (Top Speed, Acceleration, Tires, Shocks, Nitro); original buggies/trophy trucks/rally cars; desert/quarry/snow environments with weather & track wear changing grip; local same-phone multiplayer now, online + track editor later.",
      "notes": "Big rebuild, GMONEY — Dirt Dash Heats is now a real TOP-DOWN arcade racer like you pitched. The whole dirt arena is on one screen: steer ◀ ▶, hold ⛽ for full speed, drift through hairpins, hit jump ramps, grab ⭐ and fire ⚡ nitro, and dodge mud/water that kill your grip. Beat 3 AI rivals over 3 laps, win prize money, and spend it in the Garage on Top Speed, Acceleration, Tires, Shocks and Nitro. Each heat moves to a new place — Desert Canyon, Quarry, Snowy Trail — with its own grip, and the track wears as laps go by. Play solo or 2-player couch on one phone. Online and a track editor can come next. All our own tracks/trucks/names.",
      "rating": null,
-     "built": "2026-12-16T03:32:00Z"
+     "built": "2026-12-16T03:32:00Z",
+     "archived": true
     },
     {
      "n": 3,
