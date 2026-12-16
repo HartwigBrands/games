@@ -36,7 +36,7 @@ h1{font-family:var(--mono);color:var(--acc);font-size:24px;margin:0}h2{font-fami
 <div class="lb" id="lb"></div>
 </main>
 <section id="play"><div class="bar"><button class="x" id="back" aria-label="Back">←</button><b id="pt"></b></div><iframe id="fr" sandbox="allow-scripts" title="Player game"></iframe><div class="vote"><span>Like this game?</span><button id="up" aria-label="Like">👍</button><button id="down" aria-label="Dislike">👎</button></div></section>
-<script src="/collect.js"></script>
+<script src="/collect.js"></script><script src="/gbsave.js"></script>
 <script>
 'use strict';
 var $=function(i){return document.getElementById(i)};
@@ -45,7 +45,7 @@ var CSP='<meta http-equiv="Content-Security-Policy" content="default-src \'none\
 function wrap(h){return /<head[^>]*>/i.test(h)?h.replace(/<head[^>]*>/i,function(m){return m+CSP}):CSP+h}
 /* HB Arcade (2026-12-13): a tiny reader added after the game reads its best score (top-level `best`, else window.__S.score)
    every 2 s and tells this page. Only a new personal best is sent to the sheet, once per play, with the nickname only. */
-var ARC_JS='<script>(function(){var m=0;setInterval(function(){var v=0;try{v=+best||0}catch(e){}try{var s=window.__S&&+window.__S.score;if(s>v)v=s}catch(e){}v=Math.floor(v);if(v>m&&v<1e7){m=v;parent.postMessage({hbArc:v},"*")}},2000)})()<\/script>';
+var ARC_JS='<script>(function(){var m=0;function t(){var v=0;try{v=+best||0}catch(e){}try{var s=window.__S&&+window.__S.score;if(s>v)v=s}catch(e){}v=Math.floor(v);if(v>m&&v<1e7){m=v;parent.postMessage({hbArc:v},"*")}}setInterval(t,2000);document.addEventListener("visibilitychange",t)})()<\/script>';
 function wrapA(h){h=wrap(h);return /<\/body>/i.test(h)?h.replace(/<\/body>(?![\s\S]*<\/body>)/i,ARC_JS+'</body>'):h+ARC_JS}
 var ARC=0;window.addEventListener('message',function(e){if(e.source!==$('fr').contentWindow||!e.data||!(+e.data.hbArc>0))return;ARC=Math.max(ARC,Math.floor(+e.data.hbArc))});
 function arcMine(){try{return JSON.parse(localStorage.getItem('hb-arcade-me')||'{}')}catch(e){return{}}}
@@ -70,8 +70,9 @@ function vote(n){if(!CUR)return;var all=votes();if(all[CUR.hid]===n)return;all[C
 $('up').onclick=function(){vote(1)};$('down').onclick=function(){vote(-1)};
 function hbFs(on){try{var d=document,el=d.documentElement,r=el.requestFullscreen||el.webkitRequestFullscreen;if(on&&r&&matchMedia('(pointer:coarse)').matches&&!matchMedia('(display-mode: fullscreen)').matches&&!d.fullscreenElement){var q=r.call(el,{navigationUI:'hide'});if(q&&q.catch)q.catch(function(){})}/* stay full screen on Back: entering again would bring back Android's exit message */}catch(e){}}
 function play(g){hbFs(true);CUR=g;T0=Date.now();showVote();$('pt').textContent=g.title+' · started by '+g.by;$('fr').srcdoc='<body style="background:#000"></body>';$('play').classList.add('on');
-  fetch(g.file+'?_='+encodeURIComponent(g.approved||''),{cache:'no-store'}).then(function(r){return r.text()}).then(function(h){ARC=0;$('fr').srcdoc=wrapA(h)})}
-$('back').onclick=function(){hbFs(false);endPlay();$('play').classList.remove('on');$('fr').srcdoc=''};
+  fetch(g.file+'?_='+encodeURIComponent(g.approved||''),{cache:'no-store'}).then(function(r){return r.text()}).then(function(h){ARC=0;/* 2026-12-16: saves kept on this phone (gbsave.js) */if(window.GBSAVE){h=GBSAVE.wrap(h,gid(g));GBSAVE.attach($('fr'))}$('fr').srcdoc=wrapA(h)})}
+function gid(g){var m=/-(gmx[a-z0-9]+)\.html$/.exec(g.file||'');return m?m[1]:'hub:'+g.hid}
+$('back').onclick=function(){hbFs(false);endPlay();if(window.GBSAVE)GBSAVE.stop();$('play').classList.remove('on');$('fr').srcdoc=''};
 /* Live stats (2026-12-13): play time, plays and 👍/👎 come straight from the collector (action=ranks, 10 min cache),
    so a like shows within minutes instead of waiting for the builder run to rewrite hub.json. */
 /* 1.29.1: one retry on a slow or failed call, and if live numbers land after the first draw, draw again with them */

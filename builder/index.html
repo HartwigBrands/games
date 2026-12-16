@@ -702,7 +702,7 @@ function playVersion(v,fresh){
   $('ptitle').textContent=S.game.title||'My game';$('verBtn').textContent='v'+v.n;var left=DAILY-todayCount();$('pleft').textContent=left+' left';
   $('game').srcdoc='<body style="background:#000"></body>';gameIntro(S.game,v);
   fetch('games/'+(S.game._owner||S.me.folder)+'/'+v.file+'?_='+(v.built||''),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(html){
-    if(S.ver===v){$('game').srcdoc=wrap(html);setTimeout(function(){try{$('game').focus()}catch(e){}},300)}}).catch(function(){toast('Couldn\'t load that version. Check your internet.')});
+    if(S.ver===v){/* 2026-12-16: game saves kept on this phone (gbsave.js), same as the hub */if(window.GBSAVE&&S.game.id){html=GBSAVE.wrap(html,S.game.id);GBSAVE.attach($('game'))}$('game').srcdoc=wrap(html);setTimeout(function(){try{$('game').focus()}catch(e){}},300)}}).catch(function(){toast('Couldn\'t load that version. Check your internet.')});
   fsTried=false;var phone=matchMedia('(pointer:coarse)').matches;if(phone&&store.get(tutKey('play'))&&store.get('fs')!==0)fsSet(true,1);else{$('play').classList.remove('full');fsTapCheck()}
   setTimeout(shopNote,1200);
   if(fresh&&v.notes)setTimeout(function(){toast(v.notes.length>160?v.notes.slice(0,157)+'…':v.notes)},400);
@@ -711,7 +711,7 @@ window.addEventListener('message',function(e){
   if(e.source!==$('game').contentWindow||!e.data||!e.data.gbError||S.crashMsg)return;
   S.crashMsg=String(e.data.gbError).slice(0,200);$('crash').textContent='Your game hit a bug: '+S.crashMsg+'. Tap Make it better and ask me to fix it.';$('crash').style.display='block';
 });
-$('homeBtn').onclick=function(){$('game').srcdoc='';fsSet(false,1);loadHome()};
+$('homeBtn').onclick=function(){if(window.GBSAVE)GBSAVE.stop();$('game').srcdoc='';fsSet(false,1);loadHome()};
 // v15: real full screen on phones. Browsers only allow it right after a tap, and taps inside the game don't reach the app,
 // so when full screen is wanted but not on yet, a see-through layer catches the first tap and turns it on.
 // v24 (Gary 2026-12-12): Android shows its own "To exit full screen..." message each time a page enters full screen, and sites
@@ -909,8 +909,9 @@ $('helpPlay').onclick=function(){tut('play')};
   setTimeout(beat,5000);setInterval(beat,60000)})();
 </script>
 <script src="/collect.js"></script>
+<script src="/gbsave.js"></script>
 <script src="/alerts.js"></script>
-<script src="/updates.js?v=2" data-version="1.35.0"></script>
+<script src="/updates.js?v=2" data-version="1.36.0"></script>
 <script src="/hb.js" data-button="off"></script><script>HB.tiles(document.getElementById('hbTiles'))</script>
 <script src="/install.js" data-name="Game Spark Builder"></script>
 </body></html>
