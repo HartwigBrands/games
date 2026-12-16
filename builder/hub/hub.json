@@ -79,11 +79,11 @@
    "approved": "2026-12-12T23:15:00Z",
    "approved_by": "Gary",
    "pick": false,
-   "plays": 4,
-   "secs": 354,
+   "plays": 5,
+   "secs": 376,
    "likes": 0,
    "dislikes": 0,
-   "score": 24
+   "score": 28
   },
   {
    "hid": "5666b3rrr4w9",
@@ -133,11 +133,11 @@
    "approved": "2026-12-13T04:58:33Z",
    "approved_by": "Gary",
    "pick": false,
-   "plays": 13,
-   "secs": 5725,
+   "plays": 15,
+   "secs": 5771,
    "likes": 2,
    "dislikes": 0,
-   "score": 250,
+   "score": 257,
    "new": "✨ v5: The bakery clock now runs in real time, so 1 game second = 1 real second, even on slower phones. Bigger sparkle when you serve a customer!"
   },
   {

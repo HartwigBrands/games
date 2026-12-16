@@ -298,6 +298,18 @@
       "look": "heat"
      }
     ]
+   },
+   "invites": [
+    {
+     "hash": "6066ed5f463a564bd0522581af12c20deacbcda829cfbb3de765e7232ed30a80",
+     "at": "2026-12-16T01:42:13Z"
+    }
+   ],
+   "icon": {
+    "s": 0,
+    "c": 1,
+    "e": "🦈",
+    "p": 3
    }
   }
  ],
@@ -449,6 +461,51 @@
    "sessions": 1,
    "device": "Android",
    "result": "built v7"
+  },
+  {
+   "at": "2026-12-16T01:42:13Z",
+   "sid": "r1797385332955037",
+   "kind": "invite",
+   "game": "gmxoaievbiv7ao",
+   "base": null,
+   "request": "Invite a friend to build Dirt Dash Heats",
+   "rating": "",
+   "play_min": 0.0,
+   "app_min": 0.3,
+   "sessions": 0,
+   "device": "Android",
+   "result": "invite code made for Dirt Dash Heats",
+   "auto": true
+  },
+  {
+   "at": "2026-12-16T01:20:48Z",
+   "sid": "r1797384048403101",
+   "kind": "checkin",
+   "game": "",
+   "base": null,
+   "request": "",
+   "rating": "",
+   "play_min": 0.0,
+   "app_min": 5.1,
+   "sessions": 1,
+   "device": "Android",
+   "result": "checkin",
+   "auto": true
+  },
+  {
+   "at": "2026-12-16T01:40:07Z",
+   "sid": "r1797385206857836",
+   "kind": "icon",
+   "game": "gmxoaievbiv7ao",
+   "base": null,
+   "request": "🎨 New icon for Dirt Dash Heats",
+   "rating": "",
+   "play_min": 0.0,
+   "app_min": 6.3,
+   "sessions": 0,
+   "device": "Android",
+   "result": "icon set (🦈)",
+   "auto": true
   }
  ],
  "stars": 25,
@@ -456,7 +513,7 @@
   "gmxj89x4693a8q": {
    "status": "live",
    "v": 5,
-   "rank": 8,
+   "rank": 7,
    "pick": false
   }
  }
