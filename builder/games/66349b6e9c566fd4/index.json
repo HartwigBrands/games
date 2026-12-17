@@ -70,7 +70,8 @@
      "request": "Make it so that your progress in the game is saved.",
      "notes": "kenna, your bakery remembers everything now! Coins, unlocked food, staff, upgrades and the day you're on all come back when you return - it even saves the moment you leave. Next: want a weekend rush with double tips?",
      "rating": null,
-     "built": "2026-12-16T00:55:00Z"
+     "built": "2026-12-16T00:55:00Z",
+     "archived": true
     },
     {
      "n": 7,
@@ -289,7 +290,8 @@
      "request": "Make it so that your progress in the game is saved.",
      "notes": "Your fishing progress is saved now, kenna - coins, every upgrade, your boat and the fish you've found all stay. Fish away and come back anytime! Next idea: a treasure map that points to a rare fish?",
      "rating": null,
-     "built": "2026-12-16T00:55:00Z"
+     "built": "2026-12-16T00:55:00Z",
+     "archived": true
     },
     {
      "n": 9,

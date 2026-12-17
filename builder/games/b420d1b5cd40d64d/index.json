@@ -58,7 +58,8 @@
      "request": "Gary: make the graphics better (new art packs)",
      "notes": "The show looks bigger: a real sun and glowing moon, drifting clouds, Seattle pine trees, shaded skyscrapers with blinking antenna lights, and a smooth new crowd with glowing phones.",
      "rating": null,
-     "built": "2026-12-13T19:20:00Z"
+     "built": "2026-12-13T19:20:00Z",
+     "archived": true
     },
     {
      "n": 6,
@@ -266,7 +267,8 @@
      "request": "Gary: make the graphics better (new art packs)",
      "notes": "The forest got real pine trees that sway in the wind and berry bushes with soft shadows.",
      "rating": null,
-     "built": "2026-12-13T19:20:00Z"
+     "built": "2026-12-13T19:20:00Z",
+     "archived": true
     },
     {
      "n": 7,
