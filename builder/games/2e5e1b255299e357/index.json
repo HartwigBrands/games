@@ -707,6 +707,21 @@
    "device": "Android",
    "result": "icon set (🦈)",
    "auto": true
+  },
+  {
+   "at": "2026-12-17T04:57:58Z",
+   "sid": "r1797483478476778",
+   "kind": "checkin",
+   "game": "",
+   "base": null,
+   "request": "",
+   "rating": "",
+   "play_min": 0.0,
+   "app_min": 5.4,
+   "sessions": 1,
+   "device": "Android",
+   "result": "checkin",
+   "auto": true
   }
  ],
  "stars": 60,
