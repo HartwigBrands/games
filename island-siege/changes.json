@@ -1,6 +1,16 @@
 {
- "version": "1.8.0",
+ "version": "1.8.1",
  "log": [
+  {
+   "v": "1.8.1",
+   "title": "Saves when your phone locks",
+   "date": "2026-12-16",
+   "quiet": true,
+   "items": [
+    "Your level, XP and hats now save the moment your phone locks or you switch apps.",
+    "Your 💡 ideas can be longer now (up to 2000 letters), so nothing gets cut off. Found by our HB pre-ship checker."
+   ]
+  },
   {
    "v": "1.8.0",
    "title": "Big new hit and boom effects",

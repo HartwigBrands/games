@@ -1,6 +1,15 @@
 {
- "version": "1.1.1",
+ "version": "1.1.2",
  "log": [
+  {
+   "v": "1.1.2",
+   "title": "No stuck swipes",
+   "date": "2026-12-17",
+   "quiet": true,
+   "items": [
+    "If your phone grabs a swipe (like pulling down the notification bar) mid-move, the board no longer gets stuck. Found by our HB pre-ship checker."
+   ]
+  },
   {
    "v": "1.1.1",
    "title": "Easier-to-tap buttons",

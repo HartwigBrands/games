@@ -120,4 +120,4 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 window.HBFX={sfx,burst,coins,text,shake,punch,squash,flash,confetti,ring,at,get sound(){return soundOn}};
 })();
 /* QA R1 2026-12-16: no text-select or long-press menu on game screens (text boxes still work); 🔊 has a 42px touch area. */
-(function(){try{const st=document.createElement('style');st.textContent='body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}';(document.head||document.documentElement).appendChild(st)}catch(e){}})();
+(function(){try{const st=document.createElement('style');st.textContent='html{touch-action:manipulation}body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}';(document.head||document.documentElement).appendChild(st)}catch(e){}})();

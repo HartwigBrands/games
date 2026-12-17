@@ -1,6 +1,15 @@
 {
- "version": "1.2.1",
+ "version": "1.2.2",
  "log": [
+  {
+   "v": "1.2.2",
+   "title": "Easier Remix button",
+   "date": "2026-12-17",
+   "quiet": true,
+   "items": [
+    "The ✏️ Remix button is easier to tap, and double-tapping no longer zooms the page. Found by our HB pre-ship checker."
+   ]
+  },
   {
    "v": "1.2.1",
    "title": "Easier-to-tap buttons",
