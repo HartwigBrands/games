@@ -35,6 +35,9 @@ let S = { name: '', xp: 0, lv: 1, games: 0, wins: 0, cores: 0, kos: 0, kills: 0,
 try { Object.assign(S, JSON.parse(localStorage.getItem(SAVE) || '{}')); } catch (e) {}
 const save = () => { try { localStorage.setItem(SAVE, JSON.stringify(S)); } catch (e) {} };
 window.__save = save;
+// QA 2026-12-16: save the moment the phone locks or the app switches.
+document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
+addEventListener('pagehide', save);
 window.__S = () => S;
 const need = (lv) => 60 + 40 * lv;
 function today() { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }

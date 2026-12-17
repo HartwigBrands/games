@@ -385,6 +385,7 @@ cv.addEventListener('pointerdown',e=>{const p=cellOf(e);if(!p||!LV||LV.done)retu
 cv.addEventListener('pointermove',e=>{if(!drag||drag.mv||busy)return;const b=cv.getBoundingClientRect(),th=b.width/N*.32,dx=e.clientX-drag.x,dy=e.clientY-drag.y;
  if(Math.max(Math.abs(dx),Math.abs(dy))<th)return;drag.mv=1;const t=Math.abs(dx)>Math.abs(dy)?{r:drag.r,c:drag.c+Math.sign(dx)}:{r:drag.r+Math.sign(dy),c:drag.c};
  if(t.r>=0&&t.r<N&&t.c>=0&&t.c<N)doSwap({r:drag.r,c:drag.c},t).then(coach)});
+cv.addEventListener('pointercancel',()=>{drag=null});/* QA 2026-12-16: a system swipe can't leave a drag stuck */
 cv.addEventListener('pointerup',()=>{if(drag&&!drag.mv&&!busy){if(sel&&Math.abs(sel.r-drag.r)+Math.abs(sel.c-drag.c)===1){const a=sel;sel=null;doSwap(a,{r:drag.r,c:drag.c}).then(coach)}else sel=(sel&&sel.r===drag.r&&sel.c===drag.c)?null:{r:drag.r,c:drag.c}}drag=null});
 $('quitB').onclick=()=>{if(busy||!LV)return;if(LV.made===0){LV=null;show('home');return}
  modal('<h2>Leave this level?</h2><p>Your win streak ends if you leave. No lives lost.</p><button class="big" id="qStay">Keep playing</button><button class="big alt" id="qGo">Leave</button>');
@@ -447,7 +448,7 @@ setInterval(()=>{if(scr==='home'){renderEv();if(curTab==='reef'){const b=$('colB
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 show('home');
 </script>
-<script src="../updates.js?v=2" data-version="1.1.1" data-save="tidepop-save-v1"></script><script src="../track.js"></script><script src="/collect.js"></script><script src="/install.js" data-name="Tide Pop"></script><script src="/fullscreen.js" data-orient="portrait"></script><script src="/hb.js" data-pos="tr"></script><script src="/adboost.js" data-key="tide-pop" data-mount="#adbBox" data-icon="🌊"></script>
+<script src="../updates.js?v=2" data-version="1.1.2" data-save="tidepop-save-v1"></script><script src="../track.js"></script><script src="/collect.js"></script><script src="/install.js" data-name="Tide Pop"></script><script src="/fullscreen.js" data-orient="portrait"></script><script src="/hb.js" data-pos="tr"></script><script src="/adboost.js" data-key="tide-pop" data-mount="#adbBox" data-icon="🌊"></script>
 <script src="/fx.js" data-counter="#shells" data-mount=".top" data-tap=".board"></script>
 </body>
 </html>

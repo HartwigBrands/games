@@ -135,6 +135,7 @@ textarea.in{min-height:84px;resize:none}
 .stats div{background:#0006;border-radius:10px;padding:6px;text-align:center;font-size:12px;color:#9fb6d8}.stats b{display:block;font-size:20px;color:#fff}
 .close{color:#c8ff6a;font-weight:800;text-align:center;font-size:14px;margin:6px 0}
 </style>
+<style>/* QA 2026-12-16: tap targets */.chip{min-height:40px}</style>
 </head>
 <body>
 <canvas id="gl"></canvas>
@@ -248,7 +249,7 @@ textarea.in{min-height:84px;resize:none}
   <h2>💡 Shape this game</h2>
   <p class="small" style="margin-top:0">You and your friends are the design team. Send any idea: new items, maps, modes, fixes. Gary and Erik read every one, and the ones we build show up below with your name on them.</p>
   <div class="row" id="ideaKinds" style="justify-content:flex-start"></div>
-  <textarea class="in" id="ideaIn" maxlength="600" placeholder="My idea is…" style="margin-top:8px"></textarea>
+  <textarea class="in" id="ideaIn" maxlength="2000" placeholder="My idea is…" style="margin-top:8px"></textarea>
   <div class="err" id="iErr"></div>
   <button class="big" id="bIdeaSend" style="width:100%">Send idea</button>
   <h2 style="margin-top:14px;font-size:16px">Built from player ideas</h2>
@@ -286,7 +287,7 @@ textarea.in{min-height:84px;resize:none}
 
 <div id="toast" class="hide"></div>
 
-<script type="module" src="game.js?v=4"></script>
-<script src="../updates.js?v=2" data-version="1.8.0" data-save="isg-save-v1"></script><script src="../track.js"></script><script src="/collect.js"></script><script src="/install.js" data-name="Island Siege"></script><script src="/fullscreen.js" data-orient="landscape"></script>
+<script type="module" src="game.js?v=5"></script>
+<script src="../updates.js?v=2" data-version="1.8.1" data-save="isg-save-v1"></script><script src="../track.js"></script><script src="/collect.js"></script><script src="/install.js" data-name="Island Siege"></script><script src="/fullscreen.js" data-orient="landscape"></script>
 </body>
 </html>

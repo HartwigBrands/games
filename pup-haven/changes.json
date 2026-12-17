@@ -1,6 +1,15 @@
 {
- "version": "1.9.1",
+ "version": "1.9.2",
  "log": [
+  {
+   "v": "1.9.2",
+   "title": "Bigger full-screen button",
+   "date": "2026-12-17",
+   "quiet": true,
+   "items": [
+    "The full-screen button is a bit bigger and easier to tap. Found by our HB pre-ship checker."
+   ]
+  },
   {
    "v": "1.9.1",
    "title": "Easier-to-tap buttons",
