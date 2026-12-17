@@ -40,7 +40,8 @@
      "request": "Gary: make the graphics better (new art packs)",
      "notes": "Zombie Dash got a big art upgrade: the zombies are now cute monster zombies that wobble when they walk and flash white when hit, the Big Boss wears a crown, and the town square has cobblestones, trees, bushes, glowing lamps and a sparkling fountain.",
      "rating": null,
-     "built": "2026-12-13T19:20:00Z"
+     "built": "2026-12-13T19:20:00Z",
+     "archived": true
     },
     {
      "n": 4,
