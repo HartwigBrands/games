@@ -1,6 +1,16 @@
 {
- "version": "1.27.0",
+ "version": "1.28.0",
  "log": [
+  {
+   "v": "1.28.0",
+   "title": "Edge of the universe awards",
+   "date": "2026-12-18",
+   "items": [
+    "Thanks Erik: fly to the edge of the known universe and you get an awards show. There's a trophy and confetti, and your rocket is renamed the S.S. (your name), painted on its side. Your record stays on the HB Arcade wall with your name until someone flies farther.",
+    "Thanks Erik: champions unlock their own launch site, named after them (+150% payouts, +100% fuel, +4 hull), with a gold pad and your name on the sign. Already past the edge? You get the award the next time you open the game.",
+    "Thanks Erik: Blueprints now change your rocket too. Each new program unlocks a new look: racing stripe, checkered fins, flame paint, twin boosters, chrome, gold trim, then a starfield. The Program tab shows your next one."
+   ]
+  },
   {
    "v": "1.27.0",
    "title": "Past Mars, and a better rocket",
