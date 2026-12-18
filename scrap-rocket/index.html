@@ -166,21 +166,27 @@ button:active:not(:disabled){transform:translateY(2px);box-shadow:inset 0 1px 0 
 {
 const $=id=>document.getElementById(id);
 const KINDS={e:'Engine',f:'Fuel tank',n:'Nose cone'};
-const TC=['#a7a29c','#8fc46a','#3fd0c9','#5b9cf0','#b98cf5','#f2c14e','#ff8a3d','#ff5d7a','#ffffff'];
+const TC=['#a7a29c','#8fc46a','#3fd0c9','#5b9cf0','#b98cf5','#f2c14e','#ff8a3d','#ff5d7a','#ffffff','#2fe08a','#1fb7ff','#7a6cff','#ff4fd8','#ffd700','#ff3b30','#c0f0ff'];
 const tcol=t=>TC[(t-1)%TC.length];
-const MS=[[1,'Clear the junkyard fence'],[12,'Airliner cruising height'],[100,'Edge of space (Kármán line)'],[408,'Space station orbit'],[35786,'Geostationary orbit'],[384400,'The Moon'],[5.46e7,'Mars at closest approach'],[2.25e8,'Mars, average distance'],[7.78e8,'Jupiter'],[4.5e9,'Neptune'],[2.4e10,'Voyager 1 territory'],[4.0e13,'Proxima Centauri']];
+const MS=[[1,'Clear the junkyard fence'],[12,'Airliner cruising height'],[100,'Edge of space (Kármán line)'],[408,'Space station orbit'],[35786,'Geostationary orbit'],[384400,'The Moon'],[5.46e7,'Mars at closest approach'],[2.25e8,'Mars, average distance'],[7.78e8,'Jupiter'],[1.43e9,'Saturn'],[2.87e9,'Uranus'],[4.5e9,'Neptune'],[5.9e9,'Pluto'],[2.4e10,'Voyager 1 territory'],[4.0e13,'Proxima Centauri'],[2.6e17,'Center of the galaxy'],[2.4e19,'Andromeda galaxy'],[4.4e23,'Edge of the known universe']];
 const SAVE='scrapRocket.v1';
 const MARS=5.46e7;
 const prog=d=>Math.max(0,Math.min(1,Math.log10(Math.max(1,d))/Math.log10(MARS)));
-function renderTrack(){const b=S.best,pc=Math.round(prog(b)*100);
- const ticks=MS.filter(m=>m[0]>1&&m[0]<MARS).map(m=>`<div class="tick" style="left:${prog(m[0])*100}%" title="${m[1]}"></div>`).join('');
+/* Erik's feedback (Dec 13 + Dec 16): after Mars, keep going. Each stop is the next mission. */
+const DEST=[[MARS,'Mars','#ff9a5a','#a8361a'],[7.78e8,'Jupiter','#f3d2a2','#b5793d'],[1.43e9,'Saturn','#f7e3a1','#b89a4a'],[2.87e9,'Uranus','#b8f3f2','#3a9fb0'],[4.5e9,'Neptune','#8fb4ff','#2a3fa8'],[5.9e9,'Pluto','#efe2d2','#8a7563'],[4.0e13,'Proxima Centauri','#ffd0a0','#d9502a'],[2.6e17,'the galaxy center','#fff6c8','#b07aff'],[2.4e19,'Andromeda','#e8d8ff','#6a4bd0'],[4.4e23,'the edge of the universe','#ffffff','#3a3a6a']];
+function leg(b){const i=DEST.findIndex(x=>x[0]>b);const k=i<0?DEST.length-1:i;const from=k?DEST[k-1]:[1,'Earth'];return{to:DEST[k],from,done:i<0}}
+const legProg=b=>{const L=leg(b);if(L.done)return 1;const a=Math.log10(Math.max(1,L.from[0])),z=Math.log10(L.to[0]);return Math.max(0,Math.min(1,(Math.log10(Math.max(1,b))-a)/(z-a)))};
+function renderTrack(){const b=S.best;
+ const L=leg(b),lo=L.from[0],hi=L.to[0],pc=Math.round(legProg(b)*100);
+ const ticks=MS.filter(m=>m[0]>Math.max(1,lo)&&m[0]<hi).map(m=>`<div class="tick" style="left:${legProg(m[0])*100}%" title="${m[1]}"></div>`).join('');
+ const fromBall=L.from[1]==='Earth'?'':`background:radial-gradient(circle at 35% 35%,${L.from[2]},${L.from[3]})`,toBall=`background:radial-gradient(circle at 35% 35%,${L.to[2]},${L.to[3]})`;
  const nxt=MS.find(m=>m[0]>b);
- $('track').innerHTML=`<div class="lbl"><span>Mission: <b>Earth to Mars</b></span><span>Test flights: <b>${S.launches}</b></span></div><div class="tbar"><div class="earth"></div><div class="fill" style="width:${pc}%"></div>${ticks}<div class="me" style="left:${pc}%"></div><div class="mars"></div></div><div class="lbl"><span>Best test: <b>${km(b)}</b> (${b>=MARS?'MARS REACHED!':pc+'% of the way'})${S.allBest>b?` · All-time: <b>${km(S.allBest)}</b>`:''}${rushOn()?` · <b style="color:var(--gold)">2× SPONSOR RUSH ${Math.ceil((S.rush-Date.now())/1000)}s</b>`:''}</span><span></span></div><div class="goal">${goalText()}</div>${wxHtml()}`}
+ $('track').innerHTML=`<div class="lbl"><span>Mission: <b>${L.from[1]} to ${L.to[1]}</b></span><span>Test flights: <b>${S.launches}</b></span></div><div class="tbar"><div class="earth" style="${fromBall}"></div><div class="fill" style="width:${pc}%"></div>${ticks}<div class="me" style="left:${pc}%"></div><div class="mars" style="${toBall}"></div></div><div class="lbl"><span>Best test: <b>${km(b)}</b> (${L.done?'past '+L.to[1]+'!':pc+'% of the way to '+L.to[1]})${S.allBest>b?` · All-time: <b>${km(S.allBest)}</b>`:''}${rushOn()?` · <b style="color:var(--gold)">2× SPONSOR RUSH ${Math.ceil((S.rush-Date.now())/1000)}s</b>`:''}</span><span></span></div><div class="goal">${goalText()}</div>${wxHtml()}`}
 function wxHtml(){const c=cond(S.wx),n=cond(S.wxNext),nl=CONDS.find(x=>Math.max(S.best,S.allBest||0)<x.at);
  return `<div class="wx">Forecast now: <b>${c.ic} ${c.name}</b>${c.pay?` <span style="color:var(--teal)">+${Math.round(c.pay*100)}% pay</span>`:''} · <span class="nx">Incoming: ${n.ic} ${n.name}${!S.wxSeen[n.id]&&n.id!=='clear'?' <b>NEW!</b>':''}</span>
  <div class="wxrow">${CONDS.map(x=>Math.max(S.best,S.allBest||0)>=x.at?`<span title="${x.name}">${x.ic}</span>`:`<span class="lk" title="Locked">❓</span>`).join('')}${nl?`<small>Something new unlocks at ${km(nl.at)}</small>`:'<small>All conditions unlocked</small>'}</div></div>`}
 function goalText(){if(S.tut<6&&!S.launches)return '<b>Goal:</b> follow the yellow arrow to build your first rocket and launch it.';
- const nxt=MS.find(m=>m[0]>S.best);if(!nxt)return '<b>Goal:</b> you made it past Mars. Start a New program for Blueprints!';
+ const nxt=MS.find(m=>m[0]>S.best);if(!nxt)return '<b>Goal:</b> you flew past the edge of the known universe! Start a New program for Blueprints and set a new record.';
  if(S.dmg&&S.dmg.pad>=50)return '<b>Goal:</b> repair the launch pad, then fly again.';
  const ns=SITES[(S.site||0)+1];if(ns&&S.scrap>=ns.cost)return `<b>Goal:</b> you can afford a bigger launch site! Move to the <b>${ns.name}</b> in the Site tab.`;
  const ks=['e','f','n'],lo=ks.reduce((a,k)=>(S.slots[k]||0)<(S.slots[a]||0)?k:a,'e'),t=(S.slots[lo]||0)+1;
@@ -193,7 +199,9 @@ S.crew=Object.assign({fuel:0,struct:0,pilot:0,rec:0},S.crew||{});S.dmg=Object.as
 const save=()=>{S.last=Date.now();try{localStorage.setItem(SAVE,JSON.stringify(S))}catch(e){}};
 
 const SUF=['','K','M','B','T','Qa','Qi','Sx','Sp','Oc','No','Dc'];
-function fmt(n){if(!isFinite(n))return'∞';if(n<1000)return n<10?(Math.round(n*10)/10).toString():Math.floor(n).toString();let i=0;while(n>=1000&&i<SUF.length-1){n/=1000;i++}return(n<100?n.toFixed(2):n.toFixed(1)).replace(/\.?0+$/,'')+SUF[i]}
+/* Erik's feedback (Dec 16): big records ran past Dc and showed e+62. After Dc we go aa, ab, ac... like other idle games. */
+const suf=i=>i<SUF.length?SUF[i]:(j=>String.fromCharCode(97+Math.floor(j/26)%26)+String.fromCharCode(97+j%26))(i-SUF.length);
+function fmt(n){if(!isFinite(n))return'∞';if(n<1000)return n<10?(Math.round(n*10)/10).toString():Math.floor(n).toString();let i=Math.floor(Math.log10(n)/3),m=n/Math.pow(10,i*3);if(m<1){m*=1000;i--}if(m>=999.95){m/=1000;i++}return(m<100?m.toFixed(2):m.toFixed(1)).replace(/\.?0+$/,'')+suf(i)}
 const km=d=>d<1?Math.round(d*1000)+' m':fmt(d)+' km';
 
 const SITES=[
@@ -406,13 +414,24 @@ const stars=Array.from({length:90},()=>({x:Math.random(),y:Math.random(),r:Math.
 const NEB=[0,1,2,3].map(i=>{const im=new Image();im.src='space/neb'+i+'.jpg';return im});let nebI=0;
 function drawNeb(a,sp){const im=NEB[nebI%NEB.length];if(!im.complete||!im.naturalWidth)return;const k=Math.max(W,H)/512*1.05,sz=512*k,oy=(sp*.5)%sz;cx.save();cx.globalCompositeOperation='screen';cx.globalAlpha=Math.min(.9,(a-.2)*1.4);for(let y=-sz+oy;y<H;y+=sz)cx.drawImage(im,(W-sz)/2,y,sz,sz);cx.restore()}
 let flight=null;
-function drawRocket(x,y,s,flame,rot){const{e,f,n}=S.slots;cx.save();cx.translate(x,y);cx.rotate(rot||0);cx.scale(s,s);
+function drawRocket(x,y,s,flame,rot){const{e,f,n}=S.slots,D=S.dmg||{};cx.save();cx.translate(x,y);cx.rotate(rot||0);cx.scale(s,s);
  if(flame){cx.fillStyle='#ffb347';cx.beginPath();cx.moveTo(-9,30);cx.quadraticCurveTo(0,30+flame*60,9,30);cx.fill();cx.fillStyle='#fff3c4';cx.beginPath();cx.moveTo(-5,30);cx.quadraticCurveTo(0,30+flame*30,5,30);cx.fill()}
- cx.fillStyle=tcol(e||1);cx.beginPath();cx.moveTo(-13,30);cx.lineTo(-8,14);cx.lineTo(8,14);cx.lineTo(13,30);cx.fill();
- cx.fillStyle=tcol(f||1);cx.fillRect(-12,-30,24,46);cx.fillStyle='#0003';cx.fillRect(-12,-14,24,3);cx.fillRect(-12,0,24,3);
+ // metal shading: light from the top-left, shadow on the right (Erik: more realistic rocket)
+ const sh=(w)=>{const g=cx.createLinearGradient(-w,0,w,0);g.addColorStop(0,'rgba(255,255,255,.35)');g.addColorStop(.35,'rgba(255,255,255,0)');g.addColorStop(.7,'rgba(0,0,0,.08)');g.addColorStop(1,'rgba(0,0,0,.4)');return g};
+ // damage: soot and cracks on the part that is hurt; gone again once it is repaired (Erik's note)
+ const hurt=(k,path,w)=>{const v=(D[k]||0)/100;if(v<=0)return;cx.save();path();cx.clip();cx.fillStyle=`rgba(30,15,10,${Math.min(.55,v*.7)})`;cx.fillRect(-w,-70,w*2,110);
+  if(v>=.3){cx.strokeStyle='#1e0d0a';cx.lineWidth=1.2;cx.beginPath();const o={e:20,f:-8,n:-44}[k];cx.moveTo(-w*.6,o);cx.lineTo(-w*.1,o+5);cx.lineTo(w*.2,o-3);cx.lineTo(w*.7,o+4);if(v>=.6){cx.moveTo(-w*.2,o-10);cx.lineTo(w*.1,o+12)}cx.stroke()}cx.restore()};
+ const pE=()=>{cx.beginPath();cx.moveTo(-13,30);cx.lineTo(-8,14);cx.lineTo(8,14);cx.lineTo(13,30);cx.closePath()},pF=()=>{cx.beginPath();cx.rect(-12,-30,24,46)},pN=()=>{cx.beginPath();cx.moveTo(-12,-30);cx.quadraticCurveTo(-10,-52,0,-62);cx.quadraticCurveTo(10,-52,12,-30);cx.closePath()};
+ cx.fillStyle=tcol(e||1);pE();cx.fill();cx.fillStyle=sh(13);pE();cx.fill();hurt('e',pE,13);
+ cx.fillStyle=tcol(f||1);pF();cx.fill();cx.fillStyle=sh(12);pF();cx.fill();cx.fillStyle='#0003';cx.fillRect(-12,-14,24,3);cx.fillRect(-12,0,24,3);
+ cx.fillStyle='#0005';for(let yy=-26;yy<16;yy+=8){cx.fillRect(-10,yy,1.5,1.5);cx.fillRect(8.5,yy,1.5,1.5)}hurt('f',pF,12);
  cx.fillStyle='#3a1d16';cx.beginPath();cx.moveTo(-12,10);cx.lineTo(-22,26);cx.lineTo(-12,20);cx.fill();cx.beginPath();cx.moveTo(12,10);cx.lineTo(22,26);cx.lineTo(12,20);cx.fill();
- cx.fillStyle=tcol(n||1);cx.beginPath();cx.moveTo(-12,-30);cx.quadraticCurveTo(-10,-52,0,-62);cx.quadraticCurveTo(10,-52,12,-30);cx.fill();
- cx.fillStyle='#1e0d0a';cx.beginPath();cx.arc(0,-34,4,0,7);cx.fill();cx.restore()}
+ cx.fillStyle=tcol(n||1);pN();cx.fill();cx.fillStyle=sh(12);pN();cx.fill();hurt('n',pN,12);
+ // crew: one lit porthole per hired engineer (Erik: show the crew)
+ const C=S.crew||{},hired=['pilot','struct','fuel','rec'].filter(k=>C[k]>0);
+ if(!hired.length){cx.fillStyle='#1e0d0a';cx.beginPath();cx.arc(0,-34,4,0,7);cx.fill()}
+ hired.forEach((k,i)=>{const yy=-36+i*9;cx.fillStyle='#1e0d0a';cx.beginPath();cx.arc(0,yy,4,0,7);cx.fill();cx.fillStyle={pilot:'#7df0ff',struct:'#f2c14e',fuel:'#8fc46a',rec:'#ff8a3d'}[k];cx.beginPath();cx.arc(0,yy,2.6,0,7);cx.fill();cx.fillStyle='#fff8';cx.beginPath();cx.arc(-1,yy-1,1,0,7);cx.fill()});
+ cx.restore()}
 function frame(ts){
  if(W){cx.setTransform(DPR,0,0,DPR,0,0);
   const R0=H-76-({yard:19,lot:14,farm:12,desert:8,coast:12,pro:14}[site().id]||8);let alt=0,ry=R0,flame=0,shake=0;
@@ -438,7 +457,7 @@ function frame(ts){
    else g.style.display='none';
    flight.alt=alt;const F=flight;
    // rocket-style steering: input turns the nose, the path curves with momentum
-   const right=.0012+.0004*(S.slots.n||1);if(t>=.8)F.steerDir=0;F.av+=F.steerDir*.0045-F.ang*right+(F.wob?(Math.random()-.5)*.003*F.wob:0);F.av*=.965;F.ang+=F.av;
+   const right=.0012+.0004*(S.slots.n||1);if(t>=.8)F.steerDir=0;F.av+=F.steerDir*.003-F.ang*right+(F.wob?(Math.random()-.5)*.003*F.wob:0);F.av*=.955;F.ang+=F.av;
    F.vx+=Math.sin(F.ang)*.55;if(F.wx==='wind')F.vx+=F.wdir*.04*F.wi*(.6+.4*Math.sin(t*20));
    if(F.wx==='storm'&&t>F.nz&&t<.75){F.nz=t+.1+Math.random()*.12;F.flash=ts;F.av+=(Math.random()<.5?-1:1)*.016*F.wi;F.zap+=.22*F.wi*(F.zapM||1);if(!F.zapMsg){F.zapMsg=1;F.msg='⚡ Lightning strike! Steer to recover'}}F.vx*=.97;F.px+=F.vx;
    const aa=Math.abs(F.ang);if(aa>.35)F.final*=.9985;
@@ -525,10 +544,10 @@ function land(){const f=flight;flight=null;$('stL').style.display=$('stR').style
  if(f.hits){why.push(`Hit by debris ${f.hits} time${f.hits>1?'s':''}`);fix.push('Steer with ◀ ▶, or hire Kai (Crew) for shields')}
  if(f.tilt){why.push('Missed the booster burn and veered off course');fix.push('Tap when the needle is inside the teal box')}
  if(f.wob&&!f.exploded){why.push('Wobbly build cost distance');fix.push('Balance your part tiers')}
- const reached=d>=MARS&&prevBest<MARS;
- const title=reached?'MARS REACHED!':f.exploded?`Test #${S.launches} failed`:why.length?`Test #${S.launches}: partial success`:`Test #${S.launches}: clean flight`;
+ const hit=DEST.filter(x=>d>=x[0]&&prevBest<x[0]).pop(),reached=!!hit,Lg=leg(d);
+ const title=reached?`${hit[1].replace(/^the /,'').toUpperCase()} REACHED!`:f.exploded?`Test #${S.launches} failed`:why.length?`Test #${S.launches}: partial success`:`Test #${S.launches}: clean flight`;
  const rival=S.rival&&d>S.rival.km&&prevBest<=S.rival.km?`<p style="color:var(--gold)"><b>You beat ${esc(S.rival.name)}'s ${km(S.rival.km)}!</b></p>`:'';
- modal(`<h2>${title}</h2><div class="big num">${km(d)}</div>${newBest?`<p style="color:var(--gold)"><b>NEW RECORD: ${km(closer)} closer to Mars!</b><br>${Math.round(prog(d)*100)}% of the way there.</p>`:`<p>Best test so far: ${km(S.best)}</p>`}${rival}${wxc.pay?`<p style="color:var(--teal)">${wxc.ic} ${wxc.name} bonus: +${Math.round(wxc.pay*100)}% pay</p>`:''}${hope}<div class="rep" style="border:1px solid var(--gold)"><b style="color:var(--gold)">⚠️ Incoming for your next launch: ${cond(S.wx).ic} ${cond(S.wx).name}</b><br>${cond(S.wx).tip}</div>${dm.length?`<div class="rep" style="border:1px solid var(--bad)"><b style="color:var(--bad)">Damage</b><br>${dm.join(' · ')}${S.dmg.f>=30?'<br>Fuel leak: tank holds less until repaired':''}${S.dmg.pad>=50?'<br>Launch pad must be repaired before the next test':''}</div>`:''}${why.length?`<div class="rep"><b>Test report</b><ul>${why.map(w=>'<li>'+w+'</li>').join('')}</ul><b>Fix for next test</b><ul>${[...new Set(fix)].map(w=>'<li>'+w+'</li>').join('')}</ul></div>`:''}<p>${gained?`<b style="color:var(--teal)">${gained} new milestone${gained>1?'s':''}: sponsors boost income +25% each</b><br>`:''}${f.exploded?'Salvaged from the wreck':'Recovered scrap'}: <b>${fmt(pay)}</b></p><div class="col"><button class="ad" id="m2">▶ Watch ad: collect ${fmt(pay*2)}</button><button id="m1">Collect ${fmt(pay)}</button>${newBest?'<button id="mC">Challenge a friend to beat it</button>':''}</div>`);
+ modal(`<h2>${title}</h2><div class="big num">${km(d)}</div>${newBest?`<p style="color:var(--gold)"><b>NEW RECORD: ${km(closer)} closer to ${Lg.to[1]}!</b><br>${Lg.done?'You are past every known stop!':Math.round(legProg(d)*100)+'% of the way there.'}${reached&&!Lg.done?`<br>Next stop: <b>${Lg.to[1]}</b>.`:''}</p>`:`<p>Best test so far: ${km(S.best)}</p>`}${rival}${wxc.pay?`<p style="color:var(--teal)">${wxc.ic} ${wxc.name} bonus: +${Math.round(wxc.pay*100)}% pay</p>`:''}${hope}<div class="rep" style="border:1px solid var(--gold)"><b style="color:var(--gold)">⚠️ Incoming for your next launch: ${cond(S.wx).ic} ${cond(S.wx).name}</b><br>${cond(S.wx).tip}</div>${dm.length?`<div class="rep" style="border:1px solid var(--bad)"><b style="color:var(--bad)">Damage</b><br>${dm.join(' · ')}${S.dmg.f>=30?'<br>Fuel leak: tank holds less until repaired':''}${S.dmg.pad>=50?'<br>Launch pad must be repaired before the next test':''}</div>`:''}${why.length?`<div class="rep"><b>Test report</b><ul>${why.map(w=>'<li>'+w+'</li>').join('')}</ul><b>Fix for next test</b><ul>${[...new Set(fix)].map(w=>'<li>'+w+'</li>').join('')}</ul></div>`:''}<p>${gained?`<b style="color:var(--teal)">${gained} new milestone${gained>1?'s':''}: sponsors boost income +25% each</b><br>`:''}${f.exploded?'Salvaged from the wreck':'Recovered scrap'}: <b>${fmt(pay)}</b></p><div class="col"><button class="ad" id="m2">▶ Watch ad: collect ${fmt(pay*2)}</button><button id="m1">Collect ${fmt(pay)}</button>${newBest?'<button id="mC">Challenge a friend to beat it</button>':''}</div>`);
  if($('mC'))$('mC').onclick=challenge;
  S.flights=(S.flights||[]);S.flights.push({d:Math.round(d*10)/10,at:Date.now(),ok:!f.exploded});S.flights.sort((a,b)=>b.d-a.d);S.flights=S.flights.slice(0,10);
  $('m1').onclick=()=>{S.scrap+=pay;closeM();save();hud()};
@@ -596,8 +615,8 @@ function coach(){let txt,hl=null,btn=false;const T=$('coachT');
  else if(flight)txt='Tap the screen when the white line is in the <b>gold</b> box. Hold <b>◀ ▶</b> to steer.';
  else if(sel!==null){txt='✨ Tap a <b>glowing</b> spot to merge or fit it.';hl='.hint'}
  else{const pc=pairCells(),bt=betterCell();
-  if(pc.length){txt='👆 <b>Match</b> two of the same part to upgrade it.';hl=`.cell[data-i="${pc[0]}"]`}
-  else if(bt>=0){txt='👆 <b>Better part!</b> Tap it, then its rocket slot.';hl=`.cell[data-i="${bt}"]`}
+  if(pc.length){txt='✨ Glowing parts match. Merge any two of the same to upgrade.';hl=pc.map(i=>`.cell[data-i="${i}"]`).join(',')}
+  else if(bt>=0){txt='✨ The glowing part beats one on your rocket. Tap it, then its rocket slot.';hl=`.cell[data-i="${bt}"]`}
   else if(!S.grid.includes(null)){txt='Yard full: <b>merge</b> or <b>Recycle</b> a part.'}
   else txt=goalText().replace('<b>Next goal:</b>','<b>Next:</b>')}
  const key=txt+'|'+hl+'|'+btn;if(key===lastCoach)return;lastCoach=key;
@@ -607,7 +626,7 @@ function coach(){let txt,hl=null,btn=false;const T=$('coachT');
  const stepKey=S.tut+'|'+hl;if(stepKey!==coach.sk){coach.sk=stepKey;const t0=hl&&document.querySelector(hl);if(t0&&S.tut<STEPS.length&&!flight){const r=t0.getBoundingClientRect();if(r.top<60||r.bottom>innerHeight-140)t0.scrollIntoView({behavior:'smooth',block:'center'})}}
  placePtr()}
 function placePtr(){const P=$('ptr');const t0=!flight&&!$('modal').classList.contains('show')&&document.querySelector('.pulse');
- if(!t0||t0.id==='panel'||t0.id==='scene'){P.style.display='none';return}const r=t0.getBoundingClientRect();
+ if(!t0||t0.id==='panel'||t0.id==='scene'||S.tut>=STEPS.length){P.style.display='none';return}const r=t0.getBoundingClientRect();
  P.style.display='block';P.style.left=(r.left+r.width/2+scrollX)+'px';P.style.top=(r.top+scrollY-46)+'px'}
 addEventListener('scroll',()=>{if(typeof STEPS!=='undefined')placePtr()},{passive:true});addEventListener('resize',()=>{if(typeof STEPS!=='undefined')placePtr()});
 function challenge(){const n=(S.name||'A friend').replace(/[^A-Za-z0-9 ]/g,'').trim()||'A friend';
@@ -631,6 +650,6 @@ $('skipB').onclick=()=>{S.tut=STEPS.length;save();coach()};
 renderGrid();renderPanel();coach();
 }
 </script>
-<script src="../updates.js?v=2" data-version="1.26.0" data-save="scrapRocket.v1"></script><script src="../track.js"></script><script src="/fullscreen.js" data-orient="portrait"></script><script src="/hb.js"></script><script src="/adboost.js" data-key="scrap-rocket" data-mount="#scene"></script><script src="/install.js" data-name="Scrap Rocket"></script><script src="/fx.js" data-counter="#hScrap" data-mount="h1"></script>
+<script src="../updates.js?v=2" data-version="1.27.0" data-save="scrapRocket.v1"></script><script src="../track.js"></script><script src="/fullscreen.js" data-orient="portrait"></script><script src="/hb.js"></script><script src="/adboost.js" data-key="scrap-rocket" data-mount="#scene"></script><script src="/install.js" data-name="Scrap Rocket"></script><script src="/fx.js" data-counter="#hScrap" data-mount="h1"></script>
 </body>
 </html>

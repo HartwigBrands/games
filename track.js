@@ -23,7 +23,9 @@
     return String((m&&m.nick)||(g&&g.nickname)||'').replace(/[<>]/g,'').slice(0,20)}catch(e){return ''}}
   var C={};window.HBtrack={bump:function(k){C[k]=(C[k]||0)+1}};
 
-  function n(x){x=+x||0;if(x<1000)return String(Math.round(x*10)/10);var u=['K','M','B','T','Qa','Qi'],i=-1;while(x>=1000&&i<u.length-1){x/=1000;i++}return x.toFixed(1)+u[i]}
+  function n(x){x=+x||0;if(x<1000)return String(Math.round(x*10)/10);var u=['K','M','B','T','Qa','Qi','Sx','Sp','Oc','No','Dc'],i=Math.floor(Math.log10(x)/3),m=x/Math.pow(10,i*3);if(m>=999.95){m/=1000;i++}i--;
+    /* past Dc: aa, ab, ac... (Erik saw 8.9e+62Qi km in feedback, 2026-12-18) */
+    return m.toFixed(1)+(i<u.length?u[i]:String.fromCharCode(97+Math.floor((i-u.length)/26)%26)+String.fromCharCode(97+(i-u.length)%26))}
   function stats(){var o={};try{
     if(!window.__S)return o;var S=window.__S();
     if(game==='scrap-rocket'){
