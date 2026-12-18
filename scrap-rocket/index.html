@@ -175,6 +175,11 @@ const MARS=5.46e7;
 const prog=d=>Math.max(0,Math.min(1,Math.log10(Math.max(1,d))/Math.log10(MARS)));
 /* Erik's feedback (Dec 13 + Dec 16): after Mars, keep going. Each stop is the next mission. */
 const DEST=[[MARS,'Mars','#ff9a5a','#a8361a'],[7.78e8,'Jupiter','#f3d2a2','#b5793d'],[1.43e9,'Saturn','#f7e3a1','#b89a4a'],[2.87e9,'Uranus','#b8f3f2','#3a9fb0'],[4.5e9,'Neptune','#8fb4ff','#2a3fa8'],[5.9e9,'Pluto','#efe2d2','#8a7563'],[4.0e13,'Proxima Centauri','#ffd0a0','#d9502a'],[2.6e17,'the galaxy center','#fff6c8','#b07aff'],[2.4e19,'Andromeda','#e8d8ff','#6a4bd0'],[4.4e23,'the edge of the universe','#ffffff','#3a3a6a']];
+/* Erik 2026-12-18: flying through the planets was too easy. Each stop past Mars needs every part at a minimum tier. */
+const GATE=[0,10,13,16,20,24,30,40,52,65];
+const minTier=()=>Math.min(S.slots.e||1,S.slots.f||1,S.slots.n||1);
+function gateCap(){const mt=minTier();const i=DEST.findIndex((x,k)=>GATE[k]>mt);return i<0?Infinity:DEST[i][0]*.97}
+function gateNext(){const mt=minTier();const i=DEST.findIndex((x,k)=>GATE[k]>mt);return i<0?null:{to:DEST[i][1],tier:GATE[i]}}
 function leg(b){const i=DEST.findIndex(x=>x[0]>b);const k=i<0?DEST.length-1:i;const from=k?DEST[k-1]:[1,'Earth'];return{to:DEST[k],from,done:i<0}}
 const legProg=b=>{const L=leg(b);if(L.done)return 1;const a=Math.log10(Math.max(1,L.from[0])),z=Math.log10(L.to[0]);return Math.max(0,Math.min(1,(Math.log10(Math.max(1,b))-a)/(z-a)))};
 function renderTrack(){const b=S.best;
@@ -190,13 +195,14 @@ function goalText(){if(S.tut<6&&!S.launches)return '<b>Goal:</b> follow the yell
  const nxt=MS.find(m=>m[0]>S.best);if(!nxt)return '<b>Goal:</b> you flew past the edge of the known universe! Start a New program for Blueprints and set a new record.';
  if(S.dmg&&S.dmg.pad>=50)return '<b>Goal:</b> repair the launch pad, then fly again.';
  const ns=SITES[(S.site||0)+1];if(ns&&S.scrap>=ns.cost)return `<b>Goal:</b> you can afford a bigger launch site! Move to the <b>${ns.name}</b> in the Site tab.`;
+ {const g=gateNext();if(g&&S.best>=DEST[0][0]*.5&&rawDist()>gateCap())return `<b>Next goal:</b> your rocket isn't strong enough for <b>${g.to}</b> yet. Get every part to <b>tier ${g.tier}+</b> (weakest now: tier ${minTier()}).`}
  const ks=['e','f','n'],lo=ks.reduce((a,k)=>(S.slots[k]||0)<(S.slots[a]||0)?k:a,'e'),t=(S.slots[lo]||0)+1;
  const tip=fuelRatio()<1?'Merge a bigger <b>fuel tank</b> so your engine stops running dry':`Merge a <b>tier ${t} ${KINDS[lo].toLowerCase()}</b>`;
  return `<b>Next goal:</b> reach <b>${nxt[1]}</b> (${km(nxt[0])}). ${tip} to fly farther.`}
 const fresh=()=>({site:0,scrap:20,buys:0,grid:Array(16).fill(null),slots:{e:1,f:1,n:1},up:{crane:0,pad:0,grade:0,auto:0},best:0,allBest:0,bp:0,launches:0,last:Date.now(),refuel:0,programs:0,tut:0,crew:{fuel:0,struct:0,pilot:0,rec:0},tips:{},dmg:{e:0,f:0,n:0,pad:0}});
 let S=fresh();window.__S=()=>S;window.__save=()=>{try{save()}catch(e){}};window.__SR=()=>({SITES,MS});
 try{const raw=localStorage.getItem(SAVE);if(raw)S=Object.assign(fresh(),JSON.parse(raw))}catch(e){}
-S.crew=Object.assign({fuel:0,struct:0,pilot:0,rec:0},S.crew||{});S.dmg=Object.assign({e:0,f:0,n:0,pad:0},S.dmg||{});S.tips=S.tips||{};S.disc=S.disc||{};S.wxSeen=S.wxSeen||{};if(!S.wx)S.wx='clear';if(!S.wxNext)S.wxNext='clear';
+S.crew=Object.assign({fuel:0,struct:0,pilot:0,rec:0,champ:0},S.crew||{});S.dmg=Object.assign({e:0,f:0,n:0,pad:0},S.dmg||{});S.tips=S.tips||{};S.disc=S.disc||{};S.wxSeen=S.wxSeen||{};if(!S.wx)S.wx='clear';if(!S.wxNext)S.wxNext='clear';
 const save=()=>{S.last=Date.now();try{localStorage.setItem(SAVE,JSON.stringify(S))}catch(e){}};
 
 const SUF=['','K','M','B','T','Qa','Qi','Sx','Sp','Oc','No','Dc'];
@@ -250,7 +256,8 @@ const msReached=()=>MS.filter(m=>S.best>=m[0]).length;
 const income=()=>(1+S.up.crane*1.5)*Math.pow(1.08,S.up.crane)*Math.pow(1.25,msReached())*bpMult()*rushMult()*(window.HB?HB.boost():1)*(window.ADB?ADB.mult():1);
 const imbal=()=>{const v=['e','f','n'].map(k=>S.slots[k]||0);return Math.max(...v)-Math.min(...v)};
 const balMult=()=>Math.max(.5,1-0.1*Math.max(0,imbal()-2));
-const baseDist=()=>{const{e,f,n}=S.slots;if(!e||!f||!n)return 0;return Math.max(.25,Math.min(1,fuelRatio()))*balMult()*2*Math.pow(3,e-1)*Math.pow(2,f-1)*Math.pow(1.5,n-1)*bpMult()*(1-S.dmg.e/200)};
+const baseDist=()=>{const{e,f,n}=S.slots;if(!e||!f||!n)return 0;return Math.min(gateCap(),rawDist())};
+const rawDist=()=>{const{e,f,n}=S.slots;return Math.max(.25,Math.min(1,fuelRatio()))*balMult()*2*Math.pow(3,e-1)*Math.pow(2,f-1)*Math.pow(1.5,n-1)*bpMult()*(1-S.dmg.e/200)};
 const payout=d=>Math.ceil(8*Math.sqrt(d)*Math.pow(1.25,S.up.pad)*bpMult()*(1+.15*S.crew.rec)*(1+site().pay)*rushMult());
 const fuelCap=()=>5*Math.pow(2,(S.slots.f||1)-1)*(1+.25*S.crew.fuel+site().fuel)*(1-S.dmg.f/100);
 const fuelNeed=()=>6*Math.pow(2,(S.slots.e||1)-1);
@@ -264,8 +271,11 @@ const CREW=[
  {id:'fuel',name:'Rosa, fuel engineer',desc:l=>`Fuel tanks hold +${l*25}% more. Lets a big engine run on a smaller tank.`,cost:l=>50*Math.pow(2.2,l)},
  {id:'struct',name:'Dev, structures engineer',desc:l=>`Hull strength +${(l*1.5).toFixed(1)}. Rocket can climb higher before stress cracks it.`,cost:l=>80*Math.pow(2.4,l)},
  {id:'pilot',name:'Kai, flight controller',desc:l=>`Deflector shields: ${l} free debris hit${l===1?'':'s'} per flight.`,cost:l=>120*Math.pow(3,l)},
- {id:'rec',name:'Mo, recovery chief',desc:l=>`+${l*15}% scrap from every flight.`,cost:l=>60*Math.pow(2,l)}
+ {id:'rec',name:'Mo, recovery chief',desc:l=>`+${l*15}% scrap from every flight.`,cost:l=>60*Math.pow(2,l)},
+ /* Erik 2026-12-18: the champion joins the crew. Pricey; doubles the gold boost zone for a few flights, then needs a recharge. */
+ {id:'champ',get name(){return champName()+', universe champion'},desc:l=>`Gold boost zone twice as wide and a slower line for ${Math.max(1,l)*3} flights per charge (${S.champCharge||0} left). Recharges 1 flight every 10 min.`,cost:l=>Math.max(1e9,payout(Math.max(1,baseDist()))*25)*Math.pow(4,l),only:()=>!!S.champ}
 ];
+function champTick(){const L=S.crew.champ||0;if(!L)return;const mx=L*3,now=Date.now();if(S.champCharge==null)S.champCharge=mx;if(S.champCharge>=mx){S.champAt=now;return}const k=Math.floor((now-(S.champAt||now))/600000);if(k>0){S.champCharge=Math.min(mx,S.champCharge+k);S.champAt=(S.champAt||now)+k*600000}}
 const partCost=()=>Math.ceil(10*Math.pow(2,S.up.grade)*Math.pow(1.07,S.buys));
 const autoEvery=()=>S.up.auto?Math.max(2,24/S.up.auto):0;
 function nextProgram(g){const bp=S.bp+g,T=1+Math.min(5,Math.floor(Math.sqrt(bp))),keep={bp,allBest:Math.max(S.allBest,S.best),programs:S.programs+1,launches:S.launches,name:S.name,rival:S.rival,flights:S.flights,tut:S.tut,tips:S.tips,seenIntro:1,site:S.site||0,champ:S.champ,wxSeen:S.wxSeen,disc:S.disc,crew:Object.assign({},S.crew),slots:{e:T,f:T,n:T},scrap:Math.round(60*Math.pow(2.5,T-1)),up:{crane:Math.min(20,bp*2),pad:0,grade:0,auto:1},rush:Date.now()+180000};const st=Object.assign(fresh(),keep);for(let i=0;i<4;i++){st.grid[i]={k:['e','f','n','f'][i],t:T}}return st}
@@ -335,7 +345,7 @@ let tab='up';
 function renderPanel(){const P=$('panel');
  if(tab==='up')P.innerHTML=UPS.map(u=>{const l=S.up[u.id];return`<div class="up"><div><strong>${u.name}</strong> <span class="num" style="color:var(--dim)">lv ${l}</span><p>${u.desc(l)}</p></div><button data-up="${u.id}">${fmt(u.cost(l))}</button></div>`}).join('');
  if(tab==='site'){const cur=S.site||0,vis=SITES.filter((x,i)=>x.id!=='champ'||S.champ||i<=cur);P.innerHTML=`<p class="note" style="margin-top:0">Every rocket program starts in a backyard. Earn scrap, then move to a bigger launch site. Each one gives lasting bonuses, and you keep your site when you start a new program.</p>`+vis.map((x,i)=>`<div class="up" style="${i===cur?'border:1px solid var(--teal);border-radius:10px;padding:6px':''}${i>cur+1?';opacity:.55':''}"><div><strong>${i===cur?'📍 ':''}${x.name}</strong><p>${x.desc}<br><span style="color:var(--teal)">${siteBonus(x)}</span></p></div>${i<=cur?`<span class="note">${i===cur?'Here now':'Outgrown'}</span>`:i===cur+1?`<button data-site="${i}">${fmt(x.cost)}</button>`:`<span class="note">🔒 ${fmt(x.cost)}</span>`}</div>`).join('')}
- if(tab==='crew')P.innerHTML=`<p class="note" style="margin-top:0">Hire engineers to build a stronger team. Each level makes them better.</p>`+CREW.map(u=>{const l=S.crew[u.id];return`<div class="up"><div><strong>${u.name}</strong> <span class="num" style="color:var(--dim)">lv ${l}</span><p>${u.desc(l)}</p></div><button data-crew="${u.id}">${fmt(u.cost(l))}</button></div>`}).join('');
+ if(tab==='crew')P.innerHTML=`<p class="note" style="margin-top:0">Hire engineers to build a stronger team. Each level makes them better.</p>`+CREW.filter(u=>!u.only||u.only()).map(u=>{const l=S.crew[u.id];return`<div class="up"><div><strong>${u.name}</strong> <span class="num" style="color:var(--dim)">lv ${l}</span><p>${u.desc(l)}</p></div><button data-crew="${u.id}">${fmt(u.cost(l))}</button></div>`}).join('');
  if(tab==='ms')P.innerHTML=`<strong>Discoveries</strong> <span class="note">${SYN.filter(x=>S.disc[x.id]).length} of ${SYN.length} found</span><p class="note" style="margin:2px 0 4px">Hidden combos that make your rocket better. Experiment to find them.</p>`+SYN.map((x,i)=>S.disc[x.id]?`<div class="ms done"><span>🔎 ${x.name}</span><span style="font-size:12px">${x.fx}</span></div>`:'').join('')+(()=>{const u=SYN.filter(x=>!S.disc[x.id]);return u.length?`<div class="ms"><span>💡 Hint: ${u[(S.launches||0)%u.length].hint}</span></div>`+(u.length>1?`<div class="ms" style="opacity:.6"><span>❓ ${u.length-1} more secret${u.length>2?'s':''}</span></div>`:''):''})()+`<br><strong>Leaderboard</strong><p class="note" style="margin-top:2px">Your best test flights${S.rival?' and your challenger':''}. Online leaderboards come with the app store version.</p>
  <div class="row"><input id="pname" maxlength="16" placeholder="Your pilot name" value="${esc(S.name||'')}" style="flex:2;font:16px Inter,sans-serif;padding:8px;border-radius:10px;border:1px solid var(--line);background:#0004;color:var(--ink)"><button id="chal" class="ad">Challenge a friend</button></div>`+
  [...(S.flights||[]).map(x=>({n:(S.name||'You'),d:x.d,me:1,ok:x.ok})),...(S.rival?[{n:S.rival.name+' (challenger)',d:S.rival.km}]:[])].sort((a,b)=>b.d-a.d).slice(0,10).map((x,i)=>`<div class="ms" style="${x.me?'':'color:var(--gold)'}"><span>${i+1}. ${esc(x.n)}${x.me&&!x.ok?' (crashed)':''}</span><span class="num">${km(x.d)}</span></div>`).join('')+
@@ -482,7 +492,7 @@ function frame(ts){
    if(t<.8&&(F.overT>.45||Math.abs(F.px)>W*.48)&&!F.explodeAt){F.explodeAt=t;F.why='oversteer'}
    rot=F.ang+(F.wob?F.wob*0.07*Math.sin(ts/70):0)+(t>=.8?(F.ang>=0?1:-1)*Math.min(2.4,(t-.8)/.2*2.4):0);drift=F.px+(F.wob?F.wob*3*Math.sin(ts/110):0);
    if(F.fo<1&&t>=be){flame=0;if(!F.dry){F.dry=1;F.msg='Out of fuel early! Coasting...';if(!S.tips.fuel){S.tips.fuel=1;toast('Tip: a bigger engine needs a bigger fuel tank. Hire Rosa (Crew) for more fuel.')}}}
-   if(t>F.nextDeb&&t<.75){F.nextDeb=t+(.08+Math.random()*.07)/(1-site().deb)*(F.wx==='meteor'?.45:1)/Math.min(1.5,F.wi);F.deb.push({x:W*(.1+Math.random()*.8),y:-20,v:H*(.5+Math.random()*.5)*(F.wx==='meteor'?1.5:1),r:7+Math.random()*7,rot:Math.random()*6})}
+   if(t>F.nextDeb&&t<(F.fly&&F.fly.length?.9:.75)){F.nextDeb=t+(.08+Math.random()*.07)/(1-site().deb)*(F.wx==='meteor'?.45:1)/Math.min(1.5,F.wi);F.deb.push({x:W*(.1+Math.random()*.8),y:-20,v:H*(.5+Math.random()*.5)*(F.wx==='meteor'?1.5:1),r:7+Math.random()*7,rot:Math.random()*6})}
    const rxp=W/2+drift;F.deb.forEach(d=>{d.y+=d.v/60;d.rot+=.08;if(!d.hit&&Math.abs(d.x-rxp)<d.r+12&&Math.abs(d.y-(ry-20))<d.r+40){d.hit=1;
      if(F.shields>0){F.shields--;F.msg='Shield blocked debris!'}else{F.hits++;F.final*=.92;if(window.HBFX){HBFX.sfx('fail');HBFX.shake('#scene',5)}F.msg='Debris hit! -8% · hull stressed';if(!S.tips.deb){S.tips.deb=1;toast('Tip: use ◀ ▶ to steer around falling debris.')}}}});
    F.deb=F.deb.filter(d=>d.y<H+30&&!d.hit);
@@ -505,6 +515,7 @@ function frame(ts){
   const gy=H-40+(flight?(flight.hv!=null?flight.hv:Math.min(1,flight.p*4))*H*0.6:0);
   if(gy<H+140)drawSite(gy);
   wxFx(ts,a);
+  if(flight&&!boom&&flight.fly){const t=flight.p;flight.fly.forEach(o=>{const k=(t-o.t)/.09;if(k<-1||k>1)return;const R=Math.min(W,H)*.32,y=-R+(k+1)/2*(H+2*R),x=W/2+o.side*W*.42;const g=cx.createRadialGradient(x-R*.35,y-R*.35,R*.1,x,y,R);g.addColorStop(0,o.p[2]);g.addColorStop(1,o.p[3]);cx.fillStyle=g;cx.beginPath();cx.arc(x,y,R,0,7);cx.fill();if(o.p[1]==='Saturn'){cx.strokeStyle='#f7e3a1aa';cx.lineWidth=5;cx.beginPath();cx.ellipse(x,y,R*1.6,R*.35,-.3,0,7);cx.stroke()}if(!o.said&&k>-.2){o.said=1;flight.msg='Passing '+o.p[1]+'! Steer clear of the rocks';flight.nextDeb=Math.min(flight.nextDeb,t)}})}
   if(flight&&!boom){flight.deb.forEach(d=>{cx.save();cx.translate(d.x,d.y);cx.rotate(d.rot);cx.fillStyle=flight.wx==='meteor'?'#ff7a2a':'#7a6a60';cx.fillRect(-d.r,-d.r*.6,d.r*2,d.r*1.2);cx.fillStyle='#a8968a';cx.fillRect(-d.r*.6,-d.r*.6,d.r*.8,d.r*.5);cx.restore()});
    if(flight.wx==='night')nightMask(W/2+drift,ry-20);
    const F=flight,fuel=Math.max(0,1-F.p/(.62*Math.min(1,F.fo))),sr=Math.min(1,F.stress/F.str);
@@ -520,7 +531,7 @@ function frame(ts){
 requestAnimationFrame(frame);
 
 function launch(){const d=baseDist();if(!d||flight||S.refuel>Date.now()||S.dmg.pad>=50)return;
- ev('launch');window.HBFX&&(HBFX.sfx('whoosh'),HBFX.shake('#scene',4));const ib=imbal();flight={prevBest:S.best,t0:performance.now(),dur:6600,base:d,final:d,burned:false,cur:0,p:0,bonus:1,wob:ib>=3?ib-2:0,explodeAt:(ib>=4&&Math.random()<Math.min(.8,.35+.12*(ib-4)))?.3+Math.random()*.3:0,why:ib>=4?'balance':'',fo:fuelRatio()>=1?1:.15+.75*fuelRatio(),ang:0,av:0,vx:0,px:0,steerDir:0,overT:0,deb:[],nextDeb:.22,hits:0,shields:S.crew.pilot,str:strength(),stress:0,wx:S.wx,wi:wxInt(),wdir:Math.random()<.5?-1:1,nz:.15,zap:0};{const F=flight,fl=F.wx==='flare';F.zw=(fl?.08:.16)/Math.min(1.6,Math.sqrt(F.wi))*((S.boostHelp||0)<3?1.5:1);F.zl=.12+Math.random()*(.76-F.zw);F.zc=F.zl+F.zw/2;F.per=(150+Math.random()*80)*(fl?.65:1)/Math.min(1.5,Math.sqrt(F.wi))*((S.boostHelp||0)<3?1.7:1);const z=document.querySelector('#gauge .zone');z.style.left=F.zl*100+'%';z.style.width=F.zw*100+'%';const c=cond(F.wx);if(c.id!=='clear'){F.msg=c.ic+' '+c.name+'! '+c.tip;if(!S.wxSeen[c.id]){S.wxSeen[c.id]=1;toast('New condition: '+c.name)}}}
+ ev('launch');window.HBFX&&(HBFX.sfx('whoosh'),HBFX.shake('#scene',4));const ib=imbal();const legs=DEST.filter(x=>d>=x[0]).length;flight={prevBest:S.best,t0:performance.now(),dur:6600*Math.min(3,1+.25*legs),fly:DEST.filter(x=>d>=x[0]).slice(-6).map((x,i,a)=>({p:x,t:.3+.55*(i+1)/(a.length+1),side:i%2?1:-1})),base:d,final:d,burned:false,cur:0,p:0,bonus:1,wob:ib>=3?ib-2:0,explodeAt:(ib>=4&&Math.random()<Math.min(.8,.35+.12*(ib-4)))?.3+Math.random()*.3:0,why:ib>=4?'balance':'',fo:fuelRatio()>=1?1:.15+.75*fuelRatio(),ang:0,av:0,vx:0,px:0,steerDir:0,overT:0,deb:[],nextDeb:.22,hits:0,shields:S.crew.pilot,str:strength(),stress:0,wx:S.wx,wi:wxInt(),wdir:Math.random()<.5?-1:1,nz:.15,zap:0};{const F=flight,fl=F.wx==='flare';champTick();const ch=(S.crew.champ||0)>0&&(S.champCharge||0)>0;if(ch){S.champCharge--;S.champAt=S.champAt||Date.now();F.champ=1}F.zw=Math.min(.5,(fl?.08:.16)/Math.min(1.6,Math.sqrt(F.wi))*((S.boostHelp||0)<3?1.5:1)*(ch?2:1));F.zl=.12+Math.random()*(.76-F.zw);F.zc=F.zl+F.zw/2;F.per=(150+Math.random()*80)*(fl?.65:1)/Math.min(1.5,Math.sqrt(F.wi))*((S.boostHelp||0)<3?1.7:1)*(ch?1.3:1);if(ch&&!F.msg)F.msg='🏆 '+champName()+' widened the gold zone ('+S.champCharge+' left)';const z=document.querySelector('#gauge .zone');z.style.left=F.zl*100+'%';z.style.width=F.zw*100+'%';const c=cond(F.wx);if(c.id!=='clear'){F.msg=c.ic+' '+c.name+'! '+c.tip;if(!S.wxSeen[c.id]){S.wxSeen[c.id]=1;toast('New condition: '+c.name)}}}
  {const F=flight,{e,f,n}=S.slots;F.syn=[];F.newDisc=[];let m=1+.02*(S.lessons||0);F.zapM=1;
   if(e===f&&f===n&&e>=2){found(F,'matched');m*=1.15}
   if(n>e){found(F,'sharp');F.str+=1.5}
@@ -537,7 +548,7 @@ function burn(){if(!flight||flight.burned||flight.p<.12||flight.p>.7)return;flig
  flight.msg=q>.84?'PERFECT BURN +'+Math.round((bonus-1)*100)+'%':q>.5?'Good burn +'+Math.round((bonus-1)*100)+'%':'Weak burn +'+Math.round((bonus-1)*100)+'%';
  flight.boostTs=performance.now();const pc=Math.round((bonus-1)*100);flight.gres={txt:q>.84?`🔥 PERFECT! +${pc}% distance`:q>.5?`👍 GOOD! +${pc}% distance`:`OK +${pc}% distance (closer to the middle = more)`,cls:q>.84?'perfect':q>.5?'good':'miss',ts:performance.now()}}
 function land(){const f=flight;flight=null;$('stL').style.display=$('stR').style.display='none';$('gauge').style.display='none';$('oDist').textContent='';$('oSub').textContent='';
- const d=f.final,newBest=d>S.best,before=msReached();if(newBest)S.best=d;if(newBest&&window.HBFX)setTimeout(()=>HBFX.confetti(),250);S.allBest=Math.max(S.allBest,S.best);S.launches++;
+ const d=Math.min(f.final,gateCap()),newBest=d>S.best,before=msReached();if(newBest)S.best=d;if(newBest&&window.HBFX)setTimeout(()=>HBFX.confetti(),250);S.allBest=Math.max(S.allBest,S.best);S.launches++;
  const wxc=cond(f.wx),syn=f.syn||[],nd=f.newDisc||[],pb=f.prevBest||0,dryB=newBest?0:Math.min(4,S.dry||0)*.25;
  const pm=(1+wxc.pay)*(1+dryB)*(syn.includes('storm')?1.15:1)*(syn.includes('night')?1.2:1)*(syn.includes('miner')?1+.05*f.hits:1)*(syn.includes('streak')?1.5:1);
  const gained=msReached()-before,pay=Math.ceil((f.exploded?Math.ceil(payout(d)*.5)+5:payout(d))*pm);S.wx=S.wxNext;S.wxNext=pickWx(S.wx);
@@ -586,11 +597,11 @@ $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){
 $('panel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.up){const u=UPS.find(x=>x.id===b.dataset.up),c=u.cost(S.up[u.id]);if(S.scrap>=c){S.scrap-=c;S.up[u.id]++;renderPanel();save()}}
  if(b.dataset.site){const i=+b.dataset.site,x=SITES[i];if(i===(S.site||0)+1&&S.scrap>=x.cost){S.scrap-=x.cost;S.site=i;S.dmg.pad=0;renderPanel();save();modal(`<h2>New launch site!</h2><p>Your crew packed up the junk and moved to the <b>${x.name}</b>.</p><p style="color:var(--teal)">${siteBonus(x)}</p><button class="go" id="sOk" style="width:100%">Let's fly</button>`);$('sOk').onclick=closeM}else toast('Not enough scrap')}
- if(b.dataset.crew){const u=CREW.find(x=>x.id===b.dataset.crew),c=u.cost(S.crew[u.id]);if(S.scrap>=c){S.scrap-=c;S.crew[u.id]++;renderPanel();renderGrid();save()}else toast('Not enough scrap')}
+ if(b.dataset.crew){const u=CREW.find(x=>x.id===b.dataset.crew),c=u.cost(S.crew[u.id]);if(S.scrap>=c){S.scrap-=c;S.crew[u.id]++;if(u.id==='champ'){S.champCharge=S.crew.champ*3;S.champAt=Date.now()}renderPanel();renderGrid();save()}else toast('Not enough scrap')}
  if(b.dataset.shop)toast('Store not connected in the prototype');
  if(b.id==='prest'){const g=prestigeGain(),st=nextProgram(g),old=S;S=st;const d1=baseDist(),inc=income();S=old;const T=st.slots.e;
   const li=a=>a.map(x=>`<li>${x}</li>`).join('');
-  modal(`<h2>Start program #${S.programs+2}?</h2><div class="rep" style="border:1px solid var(--teal)"><b style="color:var(--teal)">You keep</b><ul style="margin:4px 0 0;padding-left:18px">${li([`Launch site: <b>${site().name}</b>`,`Your crew: ${CREW.map(c=>c.name.split(',')[0]+' lv '+S.crew[c.id]).join(', ')}`,`All-time best: <b>${km(Math.max(S.allBest,S.best))}</b> and your leaderboard`,...(S.bp?[`${S.bp} Blueprints you already own`]:[])])}</ul></div>
+  modal(`<h2>Start program #${S.programs+2}?</h2><div class="rep" style="border:1px solid var(--teal)"><b style="color:var(--teal)">You keep</b><ul style="margin:4px 0 0;padding-left:18px">${li([`Launch site: <b>${site().name}</b>`,`Your crew: ${CREW.filter(c=>!c.only||c.only()).map(c=>c.name.split(',')[0]+' lv '+S.crew[c.id]).join(', ')}`,`All-time best: <b>${km(Math.max(S.allBest,S.best))}</b> and your leaderboard`,...(S.bp?[`${S.bp} Blueprints you already own`]:[])])}</ul></div>
   <div class="rep" style="border:1px solid var(--gold)"><b style="color:var(--gold)">You gain</b><ul style="margin:4px 0 0;padding-left:18px">${li([`<b>+${g} Blueprints</b>: bonus goes from +${Math.round(S.bp*BPV*100)}% to <b>+${Math.round((S.bp+g)*BPV*100)}%</b> on everything, forever`,`Head start: a <b>tier ${T} rocket</b> on the pad, ${fmt(st.scrap)} scrap and a lv ${st.up.crane} crane`,`First flight reaches about <b>${km(d1)}</b> (your first program's first flight: ~2 km)`,`<b>3-minute Sponsor Rush</b>: double scrap and payouts`])}</ul></div>
   <div class="rep"><b>Starts fresh</b><br>Scrap, scrapyard parts, upgrades and this program's best flight (${km(S.best)}).</div>
   <div class="col" style="margin-top:10px"><button class="go" id="py">Start program #${S.programs+2}</button><button id="pn">Not yet</button></div>`);
@@ -674,6 +685,6 @@ $('skipB').onclick=()=>{S.tut=STEPS.length;save();coach()};
 renderGrid();renderPanel();coach();
 }
 </script>
-<script src="../updates.js?v=2" data-version="1.28.0" data-save="scrapRocket.v1"></script><script src="../track.js"></script><script src="/fullscreen.js" data-orient="portrait"></script><script src="/hb.js"></script><script src="/adboost.js" data-key="scrap-rocket" data-mount="#scene"></script><script src="/install.js" data-name="Scrap Rocket"></script><script src="/fx.js" data-counter="#hScrap" data-mount="h1"></script>
+<script src="../updates.js?v=2" data-version="1.29.0" data-save="scrapRocket.v1"></script><script src="../track.js"></script><script src="/fullscreen.js" data-orient="portrait"></script><script src="/hb.js"></script><script src="/adboost.js" data-key="scrap-rocket" data-mount="#scene"></script><script src="/install.js" data-name="Scrap Rocket"></script><script src="/fx.js" data-counter="#hScrap" data-mount="h1"></script>
 </body>
 </html>
