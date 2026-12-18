@@ -1,6 +1,16 @@
 {
- "version": "1.28.0",
+ "version": "1.29.0",
  "log": [
+  {
+   "v": "1.29.0",
+   "title": "A real trip through space",
+   "date": "2026-12-18",
+   "items": [
+    "Thanks Erik: you can't zip through the planets any more. Each stop past Mars needs a stronger rocket: every part at tier 10 for Jupiter, 13 for Saturn, and up to tier 65 for the edge of the universe. Your goal line tells you what you need next.",
+    "Thanks Erik: long flights last longer, up to 3 times as long. You fly past each planet you reach, and space rocks come at you near them, so you have to steer.",
+    "Thanks Erik: once you reach the edge of the universe, you can hire yourself as a crew member, the universe champion. It's expensive, but it doubles the gold boost zone and slows the line for a few flights, then recharges one flight every 10 minutes."
+   ]
+  },
   {
    "v": "1.28.0",
    "title": "Edge of the universe awards",
