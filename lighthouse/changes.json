@@ -1,6 +1,16 @@
 {
- "version": "1.26.1",
+ "version": "1.27.0",
  "log": [
+  {
+   "v": "1.27.0",
+   "title": "Clearer sea",
+   "date": "2026-12-18",
+   "items": [
+    "Thanks Erik: event cards are small and sit up in the sky, so they don't cover the ships. The details show for a few seconds, then only the name and timer stay.",
+    "Thanks Erik: the rocks have a light outline, foam and a lit top, so you can see exactly where they are.",
+    "Thanks Erik: the gold lines in the water are gone. The moon's reflection is now a soft glow, and gold arrows between the green and red buoys show the safe channel."
+   ]
+  },
   {
    "v": "1.26.1",
    "title": "Easier-to-tap buttons",

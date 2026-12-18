@@ -1,6 +1,19 @@
 {
- "version": "1.26.0",
+ "version": "1.27.0",
  "log": [
+  {
+   "v": "1.27.0",
+   "title": "Past Mars, and a better rocket",
+   "date": "2026-12-18",
+   "items": [
+    "Thanks Erik: Mars isn't the end any more. Reach it and your next mission is Jupiter, then Saturn, Uranus, Neptune, Pluto, Proxima Centauri, the center of the galaxy, Andromeda and the edge of the universe. The mission bar shows the leg you're on.",
+    "Thanks Erik: huge records no longer turn into e+62. After Dc the numbers keep going aa, ab, ac... like other idle games.",
+    "Thanks Erik: ◀ ▶ steering is gentler, so a tap no longer over-corrects and wrecks the rocket.",
+    "Thanks Erik: no more bouncing arrow that pulls you off what you're doing. Matching parts simply glow, so you can merge in any order.",
+    "Thanks Erik: your rocket shows soot and cracks on any damaged part, and they disappear when it's repaired. Each crew member you hire lights up a porthole.",
+    "Thanks Erik: the rocket has metal shading and rivets, and there are 16 part colors instead of 9 before they repeat."
+   ]
+  },
   {
    "v": "1.26.0",
    "title": "Real space skies",
