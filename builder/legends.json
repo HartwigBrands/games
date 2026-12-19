@@ -1,10 +1,11 @@
 {
- "note": "Scrap Rocket legends: players who reached the edge of the known universe. Nicknames only. Added by builder/tools/auto-rows.py from 'legend' rows; newest last.",
+ "note": "Scrap Rocket legends. The one with the biggest d (distance in km) is the current legend; the rest are former legends. Nicknames only. Added by builder/tools/auto-rows.py from 'legend' rows.",
  "legends": [
   {
    "name": "Bing Bong",
    "at": "2026-12-18",
-   "km": "894.4ao km"
+   "km": "894.4ao km",
+   "d": 8.944e+80
   }
  ]
 }

@@ -161,9 +161,14 @@ for r in builder_rows:
     if kind == 'legend':  # Scrap Rocket: a player reached the edge of the universe (Erik 2026-12-18). Nickname only.
         name = re.sub(r'[^A-Za-z0-9 ]', '', F(r, 3))[:16].strip()
         if not name or BAD.search(name.lower()): mark(r, 'legend: empty or blocked name, skipped'); continue
-        if not any(x['name'].lower() == name.lower() for x in legends['legends']):
-            legends['legends'].append({'name': name, 'at': r['created'][:10], 'km': F(r, 8)[:24]}); legends_dirty = True
-        mark(r, f'{name} joined the Scrap Rocket legends'); continue
+        # Erik 2026-12-19: the legend is whoever holds the farthest distance (d). Same name again = update their record.
+        m = re.search(r'd=([0-9.]+e[+-]?[0-9]+|[0-9.]+)', F(r, 9)); d = float(m.group(1)) if m else 0.0
+        old = next((x for x in legends['legends'] if x['name'].lower() == name.lower()), None)
+        if old is None:
+            legends['legends'].append({'name': name, 'at': r['created'][:10], 'km': F(r, 8)[:24], 'd': d}); legends_dirty = True
+        elif d > float(old.get('d') or 0):
+            old.update({'at': r['created'][:10], 'km': F(r, 8)[:24], 'd': d}); legends_dirty = True
+        mark(r, f'{name} set a Scrap Rocket distance record'); continue
     if not FOLDER.match(folder): mark(r, f'{kind}: bad player folder, skipped'); continue
     seen_player(folder, nick, r['created'][:19] + 'Z')
     if kind == 'suggest':
