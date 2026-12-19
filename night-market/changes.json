@@ -1,6 +1,16 @@
 {
- "version": "1.22.1",
+ "version": "1.23.0",
  "log": [
+  {
+   "v": "1.23.0",
+   "title": "Gary's fixes",
+   "date": "2026-12-19",
+   "items": [
+    "Thanks Gary: hold down an Upgrade button to keep buying until you let go or run out of coins.",
+    "Thanks Gary: the yellow flashing box now pulses a few times to get your attention, then stops.",
+    "Thanks Gary: level-ups are harder. Each upgrade costs a bit more than the last (+20% instead of +15%)."
+   ]
+  },
   {
    "v": "1.22.1",
    "title": "Easier-to-tap buttons",
