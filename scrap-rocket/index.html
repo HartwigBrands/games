@@ -277,6 +277,8 @@ const CREW=[
  {id:'champ',get name(){return legendName()+', edge-of-universe legend'},desc:l=>`Gold boost zone twice as wide and a slower line for ${Math.max(1,l)*3} flights per charge (${S.champCharge||0} left). Recharges 1 flight every 10 min.${LEG.length>1?` Other legends: ${LEG.slice(1,6).map(x=>esc(x.name)).join(', ')}.`:''}`,cost:l=>Math.max(5e6,payout(Math.max(1,baseDist()))*25)*Math.pow(4,l),only:()=>LEG.length>0}
 ];
 let LEG=[];const legendName=()=>LEG.length?esc(LEG[0].name):'Legend';
+/* every rocket carries the newest legend's name (a champion's own rocket keeps theirs) */
+function shipName(){if(S.champ)return champName();return LEG.length?String(LEG[0].name).replace(/[^A-Za-z0-9 ]/g,'').slice(0,16):''}
 fetch('/builder/legends.json?_='+Math.floor(Date.now()/6e5),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{LEG=((j&&j.legends)||[]).filter(x=>x&&x.name).reverse();if(typeof renderPanel==='function')renderPanel()}).catch(()=>{});
 /* the public legend list uses the HB Pass / Game Spark nickname first, never more than the pilot name; champions from before 1.30.0 are already listed by hand */
 if(S.champ&&S.legendSent==null&&(S.champ.at||0)<Date.parse('2026-12-19T01:00:00Z'))S.legendSent=1;
@@ -460,7 +462,7 @@ function drawRocket(x,y,s,flame,rot){const{e,f,n}=S.slots,D=S.dmg||{};cx.save();
  if(lv>=5){const g=cx.createLinearGradient(-12,0,12,0);g.addColorStop(0,'#ffffff55');g.addColorStop(.5,'#ffffff00');g.addColorStop(1,'#ffffff33');cx.fillStyle=g;cx.fillRect(-12,-30,24,46)}
  if(lv>=6){cx.fillStyle='#f2c14e';cx.fillRect(-12,-31,24,2);cx.fillRect(-12,14,24,2)}
  if(lv>=7){cx.fillStyle='#fff';[[-7,-22],[6,-12],[-5,4],[7,8]].forEach(([a,b])=>{cx.beginPath();cx.arc(a,b,.9,0,7);cx.fill()})}
- if(S.champ){cx.save();cx.rotate(-Math.PI/2);cx.fillStyle='#f2c14e';cx.font='700 5px Oxanium,sans-serif';cx.textAlign='center';cx.fillText('S.S. '+champName().toUpperCase(),-7,-6);cx.restore()}
+ {const sn=shipName();if(sn){cx.save();cx.rotate(-Math.PI/2);cx.fillStyle='#f2c14e';cx.font='700 5px Oxanium,sans-serif';cx.textAlign='center';cx.fillText('S.S. '+sn.toUpperCase(),-7,-6);cx.restore()}}
  // crew: one lit porthole per hired engineer (Erik: show the crew)
  const C=S.crew||{},hired=['pilot','struct','fuel','rec'].filter(k=>C[k]>0);
  if(!hired.length){cx.fillStyle='#1e0d0a';cx.beginPath();cx.arc(0,-34,4,0,7);cx.fill()}
@@ -693,6 +695,6 @@ $('skipB').onclick=()=>{S.tut=STEPS.length;save();coach()};
 renderGrid();renderPanel();coach();
 }
 </script>
-<script src="../updates.js?v=2" data-version="1.30.0" data-save="scrapRocket.v1"></script><script src="../track.js"></script><script src="/fullscreen.js" data-orient="portrait"></script><script src="/hb.js"></script><script src="/adboost.js" data-key="scrap-rocket" data-mount="#scene"></script><script src="/install.js" data-name="Scrap Rocket"></script><script src="/fx.js" data-counter="#hScrap" data-mount="h1"></script>
+<script src="../updates.js?v=2" data-version="1.30.1" data-save="scrapRocket.v1"></script><script src="../track.js"></script><script src="/fullscreen.js" data-orient="portrait"></script><script src="/hb.js"></script><script src="/adboost.js" data-key="scrap-rocket" data-mount="#scene"></script><script src="/install.js" data-name="Scrap Rocket"></script><script src="/fx.js" data-counter="#hScrap" data-mount="h1"></script>
 </body>
 </html>
