@@ -1,6 +1,15 @@
 {
- "version": "1.29.0",
+ "version": "1.30.0",
  "log": [
+  {
+   "v": "1.30.0",
+   "title": "Hire a legend",
+   "date": "2026-12-19",
+   "items": [
+    "Thanks Erik: whoever reaches the edge of the known universe becomes a legend, and any player can hire them in the Crew tab. Bing Bong is the first. A legend doubles the gold boost zone and slows the line for a few flights, then recharges one flight every 10 minutes.",
+    "New legends join the list by themselves after they reach the edge (pilot nickname only)."
+   ]
+  },
   {
    "v": "1.29.0",
    "title": "A real trip through space",

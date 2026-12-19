@@ -45,6 +45,8 @@ hub = load(f'{B}/hub/hub.json', {'games': []})
 idx = {}          # folder -> index.json data (loaded on demand)
 dirty = set()     # folders whose index.json changed
 out, waiting = [], []
+legends = load(f'{B}/legends.json', {'legends': []}); legends_dirty = False
+BAD = re.compile(r'(fuck|shit|bitch|cunt|dick|cock|pussy|nigg|fag|slut|whore|porn|sex|nazi|hitler|kill|rape)')
 hub_dirty = changes_dirty = players_dirty = False
 
 
@@ -156,6 +158,12 @@ for r in builder_rows:
         if 'missing' in res: waiting.append(res); continue
         it.update({'status': 'done', 'decided_by': who, 'done': r['created'][:19] + 'Z'}); changes_dirty = True
         mark(r, f'{who} approved: {res}'); continue
+    if kind == 'legend':  # Scrap Rocket: a player reached the edge of the universe (Erik 2026-12-18). Nickname only.
+        name = re.sub(r'[^A-Za-z0-9 ]', '', F(r, 3))[:16].strip()
+        if not name or BAD.search(name.lower()): mark(r, 'legend: empty or blocked name, skipped'); continue
+        if not any(x['name'].lower() == name.lower() for x in legends['legends']):
+            legends['legends'].append({'name': name, 'at': r['created'][:10], 'km': F(r, 8)[:24]}); legends_dirty = True
+        mark(r, f'{name} joined the Scrap Rocket legends'); continue
     if not FOLDER.match(folder): mark(r, f'{kind}: bad player folder, skipped'); continue
     seen_player(folder, nick, r['created'][:19] + 'Z')
     if kind == 'suggest':
@@ -254,6 +262,7 @@ for f in dirty:  # brand-new player (from a join): list them
         players['players'].append({'folder': f, 'nickname': idx[f].get('nickname', ''), 'first': '', 'last': ''}); players_dirty = True
 if players_dirty: save(f'{G}/players.json', players)
 if changes_dirty: save(f'{B}/app-changes.json', changes)
+if legends_dirty: save(f'{B}/legends.json', legends)
 if hub_dirty: save(f'{B}/hub/hub.json', hub)
 if out: save(f'{G}/processed.json', processed)
 if (hub_rows or hub_dirty) and not DRY:
